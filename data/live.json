@@ -1,14 +1,14 @@
 {
-"upd": "28.11.2026 20:46",
+"upd": "28.11.2026 20:48",
 "status": {
 "gd": "ok n=8 pages=1",
 "gov": "ok n=20",
 "sf": "ok n=20",
 "cbr": "ok n=11",
-"minfin": "ok n=18",
+"minfin": "blocked:HTTP 503, страница ограничения доступа",
 "mintrud": "ok n=12",
 "minjust": "ok n=20",
-"minzdrav": "blocked:нет соединения (curl 28)",
+"minzdrav": "ok n=10",
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
