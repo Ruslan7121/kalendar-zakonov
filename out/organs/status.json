@@ -1,5 +1,5 @@
 {
- "run": "28.11.2026 19:20 МСК",
+ "run": "28.11.2026 22:13 МСК",
  "window": [
   "21.11.2026",
   "28.11.2026"
@@ -14,7 +14,7 @@
   "gov_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=government",
    "status": "ok",
-   "n": 100
+   "n": 200
   },
   "economy_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&SignatoryAuthorityId=59ad7c35-7d14-424e-b305-f964615734bd",
@@ -126,6 +126,6 @@
    "why": "страница проектов документов Минюста отдается без списка (пустая выдача)"
   }
  },
- "new": 0,
- "total": 1256
+ "new": 19,
+ "total": 1275
 }
