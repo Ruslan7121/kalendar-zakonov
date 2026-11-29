@@ -1,5 +1,14 @@
 [
  {
+  "id": "mintrud:https://mintrud.gov.ru/events/1487#30.11.2026",
+  "o": "mintrud",
+  "d": "30.11.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "V Всероссийский молодежный образовательный форум «Стремление 2026»",
+  "u": "https://mintrud.gov.ru/events/1487"
+ },
+ {
   "id": "mintrud:https://mintrud.gov.ru/social/invalid-defence/472#29.11.2026",
   "o": "mintrud",
   "d": "29.11.2026",
