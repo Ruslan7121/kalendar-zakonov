@@ -1,5 +1,5 @@
 {
- "run": "30.11.2026 13:07 МСК",
+ "run": "30.11.2026 16:18 МСК",
  "window": [
   "23.11.2026",
   "30.11.2026"
@@ -69,12 +69,12 @@
   "foiv_daily": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&periodType=daily",
    "status": "ok",
-   "n": 0
+   "n": 8
   },
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
    "status": "ok",
-   "n": 6
+   "n": 9
   },
   "cbr_events": {
    "url": "https://www.cbr.ru/rss/eventrss",
@@ -126,6 +126,6 @@
    "why": "страница проектов документов Минюста отдается без списка (пустая выдача)"
   }
  },
- "new": 1,
- "total": 1279
+ "new": 13,
+ "total": 1292
 }
