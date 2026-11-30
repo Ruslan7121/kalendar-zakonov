@@ -1,10 +1,10 @@
 {
- "run": "30.11.2026 22:17 МСК",
+ "run": "01.12.2026 01:16 МСК",
  "window": [
-  "23.11.2026",
-  "30.11.2026"
+  "24.11.2026",
+  "01.12.2026"
  ],
- "ahead_to": "03.12.2026",
+ "ahead_to": "04.12.2026",
  "sources": {
   "pres_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=president",
@@ -69,7 +69,7 @@
   "foiv_daily": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&periodType=daily",
    "status": "ok",
-   "n": 20
+   "n": 0
   },
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
@@ -103,7 +103,7 @@
   },
   "minfin_pravo": {
    "url": "http://publication.pravo.gov.ru/documents/foiv283/monthly",
-   "status": "blocked:нет соединения (curl 28)",
+   "status": "ok",
    "n": 0
   },
   "sf_meetings": {
@@ -118,14 +118,14 @@
   "mintrud_profstandards": {
    "url": "https://regulation.gov.ru/",
    "status": "not-collected",
-   "why": "проекты профстандартов публикуются на regulation.gov.ru — с этой машины нет соединения"
+   "why": "regulation.gov.ru отвечает HTTP 200 (оболочка). API /api/npalist?limit=&offset= отдает общий список, поиск по слову его не фильтрует. В последних 100 проектах на 30.11.2026 нет заголовка «профстандарт»"
   },
   "minjust_projects": {
    "url": "https://minjust.gov.ru/ru/documents/projects/",
    "status": "not-collected",
-   "why": "страница проектов документов Минюста отдается без списка (пустая выдача)"
+   "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 0,
- "total": 1332
+ "new": 41,
+ "total": 1373
 }
