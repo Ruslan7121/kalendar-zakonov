@@ -43,6 +43,18 @@ const until = async (p, fn, ms = 8000) => {
   return false;
 };
 const hole = `(() => { const x = document.querySelector('[data-guide-hole]'); if (!x) return null; const r = x.getBoundingClientRect(); const s = getComputedStyle(x); return { w: r.width, h: r.height, op: s.opacity, dur: s.transitionDuration }; })()`;
+// С меню подсветка появляется за 0,3 с. Заголовок шага уже виден, а opacity ещё 0 —
+// на медленном CI проверка в тот же миг ловит начало перехода.
+const spotlight = async (p) => {
+  let s = null;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 1000) {
+    s = await p.evaluate(hole);
+    if (s && Number(s.op) > 0.85 && s.w > 8 && s.h > 8) return s;
+    await sleep(40);
+  }
+  return s;
+};
 
 try {
   const ctx = await browser.newContext({ ...pw.devices['iPhone 13'], locale: 'ru-RU', timezoneId: 'Europe/Moscow' });
@@ -92,8 +104,8 @@ try {
         .catch(() => false),
       `шаг ${k + 1}: нет заголовка «${title}»`,
     );
-    const s = await p.evaluate(hole);
-    chk(s && s.op !== '0' && s.w > 8 && s.h > 8, `шаг ${k + 1}: подсветки нет (${JSON.stringify(s)})`);
+    const s = await spotlight(p);
+    chk(s && Number(s.op) > 0.85 && s.w > 8 && s.h > 8, `шаг ${k + 1}: подсветки нет (${JSON.stringify(s)})`);
     if (k === 0 && s) chk(/0\.3s|300ms/.test(s.dur), `шаг 1: длительность перехода «${s && s.dur}», нужна 0,3 с`);
     await p.locator('[data-guide] [data-act="next"]').click();
   }
