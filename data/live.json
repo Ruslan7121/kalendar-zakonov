@@ -1,5 +1,5 @@
 {
-"upd": "30.11.2026 11:40",
+"upd": "30.11.2026 12:01",
 "status": {
 "gd": "ok n=9 pages=1",
 "gov": "ok n=20",
@@ -12,6 +12,20 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "gov",
+"d": "30.11.2026",
+"tm": "11:55",
+"t": "Олег Кожемяко поздравил лучших студентов и аспирантов Дальнего Востока",
+"u": "http://government.ru/news/60598/"
+},
+{
+"o": "minfin",
+"d": "30.11.2026",
+"tm": "11:50",
+"t": "Алексей Моисеев о «конфликтных алмазах», давлении G7 и огранке в России",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40795-aleksei_moiseev_o_konfliktnykh_almazakh_davlenii_g7_i_ogranke_v_rossii"
+},
 {
 "o": "gov",
 "d": "30.11.2026",
