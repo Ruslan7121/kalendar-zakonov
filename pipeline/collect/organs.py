@@ -9,6 +9,7 @@
                                           # сохраненный вручную, если сайт недоступен с этой машины
   python3 organs.py --offline DIR         # разбор сохраненных ответов (fixtures), без сети
   python3 organs.py --embed               # записать события в блок ORG (и проверенные поля из out/organs/enrich.json в ORGX) в $CANVAS (src/canvas.tsx)
+  python3 organs.py --sf-questions        # дописать в SFI вопросы заседаний СФ из таблицы «Рассмотренные вопросы»
 
 Результат (накопительно, без дублей по id=орган+ссылка):
   out/organs/events.json  — все события; out/organs/status.json — состояние каждого источника;
@@ -633,9 +634,268 @@ PARSERS = {
     'minfin_pravo': parse_pravo_list,
     'sf_meetings': parse_sf_meetings,
 }
+# Обычные слова законов: сами по себе не отличают один вопрос заседания от другого.
+_SF_STEM_SKIP = (
+    'федерац',
+    'законод',
+    'ратифик',
+    'договор',
+    'соглаше',
+    'российск',
+    'комитет',
+    'проект',
+    'постанов',
+    'изменени',
+    'внесени',
+    'междунар',
+    'республи',
+    'вопросо',
+    'сенаторо',
+    'заседани',
+    'одобрен',
+    'принят',
+    'органами',
+    'деятельн',
+    'собрания',
+    'принцип',
+    'взаимно',
+    'правовой',
+    'помощи',
+    'культур',
+    'образова',
+    'замести',
+)
+
+
+def _sf_stems(text):
+    """Первые 8 букв редких слов. Падеж («социально-экономическим» и «…ого») тогда совпадает."""
+    out = set()
+    for word in re.findall(r'[а-яa-z0-9-]{8,}', clean(text).lower()):
+        stem = word[:8]
+        if stem.startswith(_SF_STEM_SKIP) or word.startswith(_SF_STEM_SKIP):
+            continue
+        out.add(stem)
+    return out
+
+
+def _sf_paragraphs(cell):
+    parts = re.findall(r'<p[^>]*>(.*?)</p>', cell, re.S)
+    return [clean(re.sub(r'<[^>]+>', ' ', part)) for part in parts]
+
+
+def _sf_paragraph_kind(text):
+    low = text.lower()
+    if low.startswith('комитет'):
+        return 'committee'
+    if low.startswith(('докладывал', 'докладывала', 'выступал', 'выступала', 'докладчик')):
+        return 'note'
+    return 'title'
+
+
+def parse_sf_results(html):
+    """Таблица «Рассмотренные вопросы» council.gov.ru: номер, название, комитет, итог.
+
+    Пустой итог остается пустым. «Окончание заседания» номером не является и в список не попадает.
+    """
+    out = []
+    for row in re.findall(r'<tr>(.*?)</tr>', html or '', re.S):
+        cells = re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)
+        if len(cells) < 3:
+            continue
+        number = clean(re.sub(r'<[^>]+>', ' ', cells[0]))
+        matched = re.match(r'(\d+)\.', number)
+        if not matched:
+            continue
+        paragraphs = [part for part in _sf_paragraphs(cells[1]) if part]
+        buckets = {'title': [], 'committee': [], 'note': []}
+        for part in paragraphs:
+            buckets[_sf_paragraph_kind(part)].append(part)
+        title = clean(' '.join(buckets['title']))
+        if not title:
+            continue
+        out.append(
+            {
+                'n': int(matched.group(1)),
+                'title': title,
+                'committee': clean(' '.join(buckets['committee'])),
+                'note': clean(' '.join(buckets['note'])),
+                'result': clean(re.sub(r'<[^>]+>', ' ', cells[2])),
+            }
+        )
+    return out
+
+
+def parse_sf_meeting_index(html):
+    """Список заседаний: номер, дата и ссылка на «Рассмотренные вопросы»."""
+    found = []
+    pattern = r'class="content__in block__meeting" id="(\d+)"(.*?)(?=class="content__in block__meeting"|$)'
+    for match in re.finditer(pattern, html or '', re.S):
+        block = match.group(2)
+        number = re.search(r'class="title_meeting">\s*(\d+)', block)
+        day = ru_date(clean(re.sub(r'<[^>]+>', ' ', block)))
+        link = re.search(r'href="(/activity/meetings/\d+/results/)"', block)
+        if not (number and day and link):
+            continue
+        found.append(
+            {
+                'n': number.group(1),
+                'd': d2s(day),
+                'results': 'http://council.gov.ru' + link.group(1),
+            }
+        )
+    return found
+
+
+def sf_result_status(result):
+    """Итог как на странице, с заглавной буквы. Пустая ячейка — пустая строка."""
+    text = clean(result)
+    if not text:
+        return ''
+    return text[:1].upper() + text[1:]
+
+
+def sf_uncovered_questions(questions, cards):
+    """Вопросы, которым еще нет своей карточки.
+
+    Одна новость закрывает не больше одного вопроса: сообщение «договоры с Никарагуа о выдаче и передаче»
+    не заменяет две строки официальной таблицы. Совпадение — по редким словам названия и текста карточки
+    (заголовок и «Суть»), без примечания «также приняты…».
+    """
+    words = [_sf_stems(f'{q["title"]} {q.get("note") or ""}') for q in questions]
+    counts = {}
+    for bag in words:
+        for stem in bag:
+            counts[stem] = counts.get(stem, 0) + 1
+    unique = [{stem for stem in bag if counts[stem] == 1} for bag in words]
+    card_words = [_sf_stems(' '.join(card.get(key) or '' for key in ('t', 'st', 'sut'))) for card in cards]
+    pairs = []
+    for qi, bag in enumerate(unique):
+        for ci, have in enumerate(card_words):
+            shared = bag & have
+            if shared:
+                pairs.append((len(shared), qi, ci))
+    pairs.sort(key=lambda item: (-item[0], item[1], item[2]))
+    taken_q, taken_c = set(), set()
+    for _, qi, ci in pairs:
+        if qi in taken_q or ci in taken_c:
+            continue
+        taken_q.add(qi)
+        taken_c.add(ci)
+    return [q for i, q in enumerate(questions) if i not in taken_q]
+
+
+def sf_question_card(question, day, url):
+    """Карточка вопроса из официальной таблицы. «Суть» не пишем: ее нет в этой таблице."""
+    title = question['title']
+    extra = clean(' '.join(part for part in (question.get('committee'), question.get('note')) if part))
+    card = {
+        'o': 'sf',
+        'd': day,
+        'ty': 'заседание',
+        'k': '',
+        'stt': sf_result_status(question.get('result') or ''),
+        't': title,
+        'st': title,
+        'u': url,
+    }
+    if extra:
+        card['x'] = cut(extra, 600)
+    return card
+
+
+def _json_const(src, name):
+    i = src.index(f'const {name}')
+    i = src.index('=', i) + 1
+    j = src.index('\n', i)
+    return json.loads(src[i:j].strip().rstrip(';'))
+
+
+def _append_sfi(src, added):
+    """Дописать карточки в конец const SFI, не переписывая уже лежащие записи."""
+    if not added:
+        return src
+    prefix = 'const SFI: any[] = '
+    i = src.index(prefix)
+    j = src.index('\n', i)
+    payload = src[i + len(prefix) : j].rstrip()
+    if not payload.endswith(';'):
+        raise ValueError('SFI: нет точки с запятой')
+    payload = payload[:-1].rstrip()
+    if not payload.endswith(']'):
+        raise ValueError('SFI: не массив')
+    extra = ', '.join(json.dumps(card, ensure_ascii=False) for card in added)
+    return src[:i] + prefix + payload[:-1] + ', ' + extra + '];' + src[j:]
+
+
+def fill_sf_question_gaps(src, index_html, pages):
+    """Добавить вопросы из таблиц «Рассмотренные вопросы» там, где в SFM вопросов больше, чем карточек.
+
+    pages — словарь «адрес таблицы → HTML». День пропускается, если таблица не скачалась или число строк
+    не совпало с фразой «рассмотрели N вопросов»: тогда ничего не додумываем.
+    """
+    meetings = {item['d']: item for item in parse_sf_meeting_index(index_html)}
+    sfm = _json_const(src, 'SFM')
+    sfi = _json_const(src, 'SFI')
+    added = []
+    for day, meta in sfm.items():
+        lead = re.search(r'(\d+)\s+вопрос', meta.get('lead') or '')
+        have = [card for card in sfi if card.get('o') == 'sf' and card.get('d') == day]
+        if not lead or int(lead.group(1)) <= len(have):
+            continue
+        meeting = meetings.get(day)
+        html = pages.get(meeting['results']) if meeting else None
+        if not html:
+            continue
+        questions = parse_sf_results(html)
+        if len(questions) != int(lead.group(1)):
+            continue
+        titles = {clean(card.get('t') or '') for card in have}
+        for question in sf_uncovered_questions(questions, have):
+            if clean(question['title']) in titles:
+                continue
+            added.append(sf_question_card(question, day, meeting['results']))
+    return _append_sfi(src, added), added
+
+
+def fetch_sf_question_gaps(write=False):
+    """Скачать список заседаний и таблицы вопросов только для дат из SFM, где карточек меньше, чем вопросов."""
+    status, index = get(SOURCES['sf_meetings'])
+    report = {'index': {'url': SOURCES['sf_meetings'], 'status': status}}
+    if status != 'ok':
+        return [], report
+    src = C.read_canvas()
+    meetings = {item['d']: item for item in parse_sf_meeting_index(index)}
+    sfm = _json_const(src, 'SFM')
+    sfi = _json_const(src, 'SFI')
+    pages = {}
+    for day, meta in sfm.items():
+        lead = re.search(r'(\d+)\s+вопрос', meta.get('lead') or '')
+        have = sum(1 for card in sfi if card.get('o') == 'sf' and card.get('d') == day)
+        if not lead or int(lead.group(1)) <= have:
+            report[day] = {'status': 'ok', 'have': have}
+            continue
+        meeting = meetings.get(day)
+        if not meeting:
+            report[day] = {'status': 'no-meeting', 'have': have, 'need': int(lead.group(1))}
+            continue
+        page_status, body = get(meeting['results'])
+        report[day] = {'url': meeting['results'], 'status': page_status, 'have': have, 'need': int(lead.group(1))}
+        if page_status == 'ok':
+            pages[meeting['results']] = body
+    src2, added = fill_sf_question_gaps(src, index, pages)
+    report['added'] = len(added)
+    if write and added:
+        C.write_canvas(src2)
+        C.log('organs.log', f'СФ: добавлено вопросов заседания {len(added)}')
+    return added, report
+
+
 NOT_PARSED = {
-    'mintrud_profstandards': 'проекты профстандартов публикуются на regulation.gov.ru — с этой машины нет соединения',
-    'minjust_projects': 'страница проектов документов Минюста отдается без списка (пустая выдача)',
+    'mintrud_profstandards': (
+        'regulation.gov.ru отвечает HTTP 200 (оболочка). API /api/npalist?limit=&offset= отдает общий список, '
+        'поиск по слову его не фильтрует. В последних 100 проектах на 30.11.2026 нет заголовка «профстандарт»'
+    ),
+    'minjust_projects': ('https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов'),
     'minfin_projects': 'minfin.gov.ru отвечает HTTP 503 «Доступ временно ограничен»',
 }
 
@@ -752,8 +1012,20 @@ def main(argv=None):
         help='сколько страниц по 100 документов листать у API publication.pravo.gov.ru (для длинного окна — больше)',
     )
     ap.add_argument('--embed', action='store_true')
+    ap.add_argument(
+        '--sf-questions',
+        action='store_true',
+        help='дописать в SFI недостающие вопросы заседаний СФ из официальной таблицы «Рассмотренные вопросы»',
+    )
     ap.add_argument('--ahead', type=int, default=3, help='дней вперед для объявленных заседаний')
     args = ap.parse_args(argv)
+    if args.sf_questions:
+        added, report = fetch_sf_question_gaps(write=True)
+        print(json.dumps(report, ensure_ascii=False))
+        print(f'добавлено вопросов СФ: {len(added)}')
+        for card in added:
+            print(f'  {card["d"]} {card["stt"] or "—"} {card["t"][:110]}')
+        return added, report
     today = dt.datetime.now(MSK).date()
     if args.day:
         a = b = s2d(args.day)

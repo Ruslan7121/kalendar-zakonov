@@ -94,6 +94,49 @@ const until = async (s, x, ms = 20000) => {
   }
   return v;
 };
+const MONS = [
+  'январь',
+  'февраль',
+  'март',
+  'апрель',
+  'май',
+  'июнь',
+  'июль',
+  'август',
+  'сентябрь',
+  'октябрь',
+  'ноябрь',
+  'декабрь',
+];
+const backMonth = async (s) =>
+  ev(
+    s,
+    `(() => { const b = document.querySelector('[data-calnav] button[aria-label="Предыдущий месяц"]') || document.querySelector('[data-calmrow] button[aria-label="Предыдущий месяц"]'); if (!b || b.disabled) return false; b.click(); return true; })()`,
+  );
+const monthWord = async (s) =>
+  String((await ev(s, `(document.querySelector('[data-calmonth]') || {}).textContent || ''`)) || '')
+    .toLowerCase()
+    .split(/\s+/)[0];
+/* 01.12.2026: «По дням» открывается на текущем месяце. В месяце без прошедших событий дней 17.11 нет — листаем к ноябрю. */
+const showDay = async (s, day) => {
+  const expr = `!!document.querySelector('[data-day="${day}"] [data-dayhdr]')`;
+  const want = MONS[Number(day.slice(3, 5)) - 1];
+  for (let i = 0; i < 8; i++) {
+    const label = await monthWord(s);
+    if (label === want) return !!(await until(s, expr, 8000));
+    if (!label) {
+      if (await until(s, expr, 1500)) return true;
+      continue;
+    }
+    if (!(await backMonth(s))) return false;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 4000) {
+      if ((await monthWord(s)) !== label) break;
+      await sleep(200);
+    }
+  }
+  return false;
+};
 
 const fails = [];
 const rep = [];
@@ -127,7 +170,7 @@ try {
     };
     {
       const p = await open('/?tab=c&view=days');
-      const hdr = await until(p.s, `!!document.querySelector('[data-day="17.11.2026"] [data-dayhdr]')`);
+      const hdr = await showDay(p.s, '17.11.2026');
       chk(hdr, 'нет дня 17.11.2026');
       const line = await ev(
         p.s,
