@@ -1,7 +1,7 @@
 {
- "run": "30.11.2026 19:06 МСК",
+ "run": "30.11.2026 21:45 МСК",
  "window": [
-  "23.11.2026",
+  "27.11.2026",
   "30.11.2026"
  ],
  "ahead_to": "03.12.2026",
@@ -9,12 +9,12 @@
   "pres_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=president",
    "status": "ok",
-   "n": 65
+   "n": 62
   },
   "gov_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=government",
    "status": "ok",
-   "n": 200
+   "n": 100
   },
   "economy_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&SignatoryAuthorityId=59ad7c35-7d14-424e-b305-f964615734bd",
@@ -69,7 +69,7 @@
   "foiv_daily": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&periodType=daily",
    "status": "ok",
-   "n": 13
+   "n": 20
   },
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
@@ -126,6 +126,6 @@
    "why": "страница проектов документов Минюста отдается без списка (пустая выдача)"
   }
  },
- "new": 31,
- "total": 1325
+ "new": 7,
+ "total": 1332
 }
