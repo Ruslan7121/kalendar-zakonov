@@ -1,17 +1,24 @@
 {
-"upd": "30.11.2026 12:01",
+"upd": "30.11.2026 12:23",
 "status": {
 "gd": "ok n=9 pages=1",
 "gov": "ok n=20",
 "sf": "ok n=20",
 "cbr": "ok n=10",
 "minfin": "ok n=18",
-"mintrud": "ok n=12",
+"mintrud": "blocked:нет соединения (curl 6)",
 "minjust": "ok n=20",
 "minzdrav": "ok n=10",
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "sf",
+"d": "30.11.2026",
+"tm": "12:16",
+"t": "А. Шейкин рассказал об итогах международного конкурса чтецов «Осмысленное слово» в Благовещенске",
+"u": "http://council.gov.ru/events/news/178783/"
+},
 {
 "o": "gov",
 "d": "30.11.2026",
