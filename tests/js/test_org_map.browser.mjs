@@ -568,7 +568,8 @@ try {
       }
       await p.close();
     }
-    /* несколько недель: нажатие на день добавляет его неделю, итоги суммируются (обе страницы) */
+    /* несколько недель: нажатие на день добавляет его неделю, итоги суммируются (обе страницы).
+       30.11.2026: нажимаем дни 8–14 и 15–21 — их недели целиком в показанном месяце (текущая неделя бывает на стыке месяцев, как 30.11–06.12) */
     for (const [url, ns, ready] of [
       ['/?tab=c', 'om', '[data-omtile]'],
       ['/?tab=i', 'im', '[data-itile]'],
@@ -582,12 +583,12 @@ try {
       const one = await ev(p.s, `document.querySelector('[data-${ns}label]').innerText`);
       await ev(
         p.s,
-        `(() => { const c = [...document.querySelectorAll('[data-${ns}cell]')].filter((e) => e.getAttribute('aria-pressed') === 'false'); if (c[0]) c[0].click(); })()`,
+        `(() => { const c = [...document.querySelectorAll('[data-${ns}cell]')].filter((e) => e.getAttribute('aria-pressed') === 'false' && +e.getAttribute('data-${ns}cell').slice(0, 2) >= 8 && +e.getAttribute('data-${ns}cell').slice(0, 2) <= 14); if (c[0]) c[0].click(); })()`,
       );
       await sleep(250);
       await ev(
         p.s,
-        `(() => { const c = [...document.querySelectorAll('[data-${ns}cell]')].filter((e) => e.getAttribute('aria-pressed') === 'false'); if (c[7]) c[7].click(); })()`,
+        `(() => { const c = [...document.querySelectorAll('[data-${ns}cell]')].filter((e) => e.getAttribute('aria-pressed') === 'false' && +e.getAttribute('data-${ns}cell').slice(0, 2) >= 15 && +e.getAttribute('data-${ns}cell').slice(0, 2) <= 21); if (c[0]) c[0].click(); })()`,
       );
       await sleep(350);
       const many = await ev(p.s, `document.querySelector('[data-${ns}label]').innerText`);
