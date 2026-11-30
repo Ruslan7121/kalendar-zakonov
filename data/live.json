@@ -1,5 +1,5 @@
 {
-"upd": "30.11.2026 18:22",
+"upd": "30.11.2026 18:43",
 "status": {
 "gd": "ok n=10 pages=1",
 "gov": "ok n=20",
@@ -12,6 +12,20 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "gov",
+"d": "30.11.2026",
+"tm": "18:35",
+"t": "Олег Кожемяко обсудил с губернатором Ненецкого автономного округа Ириной Гехт развитие арктического региона",
+"u": "http://government.ru/news/60601/"
+},
+{
+"o": "minfin",
+"d": "30.11.2026",
+"tm": "18:25",
+"t": "Антон Силуанов провел рабочую встречу с губернатором Вологодской области Георгием Филимоновым",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40796-anton_siluanov_provel_rabochuyu_vstrechu_s_gubernatorom_vologodskoi_oblasti_georgiem_filimonovym"
+},
 {
 "o": "sf",
 "d": "30.11.2026",
