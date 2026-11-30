@@ -14,7 +14,7 @@ sys.path[:0] = [
 import common as C, calendar_update as U
 
 C.CANVAS = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'canvas.tsx'
+    os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'data.ts'
 )  # run_all.sh может подменять GD_ROOT
 
 s = C.read_canvas()

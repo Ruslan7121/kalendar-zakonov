@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Ежедневный прогон программной части. Первый шаг — votes_day.py (голосования дня с vote.duma.gov.ru в DATA).
-# Канон: GD_ROOT = git-клон kalendar-zakonov (по умолчанию каталог над pipeline/), CANVAS = $GD_ROOT/src/canvas.tsx.
+# Канон: GD_ROOT = git-клон kalendar-zakonov (по умолчанию каталог над pipeline/), CANVAS = $GD_ROOT/src/data.ts.
 # Вспомогательный каталог вне клона: GD_DUMA (по умолчанию /workspace/duma) — списки RU-прокси и кэши.
 # Бот после прогона: пишет тексты по out/TODO.md, коммитит в main (commit.sh) и публикует сайт
 # на GitHub Pages (ветка gh-pages) — см. docs/BOT_PROMPT.md, docs/PIPELINE.md. Страницу Cursor не трогать, Netlify не использовать.
 set -u
 cd "$(dirname "$0")"
 export GD_ROOT="${GD_ROOT:-$(cd .. && pwd)}"
-export CANVAS="${CANVAS:-$GD_ROOT/src/canvas.tsx}"
-[ -f "$CANVAS" ] || { echo "run_daily: нет canvas $CANVAS (GD_ROOT=$GD_ROOT)" >&2; exit 2; }
+export CANVAS="${CANVAS:-$GD_ROOT/src/data.ts}"
+[ -f "$CANVAS" ] || { echo "run_daily: нет файла данных $CANVAS (GD_ROOT=$GD_ROOT)" >&2; exit 2; }
 # П6 (12.11.2026): один прогон за раз — второй запуск не пишет canvas параллельно с первым
 mkdir -p "$GD_ROOT/out/cache"; exec 9>"$GD_ROOT/out/cache/run_daily.lock"
 flock -n 9 || { echo "run_daily: уже идёт другой прогон (out/cache/run_daily.lock) — выход" >&2; exit 3; }

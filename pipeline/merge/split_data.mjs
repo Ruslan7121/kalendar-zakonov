@@ -1,18 +1,17 @@
 #!/usr/bin/env node
-// 12.11.2026 (пункт 10): данные сайта — из src/canvas.tsx в JSON с подгрузкой по месяцам.
-//
-// Канон данных по-прежнему src/canvas.tsx (его пишет конвейер: votes_day, cal_merge, track, organs, bp_merge, …;
-// он же — самодостаточная форма страницы). Этот генератор запускается после каждой правки canvas
-// (pipeline/publish/commit.sh, run_daily.sh, web/build.sh) и ничего не выдумывает: он выполняет тот же код загрузки, что и страница
-// (объединение CAL.p ∪ DATA, ORGX, LAWS_FIX, …), и раскладывает получившиеся значения:
+// 12.11.2026 (пункт 10): данные сайта — в JSON с подгрузкой по месяцам.
+// 30.11.2026: канон данных — src/data.ts (его пишет конвейер: votes_day, cal_merge, track, organs, bp_merge, …).
+// Страница src/canvas.tsx эти константы импортирует. Генератор выполняет страницу (импорт доводит данные
+// так же, как раньше: объединение CAL.p ∪ DATA, ORGX, LAWS_FIX, …) и раскладывает получившиеся значения:
 //   data/core.json            — общее: законы месяца (LAWS), ZTAG, PLAIN, PROC, RES_T, депутаты, бюджет, CAL.u/w/n и
 //                               записи о законопроектах/голосованиях, на которые ссылается код или общие данные;
 //   data/months/ГГГГ-ММ.json  — всё, что относится к дням месяца: DATA, SUM (с NV), FULL, GOVA, SFN, CAL.p, CAL.g, ORG,
 //                               ORGNEWS и записи SHORT/TX/VT/TRACK/INFO/BP о голосованиях и законопроектах этого месяца;
 //   data/index.json           — оглавление: месяцы, файлы и их хеши, DAYS/COUNT, порядок ключей и элементов массивов
 //                               (после подгрузки любых месяцев объекты совпадают с canvas по содержимому и порядку).
-//   web/gen/app.tsx           — код сайта = src/canvas.tsx, где эти константы взяты из загрузчика web/gdx.ts (GDX.S.*),
-//                               а шаги, уже выполненные здесь, убраны; web/gen/manifest.json — оглавление с именами файлов.
+//   web/gen/app.tsx           — код сайта = src/canvas.tsx без импорта src/data.ts: константы берутся из загрузчика
+//                               web/gdx.ts (GDX.S.*), шаги слияния остаются в src/data.ts и в страницу не попадают;
+//                               web/gen/manifest.json — оглавление с именами файлов.
 //   --dist DIR                — ещё и копии DIR/data/<имя>.<хеш>.json для GitHub Pages (так делает web/build.sh).
 //   --check                   — data/ не писать, только сравнить с тем, что получилось бы (код 1, если data/ устарела);
 //                               web/gen/ пишется и при --check (он не в git, его читают сборка и тесты).
@@ -25,8 +24,11 @@ import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const CANVAS = path.resolve(process.env.CANVAS || path.join(ROOT, 'src', 'canvas.tsx'));
-// data/ — рядом с каноном: <клон>/src/canvas.tsx → <клон>/data (как $GD_ROOT/data у run_daily.sh); web/gen — в этом клоне
+// Страница, из которой собирается сайт. Канон данных — src/data.ts ($CANVAS у конвейера): страница его импортирует.
+// $CANVAS сюда не подставляется: ежедневный прогон указывает им файл данных, а генератору нужна страница целиком.
+const CANVAS = path.join(ROOT, 'src', 'canvas.tsx');
+export const DATA_SRC = path.join(ROOT, 'src', 'data.ts');
+// data/ — рядом с каноном: <клон>/src/data.ts → <клон>/data (как $GD_ROOT/data у run_daily.sh); web/gen — в этом клоне
 const DATA_DIR = path.join(path.dirname(path.dirname(CANVAS)), 'data');
 
 // ---------- что выносится ----------
@@ -106,6 +108,48 @@ function transform(src) {
     const [a, e] = stmt(m);
     ed.push([a + m[0].length, e, rep ?? `GDX.S.${name};`]);
   };
+  // Крупные константы живут в src/data.ts и доводятся там же (дни, NV, INIC, LAWS_FIX, CAL.p ∪ DATA, ORGX, SFI).
+  // В коде страницы их нет: импорт заменяется привязкой к загрузчику. GDX объявлен ниже импорта, поэтому привязка
+  // ставится сразу после него (до этого GDX ещё не инициализирован). SHORT, TX, DAYS, COUNT и ZTAG остаются в странице.
+  const gdxNames = [
+    'DATA',
+    'SUM',
+    'FULL',
+    'VT',
+    'TRACK',
+    'BUDGET',
+    'DEP_RAW',
+    'DEP8',
+    'PLAIN',
+    'BP',
+    'PROC',
+    'INFO',
+    'LAWS',
+    'CAL',
+    'RES_T',
+    'GOVA',
+    'ORG',
+    'ORGNEWS',
+    'SFM',
+    'SFN',
+  ];
+  const [imp] = find(
+    /^import \{ DATA, SUM, SHORT_RAW, FULL, TX_RAW, VT, TRACK, BUDGET, DEP_RAW, DEP8, PLAIN, BP, PROC, INFO, LAWS, CAL, RES_T, GOVA, ORG, ORGNEWS, SFM, SFN \} from '\.\/data';\n/,
+    'import ./data',
+  );
+  ed.push([imp.index, imp.index + imp[0].length, '']);
+  const [gdx] = find(/^const GDX: any = \(globalThis as any\)\.__GDX \|\| null;\n/, 'const GDX');
+  ed.push([
+    gdx.index + gdx[0].length,
+    gdx.index + gdx[0].length,
+    gdxNames.map((n) => `const ${n} = GDX.S.${n};\n`).join(''),
+  ]);
+  decl('SHORT');
+  decl('TX');
+  decl('DAYS', 'GDX.M.DAYS;');
+  decl('COUNT', 'GDX.M.COUNT;');
+  decl('ZTAG');
+  // Объединение повестки с голосованиями остаётся в странице: оно вызывает isResDoc. В данные месяца уже влито.
   const drop = (re, what, n = 1) => {
     for (const m of find(re, what, n)) {
       const a = m.index,
@@ -113,60 +157,7 @@ function transform(src) {
       ed.push([a, e + (src[e] === '\n' ? 1 : 0), '']);
     }
   };
-  decl('DATA');
-  drop(/^DATA\['\d\d\.\d\d\.\d{4}'\] = /, "DATA['день'] = …", -1);
-  decl('SUM');
-  drop(/^const NV\b/, 'const NV');
-  drop(/^Object\.assign\(SUM, NV\)/, 'Object.assign(SUM, NV)');
-  drop(/^const SHORT_RAW\b/, 'const SHORT_RAW');
-  decl('SHORT');
-  decl('FULL');
-  drop(/^FULL\['\d\d\.\d\d\.\d{4}'\] = /, "FULL['день'] = …", -1);
-  drop(/^const TX_RAW\b/, 'const TX_RAW');
-  decl('TX');
-  decl('DAYS', 'GDX.M.DAYS;');
-  decl('COUNT', 'GDX.M.COUNT;');
-  decl('VT');
-  decl('TRACK');
-  decl('BUDGET');
-  decl('DEP_RAW');
-  decl('DEP8');
-  drop(/^const INFO_RAW\b/, 'const INFO_RAW');
-  decl('PLAIN');
-  decl('BP');
-  decl('PROC');
-  decl('INFO');
-  drop(/^\/\* INIC:start \*\/const INIC\b/, 'const INIC');
-  drop(/^Object\.keys\(INIC\)\.forEach/, 'INIC → INFO'); // 13.11.2026: инициатор/комитет с sozd уже влиты в INFO
-  decl('LAWS');
-  drop(/^const LAWS_FIX\b/, 'const LAWS_FIX');
-  drop(/^for \(const k in LAWS_FIX\)/, 'LAWS_FIX → LAWS');
-  decl('CAL');
-  decl('RES_T');
   drop(/^\(\(\) => \{ const byD: Record<string, any> = Object\.fromEntries\(CAL\.p\.map/, 'объединение CAL.p ∪ DATA');
-  decl('GOVA');
-  decl('ORG');
-  drop(/^\/\* ORGX:start \*\/const ORGX\b/, 'const ORGX');
-  drop(/^ORG\.forEach\(\(x: any\) => \{ const e = ORGX\[/, 'ORGX → ORG');
-  {
-    const [m] = find(/^const ORGNEWS: any\[\] = /, 'const ORGNEWS');
-    const [a, e] = stmt(m);
-    ed.push([a + m[0].length, e, 'GDX.S.ORGNEWS;']);
-    const [m2] = find(
-      /^const ORGNEWS: any\[\] = ORG\.filter\(\(x: any\) => x\.ty === 'новость'\); for \(let i = ORG\.length - 1; i >= 0; i--\) if \(ORG\[i\]\.ty === 'новость'\) ORG\.splice\(i, 1\);/,
-      'ORGNEWS из ORG',
-    );
-    const a2 = e + 1,
-      e2 = endOf(src, a2);
-    ed.push([a2, e2 + 1, '']);
-    void m2;
-  }
-  decl('SFM');
-  drop(/^const SFI\b/, 'const SFI');
-  drop(/^for \(let i = ORG\.length - 1; i >= 0; i--\) if \(ORG\[i\]\.o === 'sf' && SFM\[/, 'SFI: замена заседаний СФ');
-  drop(/^ORG\.push\(\.\.\.SFI\)/, 'ORG.push(...SFI)');
-  decl('SFN');
-  decl('ZTAG');
   ed.sort((x, y) => x[0] - y[0]);
   for (let k = 1; k < ed.length; k++)
     if (ed[k][0] < ed[k - 1][1])

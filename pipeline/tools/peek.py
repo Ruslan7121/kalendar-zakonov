@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'lib'))
 CANVAS = os.path.join(ROOT, 'src', 'canvas.tsx')
+DATAF = os.path.join(ROOT, 'src', 'data.ts')
 sq = lambda s, n=220: (
     re.sub(r'\s+', ' ', str(s)).strip()[:n] + ('…' if len(re.sub(r'\s+', ' ', str(s)).strip()) > n else '')
 )
@@ -30,10 +31,13 @@ def blk(name):
 
 
 def line_json(prefix):
-    """Объявление вида `const NAME: ... = {...};` на одной строке (BP, ZTAG, SFI …)."""
-    for ln in open(CANVAS, encoding='utf-8'):
-        if ln.startswith(prefix):
-            return json.loads(ln.split('= ', 1)[1].rstrip().rstrip(';'))
+    """Объявление вида `const NAME: ... = {...};` на одной строке (BP в data.ts, ZTAG в canvas.tsx)."""
+    for f in (DATAF, CANVAS):
+        if not os.path.exists(f):
+            continue
+        for ln in open(f, encoding='utf-8'):
+            if ln.startswith(prefix):
+                return json.loads(ln.split('= ', 1)[1].rstrip().rstrip(';'))
     raise SystemExit(f'peek: не найдено «{prefix}»')
 
 

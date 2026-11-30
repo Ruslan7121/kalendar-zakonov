@@ -4,8 +4,8 @@ import os, re, json, subprocess, html, datetime as dt
 
 # Канон путей (одна точка для всех скриптов конвейера, см. docs/PIPELINE.md):
 #   GD_ROOT — git-клон github.com/Ruslan7121/kalendar-zakonov (по умолчанию — каталог над pipeline/);
-#   CANVAS  — исходник сайта $GD_ROOT/src/canvas.tsx (его собирает web/build.sh → gh-pages);
-#             src/canvas.code-only.tsx — копия для чтения кода (в git не идет), ее пересобирает strip_code_only.py;
+#   CANVAS  — данные сайта $GD_ROOT/src/data.ts (их пишет конвейер; страница src/canvas.tsx их импортирует);
+#             src/canvas.code-only.tsx — копия страницы для чтения кода (в git не идет), ее пересобирает strip_code_only.py;
 #   GD_DUMA — внешний вспомогательный каталог вне клона (списки RU-прокси lists/, кэши sozd bills/, cal_cache/,
 #             calendar_static.json, days/*.json голосований); по умолчанию /workspace/duma.
 # Устаревший /workspace/out/canvas.tsx больше не используется по умолчанию.
@@ -15,7 +15,7 @@ ROOT = os.path.abspath(
 )  # HERE = pipeline/lib → корень репозитория на два уровня выше
 DUMA = os.environ.get('GD_DUMA') or '/workspace/duma'
 OUT = os.path.join(ROOT, 'out')
-CANVAS = os.environ.get('CANVAS') or os.path.join(ROOT, 'src', 'canvas.tsx')
+CANVAS = os.environ.get('CANVAS') or os.path.join(ROOT, 'src', 'data.ts')
 EXTR = os.path.join(ROOT, 'extracts')
 LOGS = os.path.join(OUT, 'logs')
 for d in (EXTR, LOGS):

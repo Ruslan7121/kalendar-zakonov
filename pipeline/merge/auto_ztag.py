@@ -62,13 +62,19 @@ def tags(txt, R, voc):
 
 
 def main(dry=False):
-    src = C.read_canvas()
-    R = rules(src)
-    voc = [vocab(src, 'ZW'), vocab(src, 'ZT'), vocab(src, 'ZC')]
-    zi = src.index('const ZTAG')
-    zi = src.index('= ', zi) + 2
-    zj = src.index('\n', zi)
-    Z = json.loads(src[zi:zj].rstrip(';'))
+    data = C.read_canvas()
+    ui_path = os.path.join(C.ROOT, 'src', 'canvas.tsx')
+    ui = open(ui_path, encoding='utf-8').read() if os.path.exists(ui_path) else ''
+    # Словари и ZTAG/ZAUTO — в странице; CAL, BP и голосования — в файле данных.
+    tags = ui if 'const ZW = [' in ui else data
+    tag_path = ui_path if tags is ui else None
+    src = data
+    R = rules(tags)
+    voc = [vocab(tags, 'ZW'), vocab(tags, 'ZT'), vocab(tags, 'ZC')]
+    zi = tags.index('const ZTAG')
+    zi = tags.index('= ', zi) + 2
+    zj = tags.index('\n', zi)
+    Z = json.loads(tags[zi:zj].rstrip(';'))
     ci = src.index('const CAL: any = ') + 17
     CAL = json.loads(src[ci : src.index('\n', ci)].rstrip(';'))
     bi = src.index('const BP: ')
@@ -94,7 +100,7 @@ def main(dry=False):
     if not new or dry:
         return
     Z.update(new)
-    out = src[:zi] + json.dumps(Z, ensure_ascii=False) + ';' + src[zj:]
+    out = tags[:zi] + json.dumps(Z, ensure_ascii=False) + ';' + tags[zj:]
     pre = 'const ZAUTO: string[] = '
     if pre in out:
         ai = out.index(pre) + len(pre)
@@ -111,7 +117,7 @@ def main(dry=False):
             + ';\n'
             + out[k:]
         )
-    C.write_canvas(out)
+    C.write_canvas(out, tag_path)
 
 
 if __name__ == '__main__':

@@ -16,6 +16,10 @@ sys.path[:0] = [
 import common as C
 
 src = C.read_canvas()
+# Метки ZTAG и ZAUTO остаются в странице, остальные данные — в src/data.ts. Списки TODO читают оба файла.
+_ui = os.path.join(C.ROOT, 'src', 'canvas.tsx')
+if os.path.abspath(_ui) != os.path.abspath(C.CANVAS) and os.path.exists(_ui):
+    src = open(_ui, encoding='utf-8').read() + '\n' + src
 
 
 def jobj(name):

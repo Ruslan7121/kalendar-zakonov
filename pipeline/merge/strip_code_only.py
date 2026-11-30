@@ -1,5 +1,6 @@
-"""Производная копия канона $CANVAS (= $GD_ROOT/src/canvas.tsx) для чтения кода: src/canvas.code-only.tsx — тот же файл,
-крупные константы данных заменены заглушками. В git не хранится (.gitignore), сайт из него не собирается (web/build.sh берет src/canvas.tsx).
+"""Производная копия страницы src/canvas.tsx для чтения кода: src/canvas.code-only.tsx.
+Крупные константы, которые ещё лежат в странице, заменяются заглушками. Данные — в src/data.ts, сюда не копируются.
+В git не хранится (.gitignore), сайт из него не собирается (web/build.sh берет src/canvas.tsx).
 Запуск: python3 pipeline/merge/strip_code_only.py (его вызывают run_daily.sh и commit.sh)"""
 
 import re, os, sys
@@ -10,7 +11,7 @@ sys.path[:0] = [
 ]
 import common as C
 
-SRC = C.CANVAS
+SRC = os.path.join(C.ROOT, 'src', 'canvas.tsx')
 s = open(SRC).read()
 full = s
 
@@ -42,6 +43,8 @@ for n, rep in [(x, '{} as any') for x in 'SUM NV DEP_RAW BP LAWS LAWS_FIX CAL GO
     ('INFO_RAW', "'{}'")
 ]:
     m = re.search(r'^const ' + n + r'\b[^=]*= ', s, re.M)
+    if not m:
+        continue
     a = m.end()
     e = end_of(s, a)
     s = s[:a] + rep + s[e:]
