@@ -196,7 +196,7 @@ assert B.agenda_items(_src, ['01.01.2026'], set()) == [] and [x[2] for x in B.ag
 ]
 # 17. 18.11.2026: единый сбор — сравнительная таблица, ФЭО, заключение комитета и список документов сохраняются у любой карточки; старая запись (v=1) перезапрашивается один раз без повторной загрузки записки
 k5 = '1000014-8'
-HTML5 = '<h1>Законопроект № 1000014-8</h1><a href="/download/n1"><div>Пояснительная записка</div></a><a href="/download/t1"><div>Сравнительная таблица к законопроекту</div></a><a href="/download/f1"><div>Финансово-экономическое обоснование</div></a><a href="/download/c1"><div>Заключение ответственного комитета (Комитет)</div></a>'
+HTML5 = '<h1>Законопроект № 1000014-8</h1><a href="/download/n1"><div>Пояснительная записка</div></a><a href="/download/t1"><div>Сравнительная таблица к законопроекту</div></a><a href="/download/f1"><div>Финансово-экономическое обоснование</div></a><a href="/download/c1"><div>Заключение ответственного комитета (Комитет)</div></a><a href="/download/f1"><div> </div></a><a href="/download/t1"><div>1</div></a>'
 B.load_sozd = lambda n, refresh=False: (HTML5, 'fetched')
 _calls = []
 
@@ -231,7 +231,23 @@ assert (
     and r['committee'] == 'Принять'
     and r['v'] == B.REC_V
     and len(r['docs']) == 4
+    and next(d['label'] for d in r['docs'] if d['url'].endswith('/t1')) == 'Сравнительная таблица к законопроекту'
 )
 assert not B.needs_fetch(k5)
+# 18. повтор ссылки на карточке не плодит записи; заключение, уже лежащее в записке, второй раз не пишется
+k6 = '1000015-8'
+HTML6 = '<h1>Законопроект № 1000015-8</h1><a href="/download/c2"><div>Заключение ответственного комитета</div></a>'
+B.load_sozd = lambda n, refresh=False: (HTML6, 'fetched')
+
+
+def fr6(url, out, deadline=90, tries=3):
+    docx(out, 'Заключение   комитета  о    принятии')
+    return True
+
+
+B.fetch_retry = fr6
+assert B.one(k6, '17.11.2026', '1') == 'ok'
+r = json.load(open(J(k6)))
+assert 'committee' not in r and r['committee_url'].endswith('/c2') and 'принятии' in r['note'], r
 B.load_sozd, B.fetch_retry = _ls, _fr
 print('test_sozd_cache: OK')

@@ -49,6 +49,48 @@ FALLBACK = [
 ]
 
 
+def same_text(a, b):
+    """Один официальный текст: совпадает без лишних пробелов либо один — начало другого
+    (записка хранится до 60000 знаков, заключение — до 30000)."""
+    na = re.sub(r'\s+', ' ', a or '').strip()
+    nb = re.sub(r'\s+', ' ', b or '').strip()
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    short, long_ = (na, nb) if len(na) <= len(nb) else (nb, na)
+    return long_.startswith(short) and len(short) >= int(len(long_) * 0.9)
+
+
+def committee_duplicate(rec):
+    """Заключение уже лежит в записке: тот же файл или записка и есть заключение комитета."""
+    if not same_text(rec.get('note'), rec.get('committee')):
+        return False
+    kind = rec.get('note_kind') or ''
+    same_url = rec.get('note_url') and rec.get('note_url') == rec.get('committee_url')
+    return bool(same_url or 'комитет' in kind)
+
+
+def dedupe_docs(rows):
+    """Одна ссылка sozd — одна запись. На карточке файл повторяется: пустая подпись и настоящая."""
+    best, order = {}, []
+    for d in rows:
+        url = d.get('url') or ''
+        if not url:
+            continue
+        label = re.sub(r'\s+', ' ', d.get('label') or '').strip()[:200]
+        if url not in best:
+            best[url] = label
+            order.append(url)
+        elif len(label) > len(best[url]):
+            best[url] = label
+    return [{'label': best[u], 'url': u} for u in order]
+
+
+def doc_rows(dl):
+    return dedupe_docs({'label': a, 'url': 'https://sozd.duma.gov.ru' + u} for u, a in dl)
+
+
 def sozd_title(src):
     """19.11.2026: полное официальное название со страницы sozd — «наименование» (oz_name) и уточнение в скобках
     (oz_name_comment). Раньше бралось содержимое <h1> («Законопроект № …» со значками кнопок), а не название."""
@@ -250,9 +292,7 @@ def one(n, day, vid, force=False):
                 break
     # 18.11.2026: единый сбор для всех карточек — все документы карточки (тип, подпись, ссылка) и тексты
     # сравнительной таблицы, ФЭО и заключения комитета (ничего не затирается пустым результатом)
-    rec['docs'] = [
-        {'label': re.sub(r'\s+', ' ', a).strip()[:200], 'url': 'https://sozd.duma.gov.ru' + u} for u, a in dl
-    ]
+    rec['docs'] = doc_rows(dl)
     for fld, pat, kind in EXTRA:
         u = next((u for u, a in dl if re.search(pat, a, re.I)), None)
         if not u:
@@ -263,12 +303,16 @@ def one(n, day, vid, force=False):
         tx = ''
         if fetch_retry('https://sozd.duma.gov.ru' + u, f, 150, 2):
             tx = note_text(f)[:30000].strip()
+        url = 'https://sozd.duma.gov.ru' + u
+        if tx and fld == 'committee' and committee_duplicate({**rec, 'committee': tx, 'committee_url': url}):
+            rec[fld + '_url'] = url  # текст уже в записке, вторую копию не храним
+            continue
         if tx:
-            rec[fld], rec[fld + '_url'] = tx, 'https://sozd.duma.gov.ru' + u
+            rec[fld], rec[fld + '_url'] = tx, url
         elif old.get(fld):
             rec[fld], rec[fld + '_url'] = old[fld], old.get(fld + '_url', '')
         else:
-            rec[fld + '_url'] = 'https://sozd.duma.gov.ru' + u  # документ есть, текст не прочитан (скан)
+            rec[fld + '_url'] = url  # документ есть, текст не прочитан (скан)
     rec['v'] = REC_V
     # не затирать уже полученный официальный текст неудачной/пустой загрузкой
     if note_ok(old) and not note_ok(rec):
