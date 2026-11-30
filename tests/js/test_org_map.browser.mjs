@@ -92,6 +92,21 @@ const until = async (s, x, ms = 20000) => {
   }
   return v;
 };
+const backMonth = async (s) =>
+  ev(
+    s,
+    `(() => { const b = document.querySelector('[data-calnav] button[aria-label="Предыдущий месяц"]') || document.querySelector('[data-calmrow] button[aria-label="Предыдущий месяц"]'); if (!b || b.disabled) return false; b.click(); return true; })()`,
+  );
+/* 01.12.2026: в текущем месяце может не быть прошедших событий (только план заседаний) — тогда строк дней нет, хотя режим «По дням» открыт. */
+const showDays = async (s) => {
+  const expr = `!!document.querySelector('[data-cpane="days"] [data-day]')`;
+  for (let i = 0; i < 6; i++) {
+    if (await until(s, expr, 2500)) return true;
+    if (!(await backMonth(s))) return false;
+    await sleep(250);
+  }
+  return false;
+};
 
 const fails = [];
 const rep = [];
@@ -328,10 +343,7 @@ try {
     }
     {
       const p = await open('/?tab=c&view=days');
-      chk(
-        await until(p.s, `!!document.querySelector('[data-cpane="days"] [data-day]')`),
-        '?view=days не открыл «По дням»',
-      );
+      chk(await showDays(p.s), '?view=days не открыл «По дням»');
       await click(p, '[data-cview="map"]');
       chk(
         await until(p.s, `!!document.querySelector('[data-cpane="map"] [data-omtile]')`, 8000),

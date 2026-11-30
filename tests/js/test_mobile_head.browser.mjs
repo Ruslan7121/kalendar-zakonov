@@ -203,7 +203,25 @@ try {
     `окно календаря не открылось над кнопкой или в нем не весь месяц: ${JSON.stringify(p1)}`,
   );
   /* 17.11.2026: «Что значат цвета?» — легенда раскрывается, календарь сверху сужается и окно не уходит под шапку; позиция легенды подсвечивает дни, при закрытии окна все сбрасывается */
-  const LG = `(() => { const c = document.querySelector('[data-swipe] [data-calcol]'), b = document.querySelector('[data-lgbar]'), hd = document.querySelector('[data-gdbar]'); if (!c || !b) return null; const cells = [...c.querySelectorAll('[data-calgrid] [role=button]')].filter((e) => getComputedStyle(e).pointerEvents !== 'none'); return { open: b.getAttribute('aria-expanded'), top: Math.round(c.getBoundingClientRect().top), hdr: Math.round(hd.getBoundingClientRect().bottom), ch: Math.round(cells[0].getBoundingClientRect().height), items: c.querySelectorAll('[data-lgi]').length, dim: cells.filter((e) => getComputedStyle(e).opacity !== '1').length, on: c.querySelectorAll('[data-lgi][aria-pressed=true]').length }; })()`;
+  /* 01.12.2026: в текущем месяце может не быть дней Президента и Правительства (все 31 клетка бледнеет). Листаем к месяцу, где отметка есть не у каждого дня. */
+  const pgMix = `(() => { const cells = [...document.querySelectorAll('[data-swipe] [data-calgrid] [role=button]')].filter((e) => getComputedStyle(e).pointerEvents !== 'none'); const hit = (e) => (e.getAttribute('title') || '').split(' · ').some((p) => p === 'Президент' || p === 'Правительство'); const n = cells.filter(hit).length; return cells.length > 0 && n > 0 && n < cells.length; })()`;
+  const prevCal = `(() => { const b = document.querySelector('[data-swipe] [data-calnav] button[aria-label="Предыдущий месяц"]'); if (!b || b.disabled) return false; b.click(); return true; })()`;
+  let pgMonth = false;
+  for (let i = 0; i < 6 && !pgMonth; i++) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < 2500) {
+      if (await ev(pgMix)) {
+        pgMonth = true;
+        break;
+      }
+      await sleep(200);
+    }
+    if (pgMonth) break;
+    if (!(await ev(prevCal))) break;
+    await sleep(300);
+  }
+  chk(pgMonth, 'нет месяца, где «Президент и Правительство» есть не у каждого дня');
+  const LG = `(() => { const c = document.querySelector('[data-swipe] [data-calcol]'), b = document.querySelector('[data-lgbar]'), hd = document.querySelector('[data-gdbar]'); if (!c || !b) return null; const cells = [...c.querySelectorAll('[data-calgrid] [role=button]')].filter((e) => getComputedStyle(e).pointerEvents !== 'none'); return { open: b.getAttribute('aria-expanded'), top: Math.round(c.getBoundingClientRect().top), hdr: Math.round(hd.getBoundingClientRect().bottom), ch: Math.round(cells[0].getBoundingClientRect().height), items: c.querySelectorAll('[data-lgi]').length, n: cells.length, dim: cells.filter((e) => getComputedStyle(e).opacity !== '1').length, on: c.querySelectorAll('[data-lgi][aria-pressed=true]').length }; })()`;
   const l0 = await ev(LG);
   chk(await ev(CLICK('[data-lgbar]')), 'нет кнопки «Что значат цвета?»');
   await sleep(900);
@@ -217,7 +235,7 @@ try {
     l1 && l1.open === 'true' && l1.items === 10 && l1.ch < l0.ch && l1.top >= l1.hdr - 2,
     `легенда не раскрылась / календарь не сузился / окно под шапкой: ${JSON.stringify(l1)}`,
   );
-  chk(l2 && l2.on === 1 && l2.dim > 0 && l2.dim < 30, `позиция легенды не подсветила дни: ${JSON.stringify(l2)}`);
+  chk(l2 && l2.on === 1 && l2.dim > 0 && l2.dim < l2.n, `позиция легенды не подсветила дни: ${JSON.stringify(l2)}`);
   await ev(CLICK('[data-calback]'));
   await sleep(900);
   const p2 = await ev(POP);
@@ -255,9 +273,9 @@ try {
   const cnt = `document.querySelectorAll('[data-itile]').length`; /* 22.11.2026: считаем плитки законопроектов (строки «законопроектов: N» под датой больше нет) */
   const n1 = await ev(cnt);
   const nm = await ev(`document.querySelectorAll('[data-imitem]').length`);
-  /* 27.11.2026: будущие месяцы с назначенными заседаниями (CAL.p, например декабрь по календарю ГД) есть в списке, но итогов
-     в них еще нет — для проверки суммирования берется прошедший или текущий месяц */
-  const pastM = `[...document.querySelectorAll('[data-imitem]')].find((b) => { const k = b.getAttribute('data-imitem'); const n = new Date(); return b.getAttribute('aria-pressed') === 'false' && k.slice(3) + k.slice(0, 2) <= String(n.getFullYear()) + String(n.getMonth() + 1).padStart(2, '0'); })`;
+  /* 01.12.2026: выбран месяц последнего голосования. Более поздний месяц календаря (декабрь) итогов еще не имеет —
+     для суммирования берется месяц строго раньше выбранного. */
+  const pastM = `[...document.querySelectorAll('[data-imitem]')].find((b) => { const k = b.getAttribute('data-imitem'); const cur = document.querySelector('[data-imitem][aria-pressed=true]'); const ck = cur ? cur.getAttribute('data-imitem') : ''; const key = (s) => s.slice(3) + s.slice(0, 2); return b.getAttribute('aria-pressed') === 'false' && !!ck && key(k) < key(ck); })`;
   if (nm > 1 && (await ev(`!!${pastM}`))) {
     await ev(`${pastM}.click()`);
     await sleep(400);
