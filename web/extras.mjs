@@ -584,7 +584,20 @@ for (const x of LAWL) {
   /* 15.11.2026: страница закона — ссылка «Поделиться» с превью; человека сразу переводит в карточку закона на сайте */
   const body = `<script>location.replace(${JSON.stringify(`../../?tab=l&law=${id}`)})</script><div class="top"><span class="st ok">вступает в силу ${esc(hd(x.d))}</span></div>
 <h1>${esc(x.title)}</h1>${x.law ? `<p class="full">${esc(x.law)}</p>` : ''}${tags ? `<div class="chips">${tags}</div>` : ''}
-${x.sut || x.who ? `<h2>Суть</h2><div class="box">${x.sut ? `<p>${esc(x.sut)}</p>` : ''}${x.who ? `<p><b>Кого коснётся:</b> ${esc(x.who)}</p>` : ''}</div>` : ''}
+${
+  x.sut || x.who
+    ? `<h2>Суть</h2><div class="box">${
+        x.sut
+          ? String(x.sut)
+              .split(/\n\s*\n/)
+              .map((p) => p.trim())
+              .filter(Boolean)
+              .map((p) => `<p>${esc(p)}</p>`)
+              .join('')
+          : ''
+      }${x.who ? `<p><b>Кого коснётся:</b> ${esc(x.who)}</p>` : ''}</div>`
+    : ''
+}
 ${x.was || x.now ? `<h2>Что изменилось</h2><div class="box">${x.was ? `<p><b>Было:</b> ${esc(x.was)}</p>` : ''}${x.now ? `<p><b>Стало:</b> ${esc(x.now)}</p>` : ''}</div>` : ''}
 <p style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px"><a style="${LBTN};background:#0a64d6;color:#fff;border-color:#0a64d6" href="${esc(src)}" rel="noopener">${act ? 'Официальный текст' : 'Найти официальный текст'} ↗</a><a style="${LBTN}" href="../../ics/law/${id}.ics">Добавить в календарь</a><button type="button" style="${LBTN}" onclick="var u=location.href;if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){alert('Ссылка скопирована')})}">Поделиться</button></p>
 ${more ? `<h2>Источники</h2><p>${more}</p>` : ''}
