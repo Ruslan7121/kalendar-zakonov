@@ -1,5 +1,5 @@
 {
- "run": "01.12.2026 12:22 МСК",
+ "run": "01.12.2026 12:49 МСК",
  "window": [
   "28.11.2026",
   "01.12.2026"
@@ -69,7 +69,7 @@
   "foiv_daily": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&periodType=daily",
    "status": "ok",
-   "n": 0
+   "n": 1
   },
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 0,
- "total": 1373
+ "new": 1,
+ "total": 1374
 }
