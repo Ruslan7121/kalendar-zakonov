@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Компенсация найма жилья засекре
+ ченным сотрудникам
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-552117a1@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Компенсация найма 
+ жилья засекреченным сотрудникам
+DESCRIPTION:Федеральный закон от 30.11.2026 № 379-Ф
+ З\nСотрудники\, сведения о которых соста
+ вляют гостайну\, получают компенсацию з
+ а наем жилья\, даже если у ведомства ест
+ ь служебное жилье.\nКого коснётся: Сотру
+ дники органов внутренних дел и других в
+ едомств\, сведения о которых составляют
+  государственную тайну.\nОфициальный ис
+ точник: http://publication.pravo.gov.ru/document/0001202611300053
+URL:http://publication.pravo.gov.ru/document/0001202611300053
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

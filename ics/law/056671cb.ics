@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Конфискат: уточнен порядок реали
+ зации
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-056671cb@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Конфискат: уточнен 
+ порядок реализации
+DESCRIPTION:Федеральный закон от 30.11.2026 № 370-Ф
+ З\nВ статью 32.4 КоАП добавлено исключени
+ е для имущества\, порядок распоряжения 
+ которым определяется отдельно (часть 4.1
+ ).\nКого коснётся: Власти регионов\, орга
+ ны\, которые реализуют конфискованное и
+ мущество\, граждане и организации\, у ко
+ торых имущество конфисковано.\nОфициал
+ ьный источник: http://publication.pravo.gov.ru/document/0001
+ 202611300043
+URL:http://publication.pravo.gov.ru/document/0001202611300043
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

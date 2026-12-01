@@ -1,0 +1,32 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Налоговые поправки к бюджету 2027 
+ года
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-7ebdeac2@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Налоговые поправки
+  к бюджету 2027 года
+DESCRIPTION:Федеральный закон от 30.11.2026 № 363-Ф
+ З (отдельные положения)\nС 1 января 2027 го
+ да вступает в силу основная часть налог
+ овых поправок: НДФЛ\, НДС\, акцизы\, налог
+  на прибыль\, налоговое администрирован
+ ие\; отдельные нормы — в другие сроки до
+  2030 года.\nКого коснётся: Плательщики НД
+ ФЛ\, особенно получающие проценты по вк
+ ладам и дивиденды\; покупатели алкоголя
+ \, табака\, топлива и вейпов\; продавцы на
+  маркетплейсах\, бизнес\, налоговые орга
+ ны.\nОфициальный источник: http://publication.pravo
+ .gov.ru/document/0001202611300083
+URL:http://publication.pravo.gov.ru/document/0001202611300083
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

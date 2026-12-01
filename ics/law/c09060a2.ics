@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Право на жилье военнослужащим\, о
+ беспеченным как члены семьи
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-c09060a2@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261201
+SUMMARY:Вступает в силу: Право на жилье воен
+ нослужащим\, обеспеченным как члены сем
+ ьи
+DESCRIPTION:Федеральный закон от 30.11.2026 № 373-Ф
+ З\nВоеннослужащий\, ранее обеспеченный 
+ жильем как член семьи другого человека\
+ , может один раз получить собственное ж
+ илищное обеспечение.\nКого коснётся: Во
+ еннослужащие по контракту\, уволенные с
+  военной службы\, члены их семей\, особен
+ но те\, кого раньше обеспечили жильем ка
+ к членов семьи.\nОфициальный источник: ht
+ tp://publication.pravo.gov.ru/document/0001202611300048
+URL:http://publication.pravo.gov.ru/document/0001202611300048
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Постоянный надзор за убежищами и
+  системами оповещения
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-89e18f4a@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+SUMMARY:Вступает в силу: Постоянный надзор 
+ за убежищами и системами оповещения
+DESCRIPTION:Федеральный закон от 30.11.2026 № 380-Ф
+ З (отдельные положения)\nДля владельцев 
+ и пользователей защитных сооружений гр
+ ажданской обороны и локальных систем о
+ повещения вводится режим постоянного г
+ осударственного надзора.\nКого коснётс
+ я: Организации и граждане\, у которых ес
+ ть защитные сооружения гражданской обо
+ роны или локальные системы оповещения\,
+  органы власти регионов и муниципалите
+ тов\, МЧС.\nОфициальный источник: http://public
+ ation.pravo.gov.ru/document/0001202611300054
+URL:http://publication.pravo.gov.ru/document/0001202611300054
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

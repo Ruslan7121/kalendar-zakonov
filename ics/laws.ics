@@ -6,8 +6,277 @@ METHOD:PUBLISH
 X-WR-CALNAME:Законы вступают в силу
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
+UID:law-09923486@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+SUMMARY:Вступает в силу: Новый порядок свид
+ аний в СИЗО
+DESCRIPTION:Федеральный закон от 30.11.2026 № 377-Ф
+ З\nХодатайство о свидании с арестованны
+ м рассматривает тот\, кто ведет дело\, по
+  правилам УПК\; отказать можно только по
+  указанным в законе основаниям. Иностра
+ нцам — свидания с консулами.\nКого косн
+ ётся: Подозреваемые и обвиняемые под ст
+ ражей\, их родственники\, консулы иностр
+ анных государств\, следователи и суды.\n
+ Официальный источник: http://publication.pravo.gov.ru
+ /document/0001202611300052
+URL:http://publication.pravo.gov.ru/document/0001202611300052
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-89e18f4a@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270530
+DTEND;VALUE=DATE:20270531
+SUMMARY:Вступает в силу: Постоянный надзор 
+ за убежищами и системами оповещения
+DESCRIPTION:Федеральный закон от 30.11.2026 № 380-Ф
+ З (отдельные положения)\nДля владельцев 
+ и пользователей защитных сооружений гр
+ ажданской обороны и локальных систем о
+ повещения вводится режим постоянного г
+ осударственного надзора.\nКого коснётс
+ я: Организации и граждане\, у которых ес
+ ть защитные сооружения гражданской обо
+ роны или локальные системы оповещения\,
+  органы власти регионов и муниципалите
+ тов\, МЧС.\nОфициальный источник: http://public
+ ation.pravo.gov.ru/document/0001202611300054
+URL:http://publication.pravo.gov.ru/document/0001202611300054
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-9b338409@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Пособия при гибели 
+ и увечье сотрудников — с индексацией
+DESCRIPTION:Федеральный закон от 30.11.2026 № 378-Ф
+ З\nЕдиновременные пособия семьям погиб
+ ших сотрудников и при увечье выплачива
+ ются с учетом индексации на момент факт
+ ической выплаты.\nКого коснётся: Сотруд
+ ники полиции\, уголовно-исполнительной 
+ системы\, судебные приставы\, пожарные ф
+ едеральной службы\, таможенники и семьи
+  погибших сотрудников.\nОфициальный ист
+ очник: http://publication.pravo.gov.ru/document/0001202611300082
+URL:http://publication.pravo.gov.ru/document/0001202611300082
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-552117a1@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Компенсация найма 
+ жилья засекреченным сотрудникам
+DESCRIPTION:Федеральный закон от 30.11.2026 № 379-Ф
+ З\nСотрудники\, сведения о которых соста
+ вляют гостайну\, получают компенсацию з
+ а наем жилья\, даже если у ведомства ест
+ ь служебное жилье.\nКого коснётся: Сотру
+ дники органов внутренних дел и других в
+ едомств\, сведения о которых составляют
+  государственную тайну.\nОфициальный ис
+ точник: http://publication.pravo.gov.ru/document/0001202611300053
+URL:http://publication.pravo.gov.ru/document/0001202611300053
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-29bf9739@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Федеральный бюджет
+  на 2027–2029 годы
+DESCRIPTION:Федеральный закон от 30.11.2026 № 358-Ф
+ З\nДоходы федерального бюджета на 2027 го
+ д — 43\,3 трлн рублей при прогнозе ВВП 248\,3
+  трлн рублей и инфляции не выше 4%.\nКого 
+ коснётся: Все граждане: получатели пенс
+ ий\, пособий и других выплат из бюджета\,
+  военнослужащие\, бюджетные учреждения 
+ и регионы\, получающие деньги из федера
+ льного бюджета.\nОфициальный источник: h
+ ttp://publication.pravo.gov.ru/document/0001202611300109
+URL:http://publication.pravo.gov.ru/document/0001202611300109
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-108ee643@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Бюджет Социального
+  фонда на 2027–2029 годы
+DESCRIPTION:Федеральный закон от 30.11.2026 № 360-Ф
+ З\nДоходы Социального фонда на 2027 год — 
+ 19\,9 трлн рублей\, расходы — 19\,9 трлн\; из 
+ них платят пенсии\, больничные и пособи
+ я.\nКого коснётся: Пенсионеры\, получате
+ ли больничных\, пособий по материнству 
+ и других выплат Социального фонда\, раб
+ отодатели — плательщики страховых взн
+ осов.\nОфициальный источник: http://publication.p
+ ravo.gov.ru/document/0001202611300103
+URL:http://publication.pravo.gov.ru/document/0001202611300103
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-afac8233@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Бюджет фонда ОМС на
+  2027–2029 годы
+DESCRIPTION:Федеральный закон от 30.11.2026 № 361-Ф
+ З\nДоходы фонда ОМС на 2027 год — 5 037\,8 млр
+ д рублей\, расходы — 5 205\,8 млрд\, дефицит 
+ — 168\,0 млрд рублей.\nКого коснётся: Пацие
+ нты и застрахованные в системе ОМС\, мед
+ ицинские организации\, территориальные
+  фонды ОМС и регионы.\nОфициальный источ
+ ник: http://publication.pravo.gov.ru/document/0001202611300104
+URL:http://publication.pravo.gov.ru/document/0001202611300104
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-56eb5b84@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Налог на сверхдохо
+ ды для горняков
+DESCRIPTION:Федеральный закон от 30.11.2026 № 362-Ф
+ З\nКомпании\, добывающие золото\, руды ме
+ таллов и другое сырье\, платят налог с ч
+ асти выручки от роста мировых цен: став
+ ка 30%\, для золота — 20%.\nКого коснётся: Го
+ рнодобывающие компании\, включая золот
+ одобытчиков\, и налоговые органы.\nОфици
+ альный источник: http://publication.pravo.gov.ru/document/
+ 0001202611300084
+URL:http://publication.pravo.gov.ru/document/0001202611300084
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-7ebdeac2@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Налоговые поправки
+  к бюджету 2027 года
+DESCRIPTION:Федеральный закон от 30.11.2026 № 363-Ф
+ З (отдельные положения)\nС 1 января 2027 го
+ да вступает в силу основная часть налог
+ овых поправок: НДФЛ\, НДС\, акцизы\, налог
+  на прибыль\, налоговое администрирован
+ ие\; отдельные нормы — в другие сроки до
+  2030 года.\nКого коснётся: Плательщики НД
+ ФЛ\, особенно получающие проценты по вк
+ ладам и дивиденды\; покупатели алкоголя
+ \, табака\, топлива и вейпов\; продавцы на
+  маркетплейсах\, бизнес\, налоговые орга
+ ны.\nОфициальный источник: http://publication.pravo
+ .gov.ru/document/0001202611300083
+URL:http://publication.pravo.gov.ru/document/0001202611300083
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-b612a57d@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Без госпошлины за р
+ егистрацию прав на госимущество
+DESCRIPTION:Федеральный закон от 30.11.2026 № 371-Ф
+ З\nГоспошлину не берут за регистрацию п
+ рава хозяйственного ведения или операт
+ ивного управления государственной и му
+ ниципальной недвижимостью\, а также за 
+ регистрацию прекращения этого права.\nК
+ ого коснётся: Государственные и муници
+ пальные унитарные предприятия и учрежд
+ ения\, которые получают или передают не
+ движимость на праве хозяйственного вед
+ ения или оперативного управления.\nОфиц
+ иальный источник: http://publication.pravo.gov.ru/documen
+ t/0001202611300044
+URL:http://publication.pravo.gov.ru/document/0001202611300044
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-9e2491d7@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Госпошлина: норма р
+ аспространена на орган мобподготовки
+DESCRIPTION:Федеральный закон от 30.11.2026 № 372-Ф
+ З\nНорма статьи 333.33 Налогового кодекса\,
+  которая касалась Вооруженных сил и Рос
+ гвардии\, распространяется и на федерал
+ ьный орган обеспечения мобилизационно
+ й подготовки органов государственной в
+ ласти.\nКого коснётся: Федеральный орга
+ н обеспечения мобилизационной подгото
+ вки органов государственной власти и о
+ рганы\, которые взимают госпошлину.\nОфи
+ циальный источник: http://publication.pravo.gov.ru/docum
+ ent/0001202611300085
+URL:http://publication.pravo.gov.ru/document/0001202611300085
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-803ab32b@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Долгие вклады заст
+ рахуют на 2 млн ₽
+DESCRIPTION:Федеральный закон от 30.11.2026 № 375-Ф
+ З\nРублевые вклады на срок больше трех л
+ ет и безотзывные сберегательные сертиф
+ икаты на 1–3 года страхуются отдельно —
+  до 2 млн рублей сверх обычного возмещен
+ ия.\nКого коснётся: Вкладчики с долгосро
+ чными рублевыми вкладами и безотзывным
+ и сберегательными сертификатами\, банк
+ и\, Агентство по страхованию вкладов.\nО
+ фициальный источник: http://publication.pravo.gov.ru/d
+ ocument/0001202611300050
+URL:http://publication.pravo.gov.ru/document/0001202611300050
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-7c6db099@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Единая система сбо
+ ра данных номера 112
+DESCRIPTION:Федеральный закон от 30.11.2026 № 376-Ф
+ З\nСоздается государственная система «
+ Централизованная система сбора информ
+ ации системы-112»\; данные звонков будут 
+ использовать и для общественной безопа
+ сности и правопорядка.\nКого коснётся: Л
+ юди\, которые звонят по номеру 112\, экстр
+ енные службы\, органы власти регионов и 
+ федеральные ведомства\, получающие дос
+ туп к данным.\nОфициальный источник: http:/
+ /publication.pravo.gov.ru/document/0001202611300051
+URL:http://publication.pravo.gov.ru/document/0001202611300051
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-6c57746c@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Пенсии силовиков: и
@@ -27,7 +296,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b0c85a82@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Поправки в закон о 
@@ -46,7 +315,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9a817739@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Поправки в закон «О
@@ -65,7 +334,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a0058d79@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Займы — в бюро кред
@@ -81,8 +350,29 @@ URL:http://publication.pravo.gov.ru/document/0001202502130045
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-0fda3a0b@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Вступает в силу: Воинские подраздел
+ ения тушат пожары
+DESCRIPTION:Федеральный закон от 30.11.2026 № 381-Ф
+ З (отдельные положения)\nВ закон «О пожа
+ рной безопасности» добавлены воинские 
+ подразделения федеральной противопожа
+ рной службы наряду с объектовыми и терр
+ иториальными.\nКого коснётся: Сотрудник
+ и и военнослужащие федеральной противо
+ пожарной службы МЧС\, жители и организа
+ ции территорий\, где работают ее воинск
+ ие подразделения.\nОфициальный источни
+ к: http://publication.pravo.gov.ru/document/0001202611300080
+URL:http://publication.pravo.gov.ru/document/0001202611300080
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-e238a352@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:Вступает в силу: Поправки в закон «О
@@ -102,7 +392,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-191ff14d@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:Вступает в силу: Изменения в отдель
@@ -119,7 +409,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-cfbc4c1a@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261216
 SUMMARY:Вступает в силу: Упразднение Беловс
@@ -137,8 +427,91 @@ URL:http://publication.pravo.gov.ru/document/0001202512150020
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-a96efb84@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Штрафы до 2 млн ₽ за
+  металлолом без лицензии
+DESCRIPTION:Федеральный закон от 30.11.2026 № 368-Ф
+ З\nЗа заготовку\, хранение\, переработку 
+ и продажу лома металлов без лицензии — 
+ штраф для юрлиц от 1 до 2 млн рублей\; штр
+ афы за нарушение правил обращения с лом
+ ом повышены.\nКого коснётся: Пункты прие
+ ма металлолома\, компании и предпринима
+ тели\, которые заготавливают\, перераба
+ тывают и продают лом металлов\, и те\, кт
+ о делает это без лицензии.\nОфициальный 
+ источник: http://publication.pravo.gov.ru/document/0001202611300
+ 041
+URL:http://publication.pravo.gov.ru/document/0001202611300041
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-6519b75c@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: КоАП: счета госкомп
+ аний в неподходящих банках
+DESCRIPTION:Федеральный закон от 30.11.2026 № 369-Ф
+ З\nОтветственность за открытие счетов и
+  вкладов в банках\, которые не соответст
+ вуют требованиям\, теперь привязана к т
+ ребованиям нормативных актов\, а не к пе
+ речням на сайте ЦБ.\nКого коснётся: Обор
+ онные хозяйственные общества и ФГУП\, г
+ оскорпорации\, госкомпании и публично-п
+ равовые компании\, банки.\nОфициальный и
+ сточник: http://publication.pravo.gov.ru/document/000120261130004
+ 2
+URL:http://publication.pravo.gov.ru/document/0001202611300042
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-056671cb@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Конфискат: уточнен 
+ порядок реализации
+DESCRIPTION:Федеральный закон от 30.11.2026 № 370-Ф
+ З\nВ статью 32.4 КоАП добавлено исключени
+ е для имущества\, порядок распоряжения 
+ которым определяется отдельно (часть 4.1
+ ).\nКого коснётся: Власти регионов\, орга
+ ны\, которые реализуют конфискованное и
+ мущество\, граждане и организации\, у ко
+ торых имущество конфисковано.\nОфициал
+ ьный источник: http://publication.pravo.gov.ru/document/0001
+ 202611300043
+URL:http://publication.pravo.gov.ru/document/0001202611300043
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-e0a0478c@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Индексация пенсий\,
+  недоплаченных по решению суда
+DESCRIPTION:Федеральный закон от 30.11.2026 № 374-Ф
+ З\nСуммы страховой пенсии\, недоплаченн
+ ые пенсионеру и присужденные судом\, ин
+ дексируются судом с первого дня после м
+ есяца\, следующего за вступлением решен
+ ия в силу.\nКого коснётся: Пенсионеры\, к
+ оторые через суд добились перерасчета 
+ страховой пенсии\, Социальный фонд и су
+ ды.\nОфициальный источник: http://publication.pravo
+ .gov.ru/document/0001202611300049
+URL:http://publication.pravo.gov.ru/document/0001202611300049
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-b6e9f0c2@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261207
 DTEND;VALUE=DATE:20261208
 SUMMARY:Вступает в силу: Изменение условий 
@@ -155,7 +528,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f6abdfd2@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Вступает в силу: Изменения в Бюджет
@@ -172,7 +545,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0296b4e0@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Вступает в силу: Налоговые поправки
@@ -190,8 +563,74 @@ URL:http://kremlin.ru/acts/bank/52640
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-c09060a2@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261201
+SUMMARY:Вступает в силу: Право на жилье воен
+ нослужащим\, обеспеченным как члены сем
+ ьи
+DESCRIPTION:Федеральный закон от 30.11.2026 № 373-Ф
+ З\nВоеннослужащий\, ранее обеспеченный 
+ жильем как член семьи другого человека\
+ , может один раз получить собственное ж
+ илищное обеспечение.\nКого коснётся: Во
+ еннослужащие по контракту\, уволенные с
+  военной службы\, члены их семей\, особен
+ но те\, кого раньше обеспечили жильем ка
+ к членов семьи.\nОфициальный источник: ht
+ tp://publication.pravo.gov.ru/document/0001202611300048
+URL:http://publication.pravo.gov.ru/document/0001202611300048
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-c69de26e@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261201
+SUMMARY:Вступает в силу: Правительство може
+ т менять противопожарные требования до
+  конца года
+DESCRIPTION:Федеральный закон от 30.11.2026 № 380-Ф
+ З (отдельные положения)\nДо 31 декабря 2026 
+ года Правительство вправе менять акты 
+ о противопожарном режиме\, территориях 
+ под угрозой лесных пожаров и оснащении 
+ старых объектов системами пожарной без
+ опасности.\nКого коснётся: Организации 
+ и граждане\, у которых есть защитные соо
+ ружения гражданской обороны или локаль
+ ные системы оповещения\, органы власти 
+ регионов и муниципалитетов\, МЧС.\nОфици
+ альный источник: http://publication.pravo.gov.ru/document/
+ 0001202611300054
+URL:http://publication.pravo.gov.ru/document/0001202611300054
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-4268ba81@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261201
+SUMMARY:Вступает в силу: Воинские подраздел
+ ения в противопожарной службе
+DESCRIPTION:Федеральный закон от 30.11.2026 № 381-Ф
+ З (отдельные положения)\nВ законах об об
+ ороне и о воинской обязанности федерал
+ ьная противопожарная служба включает и
+  воинские подразделения.\nКого коснётся
+ : Сотрудники и военнослужащие федераль
+ ной противопожарной службы МЧС\, жители
+  и организации территорий\, где работаю
+ т ее воинские подразделения.\nОфициальн
+ ый источник: http://publication.pravo.gov.ru/document/00012026
+ 11300080
+URL:http://publication.pravo.gov.ru/document/0001202611300080
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-f9552de7@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261126
 DTEND;VALUE=DATE:20261127
 SUMMARY:Вступает в силу: Приставы смогут за
@@ -212,7 +651,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8885f76d@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261103
 DTEND;VALUE=DATE:20261104
 SUMMARY:Вступает в силу: Выше штрафы для ино
@@ -230,7 +669,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-dd4954be@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261102
 DTEND;VALUE=DATE:20261103
 SUMMARY:Вступает в силу: Льготные авиабилет
@@ -254,7 +693,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-53bfea7f@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261101
 DTEND;VALUE=DATE:20261102
 SUMMARY:Вступает в силу: Висковый дистиллят
@@ -272,7 +711,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-606bb60d@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261101
 DTEND;VALUE=DATE:20261102
 SUMMARY:Вступает в силу: Госплатежи: оплата 
@@ -297,7 +736,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9e5027b8@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261101
 DTEND;VALUE=DATE:20261102
 SUMMARY:Вступает в силу: Вычет по НДПИ на га
@@ -314,7 +753,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-09eb9276@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261024
 DTEND;VALUE=DATE:20261025
 SUMMARY:Вступает в силу: Изменения в закон о
@@ -332,7 +771,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3df72ba7@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261024
 DTEND;VALUE=DATE:20261025
 SUMMARY:Вступает в силу: Изменения в закон о
@@ -351,7 +790,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-cad745fd@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Закон о платформен
@@ -369,7 +808,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1bb99f5a@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Претензии к товару 
@@ -387,7 +826,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-bc331e8c@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Штрафы для операто
@@ -404,7 +843,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-34f3b059@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: НДС 10% на детские то
@@ -422,7 +861,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-dc61bc2f@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: НДС при смене налог
@@ -440,7 +879,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-df156e68@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Контроль доходов т
@@ -458,7 +897,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-90986b99@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Ограничение третье
@@ -476,7 +915,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-2db272c3@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Закупки школ и детс
@@ -493,7 +932,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3743ac9e@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Бойцов СВО защитят 
@@ -510,7 +949,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0d2d3222@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Доп. выходной и отп
@@ -528,7 +967,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3799321a@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Медосвидетельство
@@ -547,7 +986,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-11632bab@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Запрет продажи вей
@@ -564,7 +1003,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-729b8ace@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Передвижные аптечн
@@ -581,7 +1020,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8b183ad2@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Самозапрет на азар
@@ -599,7 +1038,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-87b87413@kalendar-zakonov
-DTSTAMP:20261201T195740Z
+DTSTAMP:20261201T200911Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Верификация страни

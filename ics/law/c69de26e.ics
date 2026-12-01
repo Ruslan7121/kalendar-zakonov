@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Правительство может менять прот
+ ивопожарные требования до конца года
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-c69de26e@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261201
+SUMMARY:Вступает в силу: Правительство може
+ т менять противопожарные требования до
+  конца года
+DESCRIPTION:Федеральный закон от 30.11.2026 № 380-Ф
+ З (отдельные положения)\nДо 31 декабря 2026 
+ года Правительство вправе менять акты 
+ о противопожарном режиме\, территориях 
+ под угрозой лесных пожаров и оснащении 
+ старых объектов системами пожарной без
+ опасности.\nКого коснётся: Организации 
+ и граждане\, у которых есть защитные соо
+ ружения гражданской обороны или локаль
+ ные системы оповещения\, органы власти 
+ регионов и муниципалитетов\, МЧС.\nОфици
+ альный источник: http://publication.pravo.gov.ru/document/
+ 0001202611300054
+URL:http://publication.pravo.gov.ru/document/0001202611300054
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

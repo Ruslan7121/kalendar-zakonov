@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Налог на сверхдоходы для горняко
+ в
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-56eb5b84@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Налог на сверхдохо
+ ды для горняков
+DESCRIPTION:Федеральный закон от 30.11.2026 № 362-Ф
+ З\nКомпании\, добывающие золото\, руды ме
+ таллов и другое сырье\, платят налог с ч
+ асти выручки от роста мировых цен: став
+ ка 30%\, для золота — 20%.\nКого коснётся: Го
+ рнодобывающие компании\, включая золот
+ одобытчиков\, и налоговые органы.\nОфици
+ альный источник: http://publication.pravo.gov.ru/document/
+ 0001202611300084
+URL:http://publication.pravo.gov.ru/document/0001202611300084
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

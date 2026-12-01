@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Штрафы до 2 млн ₽ за металлолом б
+ ез лицензии
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-a96efb84@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Штрафы до 2 млн ₽ за
+  металлолом без лицензии
+DESCRIPTION:Федеральный закон от 30.11.2026 № 368-Ф
+ З\nЗа заготовку\, хранение\, переработку 
+ и продажу лома металлов без лицензии — 
+ штраф для юрлиц от 1 до 2 млн рублей\; штр
+ афы за нарушение правил обращения с лом
+ ом повышены.\nКого коснётся: Пункты прие
+ ма металлолома\, компании и предпринима
+ тели\, которые заготавливают\, перераба
+ тывают и продают лом металлов\, и те\, кт
+ о делает это без лицензии.\nОфициальный 
+ источник: http://publication.pravo.gov.ru/document/0001202611300
+ 041
+URL:http://publication.pravo.gov.ru/document/0001202611300041
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

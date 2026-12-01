@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Воинские подразделения тушат по
+ жары
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-0fda3a0b@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Вступает в силу: Воинские подраздел
+ ения тушат пожары
+DESCRIPTION:Федеральный закон от 30.11.2026 № 381-Ф
+ З (отдельные положения)\nВ закон «О пожа
+ рной безопасности» добавлены воинские 
+ подразделения федеральной противопожа
+ рной службы наряду с объектовыми и терр
+ иториальными.\nКого коснётся: Сотрудник
+ и и военнослужащие федеральной противо
+ пожарной службы МЧС\, жители и организа
+ ции территорий\, где работают ее воинск
+ ие подразделения.\nОфициальный источни
+ к: http://publication.pravo.gov.ru/document/0001202611300080
+URL:http://publication.pravo.gov.ru/document/0001202611300080
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

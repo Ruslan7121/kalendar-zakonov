@@ -1,0 +1,32 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Без госпошлины за регистрацию пр
+ ав на госимущество
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-b612a57d@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Без госпошлины за р
+ егистрацию прав на госимущество
+DESCRIPTION:Федеральный закон от 30.11.2026 № 371-Ф
+ З\nГоспошлину не берут за регистрацию п
+ рава хозяйственного ведения или операт
+ ивного управления государственной и му
+ ниципальной недвижимостью\, а также за 
+ регистрацию прекращения этого права.\nК
+ ого коснётся: Государственные и муници
+ пальные унитарные предприятия и учрежд
+ ения\, которые получают или передают не
+ движимость на праве хозяйственного вед
+ ения или оперативного управления.\nОфиц
+ иальный источник: http://publication.pravo.gov.ru/documen
+ t/0001202611300044
+URL:http://publication.pravo.gov.ru/document/0001202611300044
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

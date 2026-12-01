@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Индексация пенсий\, недоплаченны
+ х по решению суда
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-e0a0478c@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Индексация пенсий\,
+  недоплаченных по решению суда
+DESCRIPTION:Федеральный закон от 30.11.2026 № 374-Ф
+ З\nСуммы страховой пенсии\, недоплаченн
+ ые пенсионеру и присужденные судом\, ин
+ дексируются судом с первого дня после м
+ есяца\, следующего за вступлением решен
+ ия в силу.\nКого коснётся: Пенсионеры\, к
+ оторые через суд добились перерасчета 
+ страховой пенсии\, Социальный фонд и су
+ ды.\nОфициальный источник: http://publication.pravo
+ .gov.ru/document/0001202611300049
+URL:http://publication.pravo.gov.ru/document/0001202611300049
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

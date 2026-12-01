@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Воинские подразделения в против
+ опожарной службе
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-4268ba81@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261130
+DTEND;VALUE=DATE:20261201
+SUMMARY:Вступает в силу: Воинские подраздел
+ ения в противопожарной службе
+DESCRIPTION:Федеральный закон от 30.11.2026 № 381-Ф
+ З (отдельные положения)\nВ законах об об
+ ороне и о воинской обязанности федерал
+ ьная противопожарная служба включает и
+  воинские подразделения.\nКого коснётся
+ : Сотрудники и военнослужащие федераль
+ ной противопожарной службы МЧС\, жители
+  и организации территорий\, где работаю
+ т ее воинские подразделения.\nОфициальн
+ ый источник: http://publication.pravo.gov.ru/document/00012026
+ 11300080
+URL:http://publication.pravo.gov.ru/document/0001202611300080
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

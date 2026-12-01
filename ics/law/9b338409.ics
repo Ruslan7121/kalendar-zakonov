@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Пособия при гибели и увечье сотр
+ удников — с индексацией
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-9b338409@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Пособия при гибели 
+ и увечье сотрудников — с индексацией
+DESCRIPTION:Федеральный закон от 30.11.2026 № 378-Ф
+ З\nЕдиновременные пособия семьям погиб
+ ших сотрудников и при увечье выплачива
+ ются с учетом индексации на момент факт
+ ической выплаты.\nКого коснётся: Сотруд
+ ники полиции\, уголовно-исполнительной 
+ системы\, судебные приставы\, пожарные ф
+ едеральной службы\, таможенники и семьи
+  погибших сотрудников.\nОфициальный ист
+ очник: http://publication.pravo.gov.ru/document/0001202611300082
+URL:http://publication.pravo.gov.ru/document/0001202611300082
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

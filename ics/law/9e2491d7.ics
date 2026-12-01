@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Госпошлина: норма распространен
+ а на орган мобподготовки
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-9e2491d7@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Госпошлина: норма р
+ аспространена на орган мобподготовки
+DESCRIPTION:Федеральный закон от 30.11.2026 № 372-Ф
+ З\nНорма статьи 333.33 Налогового кодекса\,
+  которая касалась Вооруженных сил и Рос
+ гвардии\, распространяется и на федерал
+ ьный орган обеспечения мобилизационно
+ й подготовки органов государственной в
+ ласти.\nКого коснётся: Федеральный орга
+ н обеспечения мобилизационной подгото
+ вки органов государственной власти и о
+ рганы\, которые взимают госпошлину.\nОфи
+ циальный источник: http://publication.pravo.gov.ru/docum
+ ent/0001202611300085
+URL:http://publication.pravo.gov.ru/document/0001202611300085
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

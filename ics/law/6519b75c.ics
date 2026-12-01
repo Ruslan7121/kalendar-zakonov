@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:КоАП: счета госкомпаний в неподх
+ одящих банках
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-6519b75c@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: КоАП: счета госкомп
+ аний в неподходящих банках
+DESCRIPTION:Федеральный закон от 30.11.2026 № 369-Ф
+ З\nОтветственность за открытие счетов и
+  вкладов в банках\, которые не соответст
+ вуют требованиям\, теперь привязана к т
+ ребованиям нормативных актов\, а не к пе
+ речням на сайте ЦБ.\nКого коснётся: Обор
+ онные хозяйственные общества и ФГУП\, г
+ оскорпорации\, госкомпании и публично-п
+ равовые компании\, банки.\nОфициальный и
+ сточник: http://publication.pravo.gov.ru/document/000120261130004
+ 2
+URL:http://publication.pravo.gov.ru/document/0001202611300042
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

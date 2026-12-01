@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Единая система сбора данных номе
+ ра 112
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-7c6db099@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Единая система сбо
+ ра данных номера 112
+DESCRIPTION:Федеральный закон от 30.11.2026 № 376-Ф
+ З\nСоздается государственная система «
+ Централизованная система сбора информ
+ ации системы-112»\; данные звонков будут 
+ использовать и для общественной безопа
+ сности и правопорядка.\nКого коснётся: Л
+ юди\, которые звонят по номеру 112\, экстр
+ енные службы\, органы власти регионов и 
+ федеральные ведомства\, получающие дос
+ туп к данным.\nОфициальный источник: http:/
+ /publication.pravo.gov.ru/document/0001202611300051
+URL:http://publication.pravo.gov.ru/document/0001202611300051
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Бюджет фонда ОМС на 2027–2029 годы
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-afac8233@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Бюджет фонда ОМС на
+  2027–2029 годы
+DESCRIPTION:Федеральный закон от 30.11.2026 № 361-Ф
+ З\nДоходы фонда ОМС на 2027 год — 5 037\,8 млр
+ д рублей\, расходы — 5 205\,8 млрд\, дефицит 
+ — 168\,0 млрд рублей.\nКого коснётся: Пацие
+ нты и застрахованные в системе ОМС\, мед
+ ицинские организации\, территориальные
+  фонды ОМС и регионы.\nОфициальный источ
+ ник: http://publication.pravo.gov.ru/document/0001202611300104
+URL:http://publication.pravo.gov.ru/document/0001202611300104
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

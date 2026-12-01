@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Федеральный бюджет на 2027–2029 год
+ ы
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-29bf9739@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Федеральный бюджет
+  на 2027–2029 годы
+DESCRIPTION:Федеральный закон от 30.11.2026 № 358-Ф
+ З\nДоходы федерального бюджета на 2027 го
+ д — 43\,3 трлн рублей при прогнозе ВВП 248\,3
+  трлн рублей и инфляции не выше 4%.\nКого 
+ коснётся: Все граждане: получатели пенс
+ ий\, пособий и других выплат из бюджета\,
+  военнослужащие\, бюджетные учреждения 
+ и регионы\, получающие деньги из федера
+ льного бюджета.\nОфициальный источник: h
+ ttp://publication.pravo.gov.ru/document/0001202611300109
+URL:http://publication.pravo.gov.ru/document/0001202611300109
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

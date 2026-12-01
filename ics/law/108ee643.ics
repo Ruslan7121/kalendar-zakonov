@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Бюджет Социального фонда на 2027–2
+ 029 годы
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-108ee643@kalendar-zakonov
+DTSTAMP:20261201T200911Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Бюджет Социального
+  фонда на 2027–2029 годы
+DESCRIPTION:Федеральный закон от 30.11.2026 № 360-Ф
+ З\nДоходы Социального фонда на 2027 год — 
+ 19\,9 трлн рублей\, расходы — 19\,9 трлн\; из 
+ них платят пенсии\, больничные и пособи
+ я.\nКого коснётся: Пенсионеры\, получате
+ ли больничных\, пособий по материнству 
+ и других выплат Социального фонда\, раб
+ отодатели — плательщики страховых взн
+ осов.\nОфициальный источник: http://publication.p
+ ravo.gov.ru/document/0001202611300103
+URL:http://publication.pravo.gov.ru/document/0001202611300103
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
