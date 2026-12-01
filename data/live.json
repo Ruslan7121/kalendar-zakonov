@@ -1,5 +1,5 @@
 {
-"upd": "01.12.2026 18:11",
+"upd": "01.12.2026 18:32",
 "status": {
 "gd": "ok n=12 pages=1",
 "gov": "ok n=20",
@@ -32,6 +32,13 @@
 "tm": "17:30",
 "t": "Л. Гумерова выступила на стратегической сессии Правительства РФ по вопросам демографии",
 "u": "http://council.gov.ru/events/news/178846/"
+},
+{
+"o": "minfin",
+"d": "01.12.2026",
+"tm": "17:17",
+"t": "Все крупнейшие задачи России обеспечены финансовыми ресурсами",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40799-vse_krupneishie_zadachi_rossii_obespecheny_finansovymi_resursami"
 },
 {
 "o": "sf",
