@@ -1,5 +1,5 @@
 {
- "run": "01.12.2026 16:08 МСК",
+ "run": "01.12.2026 18:59 МСК",
  "window": [
   "24.11.2026",
   "01.12.2026"
@@ -69,7 +69,7 @@
   "foiv_daily": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&periodType=daily",
    "status": "ok",
-   "n": 1
+   "n": 4
   },
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
@@ -98,13 +98,13 @@
   },
   "minjust_events": {
    "url": "https://minjust.gov.ru/ru/events/list/",
-   "status": "blocked:нет соединения (curl 28)",
-   "n": 0
+   "status": "ok",
+   "n": 20
   },
   "minfin_pravo": {
    "url": "http://publication.pravo.gov.ru/documents/foiv283/monthly",
    "status": "ok",
-   "n": 0
+   "n": 1
   },
   "sf_meetings": {
    "url": "http://council.gov.ru/activity/meetings/",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 4,
- "total": 1383
+ "new": 7,
+ "total": 1390
 }
