@@ -1,5 +1,5 @@
 {
- "run": "01.12.2026 13:18 МСК",
+ "run": "01.12.2026 16:08 МСК",
  "window": [
   "24.11.2026",
   "01.12.2026"
@@ -74,7 +74,7 @@
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
    "status": "ok",
-   "n": 9
+   "n": 12
   },
   "cbr_events": {
    "url": "https://www.cbr.ru/rss/eventrss",
@@ -98,8 +98,8 @@
   },
   "minjust_events": {
    "url": "https://minjust.gov.ru/ru/events/list/",
-   "status": "ok",
-   "n": 20
+   "status": "blocked:нет соединения (curl 28)",
+   "n": 0
   },
   "minfin_pravo": {
    "url": "http://publication.pravo.gov.ru/documents/foiv283/monthly",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 5,
- "total": 1379
+ "new": 4,
+ "total": 1383
 }

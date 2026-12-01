@@ -18,6 +18,15 @@
   "u": "http://publication.pravo.gov.ru/document/0001202612010002"
  },
  {
+  "id": "mintrud:https://mintrud.gov.ru/employment/418#01.12.2026",
+  "o": "mintrud",
+  "d": "01.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Участники программы «Время героев» прошли стажировку в Минтруде России",
+  "u": "https://mintrud.gov.ru/employment/418"
+ },
+ {
   "id": "mintrud:https://mintrud.gov.ru/social/611#01.12.2026",
   "o": "mintrud",
   "d": "01.12.2026",
@@ -35,6 +44,33 @@
   "t": "Приказ № 468 от 09.11.2026: Об утверждении Федеральных авиационных правил «Требования к аэродромам, предназначенным для взлета, посадки, руления и стоянки гражданских воздушных судов",
   "u": "http://publication.pravo.gov.ru/document/0001202612010001",
   "x": "Зарегистрирован Минюстом 30.11.2026 № 89405. Опубликован 01.12.2026"
+ },
+ {
+  "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8641#01.12.2026",
+  "o": "cbr",
+  "d": "01.12.2026",
+  "ty": "решение",
+  "k": "Указание",
+  "t": "Указание № 7499-У от 22.10.2026",
+  "u": "https://www.cbr.ru/Queries/UniDbQuery/File/90134/8641"
+ },
+ {
+  "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8640#01.12.2026",
+  "o": "cbr",
+  "d": "01.12.2026",
+  "ty": "решение",
+  "k": "Указание",
+  "t": "Указание № 7474-У от 30.09.2026",
+  "u": "https://www.cbr.ru/Queries/UniDbQuery/File/90134/8640"
+ },
+ {
+  "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8639#01.12.2026",
+  "o": "cbr",
+  "d": "01.12.2026",
+  "ty": "решение",
+  "k": "Указание",
+  "t": "Указание № 7424-У от 17.08.2026",
+  "u": "https://www.cbr.ru/Queries/UniDbQuery/File/90134/8639"
  },
  {
   "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8638#01.12.2026",
