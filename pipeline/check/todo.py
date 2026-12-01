@@ -159,6 +159,62 @@ auto = [
     if x.get('auto') and not x.get('sut')
 ]
 L += ['', '## Вступают в силу — автодобавленные законы', ''] + (auto or ['нет'])
+
+
+# 01.12.2026: подписанные федеральные законы (TRACK из sozd и документы Президента «Федеральный закон» в ORG), которых еще нет
+# в «Вступают в силу»: дата вступления в силу — по официальному тексту закона, запись — pipeline/merge/laws_merge.py
+def signed_laws_todo(src, LW, today=None, days=21):
+    import datetime as _d
+
+    today = today or _d.date.today()
+    have = ' '.join(x.get('law') or '' for mk in LW['months'].values() for x in mk)
+    have = set(re.findall(r'(\d+-Ф?К?З)', have))
+    seen, rat = {}, set()
+    try:
+        TR = C.get_block(src, 'TRACK')
+    except ValueError:
+        TR = {}
+    try:
+        INI = C.get_block(src, 'INIC')
+    except ValueError:
+        INI = {}
+    rat_bills = set()  # законопроекты о ратификации — по названию вопроса в голосованиях DATA (как track.votes_ex)
+    for m in re.finditer(r"(?:DATA\['|^')(\d\d\.\d\d\.\d{4})'\]?(?: =|:) `(.*?)`", src, re.S | re.M):
+        for ln in m.group(2).split('\n'):
+            p = ln.split('|')
+            if len(p) >= 4 and 'О ратификации' in p[2]:
+                rat_bills.add(p[1])
+    for n, v in TR.items():
+        if v.get('law') and (n in rat_bills or str((INI.get(n) or {}).get('t') or '').startswith('О ратификации')):
+            rat.add(v['law'])
+        if v.get('law') and v.get('sign'):
+            seen.setdefault(v['law'], (v['sign'], f'законопроект {n}', ''))
+    try:
+        ORGL = C.get_block(src, 'ORG')
+    except ValueError:
+        ORGL = []
+    for e in ORGL if isinstance(ORGL, list) else []:
+        m = re.match(r'Федеральный (?:конституционный )?закон № (\d+-Ф?К?З) от (\d\d\.\d\d\.\d{4})', e.get('t') or '')
+        if m and 'О ратификации' in (e.get('tf') or e.get('t') or ''):
+            rat.add(m.group(1))  # ратификации — только в «Работе госорганов»: правил для граждан на дату не меняют
+            continue
+        if m:
+            old = seen.get(m.group(1))
+            seen[m.group(1)] = (m.group(2), old[1] if old else '', e.get('u') or '')
+    out = []
+    for law, (sign, bill, u) in sorted(seen.items(), key=lambda kv: (kv[1][0][6:] + kv[1][0][3:5] + kv[1][0][:2], int(kv[0].split('-')[0])), reverse=True):
+        try:
+            sd = _d.date(int(sign[6:]), int(sign[3:5]), int(sign[:2]))
+        except ValueError:
+            continue
+        if law in have or law in rat or (today - sd).days > days:
+            continue
+        out.append(f'- [ ] {law} от {sign}' + (f' ({bill})' if bill else '') + (f' {u}' if u else '') + ': дата вступления в силу по тексту закона, title/sut/who/tg/src → laws_merge.py')
+    return out
+
+
+_sl = signed_laws_todo(src, LW)
+L += ['', f'## Вступают в силу — подписанные законы, которых нет в ленте ({len(_sl)})', ''] + (_sl or ['нет'])
 # 15.11.2026: метки законов (tg) — без них закон не попадает в ленты feed/<метка>.xml (web/extras.mjs)
 notg = [
     f'- [ ] {x["d"]} {x.get("law", "")} — «{x.get("title", "")}»: tg = [[«Для кого»…], [«Тема»…], [«Что меняется»…]] из ZW/ZT/ZC'

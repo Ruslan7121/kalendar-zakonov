@@ -132,14 +132,23 @@ _p = O.parse_pravo_api(open(os.path.join(_fx, 'pravo_api_pres.json')).read(), 'p
 assert [e['t'] for e in _p] == [
     'Указ № 848 от 14.11.2026: О помиловании Чекалиной В.В.',
     'Указ № 841 от 10.11.2026: О Чрезвычайном и Полномочном После Российской Федерации в Габонской Республике',
+    'Федеральный закон № 401-ФЗ от 10.11.2026: О внесении изменений в отдельные законодательные акты',
 ], _p
+# 01.12.2026 (решение владельца): подписанные федеральные законы — тоже документы Президента в «Работе госорганов»
+assert [e['k'] for e in _p] == ['Указ', 'Указ', 'Федеральный закон'], _p
 assert all(
     e['o'] == 'pres'
     and e['ty'] == 'решение'
-    and e['k'] == 'Указ'
     and e['u'].startswith('http://publication.pravo.gov.ru/document/000120261')
     for e in _p
 ), _p
+_fz = O.parse_pravo_api(open(os.path.join(_fx, 'pravo_api_pres_fz.json')).read(), 'pres')
+assert len(_fz) == 1 and _fz[0]['k'] == 'Федеральный закон' and _fz[0]['d'] == '30.11.2026', _fz
+assert _fz[0]['t'].startswith('Федеральный закон № 363-ФЗ от 30.11.2026: О внесении изменений в части первую и вторую Налогового кодекса'), _fz
+assert _fz[0]['u'] == 'http://publication.pravo.gov.ru/document/0001202611300083' and 'x' not in _fz[0], _fz
+_fkz = _j.loads(open(os.path.join(_fx, 'pravo_api_pres_fz.json')).read())['items'][0]
+_fkz['complexName'] = 'Закон Российской Федерации о поправке к Конституции Российской Федерации'
+assert O.parse_pravo_api(_j.dumps({'items': [_fkz]}), 'pres') == []  # поправки к Конституции не берем
 _g = O.parse_pravo_api(open(os.path.join(_fx, 'pravo_api_gov.json')).read(), 'gov')
 assert [(e['k'], e['d']) for e in _g] == [('Постановление', '14.11.2026'), ('Распоряжение', '14.11.2026')], _g
 assert _g[1]['t'] == 'Распоряжение № 3383-р от 14.11.2026' and _g[1].get('x') == 'Опубликован 16.11.2026', _g[1]
@@ -242,7 +251,7 @@ def _fetch(u):
 
 O.WIN_FROM = O.dt.date(2026, 11, 12)
 _r, _st = O.collect_pravo_api('pres_pravo', 'pres', fetch=_fetch)
-assert _st == 'ok' and len(_r) == 2 and len(_calls) == 2 and 'PageSize=10&Index=1' in _calls[1], (_st, _calls)
+assert _st == 'ok' and len(_r) == 3 and len(_calls) == 2 and 'PageSize=10&Index=1' in _calls[1], (_st, _calls)
 # 23.11.2026: обрезанный ответ через прокси («Unterminated string») — повтор той же страницы, а не parse-error и n=0
 _calls = []
 
@@ -254,7 +263,7 @@ def _fetch_cut(u):
 
 
 _r, _st = O.collect_pravo_api('pres_pravo', 'pres', fetch=_fetch_cut)
-assert _st == 'ok' and len(_r) == 2 and len(_calls) == 2 and _calls[0] == _calls[1], (_st, _calls)
+assert _st == 'ok' and len(_r) == 3 and len(_calls) == 2 and _calls[0] == _calls[1], (_st, _calls)
 _calls = []
 _r, _st = O.collect_pravo_api('pres_pravo', 'pres', fetch=lambda u: (_calls.append(u), ('ok', '{"items": ["x'))[1])
 assert _st.startswith('parse-error') and len(_calls) == 3, (_st, _calls)
@@ -300,10 +309,10 @@ try:
             )
     finally:
         O.ODIR = _saved
-    assert set(_run['sources']) == {'pres_pravo'} and _run['sources']['pres_pravo']['n'] == 2, _run['sources']
-    assert sorted(e['o'] for e in _ev) == ['gov', 'pres', 'pres'], [
+    assert set(_run['sources']) == {'pres_pravo'} and _run['sources']['pres_pravo']['n'] == 3, _run['sources']
+    assert sorted(e['o'] for e in _ev) == ['gov', 'pres', 'pres', 'pres'], [
         e['o'] for e in _ev
-    ]  # чужое событие осталось, добавлены два указа
+    ]  # чужое событие осталось, добавлены два указа и закон
 finally:
     shutil.rmtree(_T2, ignore_errors=True)
 # 28.11.2026: поздно опубликованный акт Правительства (№ 3438-р от 19.11, опубликован 27.11) попадает в окно 21–28.11 по дню опубликования

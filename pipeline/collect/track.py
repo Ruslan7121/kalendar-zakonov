@@ -232,7 +232,7 @@ def add_law(src, n, tr, title):
             'added': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         }
     )
-    arr.sort(key=lambda x: x['d'][:2])
+    # 01.12.2026: без пересортировки — LAWS_FIX правит записи месяца по номеру; сайт сам упорядочивает по дате
     C.log('laws_auto.log', f'{n}: {law}, вступает {d}')
     return src[:i] + json.dumps(L, ensure_ascii=False) + src[j:]
 
