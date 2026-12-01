@@ -166,7 +166,9 @@ try {
       await click(p, '[data-ommode="month"]');
       await sleep(400);
       const mn = ((await tiles(p)) || []).reduce((a, x) => a + x.n, 0);
-      chk(mn >= wk, `за месяц ${mn} меньше, чем за неделю ${wk}`);
+      // в первые дни месяца неделя захватывает прошлый месяц — тогда месяц сравниваем с днем
+      const wkIn = await ev(p.s, 'new Date().getDate() >= 7');
+      chk(mn >= (wkIn ? wk : dayN), `за месяц ${mn} меньше, чем за ${wkIn ? 'неделю ' + wk : 'день ' + dayN}`);
       const ml = await ev(p.s, `document.querySelector('[data-omlabel]').innerText`);
       chk(/^[А-Я][а-я]+ \d{4}/.test(ml || ''), `подпись месяца: ${ml}`);
       {
@@ -220,7 +222,12 @@ try {
         ),
         'в календаре нет пояснения про выбор нескольких дней',
       );
-      {
+      // в первые дни месяца в нем может быть только один день с документами — тогда второй день отметить нечем
+      const more = await ev(
+        p.s,
+        `[...document.querySelectorAll('[data-omcell]')].some((e) => e.getAttribute('aria-pressed') === 'false' && e.querySelector('i'))`,
+      );
+      if (more) {
         const c0 = await ev(p.s, `[...document.querySelectorAll('[data-omcell][aria-pressed="true"]')].length`);
         await ev(
           p.s,
