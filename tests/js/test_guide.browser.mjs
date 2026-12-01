@@ -88,7 +88,9 @@ try {
   const held = await p.evaluate(() => {
     const top = document.body.style.top;
     window.scrollTo(0, 2400);
-    document.querySelector('[data-gscrim]')?.dispatchEvent(new WheelEvent('wheel', { deltaY: 900, bubbles: true, cancelable: true }));
+    document
+      .querySelector('[data-gscrim]')
+      ?.dispatchEvent(new WheelEvent('wheel', { deltaY: 900, bubbles: true, cancelable: true }));
     return { top, same: document.body.style.top === top, y: window.scrollY };
   });
   chk(held.top === '-' + y0 + 'px', 'справка не запомнила место страницы: ' + held.top);
