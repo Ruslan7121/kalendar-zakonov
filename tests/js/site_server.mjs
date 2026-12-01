@@ -29,19 +29,6 @@ export async function siteServer() {
   const srv = http.createServer((q, r) => {
     const p = new URL(q.url, 'http://x').pathname;
     S.log.push(p);
-    // кадры справки (web/static/help/*.png) — как на GitHub Pages, рядом с index.html
-    if (p.startsWith('/help/') && p.endsWith('.png') && !p.split('/').includes('..')) {
-      const pic = path.join(ROOT, 'web/static', p.slice(1));
-      const root = path.join(ROOT, 'web/static') + path.sep;
-      if (!pic.startsWith(root) || !fs.existsSync(pic)) {
-        r.writeHead(404);
-        r.end('not found');
-        return;
-      }
-      r.writeHead(200, { 'content-type': 'image/png' });
-      fs.createReadStream(pic).pipe(r);
-      return;
-    }
     const f = p.startsWith('/data/')
       ? path.join(dir, 'data', path.basename(p))
       : path.join(dir, p.endsWith('.js') ? 'app.js' : 'index.html');

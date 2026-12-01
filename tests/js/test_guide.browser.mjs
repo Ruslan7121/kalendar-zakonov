@@ -1,6 +1,6 @@
-// 30.11.2026: справка («?» в шапке) идёт по заранее снятым кадрам телефона, а не по живой странице.
-// Проверяется: меню из пяти маршрутов; «Вступают в силу» проходит все шаги, на каждом есть подсветка;
-// «Пленарные заседания» доходит до кадра с «не рассм.»; после выхода справка закрыта, живая страница не менялась.
+// Справка («?» в шапке) идёт по живой странице текущей вкладки.
+// Проверяется: свои шаги у четырёх вкладок, текст дословно, подсветка, карточка ниже текста справки,
+// узкий экран без горизонтальной прокрутки, Escape закрывает, страница после выхода как была.
 // Без Playwright/WebKit — SKIP (при GD_REQUIRE_WEBKIT=1 — падает; так в CI). Запуск: node tests/js/test_guide.browser.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -42,20 +42,13 @@ const until = async (p, fn, ms = 8000) => {
   }
   return false;
 };
-const hole = `(() => { const x = document.querySelector('[data-guide-hole]'); if (!x) return null; const r = x.getBoundingClientRect(); const s = getComputedStyle(x); return { w: r.width, h: r.height, op: s.opacity, dur: s.transitionDuration }; })()`;
-// С меню подсветка появляется за 0,3 с. Заголовок шага уже виден, а opacity ещё 0 —
-// на медленном CI проверка в тот же миг ловит начало перехода.
-const spotlight = async (p) => {
-  let s = null;
-  const t0 = Date.now();
-  while (Date.now() - t0 < 1000) {
-    s = await p.evaluate(hole);
-    if (s && Number(s.op) > 0.85 && s.w > 8 && s.h > 8) return s;
-    await sleep(40);
-  }
-  return s;
-};
 
+const TABS = {
+  l: ['О странице', 'Цвета', 'Карточка', 'Фильтры'],
+  i: ['О странице', 'Период', 'Фракции', 'Итоги', 'Карточка', 'Открытая карточка', 'Фильтры'],
+  c: ['О странице', 'Период', 'Карточка', 'Документ', 'Фильтры'],
+  d: ['О странице', 'День', 'Карточка', 'Фильтры'],
+};
 try {
   const ctx = await browser.newContext({ ...pw.devices['iPhone 13'], locale: 'ru-RU', timezoneId: 'Europe/Moscow' });
   const p = await ctx.newPage();
@@ -65,84 +58,260 @@ try {
   });
   await p.goto(SITE.BASE + '?tab=l', { waitUntil: 'load' });
   await until(p, () => document.querySelector('[data-guidebtn]'), 15000);
-  await sleep(600);
+  await sleep(400);
   const before = await p.evaluate(() => (document.querySelector('[data-lq]') || { value: '' }).value);
   await p.locator('[data-guidebtn]').first().click();
   chk(await until(p, () => !!document.querySelector('[data-guide]')), 'панель не открылась');
   chk(
-    await until(p, () => /Справка/.test((document.querySelector('[data-guide]') || {}).innerText || '')),
-    'меню «Справка» не показано',
+    await until(p, () =>
+      ((document.querySelector('[data-gbody]') || {}).innerText || '').includes('каждый закон стоит'),
+    ),
+    'первый шаг не про законы',
   );
-  const routes = await p.evaluate(() =>
-    [...document.querySelectorAll('[data-guide] [data-go]')].map((b) => b.getAttribute('data-go')),
-  );
-  chk(routes.join(',') === 'all,l,i,c,d', 'маршруты меню: ' + routes.join(','));
-  const pic = await p.evaluate(async () => {
-    const img = document.querySelector('[data-guide] img.gdh-frame.on');
-    if (!img) return { err: 'нет кадра' };
-    if (!img.complete)
-      await new Promise((ok) => {
-        img.onload = ok;
-        img.onerror = ok;
-      });
-    const r = await fetch(img.src);
-    return { ok: r.ok, type: r.headers.get('content-type'), w: img.naturalWidth, src: img.src };
-  });
-  chk(pic.ok && pic.w > 0, 'кадр законов не загрузился: ' + JSON.stringify(pic));
-  chk(/help\/laws\.png/.test(pic.src || ''), 'первый кадр не laws.png: ' + pic.src);
 
-  await p.locator('[data-guide] [data-go="l"]').click();
-  const titles = ['Месяц', 'Закон', 'Карточка', 'Поиск', 'Фильтры', 'Мои интересы'];
-  for (let k = 0; k < titles.length; k++) {
-    const title = titles[k];
-    chk(
-      await p
-        .waitForFunction((t) => ((document.querySelector('[data-guide] h3') || {}).textContent || '') === t, title, {
-          timeout: 8000,
-        })
-        .then(() => true)
-        .catch(() => false),
-      `шаг ${k + 1}: нет заголовка «${title}»`,
+  const names = await p.evaluate(() =>
+    [...document.querySelectorAll('[data-gstep]')].map((b) => b.getAttribute('data-gstep')),
+  );
+  chk(names.join('|') === TABS.l.join('|'), 'шаги законов: ' + names.join('|'));
+  const listed = await p.evaluate(() => {
+    const ul = document.querySelector('[data-glist]');
+    return !!ul && ul.querySelectorAll('li').length >= 2;
+  });
+  await p.locator('[data-gstep="Цвета"]').click();
+  chk(
+    await until(p, () => ((document.querySelector('[data-gbody]') || {}).innerText || '').includes('отсчёт дней')),
+    'нет текста цветов',
+  );
+  chk(
+    await p.evaluate(() => {
+      const ul = document.querySelector('[data-gbody] [data-glist]');
+      return !!ul && [...ul.querySelectorAll('li')].some((li) => li.textContent.includes('зелёный'));
+    }),
+    'список «Здесь:» не маркированный',
+  );
+  void listed;
+  const hole = async () =>
+    p.evaluate(() => {
+      const x = document.querySelector('[data-guide-hole]');
+      if (!x) return null;
+      const r = x.getBoundingClientRect();
+      const s = getComputedStyle(x);
+      return { w: r.width, h: r.height, top: r.top, border: s.borderTopColor };
+    });
+  chk(
+    await until(p, () => {
+      const x = document.querySelector('[data-guide-hole]');
+      if (!x) return false;
+      const r = x.getBoundingClientRect();
+      return r.width > 8 && r.height > 8;
+    }),
+    'нет подсветки',
+  );
+  const h0 = await hole();
+  chk(h0 && /10,\s*100,\s*214|rgb\(10, 100, 214\)/.test(h0.border), 'рамка не акцентная: ' + JSON.stringify(h0));
+
+  const wide = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  chk(wide <= 1, 'горизонтальная прокрутка ' + wide);
+  const inView = await p.evaluate(() =>
+    [...document.querySelectorAll('[data-gstep], [data-act]')].every((b) => {
+      const r = b.getBoundingClientRect();
+      return (
+        r.width > 0 &&
+        r.top >= -1 &&
+        r.bottom <= window.innerHeight + 1 &&
+        r.left >= -1 &&
+        r.right <= window.innerWidth + 1
+      );
+    }),
+  );
+  chk(inView, 'кнопки шагов не видны целиком');
+
+  await p.locator('[data-gstep="Карточка"]').click();
+  chk(await until(p, () => !!document.querySelector('[data-lbody]'), 8000), 'карточка закона не открылась');
+  await sleep(200);
+  const law = await p.evaluate(() => {
+    const help = document.querySelector('[data-guide]').getBoundingClientRect();
+    const win = document.querySelector('[data-lbody]')?.closest('[data-gdwin]');
+    if (!win) return { err: 'нет окна' };
+    const wr = win.getBoundingClientRect();
+    const text = win.textContent || '';
+    const find = (t) =>
+      [...win.querySelectorAll('div, a, button, span')].find((e) => (e.textContent || '').trim() === t);
+    const covered = (el) => {
+      if (!el) return true;
+      const r = el.getBoundingClientRect();
+      return r.height > 0 && r.bottom > help.top + 4 && r.top < help.bottom - 4;
+    };
+    const sut = find('Суть');
+    const sutR = sut ? sut.getBoundingClientRect() : null;
+    return {
+      below: wr.top >= help.bottom - 2,
+      sut: !!(sutR && sutR.top >= help.bottom - 2 && sutR.top < window.innerHeight),
+      who: !covered(find('Кого коснётся')),
+      share: !covered(find('Поделиться')),
+      ics: !covered(find('Добавить в календарь')),
+      text: text.includes('Суть') && text.includes('Поделиться'),
+    };
+  });
+  chk(
+    law.below && law.sut && law.who && law.share && law.ics,
+    'карточка закона закрыта справкой: ' + JSON.stringify(law),
+  );
+
+  await p.locator('[data-gstep="Фильтры"]').click();
+  chk(
+    await until(
+      p,
+      () => !!document.querySelector('[data-zgroup="t"]') && !!document.querySelector('[data-zgroup="c"]'),
+    ),
+    'нет групп «Тема» и «Что меняется»',
+  );
+  const sheet = await p.evaluate(() => {
+    const help = document.querySelector('[data-guide]').getBoundingClientRect();
+    const g = document.querySelector('[data-zgroups]');
+    const r = g.getBoundingClientRect();
+    return r.top >= help.bottom - 2 && r.height > 20;
+  });
+  chk(sheet, 'лист фильтров под текстом справки не виден');
+
+  await p.locator('[data-act="about"]').click();
+  chk(
+    await until(p, () =>
+      ((document.querySelector('[data-gbody]') || {}).innerText || '').includes(
+        'государственные решения разложены по датам',
+      ),
+    ),
+    'нет вступления',
+  );
+  const about = await p.evaluate(() => {
+    const body = document.querySelector('[data-gbody]').innerText;
+    const first = body.split('.')[0];
+    const links = [...document.querySelectorAll('[data-gsrc] a')].map(
+      (a) => a.textContent + ' ' + a.getAttribute('href'),
     );
-    const s = await spotlight(p);
-    chk(s && Number(s.op) > 0.85 && s.w > 8 && s.h > 8, `шаг ${k + 1}: подсветки нет (${JSON.stringify(s)})`);
-    if (k === 0 && s) chk(/0\.3s|300ms/.test(s.dur), `шаг 1: длительность перехода «${s && s.dur}», нужна 0,3 с`);
-    await p.locator('[data-guide] [data-act="next"]').click();
-  }
-  chk(
-    await until(p, () => /Раздел просмотрен/.test((document.querySelector('[data-guide]') || {}).innerText || '')),
-    'после последнего шага нет экрана «Раздел просмотрен»',
-  );
-
-  await p.locator('[data-guide] [data-act="menu"]').click();
-  chk(await until(p, () => !!document.querySelector('[data-guide-menu="1"]')), '«Все разделы» не вернуло меню');
-  await p.locator('[data-guide] [data-go="i"]').click();
-  chk(
-    await until(p, () => ((document.querySelector('[data-guide] h3') || {}).textContent || '') === 'День'),
-    'пленарные: нет шага «День»',
-  );
-  await p.locator('[data-guide] [data-act="next"]').click();
-  await p.locator('[data-guide] [data-act="next"]').click();
-  chk(
-    await until(p, () => ((document.querySelector('[data-guide] h3') || {}).textContent || '') === 'Не рассмотрено'),
-    'пленарные: нет шага «Не рассмотрено»',
-  );
-  const plen = await p.evaluate(() => {
-    const img = document.querySelector('[data-guide] img.gdh-frame.on');
-    return img ? img.src : '';
+    const nav = document.querySelector('[data-mnavbar]');
+    const hole = document.querySelector('[data-guide-hole]');
+    let onNav = false;
+    if (nav && hole) {
+      const n = nav.getBoundingClientRect();
+      const h = hole.getBoundingClientRect();
+      onNav = h.bottom > n.top && h.top < n.bottom;
+    }
+    return { first, links: links.join('|'), onNav, bad: /приложение|сайт|публичный|открытый/.test(first) };
   });
-  chk(/help\/plenary\.png/.test(plen), 'кадр «не рассм.» не plenary.png: ' + plen);
+  chk(!about.bad, 'первое предложение: ' + about.first);
+  chk(about.links.includes('https://sozd.duma.gov.ru'), 'нет ссылки СОЗД: ' + about.links);
+  chk(about.links.includes('https://minjust.gov.ru'), 'нет ссылки Минюста');
+  chk(about.onNav, 'на «О приложении» не подсвечены нижние вкладки');
 
-  await p.locator('[data-guide] [aria-label="Меню справки"]').click();
-  chk(await until(p, () => !!document.querySelector('[data-guide-menu="1"]')), '«?» из тура не открыло меню');
-  await p.locator('[data-guide] [aria-label="Закрыть"]').click();
-  chk(await until(p, () => !document.querySelector('[data-guide]'), 3000), 'справка не закрылась');
-  const after = await p.evaluate(() => ({
+  await p.keyboard.press('Escape');
+  chk(await until(p, () => !document.querySelector('[data-guide]'), 3000), 'Escape не закрыл справку');
+  const closed = await p.evaluate(() => ({
     q: (document.querySelector('[data-lq]') || { value: '' }).value,
     dialogs: [...document.querySelectorAll('[role="dialog"]')].length,
   }));
-  chk(after.q === before, `поиск после справки «${after.q}»`);
-  chk(after.dialogs === 0, `после выхода остались окна (${after.dialogs})`);
+  chk(closed.q === before, 'поиск изменился: ' + closed.q);
+  chk(closed.dialogs === 0, 'после выхода остались окна: ' + closed.dialogs);
+
+  await p.locator('[data-guidebtn]').first().click();
+  chk(await until(p, () => !!document.querySelector('[data-guide]')), 'справка не открылась повторно');
+  await p.locator('[data-mnavbar] [role="tab"]').nth(1).click();
+  chk(
+    await until(p, () =>
+      ((document.querySelector('[data-gbody]') || {}).innerText || '').includes('собраны голосования Госдумы'),
+    ),
+    'смена вкладки не открыла шаги пленарных',
+  );
+  const plenSteps = await p.evaluate(() =>
+    [...document.querySelectorAll('[data-gstep]')].map((b) => b.getAttribute('data-gstep')),
+  );
+  chk(plenSteps.join('|') === TABS.i.join('|'), 'шаги пленарных: ' + plenSteps.join('|'));
+  await p.locator('[data-gstep="Фракции"]').click();
+  chk(
+    await until(p, () => ((document.querySelector('[data-gbody]') || {}).innerText || '').includes('10 из 85')),
+    'нет текста фракций',
+  );
+  await p.locator('[data-gstep="Открытая карточка"]').click();
+  chk(await until(p, () => !!document.querySelector('[data-iv]'), 8000), 'открытая карточка пленарного не появилась');
+  await sleep(200);
+  const plen = await p.evaluate(() => {
+    const win = document.querySelector('[data-iv]')?.closest('[data-gdwin]');
+    const help = document.querySelector('[data-guide]').getBoundingClientRect();
+    const wr = win ? win.getBoundingClientRect() : null;
+    const text = win ? win.textContent : '';
+    return {
+      below: !!(wr && wr.top >= help.bottom - 2),
+      cal: (text || '').includes('Добавить в календарь'),
+      sut: (text || '').includes('Суть'),
+    };
+  });
+  chk(plen.below && plen.sut && !plen.cal, 'пленарная карточка: ' + JSON.stringify(plen));
+
+  await p.locator('[data-mnavbar] [role="tab"]').nth(2).click();
+  chk(
+    await until(p, () =>
+      ((document.querySelector('[data-gbody]') || {}).innerText || '').includes('документы органов власти'),
+    ),
+    'нет шагов органов',
+  );
+  const orgSteps = await p.evaluate(() =>
+    [...document.querySelectorAll('[data-gstep]')].map((b) => b.getAttribute('data-gstep')),
+  );
+  chk(orgSteps.join('|') === TABS.c.join('|'), 'шаги органов: ' + orgSteps.join('|'));
+  await p.locator('[data-gstep="Документ"]').click();
+  chk(await until(p, () => !!document.querySelector('[data-orgdocwin]'), 8000), 'документ органа не открылся');
+  const doc = await p.evaluate(() => {
+    const win = document.querySelector('[data-orgdocwin]')?.closest('[data-gdwin]');
+    const text = win ? win.textContent : '';
+    return {
+      sut: text.includes('Суть'),
+      share: text.includes('Поделиться'),
+      cal: text.includes('Добавить в календарь'),
+    };
+  });
+  chk(doc.sut && !doc.share && !doc.cal, 'документ органа: ' + JSON.stringify(doc));
+
+  await p.locator('[data-mnavbar] [role="tab"]').nth(3).click();
+  chk(
+    await until(p, () =>
+      ((document.querySelector('[data-gbody]') || {}).innerText || '').includes('официальные новости органов'),
+    ),
+    'нет шагов новостей',
+  );
+  const newsSteps = await p.evaluate(() =>
+    [...document.querySelectorAll('[data-gstep]')].map((b) => b.getAttribute('data-gstep')),
+  );
+  chk(newsSteps.join('|') === TABS.d.join('|'), 'шаги новостей: ' + newsSteps.join('|'));
+  await p.locator('[data-gstep="Фильтры"]').click();
+  chk(
+    await until(p, () =>
+      ((document.querySelector('[data-gbody]') || {}).innerText || '').includes('Показать более ранние дни'),
+    ),
+    'нет строки про ранние дни',
+  );
+  chk(
+    await until(p, () => !!document.querySelector('[aria-label="Фильтры новостей"], [data-nchiprow]'), 8000),
+    'нет отбора новостей по органам',
+  );
+
+  const banned = await p.evaluate(() => {
+    const t = document.querySelector('[data-guide]').innerText;
+    return [
+      'Мои интересы',
+      'Где документ',
+      'Они пересказаны простым языком',
+      'Если в публикации чего-то нет',
+      'К витрине обращаются с разным интересом',
+    ].filter((s) => t.includes(s));
+  });
+  chk(banned.length === 0, 'вернулись снятые фразы: ' + banned.join('; '));
+  const bodyAll = await p.evaluate(() =>
+    [...document.querySelectorAll('[data-gstep]')].map((b) => b.getAttribute('data-gstep')).join(' '),
+  );
+  for (const [k, titles] of Object.entries(TABS))
+    (void k, chk(!titles.includes('Поиск') && !titles.includes('Не рассмотрено'), 'лишний шаг'));
+  chk(!bodyAll.includes('Поиск'), 'лишний шаг поиска');
+
   chk(errs.length === 0, 'ошибки страницы: ' + errs.join(' | '));
   await p.close();
 } finally {
@@ -150,4 +319,4 @@ try {
   SITE.close();
 }
 assert.deepEqual(fails, [], 'Справка:\n  ' + fails.join('\n  '));
-console.log('OK test_guide.browser: меню, «Вступают в силу» (6), «не рассм.», выход без изменения страницы');
+console.log('OK test_guide.browser: живая справка четырёх вкладок');
