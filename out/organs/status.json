@@ -1,8 +1,8 @@
 {
- "run": "01.12.2026 11:41 МСК",
+ "run": "01.12.2026 12:22 МСК",
  "window": [
-  "27.11.2026",
-  "30.11.2026"
+  "28.11.2026",
+  "01.12.2026"
  ],
  "ahead_to": "04.12.2026",
  "sources": {
@@ -14,7 +14,7 @@
   "gov_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=government",
    "status": "ok",
-   "n": 200
+   "n": 100
   },
   "economy_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&SignatoryAuthorityId=59ad7c35-7d14-424e-b305-f964615734bd",
