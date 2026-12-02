@@ -8,7 +8,7 @@ X-WR-CALNAME:Изменение условий содержания по
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-b6e9f0c2@kalendar-zakonov
-DTSTAMP:20261202T072907Z
+DTSTAMP:20261202T075114Z
 DTSTART;VALUE=DATE:20261207
 DTEND;VALUE=DATE:20261208
 SUMMARY:Вступает в силу: Изменение условий 
@@ -17,10 +17,11 @@ DESCRIPTION:Федеральный закон от 10.06.2026 № 178-Ф
  З\nСотрудников аппаратов судов\, взятых 
  под стражу\, будут содержать отдельно о
  т остальных арестованных — так же\, как 
- судей.\nКого коснётся: Подозреваемые\, о
- бвиняемые\, СИЗО.\nОфициальный источник:
-  http://publication.pravo.gov.ru/document/0001202606100010
-URL:http://publication.pravo.gov.ru/document/0001202606100010
+ судей.\nКого коснётся: Подозреваемые и о
+ бвиняемые\, которые работают или работа
+ ли в аппаратах судов.\nОфициальный исто
+ чник: http://kremlin.ru/acts/bank/53315
+URL:http://kremlin.ru/acts/bank/53315
 TRANSP:TRANSPARENT
 END:VEVENT
 END:VCALENDAR

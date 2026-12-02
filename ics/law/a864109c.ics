@@ -8,7 +8,7 @@ X-WR-CALNAME:Электронные справки банков по сч
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-a864109c@kalendar-zakonov
-DTSTAMP:20261202T072907Z
+DTSTAMP:20261202T075114Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:Вступает в силу: Электронные справк
@@ -17,9 +17,10 @@ DESCRIPTION:Федеральный закон от 26.06.2026 № 215-Ф
  З (отдельные положения)\nБанки будут выд
  авать Минюсту справки по счетам иноаге
  нтов только в электронном виде и за 3 ра
- бочих дня.\nКого коснётся: Определяется 
- текстом закона.\nОфициальный источник: h
- ttp://kremlin.ru/acts/bank/53391
+ бочих дня.\nКого коснётся: Иностранные а
+ генты\, лица под иностранным влиянием и 
+ кредитные организации.\nОфициальный ис
+ точник: http://kremlin.ru/acts/bank/53391
 URL:http://kremlin.ru/acts/bank/53391
 TRANSP:TRANSPARENT
 END:VEVENT

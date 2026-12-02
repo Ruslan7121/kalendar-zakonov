@@ -8,7 +8,7 @@ X-WR-CALNAME:Упразднение Беловского районног
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-cfbc4c1a@kalendar-zakonov
-DTSTAMP:20261202T072907Z
+DTSTAMP:20261202T075114Z
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261216
 SUMMARY:Вступает в силу: Упразднение Беловс
@@ -19,10 +19,10 @@ DESCRIPTION:Федеральный закон от 15.12.2025 № 459-Ф
  т Беловскому городскому суду\, который 
  будет рассматривать дела и города Бело
  во\, и Беловского района.\nКого коснётся:
-  Жители и участники дел в Кемеровской о
- бласти.\nОфициальный источник: http://publicati
- on.pravo.gov.ru/document/0001202512150020
-URL:http://publication.pravo.gov.ru/document/0001202512150020
+  Жители города Белово и Беловского райо
+ на и участники дел этих судов.\nОфициаль
+ ный источник: http://kremlin.ru/acts/bank/52699
+URL:http://kremlin.ru/acts/bank/52699
 TRANSP:TRANSPARENT
 END:VEVENT
 END:VCALENDAR

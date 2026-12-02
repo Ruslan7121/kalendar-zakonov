@@ -8,7 +8,7 @@ X-WR-CALNAME:Особый режим закрытых военных го
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-71e81e3d@kalendar-zakonov
-DTSTAMP:20261202T072907Z
+DTSTAMP:20261202T075114Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:Вступает в силу: Особый режим закры
@@ -21,9 +21,10 @@ DESCRIPTION:Федеральный закон от 26.06.2026 № 192-Ф
  ания\, проверка документов\; военные пол
  учают право глушить\, перехватывать и с
  бивать беспилотники у объектов Минобор
- оны.\nКого коснётся: Военнослужащие\, ор
- ганы военного управления.\nОфициальный 
- источник: http://www.kremlin.ru/acts/bank/53354
+ оны.\nКого коснётся: Военнослужащие\, ли
+ ца в закрытых военных городках и органы
+  военного управления.\nОфициальный исто
+ чник: http://www.kremlin.ru/acts/bank/53354
 URL:http://www.kremlin.ru/acts/bank/53354
 TRANSP:TRANSPARENT
 END:VEVENT

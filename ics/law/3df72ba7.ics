@@ -8,7 +8,7 @@ X-WR-CALNAME:Изменения в закон о присяжных за
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-3df72ba7@kalendar-zakonov
-DTSTAMP:20261202T072907Z
+DTSTAMP:20261202T075114Z
 DTSTART;VALUE=DATE:20261024
 DTEND;VALUE=DATE:20261025
 SUMMARY:Вступает в силу: Изменения в закон о
@@ -19,9 +19,9 @@ DESCRIPTION:Федеральный закон от 26.07.2026 № 256-Ф
  ектронной подписью\, а гражданин может 
  электронно попросить исключить его из 
  списка или исправить ошибку.\nКого косн
- ётся: Граждане\, включаемые в списки при
- сяжных\, суды.\nОфициальный источник: http:
- //www.kremlin.ru/acts/bank/53486
+ ётся: Граждане в списках присяжных\, мун
+ иципальные органы и суды.\nОфициальный 
+ источник: http://www.kremlin.ru/acts/bank/53486
 URL:http://www.kremlin.ru/acts/bank/53486
 TRANSP:TRANSPARENT
 END:VEVENT

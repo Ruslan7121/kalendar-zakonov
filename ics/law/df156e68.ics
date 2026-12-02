@@ -8,7 +8,7 @@ X-WR-CALNAME:Контроль доходов трудовых мигра
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-df156e68@kalendar-zakonov
-DTSTAMP:20261202T072907Z
+DTSTAMP:20261202T075114Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Контроль доходов т
@@ -18,9 +18,10 @@ DESCRIPTION:Федеральный закон от 26.07.2026 № 241-Ф
  т сообщать в МВД\, сколько заработали тр
  удовые мигранты\, а МВД — проверять\, ес
  ть ли у них доход и какого уровня.\nКого 
- коснётся: Трудовые мигранты и их работо
- датели.\nОфициальный источник: http://publicati
- on.pravo.gov.ru/document/0001202607260001
+ коснётся: Иностранные работники\, налог
+ овые органы и орган в сфере внутренних 
+ дел.\nОфициальный источник: http://publication.pra
+ vo.gov.ru/document/0001202607260001
 URL:http://publication.pravo.gov.ru/document/0001202607260001
 TRANSP:TRANSPARENT
 END:VEVENT

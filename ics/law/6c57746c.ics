@@ -7,7 +7,7 @@ X-WR-CALNAME:Пенсии силовиков: изменение ст. 50
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-6c57746c@kalendar-zakonov
-DTSTAMP:20261202T072907Z
+DTSTAMP:20261202T075114Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Пенсии силовиков: и
@@ -19,9 +19,9 @@ DESCRIPTION:Федеральный закон от 04.07.2026 № 225-Ф
  пенсионное удостоверение\; его образец 
  и порядок выдачи утвердит ведомство\, к
  оторое платит пенсию.\nКого коснётся: Во
- енные и силовые пенсионеры и их семьи.\n
- Официальный источник: http://kremlin.ru/acts/bank/534
- 27
+ енные и силовые пенсионеры и члены их с
+ емей.\nОфициальный источник: http://kremlin.ru/ac
+ ts/bank/53427
 URL:http://kremlin.ru/acts/bank/53427
 TRANSP:TRANSPARENT
 END:VEVENT
