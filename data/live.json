@@ -1,5 +1,5 @@
 {
-"upd": "02.12.2026 20:14",
+"upd": "02.12.2026 20:35",
 "status": {
 "gd": "ok n=13 pages=1",
 "gov": "ok n=20",
@@ -12,6 +12,13 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "minfin",
+"d": "02.12.2026",
+"tm": "20:14",
+"t": "Алексей Яковлев: ИИС и ПДС формируют основу долгосрочных инвестиций граждан",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40802-aleksei_yakovlev_iis_i_pds_formiruyut_osnovu_dolgosrochnykh_investitsii_grazhdan"
+},
 {
 "o": "gd",
 "d": "02.12.2026",
