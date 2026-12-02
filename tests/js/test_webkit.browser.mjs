@@ -149,7 +149,7 @@ try {
     await p.fill('[data-iq]', 'Республикой Беларусь');
     await sleep(1500);
     chk(
-      await p.evaluate(() => document.body.innerText.includes('Исполнительные документы, Беларусь')),
+      await p.evaluate(() => document.body.innerText.includes('Счета Минюста Белоруссии')),
       'поиск «Пленарных» не нашел законопроект другого дня',
     );
     await p.evaluate(() => document.activeElement.blur());

@@ -835,7 +835,7 @@ try {
       await typeIn(p, '[data-iq]', 'Республикой Беларусь');
       await sleep(1500);
       chk(
-        await until(p.s, `document.body.innerText.includes('Исполнительные документы, Беларусь')`, 8000),
+        await until(p.s, `document.body.innerText.includes('Счета Минюста Белоруссии')`, 8000),
         'поиск «Пленарных заседаний» не нашел законопроект другого дня (должен искать по всему периоду)',
       );
       chk(await goT(p, 'Новости'), 'нет вкладки «Новости»');
