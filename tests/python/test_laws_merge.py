@@ -66,4 +66,19 @@ for bad in (
         assert 'ничего не записано' in str(e), e
     else:
         raise AssertionError(f'ошибка не поймана: {bad}')
+src_scan = SRC.replace('"title": "Старый"', '"title": "Старый", "txt": "scan"')
+kept = dict(
+    X,
+    d='15.12.2026',
+    law='Федеральный закон от 15.12.2025 № 459-ФЗ',
+    title='Новый',
+)
+out4, a, b = M.merge(src_scan, [kept], now='2026-12-01T19:00:00Z')
+assert laws(out4)['months']['12.2026'][0]['txt'] == 'scan'
+try:
+    M.merge(SRC, [dict(X, txt='картинка')])
+except SystemExit as e:
+    assert 'txt' in str(e)
+else:
+    raise AssertionError('чужой txt принят')
 print('OK test_laws_merge')

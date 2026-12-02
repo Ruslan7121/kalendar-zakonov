@@ -3,7 +3,8 @@
 
 Файл: {"laws": [{"d": "01.01.2027", "law": "Федеральный закон от 30.11.2026 № 363-ФЗ", "title": "…", "sut": "…", "who": "…",
 "tg": [[«Для кого»], [«Тема»], [«Что меняется»]], "src": [{"t": "publication.pravo.gov.ru", "u": "http://publication.pravo.gov.ru/document/…"}],
-необязательно "note", "was", "now", "bill"}]}.
+необязательно "note", "was", "now", "bill", "txt"}]}.
+"txt" — вид официального файла: text, scan, ocr, html или fail. scan и fail: текстового слоя нет, «Суть» не дополнять.
 Дата d — дата вступления в силу по официальному тексту закона (статья «вступает в силу»); у закона с несколькими датами —
 отдельная запись на каждую, в law — «(отдельные положения)». Проверки: дата ДД.ММ.ГГГГ, номер «№ N-ФЗ» и дата подписания
 в law, непустые title/sut/who, метки tg только из ZW/ZT/ZC, в src только официальные сайты. Ошибка — ничего не пишется.
@@ -54,6 +55,8 @@ def check(x, ok):
     src = x.get('src') or []
     if not src or any(not OFF.search(host(s.get('u'))) for s in src):
         err.append('src пустой или не официальный')
+    if 'txt' in x and x['txt'] not in ('text', 'scan', 'ocr', 'html', 'fail'):
+        err.append('txt не text, scan, ocr, html или fail')
     return [f'{w}: {e}' for e in err]
 
 
@@ -88,6 +91,8 @@ def merge(src, laws, now=None):
             n_new += 1
         else:
             x.setdefault('added', arr[k].get('added') or now)
+            if 'txt' not in x and arr[k].get('txt'):
+                x['txt'] = arr[k]['txt']
             arr[k] = x
             n_upd += 1
     L['months'] = dict(sorted(L['months'].items(), key=lambda kv: kv[0][3:] + kv[0][:2]))
