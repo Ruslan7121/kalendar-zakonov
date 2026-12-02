@@ -1,5 +1,5 @@
 {
-"upd": "02.12.2026 16:43",
+"upd": "02.12.2026 17:04",
 "status": {
 "gd": "ok n=13 pages=1",
 "gov": "ok n=20",
@@ -12,6 +12,13 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "minfin",
+"d": "02.12.2026",
+"tm": "17:00",
+"t": "Минфин России исполнил обязательства по выплате купонного дохода по номинированным в китайских юанях облигациям федерального займа",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40801-minfin_rossii_ispolnil_obyazatelstva_po_vyplate_kuponnogo_dokhoda_po_nominirovannym_v_kitaiskikh_yuanyakh_obligatsiyam_federalnogo_zaima"
+},
 {
 "o": "sf",
 "d": "02.12.2026",
