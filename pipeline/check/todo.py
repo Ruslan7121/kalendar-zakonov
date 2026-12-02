@@ -202,14 +202,23 @@ def signed_laws_todo(src, LW, today=None, days=21):
             old = seen.get(m.group(1))
             seen[m.group(1)] = (m.group(2), old[1] if old else '', e.get('u') or '')
     out = []
-    for law, (sign, bill, u) in sorted(seen.items(), key=lambda kv: (kv[1][0][6:] + kv[1][0][3:5] + kv[1][0][:2], int(kv[0].split('-')[0])), reverse=True):
+    for law, (sign, bill, u) in sorted(
+        seen.items(),
+        key=lambda kv: (kv[1][0][6:] + kv[1][0][3:5] + kv[1][0][:2], int(kv[0].split('-')[0])),
+        reverse=True,
+    ):
         try:
             sd = _d.date(int(sign[6:]), int(sign[3:5]), int(sign[:2]))
         except ValueError:
             continue
         if law in have or law in rat or (today - sd).days > days:
             continue
-        out.append(f'- [ ] {law} от {sign}' + (f' ({bill})' if bill else '') + (f' {u}' if u else '') + ': дата вступления в силу по тексту закона, title/sut/who/tg/src → laws_merge.py')
+        out.append(
+            f'- [ ] {law} от {sign}'
+            + (f' ({bill})' if bill else '')
+            + (f' {u}' if u else '')
+            + ': дата вступления в силу по тексту закона, title/sut/who/tg/src → laws_merge.py'
+        )
     return out
 
 

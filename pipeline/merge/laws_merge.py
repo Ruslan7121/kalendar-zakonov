@@ -75,7 +75,11 @@ def merge(src, laws, now=None):
         if k is None:
             num = re.search(r'№ (\d+-Ф?К?З)', x['law']).group(1)
             k = next(
-                (n for n, y in enumerate(arr) if y.get('d') == x['d'] and y.get('auto') and num in (y.get('law') or '')),
+                (
+                    n
+                    for n, y in enumerate(arr)
+                    if y.get('d') == x['d'] and y.get('auto') and num in (y.get('law') or '')
+                ),
                 None,
             )
         if k is None:
