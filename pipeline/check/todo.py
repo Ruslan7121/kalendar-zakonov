@@ -66,6 +66,8 @@ def dinfo(n):
 
 
 for d, vid, doc, q, rd in C.votes(src):
+    if re.search(r'проекте порядка работы', q, re.I):
+        continue  # голосование о повестке дня: пояснительной записки нет, в очередь «Сути» не ставится
     ex = os.path.join(C.EXTR, 'bills', doc + '.json') if doc != '—' else ''
     ex = ex if ex and os.path.exists(ex) else '(выжимки нет — см. logs/bills_fail.log)' if doc != '—' else '—'
     if not has('sut', vid, doc):
@@ -102,6 +104,16 @@ for _p in _cal.get('p', []):
 _dk = lambda l: tuple(reversed(re.search(r'(\d\d)\.(\d\d)\.(\d{4})', l).groups()))
 miss_s = [l for l in miss_s if '(—)' not in l]
 miss_p = sorted([l for l in miss_s if '(Пост.' in l], key=_dk, reverse=True)
+_seen_p = set()
+_mp = []
+for _l in miss_p:
+    _m = re.search(r'\(Пост\. ([^)]+)\)', _l)
+    _k = _m.group(1) if _m else _l
+    if _k in _seen_p:
+        continue  # одно постановление — одна строка, даже если за него голосовали дважды
+    _seen_p.add(_k)
+    _mp.append(_l)
+miss_p = _mp
 miss_s = sorted([l for l in miss_s if '(Пост.' not in l], key=_dk, reverse=True)
 _seen = set()
 miss_b = [

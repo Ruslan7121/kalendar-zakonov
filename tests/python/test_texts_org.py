@@ -34,7 +34,7 @@ C.CANVAS, C.ROOT, C.OUT, C.LOGS = CV, T, T + '/out', T + '/out/logs'
 
 def write(day, org, short=True, bp_ok=True):
     bp = {'1-8': {'sut': ['Суть.'], 'who': 'Все.'}} if bp_ok else {'1-8': {'sut': ['Суть.']}}
-    short_raw = '10|Короткое' if short else '9|Порядок'
+    short_raw = '10|Короткое название карточки о форме отчетности' if short else '9|Порядок'
     open(CV, 'w').write(
         'const DATA: Record<string,string> = {};\n'
         f"DATA['{day}'] = `10|1-8|О законе|3-е|1|400/0/0/50|`;\n"

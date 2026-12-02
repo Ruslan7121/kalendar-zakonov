@@ -28,6 +28,19 @@ def org_gap(src, day):
     return out
 
 
+def short_ready(title, question):
+    """SHORT готов, когда в нем 6–12 слов. «Порядок работы» и «Таблица поправок» не удлиняются."""
+    title = (title or '').strip()
+    if not title:
+        return False
+    q = question or ''
+    if re.search(r'проекте порядка работы', q, re.I) or re.search(r'таблиц\w* поправок', q, re.I):
+        return True
+    if re.search(r'^таблица поправок', title, re.I) or title == 'Порядок работы':
+        return True
+    return 6 <= len(title.split()) <= 12
+
+
 def main(day):
     src = C.read_canvas()
     m = re.search(r'^const SHORT_RAW = `(.*?)`;', src, re.S | re.M)
@@ -35,9 +48,9 @@ def main(day):
     pre = 'const BP: Record<string, { sut?: string[]; who?: string; bs?: [string, string][] }> = '
     bl = next((l for l in src.split('\n') if l.startswith(pre)), '')
     bp = json.loads(bl[len(pre) :].rstrip(';')) if bl else {}
-    vs = [(v, n) for d, v, n, q, r in C.votes(src, day) if re.fullmatch(r'\d+-\d+', n)]
-    no_short = [v for v, n in vs if not short.get(v)]
-    bills = sorted({n for v, n in vs})
+    vs = [(v, n, q) for d, v, n, q, r in C.votes(src, day) if re.fullmatch(r'\d+-\d+', n)]
+    no_short = [v for v, n, q in vs if not short_ready(short.get(v), q)]
+    bills = sorted({n for v, n, q in vs})
     no_sut = [n for n in bills if not (bp.get(n) or {}).get('sut') or not (bp.get(n) or {}).get('who')]
     og = org_gap(src, day)
     org_block = C.org_hide_from(day)  # суффикс из‑за органов — только с ORG_HIDE_FROM
@@ -45,7 +58,7 @@ def main(day):
         parts = []
         if vs or no_short or no_sut:
             parts.append(
-                f'голосований без SHORT {len(no_short)} из {len(vs)}, законопроектов без «Сути»/«Кого коснётся» {len(no_sut)} из {len(bills)}'
+                f'голосований без SHORT из 6–12 слов {len(no_short)} из {len(vs)}, законопроектов без «Сути»/«Кого коснётся» {len(no_sut)} из {len(bills)}'
             )
         parts.append(f'документов органов без «Сути»/«Кого коснётся» {len(og)}')
         msg = f'ТЕКСТЫ НЕ ГОТОВЫ за {day}: ' + ', '.join(parts)
