@@ -1,6 +1,6 @@
 """Очередь «Сути»: голосование о порядке работы не ставится, постановление — одной строкой."""
 
-import os, sys, json, tempfile, subprocess, shutil
+import os, sys, tempfile, subprocess, shutil
 
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 T = tempfile.mkdtemp(prefix='gd-todo-queue-')
