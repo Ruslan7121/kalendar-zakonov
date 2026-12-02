@@ -19,6 +19,11 @@ const T = await loadCanvas([
   'oTxt',
   'gaTxt',
   'normQ',
+  'orgFound',
+  'billFound',
+  'lawFound',
+  'govFound',
+  'resFound',
   'ORG',
   'GOVA',
   'zKeyR',
@@ -77,6 +82,8 @@ const b1 = bills.find(({ x }) => x[0] === '1276697-8');
 assert.ok(b1, '1276697-8 нет в календаре');
 assert.ok(!/форел/i.test((b1.x[4] || '') + b1.x[1]), 'тестовое слово есть в названии — тест не про «Суть»');
 assert.ok(findB('форели').includes('1276697-8'), 'поиск не нашёл законопроект по «Сути» (форели → 1276697-8)');
+assert.ok(T.billFound(b1.x, Q('форели')), 'MiniSearch не нашёл законопроект по «Сути»');
+assert.equal(T.billFound(b1.x, Q('форели zzzqqq')), false, 'лишнее слово не должно проходить индекс');
 // ё/е и регистр
 const yo = bills.find(({ x }) => /ё/.test(x[4] || ''));
 assert.ok(yo, 'нет названия с ё');
@@ -93,6 +100,27 @@ const org = T.ORG.find(
 );
 assert.ok(org, 'нет новости СФ с «Колокольцев» только в описании');
 assert.ok(T.qHit(T.oTxt(org), Q('колокольцев')), 'документ органа не находится по «Сути»/описанию');
+assert.ok(T.orgFound(org, Q('колокольцев')), 'MiniSearch не нашёл документ органа по «Сути»');
+const sutOnly = (x) => {
+  const title = `${x.ti || ''} ${x.t || ''} ${x.st || ''}`.toLowerCase().replace(/ё/g, 'е');
+  return String(x.sut || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .split(/[^a-zа-я0-9-]+/i)
+    .find((w) => w.length > 7 && !title.includes(w));
+};
+const sutDoc = T.ORG.find((x) => x.ty !== 'новость' && sutOnly(x));
+assert.ok(sutDoc, 'нет документа органа, у которого слово есть только в «Сути»');
+const sutWord = sutOnly(sutDoc);
+assert.ok(T.orgFound(sutDoc, Q(sutWord)), `«Суть» не ищется: «${sutWord}»`);
+const titleWord = String(sutDoc.ti || sutDoc.t || sutDoc.st || '')
+  .split(/[^A-Za-zА-Яа-яЁё0-9-]+/)
+  .find((w) => w.length > 5);
+assert.ok(titleWord && T.orgFound(sutDoc, Q(titleWord)), 'заголовок документа органа не ищется');
+const typo = sutWord.slice(0, -1) + (sutWord.endsWith('а') ? 'о' : 'а');
+assert.notEqual(typo.toLowerCase(), sutWord.toLowerCase());
+assert.ok(T.orgFound(sutDoc, Q(typo)), `опечатка «${typo}» не находит «${sutWord}»`);
+assert.equal(T.lawFound({ d: '01.01.2099', title: 'нет такого', law: '' }, Q('форели')), false, 'чужой закон нашёлся');
 const cbr = T.ORG.find((x) => x.o === 'cbr' && x.no);
 assert.ok(T.qHit(T.oTxt(cbr), Q(cbr.no.match(/\d+-У/)[0])), 'указание ЦБ не находится по номеру');
 assert.ok(T.qHit(T.oTxt(cbr), Q('банк россии')), 'поиск по названию органа не работает');
@@ -100,12 +128,15 @@ assert.ok(T.qHit(T.oTxt(cbr), Q('банк россии')), 'поиск по на
 const [gd, ga] = Object.entries(T.GOVA).find(([, a]) => a.length);
 const word = ga[0][0].split(/\s+/).find((z) => z.length > 7);
 assert.ok(T.qHit(T.gaTxt(ga[0]), Q(word)), `вопрос повестки Правительства ${gd} не находится по слову «${word}»`);
+assert.ok(T.govFound(ga[0], Q(word)), 'MiniSearch не нашёл вопрос повестки Правительства');
 // постановление — по номеру и названию
 const res = T.CAL.p.flatMap((p) => p.r || []).find((g) => g.n === '28821-9');
 assert.ok(
   T.qHit(T.rTxt(res), Q('28821-9')) && T.qHit(T.rTxt(res), Q('Генеральной Ассамблее')),
   'постановление не находится',
 );
+assert.ok(T.resFound(res, Q('28821-9')) && T.resFound(res, Q('Генеральной Ассамблее')), 'индекс постановлений');
+assert.ok(T.orgFound(cbr, Q(cbr.no.match(/\d+-У/)[0])), 'индекс не находит номер указания ЦБ');
 console.log(
   miss.length
     ? `test_search_tags: поиск OK; метки не готовы у ${miss.length} карточек (код 3)`

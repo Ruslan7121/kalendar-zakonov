@@ -10,6 +10,7 @@ import { ORGI, ORGNM, OMZ, OrgMark, WDN, NEWSU, newsOnly, NSRC, NItem, ORGTY, or
 import { TRK, readStage, splitTag, Rep, MH, FSub, parseFull, svTop, scrollPar, svScroller, svPin, svBack, useFloat } from './ui/sv';
 import { LCUR, lawId, lawSearch, isAct, lawLinks, lawShare, lmname, MPR, plz } from './ui/laws';
 import { hlq, ZL, FAV_KEY, FL, lawNo, STAR_Y, NOFAV, zKeyR, qHit, gaTxt, ZChip, COK, COL, MYK, MyN, MyS, MYL, normQ, FPill } from './ui/filters';
+import { idsFor, indexDocs } from './ui/find';
 import { useEscape } from './ui/layers';
 import { useViewport } from './ui/viewport';
 import { Guide, GuideBtn } from './ui/guide';
@@ -4187,8 +4188,7 @@ function Laws({ m, mk, setMk, lq = '', setLq = () => {}, peek }: { m: boolean; m
   const [lst, setLst] = useState<string | null>(op);
   /* 15.11.2026: поиск по «Вступают в силу» — по названию, «Сути», «Кого коснется» и реквизитам, по всем месяцам сразу */
   const qn = normQ(lq.trim()); useEffect(() => { if (qn) setOp0(null); }, [qn]); const qw = qn ? qn.split(/\s+/).filter(Boolean) : [];
-  const lawTxt = (x: any) => normQ([x.title, x.sut, x.who, x.law].filter((z) => typeof z === 'string').join(' '));
-  const items: any[] = qn || zn || myA ? LKEYS.flatMap((k) => (LAWS.months[k] || []).map((x: any, i: number) => ({ ...x, _i: i, mk: k }))).filter((x: any) => { if (zn && !zOkG(x.tg)) return false; if (myA && !myOk(x.tg)) return false; const tx = lawTxt(x); return qw.every((w) => tx.includes(w)); })
+  const items: any[] = qn || zn || myA ? LKEYS.flatMap((k) => (LAWS.months[k] || []).map((x: any, i: number) => ({ ...x, _i: i, mk: k }))).filter((x: any) => { if (zn && !zOkG(x.tg)) return false; if (myA && !myOk(x.tg)) return false; return lawFound(x, qn); })
     : (LAWS.months[mk] || []).map((x: any, i: number) => ({ ...x, _i: i, mk }));
   const hl = (s0: string) => { if (!qw.length || !s0) return s0; const low = normQ(s0); const out: any[] = []; let i = 0; while (i < s0.length) { let best = -1, len = 0; for (const w of qw) { const j = low.indexOf(w, i); if (j >= 0 && (best < 0 || j < best)) { best = j; len = w.length; } } if (best < 0) { out.push(s0.slice(i)); break; } if (best > i) out.push(s0.slice(i, best)); out.push(<mark key={best} style={{ background: nvMix(t.text.accent, 28), color: 'inherit', borderRadius: 3, padding: '0 1px' }}>{s0.slice(best, best + len)}</mark>); i = best + len; } return out; };
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -4562,15 +4562,36 @@ const zN = () => ZS.w.length + ZS.t.length + ZS.c.length;
 const zOk = (id: string) => { if (!zN()) return true; const g = ZTAG[id]; if (!g) return false; return (['w', 't', 'c'] as const).every((k, i) => !ZS[k].length || ZS[k].some((v) => g[i].includes(v))); };
 let zClrQ: () => void = () => {}; const zTog = (k: string, v: string) => { if (!ZS[k].includes(v)) zClrQ(); setZS({ ...ZS, [k]: ZS[k].includes(v) ? ZS[k].filter((z) => z !== v) : [...ZS[k], v] }); };
 /* 12.11.2026 (пункт 11): поиск по всем органам и «Сути», счетчики меток.
-   Строка поиска делится на слова; карточка находится, если в ее тексте есть все слова (регистр и ё/е не важны).
-   Законопроект: номер, короткое и официальное название, «Суть» и «Кого коснётся» (PLAIN, BP, INFO — только официальные пояснения);
-   постановление: номер и название; документы органов: номер, вид, название, «Суть», описание, «Кого коснётся»; Правительство: вопросы повестки и решения. */
+   02.12.2026: индекс — MiniSearch. На «Работе госорганов» карточка находится по заголовку (короткое ti и официальное название) и по «Сути», даже если «Суть» — список абзацев.
+   Законопроект в этом же списке: номер, короткое и официальное название, «Суть» и «Кого коснётся» (как раньше).
+   Постановление: номер и название. Правительство: вопросы повестки. «Пленарные заседания» и «Новости» «Суть» не ищут.
+   Все слова запроса должны найтись; регистр и ё/е не важны; в длинном слове допускается опечатка. */
 let CQ = ''; // нормализованная строка поиска календаря, ее ставит CalendarApp при каждой отрисовке
  // метки постановления Госдумы в ZTAG: ключ «Пост. номер» (номера постановлений и законопроектов могут совпадать)
 function bSut(bn: string): string { const pl = plainBill(bn); const bp = BP[bn] || {}; const inf = INFO[bn] || {}; return [...(pl.sut || []), pl.who || '', ...(bp.sut || []), bp.who || '', ...(inf.sut || [])].join(' '); }
 const bTxt = (x: any) => [x[0], agShort(x[0], x[1]), x[1], x[4] || '', bSut(x[0])].join(' ');
 const rTxt = (g: any) => [g.n, g.t, SHORT[g.ids[g.ids.length - 1]] || ''].join(' ');
-const oTxt = (x: any) => [x.t, x.st, x.no, x.full, x.sut, x.x, x.who, x.kind, x.k, x.stt, CON[x.o] || ''].filter((z) => typeof z === 'string').join(' ');
+const oTxtMemo = new WeakMap<object, string>();
+function oTxt(x: any): string { const c = oTxtMemo.get(x); if (c !== undefined) return c; const who = typeof x.who === 'string' ? x.who : Array.isArray(x.who) ? x.who.filter((z: any) => typeof z === 'string').join(' ') : ''; const s = [x.t, x.st, x.no, x.full, ...orgSut(x), x.x, who, x.kind, x.k, x.stt, CON[x.o] || ''].filter((z) => typeof z === 'string' && z).join(' '); oTxtMemo.set(x, s); return s; }
+/* Индексы пересобираются, когда подгружается месяц (объекты ORG и CAL заменяются). Пустой запрос индекс не строит. */
+let findGen = 0;
+const findAt: Record<string, number> = {};
+let orgMs: any = null; let billMs: any = null; let resMs: any = null; let govMs: any = null; let lawMs: any = null;
+const orgIds = new WeakMap<object, string>(); const billIds = new WeakMap<object, string>(); const resIds = new WeakMap<object, string>(); const govIds = new WeakMap<object, string>();
+const lawBySig = new Map<string, string>();
+const lawSig = (x: any) => [x.d, x.title, x.law].join('\n');
+const txtOf = (v: any) => (typeof v === 'string' ? v : Array.isArray(v) ? v.filter((z) => typeof z === 'string').join('\n') : '');
+function orgIndex() { if (orgMs && findAt.org === findGen) return orgMs; const docs: Record<string, string>[] = []; let n = 0; for (const x of ORG) { const id = 'o' + n++; orgIds.set(x, id); const who = typeof x.who === 'string' ? x.who : Array.isArray(x.who) ? x.who.filter((z: any) => typeof z === 'string').join(' ') : ''; docs.push({ id, title: [omTitle(x), x.ti, x.t, x.st, x.no, x.full, x.tf, x.kind, x.k, x.ty, x.stt, CON[x.o] || ''].filter((z) => typeof z === 'string' && z).join(' '), sut: orgSut(x).join('\n'), who, extra: typeof x.x === 'string' ? x.x : '' }); } orgMs = indexDocs(['title', 'sut', 'who', 'extra'], docs); findAt.org = findGen; return orgMs; }
+function billIndex() { if (billMs && findAt.bill === findGen) return billMs; const docs: Record<string, string>[] = []; let n = 0; for (const p of CAL.p) for (const x of p.a || []) { const id = 'b' + n++; billIds.set(x, id); docs.push({ id, text: bTxt(x) }); } billMs = indexDocs(['text'], docs); findAt.bill = findGen; return billMs; }
+function resIndex() { if (resMs && findAt.res === findGen) return resMs; const docs: Record<string, string>[] = []; let n = 0; for (const p of CAL.p) for (const g of p.r || []) { const id = 'r' + n++; resIds.set(g, id); docs.push({ id, text: rTxt(g) }); } resMs = indexDocs(['text'], docs); findAt.res = findGen; return resMs; }
+function govIndex() { if (govMs && findAt.gov === findGen) return govMs; const docs: Record<string, string>[] = []; let n = 0; for (const d of Object.keys(GOVA)) for (const x of GOVA[d] || []) { const id = 'g' + n++; govIds.set(x, id); docs.push({ id, text: gaTxt(x) }); } govMs = indexDocs(['text'], docs); findAt.gov = findGen; return govMs; }
+function lawIndex() { if (lawMs && findAt.law === findGen) return lawMs; const docs: Record<string, string>[] = []; lawBySig.clear(); let n = 0; for (const k of LKEYS) for (const x of LAWS.months[k] || []) { const id = 'l' + n++; lawBySig.set(lawSig(x), id); docs.push({ id, title: txtOf(x.title), sut: txtOf(x.sut), who: txtOf(x.who), law: txtOf(x.law) }); } lawMs = indexDocs(['title', 'sut', 'who', 'law'], docs); findAt.law = findGen; return lawMs; }
+const inMs = (ms: any, id: string, q: string) => { const set = idsFor(ms, q); return !!set && set.has(id); };
+function orgFound(x: any, q: string) { return !normQ(q || '').trim() || inMs(orgIndex(), orgIds.get(x) || '', q); }
+function billFound(x: any, q: string) { return !normQ(q || '').trim() || inMs(billIndex(), billIds.get(x) || '', q); }
+function resFound(g: any, q: string) { return !normQ(q || '').trim() || inMs(resIndex(), resIds.get(g) || '', q); }
+function govFound(x: any, q: string) { return !normQ(q || '').trim() || inMs(govIndex(), govIds.get(x) || '', q); }
+function lawFound(x: any, q: string) { return !normQ(q || '').trim() || inMs(lawIndex(), lawBySig.get(lawSig(x)) || '', q); }
 /* выбранные метки групп, кроме skip, выполняются (внутри группы — «или», между группами — «и») */
 const zOkG = (g: [string[], string[], string[]] | undefined, skip?: string) => (['w', 't', 'c'] as const).every((k, i) => k === skip || !ZS[k].length || (!!g && ZS[k].some((v) => g[i].includes(v))));
 /* Строки списка дня Госдумы во всем календаре (как их показывает Calendar: законопроекты дня и постановления, дни не позже «сегодня + 2 рабочих»),
@@ -4606,11 +4627,11 @@ const otg = (x: any) => autoTags(oTxt(x)); const gtg = (x: any) => autoTags(gaTx
 function zRows(): { k: string; g: [string[], string[], string[]] | undefined }[] {
   const now = new Date(); const lim = new Date(now.getFullYear(), now.getMonth(), now.getDate()); let n = 0; while (n < 2) { lim.setDate(lim.getDate() + 1); if (lim.getDay() % 6 !== 0) n++; }
   const out: { k: string; g: [string[], string[], string[]] | undefined }[] = [];
-  for (const x of ORG) if (orgPub(x) && cof(x.o) && pd(x.d) <= lim && qHit(oTxt(x), CQ)) out.push({ k: 'o:' + x.u, g: otg(x) });
-  if (cof('gov')) for (const d of Object.keys(GOVA)) if (pd(d) <= lim) for (const x of GOVA[d] || []) if (qHit(gaTxt(x), CQ)) out.push({ k: 'g:' + d + x[0], g: gtg(x) });
+  for (const x of ORG) if (orgPub(x) && cof(x.o) && pd(x.d) <= lim && orgFound(x, CQ)) out.push({ k: 'o:' + x.u, g: otg(x) });
+  if (cof('gov')) for (const d of Object.keys(GOVA)) if (pd(d) <= lim) for (const x of GOVA[d] || []) if (govFound(x, CQ)) out.push({ k: 'g:' + d + x[0], g: gtg(x) });
   if (cof('gd')) for (const p of CAL.p) { if (pd(p.d) > lim) continue;
-    for (const x of p.a || []) if (qHit(bTxt(x), CQ)) out.push({ k: x[0], g: ZTAG[x[0]] });
-    for (const g of p.r || []) if (qHit(rTxt(g), CQ)) out.push({ k: zKeyR(g.n), g: ZTAG[zKeyR(g.n)] }); }
+    for (const x of p.a || []) if (billFound(x, CQ)) out.push({ k: x[0], g: ZTAG[x[0]] });
+    for (const g of p.r || []) if (resFound(g, CQ)) out.push({ k: zKeyR(g.n), g: ZTAG[zKeyR(g.n)] }); }
   return out;
 }
 const zLoaded = () => !GDX || GDX.M.months.every((k: string) => GDX.has(k)); // счетчики только по полностью загруженным данным — без ложных нулей
@@ -4747,10 +4768,10 @@ function Calendar({ m, openDay: openDay0, openVote, cm, setCm, day, cq }: { cq?:
   /* 16.11.2026: в «Фильтрах» выбраны не все органы — под календарем все их заседания, приказы и указания по всем месяцам, дни раскрыты (без нажатия на день) */
   const osub = COF.length > 0 && COF.length < COK.length && !qn && !fon; if (osub) gdNeed(null);
   const lv = (bn: string, d: string) => { const bv = billVote(bn, d); return bv ? parse(DATA[bv[0]]).find((z) => z.id === bv[1]) || null : null; };
-  const mq = (x: any) => !qn || qHit(bTxt(x), qn);
-  const rq = (g: any) => !qn || qHit(rTxt(g), qn);
-  const oq = (x: any) => !qn || qHit(oTxt(x), qn); const gHead = (e: any) => !!qn && qHit(e.g[1] || '', qn);
-  const gaL = (e: any): any[] => (!qn || (gHead(e) && !fon) ? GOVA[e.d] || [] : (GOVA[e.d] || []).filter((x: any) => qHit(gaTxt(x), qn))).filter((x: any) => !fon || zOkG(gtg(x)));
+  const mq = (x: any) => !qn || billFound(x, qn);
+  const rq = (g: any) => !qn || resFound(g, qn);
+  const oq = (x: any) => !qn || orgFound(x, qn); const gHead = (e: any) => !!qn && qHit(e.g[1] || '', qn);
+  const gaL = (e: any): any[] => (!qn || (gHead(e) && !fon) ? GOVA[e.d] || [] : (GOVA[e.d] || []).filter((x: any) => govFound(x, qn))).filter((x: any) => !fon || zOkG(gtg(x)));
   const rsL = (p: any): any[] => (p.r || []).filter(rq).filter((g: any) => !fon || zOk(zKeyR(g.n)));
   const evN = (e: any): number => (e.k === 'p' ? (e.p.a || []).filter(mq).filter((x: any) => zOk(x[0])).length + rsL(e.p).length : e.k === 'o' ? e.o.filter(oq).filter((x: any) => !fon || zOkG(otg(x))).length : e.k === 'g' ? gaL(e).length : 0);
   const evHit = (e: any) => (!qn && !fon) || (e.k === 'g' ? (gHead(e) && !fon) || gaL(e).length > 0 : e.k !== 'r' && evN(e) > 0);
@@ -5080,7 +5101,7 @@ function ToTop({ t, cal, my }: { t: any; cal?: boolean; my?: boolean }) {
     </span></button>;
 }
 /* Кэши по всем дням (agShort, plainBill, fullT) пересчитываются после подгрузки месяца. */
-if (GDX) GDX.onMerge = () => { SHB = null; PLB = null; ftDone = false; PEND = calcPend(); };
+if (GDX) GDX.onMerge = () => { SHB = null; PLB = null; ftDone = false; PEND = calcPend(); findGen++; };
 function CalendarApp() {
   const gk: any = useGT0();
   const [tho, setTho] = useState<string | null>(THO0);
