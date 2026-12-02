@@ -13,7 +13,19 @@ F = lambda n: open(os.path.join(R, 'tests', 'fixtures', n)).read()
 cb = O.parse_cbr_news(F('cbr_RssNews.xml'))
 assert any(e['t'] == 'Указание № 7453-У от 23.09.2026' and e['d'] == '09.11.2026' for e in cb)
 assert all(e['ty'] == 'разъяснение' for e in cb if e['k'] in ('Информационное письмо', 'Ответы на запросы'))
-assert any('Криптовалюта' in e['t'] for e in O.parse_cbr_events(F('cbr_eventrss.xml')))
+# 02.12.2026: пресс-релиз ЦБ («…: указание Банка России», /press/event/) не попадает в документы/календарь органов
+_cbr_press = (
+    '<?xml version="1.0"?><rss version="2.0"><channel>'
+    '<item><title>Требования к капиталу цифровых депозитариев: указание Банка России</title>'
+    '<link>https://www.cbr.ru/press/event/?id=33042</link>'
+    '<pubDate>Tue, 01 Dec 2026 12:00:00 +0300</pubDate></item>'
+    '<item><title>Регулятор рекомендует банкам активнее помогать клиентам, которым сложно обслуживать кредит</title>'
+    '<link>https://www.cbr.ru/press/event/?id=32959</link>'
+    '<pubDate>Thu, 05 Nov 2026 14:03:00 +0300</pubDate></item>'
+    '</channel></rss>'
+)
+assert O.parse_cbr_events(_cbr_press) == []
+assert not any('/press/' in e['u'] for e in O.parse_cbr_events(F('cbr_eventrss.xml')))
 assert any(
     e['t'].startswith('Приказ № 357н') and e['d'] == '06.11.2026'
     for e in O.parse_mintrud_docs(F('mintrud_document_rss.xml'))
@@ -144,7 +156,9 @@ assert all(
 ), _p
 _fz = O.parse_pravo_api(open(os.path.join(_fx, 'pravo_api_pres_fz.json')).read(), 'pres')
 assert len(_fz) == 1 and _fz[0]['k'] == 'Федеральный закон' and _fz[0]['d'] == '30.11.2026', _fz
-assert _fz[0]['t'].startswith('Федеральный закон № 363-ФЗ от 30.11.2026: О внесении изменений в части первую и вторую Налогового кодекса'), _fz
+assert _fz[0]['t'].startswith(
+    'Федеральный закон № 363-ФЗ от 30.11.2026: О внесении изменений в части первую и вторую Налогового кодекса'
+), _fz
 assert _fz[0]['u'] == 'http://publication.pravo.gov.ru/document/0001202611300083' and 'x' not in _fz[0], _fz
 _fkz = _j.loads(open(os.path.join(_fx, 'pravo_api_pres_fz.json')).read())['items'][0]
 _fkz['complexName'] = 'Закон Российской Федерации о поправке к Конституции Российской Федерации'
