@@ -1,11 +1,11 @@
 {
-"upd": "02.12.2026 10:40",
+"upd": "02.12.2026 10:41",
 "status": {
 "gd": "ok n=12 pages=1",
 "gov": "ok n=20",
 "sf": "ok n=20",
 "cbr": "ok n=9",
-"minfin": "blocked:HTTP 503, страница ограничения доступа",
+"minfin": "ok n=18",
 "mintrud": "ok n=12",
 "minjust": "ok n=20",
 "minzdrav": "ok n=10",
