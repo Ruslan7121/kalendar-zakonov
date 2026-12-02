@@ -3,15 +3,17 @@ VERSION:2.0
 PRODID:-//kalendar-zakonov//RU
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
-X-WR-CALNAME:Поправки в закон «Об обороне»
+X-WR-CALNAME:Особый режим закрытых военных го
+ родков и пресечение беспилотников
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
-UID:law-e238a352@kalendar-zakonov
-DTSTAMP:20261202T025239Z
+UID:law-71e81e3d@kalendar-zakonov
+DTSTAMP:20261202T030854Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
-SUMMARY:Вступает в силу: Поправки в закон «О
- б обороне»
+SUMMARY:Вступает в силу: Особый режим закры
+ тых военных городков и пресечение бесп
+ илотников
 DESCRIPTION:Федеральный закон от 26.06.2026 № 192-Ф
  З (отдельные положения)\nДля закрытых во
  енных городков вводится особый режим —
