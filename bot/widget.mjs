@@ -39,21 +39,21 @@ const pdm = (s) => {
   const [a, b, c] = String(s).split('.').map(Number);
   return Date.UTC(c, b - 1, a);
 };
-const hd = (s) => {
+export const hd = (s) => {
   const [a, b] = String(s).split('.').map(Number);
   return `${a} ${MON[b - 1]}`;
 };
-const hdo = (o) => `${o.d} ${MON[o.mo]}`;
-const p2 = (n) => String(n).padStart(2, '0');
-const dstr = (o) => `${p2(o.d)}.${p2(o.mo + 1)}.${o.y}`;
+export const hdo = (o) => `${o.d} ${MON[o.mo]}`;
+export const p2 = (n) => String(n).padStart(2, '0');
+export const dstr = (o) => `${p2(o.d)}.${p2(o.mo + 1)}.${o.y}`;
 export const cutw = (s, n) => {
   s = String(s || '')
     .replace(/\s+/g, ' ')
     .trim();
   return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s;
 };
-const lawNo = (n) => (/№\s*([^\s,;()]+)/.exec(n || '') || [])[1] || '';
-const okLink = (u) =>
+export const lawNo = (n) => (/№\s*([^\s,;()]+)/.exec(n || '') || [])[1] || '';
+export const okLink = (u) =>
   /^https:\/\//.test(u || '') && u.length <= 256 && !/^https:\/\/(t\.me|telegram\.me|telegram\.dog)(\/|$)/.test(u);
 
 // ---------- группы данных ----------
@@ -225,12 +225,12 @@ export function plenCard(sum, id, f, page) {
   });
 }
 
-const orgGroups = (og) => {
+export const orgGroups = (og) => {
   const m = new Map();
   for (const x of og.items) (m.get(x.o) || m.set(x.o, { o: x.o, on: x.on, docs: [] }).get(x.o)).docs.push(x);
   return [...m.values()].sort((a, b) => b.docs.length - a.docs.length || a.on.localeCompare(b.on, 'ru'));
 };
-const docsWord = (n) => {
+export const docsWord = (n) => {
   const a = n % 10;
   const b = n % 100;
   return `${n} ${a === 1 && b !== 11 ? 'документ' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'документа' : 'документов'}`;

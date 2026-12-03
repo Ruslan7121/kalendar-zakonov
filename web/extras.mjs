@@ -973,6 +973,7 @@ put(
       t: sc(x.title, 110),
       s: sc(x.sut, 300),
       w: sc(x.who, 150),
+      u: lawSrc(x).slice(0, 200),
     }));
   const pday = DAYS[0];
   const pl = pday

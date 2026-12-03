@@ -5,6 +5,7 @@
 //   GET  /setup  — один раз после деплоя: webhook и меню команд (/stats видно только владельцу). Ключ — секрет webhook.
 // Храним только хэш Telegram id (sha256 с солью), без имен. Секреты: BOT_TOKEN, OWNER_ID (wrangler secret put).
 import { WIDGET_HTML, menuScreen, answerData, summaryText } from './widget.mjs';
+import { menuView, viewFor } from './summary.mjs';
 const SITE = 'https://ruslan7121.github.io/kalendar-zakonov/';
 const ORIGIN = 'https://ruslan7121.github.io';
 const enc = new TextEncoder();
@@ -199,14 +200,68 @@ export async function notify(env, events, now = Date.now(), send) {
     .run();
   return n;
 }
+// 03.12.2026: все исходящие сообщения — без звука (disable_notification), ответы на нажатия кнопок — без текста и алертов
+const SILENT = new Set(['sendMessage', 'sendWidget']);
 const tg = (env, method, body) =>
   fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify(SILENT.has(method) ? { disable_notification: true, ...body } : body),
   })
     .then((r) => r.json())
     .catch((e) => ({ ok: false, error: String(e) }));
+
+// ---- Учёт сообщений чата (03.12.2026): /start удаляет всё предыдущее в личном чате ----
+// chat_msgs(chat_id, msg_id, ts) — id сообщений бота и команд пользователя, только личные чаты. Таблица создаётся лениво (CREATE TABLE IF NOT EXISTS).
+let msgsReady = false;
+async function ensureMsgs(db) {
+  if (msgsReady) return;
+  await db
+    .prepare(
+      'CREATE TABLE IF NOT EXISTS chat_msgs (chat_id INTEGER NOT NULL, msg_id INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (chat_id, msg_id))',
+    )
+    .run();
+  msgsReady = true;
+}
+export async function trackMsg(env, chatId, msgId, now = Date.now()) {
+  if (!env.DB || !(Number(chatId) > 0) || !msgId) return;
+  try {
+    await ensureMsgs(env.DB);
+    await env.DB.prepare('INSERT OR REPLACE INTO chat_msgs (chat_id, msg_id, ts) VALUES (?, ?, ?)')
+      .bind(chatId, msgId, Math.floor(now / 1000))
+      .run();
+  } catch {}
+}
+// отправка сообщения боту в личный чат с учётом id; возвращает ответ API
+export async function sendTracked(env, body) {
+  const r = await tg(env, 'sendMessage', body);
+  if (r && r.ok && r.result) await trackMsg(env, body.chat_id, r.result.message_id);
+  return r;
+}
+// удалить все сохранённые сообщения чата: пачками по 100 (deleteMessages), при отказе — по одному; ошибки (старше 48 ч, уже удалено) молча игнорируются
+export async function clearChat(env, chatId) {
+  if (!env.DB || !(Number(chatId) > 0)) return 0;
+  let ids = [];
+  try {
+    await ensureMsgs(env.DB);
+    ids = (
+      (await env.DB.prepare('SELECT msg_id FROM chat_msgs WHERE chat_id = ?').bind(chatId).all()).results || []
+    ).map((r) => r.msg_id);
+  } catch {}
+  for (let i = 0; i < ids.length; i += 100) {
+    const part = ids.slice(i, i + 100);
+    const r = await tg(env, 'deleteMessages', { chat_id: chatId, message_ids: part });
+    if (!r || !r.ok) for (const id of part) await tg(env, 'deleteMessage', { chat_id: chatId, message_id: id });
+  }
+  try {
+    await env.DB.prepare('DELETE FROM chat_msgs WHERE chat_id = ?').bind(chatId).run();
+    await env.DB.prepare('DELETE FROM meta WHERE k = ?').bind(`sm${chatId}`).run();
+    await env.DB.prepare('DELETE FROM chat_msgs WHERE ts < ?')
+      .bind(Math.floor(Date.now() / 1000) - 30 * 86400)
+      .run();
+  } catch {}
+  return ids.length;
+}
 const WELCOME =
   'Что приняла Госдума и кого это коснется — каждый день, простым языком.\n\nГолосования по фракциям, суть законопроектов, законы, вступающие в силу. Только официальные источники.';
 const cors = {
@@ -229,8 +284,46 @@ export async function loadSummary(fetchFn = fetch) {
     return null;
   }
 }
-export async function sendSummary(env, chatId, now = Date.now()) {
+const widgetOn = (env) => env.WIDGET_ENABLED === '1'; // WIDGET_ENABLED = false: sendWidget сейчас не используется
+const MSG_OPTS = { parse_mode: 'HTML', link_preview_options: { is_disabled: true } };
+const UNAVAILABLE = {
+  text: 'Сводка сейчас недоступна: данные календаря не загрузились. Попробуйте позже или откройте календарь.',
+  kb: [[{ text: '🔄 Повторить', callback_data: 's:m' }], [{ text: '📅 Открыть календарь', web_app: { url: SITE } }]],
+};
+// показать экран в том же сообщении (editMessageText); если править нельзя (сообщение удалено) — новое тихое сообщение
+export async function showView(env, chatId, msgId, v) {
+  const body = { chat_id: chatId, text: v.text.slice(0, 4096), ...MSG_OPTS, reply_markup: { inline_keyboard: v.kb } };
+  if (msgId) {
+    const r = await tg(env, 'editMessageText', { ...body, message_id: msgId });
+    if (r && (r.ok || /not modified/i.test(r.description || ''))) return msgId;
+    console.error(
+      'editMessageText failed:',
+      JSON.stringify({ code: r && r.error_code, description: r && r.description }),
+    );
+  }
+  const r = await sendTracked(env, body);
+  return r && r.ok ? r.result?.message_id || 0 : 0;
+}
+// /summary, «Сводка»: старая сводка удаляется, приходит одна свежая тихая; editId — превратить это сообщение в сводку (кнопка «📋 Сводка» из /start)
+export async function sendSummary(env, chatId, now = Date.now(), editId = 0) {
   const sum = await loadSummary();
+  if (widgetOn(env)) return sendWidgetSummary(env, chatId, now, sum);
+  const v = sum ? menuView(sum, now) : UNAVAILABLE;
+  if (!editId && env.DB) {
+    try {
+      const old = await env.DB.prepare('SELECT v FROM meta WHERE k = ?').bind(`sm${chatId}`).first();
+      if (old) await tg(env, 'deleteMessage', { chat_id: chatId, message_id: +old.v });
+    } catch {}
+  }
+  const id = await showView(env, chatId, editId, v);
+  if (id && env.DB) {
+    try {
+      await env.DB.prepare('INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)').bind(`sm${chatId}`, String(id)).run();
+    } catch {}
+  }
+  return sum ? 'inline' : 'none';
+}
+async function sendWidgetSummary(env, chatId, now, sum) {
   if (!sum) {
     await tg(env, 'sendMessage', {
       chat_id: chatId,
@@ -259,7 +352,7 @@ export async function sendSummary(env, chatId, now = Date.now()) {
   const owner = String(chatId) === String(env.OWNER_ID);
   await tg(env, 'sendMessage', {
     chat_id: chatId,
-    text: summaryText(sum, now) + (owner ? `\n\n⚙️ sendWidget: ${esc(err)}` : ''),
+    text: summaryText(sum, now),
     parse_mode: 'HTML',
     disable_web_page_preview: true,
     reply_markup: OPEN_APP,
@@ -280,12 +373,26 @@ export async function handleWidgetQuery(env, wq, now = Date.now()) {
       JSON.stringify({ code: r && r.error_code, description: r && r.description }),
     );
 }
-async function handleCallback(env, cq) {
+async function handleCallback(env, cq, now = Date.now()) {
   const data = String(cq.data || '');
   const chatId = cq.message?.chat?.id;
-  if (!chatId) return;
+  // тихий ответ на нажатие: без текста и алерта
   await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
-  if (data.startsWith('sum:')) await sendSummary(env, chatId);
+  if (!chatId || data === 's:n') return;
+  const msgId = cq.message.message_id;
+  if (data.startsWith('sum:')) {
+    await sendSummary(env, chatId, now, msgId);
+    return;
+  }
+  if (!data.startsWith('s:')) return;
+  const sum = await loadSummary();
+  const v = sum ? viewFor(data, sum, now) || menuView(sum, now) : UNAVAILABLE;
+  const id = await showView(env, chatId, msgId, v);
+  if (id && env.DB) {
+    try {
+      await env.DB.prepare('INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)').bind(`sm${chatId}`, String(id)).run();
+    } catch {}
+  }
 }
 
 export default {
@@ -329,8 +436,12 @@ export default {
       if (!msg || !msg.from || msg.from.is_bot) return new Response('ok');
       await record(env.DB, String(msg.from.id), 'bot');
       const text = String(msg.text || '');
-      if (/^\/start\b/.test(text))
-        await tg(env, 'sendMessage', {
+      const priv = msg.chat.type === 'private';
+      if (priv && /^(\/start\b|\/summary\b|Сводка$)/.test(text)) await trackMsg(env, msg.chat.id, msg.message_id);
+      if (/^\/start\b/.test(text)) {
+        // всё предыдущее (сообщения бота и команды пользователя, включая этот /start) удаляется, затем одно новое приветствие
+        if (priv) await clearChat(env, msg.chat.id);
+        await sendTracked(env, {
           chat_id: msg.chat.id,
           text: WELCOME,
           reply_markup: {
@@ -340,13 +451,16 @@ export default {
             ],
           },
         });
-      else if (/^\/stats\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
+      } else if (/^\/stats\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
         const le = await env.DB.prepare("SELECT v FROM meta WHERE k = 'last_widget_err'").first();
-        await tg(env, 'sendMessage', {
+        await sendTracked(env, {
           chat_id: msg.chat.id,
           text: statsText(await stats(env.DB)) + (le ? `\n\nПоследняя ошибка sendWidget: ${le.v}` : ''),
         });
-      } else if (/^\/summary\b/.test(text) || text === 'Сводка') await sendSummary(env, msg.chat.id);
+      } else if (/^\/summary\b/.test(text) || text === 'Сводка') {
+        if (priv) await tg(env, 'deleteMessage', { chat_id: msg.chat.id, message_id: msg.message_id });
+        await sendSummary(env, msg.chat.id);
+      }
       return new Response('ok');
     }
     if (url.pathname === '/setup' && url.searchParams.get('key') === (await webhookSecret(env.BOT_TOKEN))) {
@@ -382,7 +496,7 @@ export default {
         const r = await fetch(`${SITE}feed/events.json`, { cf: { cacheTtl: 120 } });
         if (!r.ok) return;
         const j = await r.json().catch(() => ({}));
-        await notify(env, Array.isArray(j.ev) ? j.ev : [], Date.now(), (b) => tg(env, 'sendMessage', b));
+        await notify(env, Array.isArray(j.ev) ? j.ev : [], Date.now(), (b) => sendTracked(env, b));
       })(),
     );
   },

@@ -27,6 +27,7 @@ const env = { DB, BOT_TOKEN: TOKEN, OWNER_ID: OWNER };
 const sent = [];
 // 03.12.2026: feed/summary.json (данные виджета «Сводка») подменяется образцом SUMMARY_JSON (null — сайт недоступен); failMethods — методы Telegram, которые «падают»
 let SUMMARY_JSON = null;
+let MID = 1000;
 const failMethods = new Set();
 globalThis.fetch = async (u, o) => {
   if (/feed\/summary\.json/.test(String(u)))
@@ -35,7 +36,7 @@ globalThis.fetch = async (u, o) => {
   const m = /\/bot[^/]+\/(\w+)/.exec(String(u));
   if (m && failMethods.has(m[1]))
     return { json: async () => ({ ok: false, error_code: 400, description: 'Bad Request: method is not available' }) };
-  return { json: async () => ({ ok: true }) };
+  return { json: async () => ({ ok: true, result: { message_id: ++MID } }) };
 };
 // подпись initData так, как ее делает Telegram
 const enc = new TextEncoder();
@@ -117,7 +118,9 @@ const upd = (from, text, secret = sec) =>
     new Request('https://bot.example/tg', {
       method: 'POST',
       headers: { 'x-telegram-bot-api-secret-token': secret },
-      body: JSON.stringify({ message: { from: { id: from, is_bot: false }, chat: { id: from }, text } }),
+      body: JSON.stringify({
+        message: { message_id: ++MID, from: { id: from, is_bot: false }, chat: { id: from, type: 'private' }, text },
+      }),
     }),
     env,
   );
@@ -131,7 +134,7 @@ assert.match(sent[0].b.text, /Всего пользователей: 7/, 'в /st
 sent.length = 0;
 await upd(8, '/start');
 assert.equal(
-  sent[0].b.reply_markup.inline_keyboard[0][0].web_app.url,
+  sent.find((x) => /sendMessage/.test(x.u)).b.reply_markup.inline_keyboard[0][0].web_app.url,
   'https://ruslan7121.github.io/kalendar-zakonov/',
   '/start без кнопки приложения',
 );
@@ -650,6 +653,7 @@ assert.equal(
   );
   // 4) /summary и «Сводка» → sendWidget с живыми данными; параметры строго по Bot API 10.4
   SUMMARY_JSON = SUM;
+  env.WIDGET_ENABLED = '1'; // sendWidget включается флагом; по умолчанию выключен
   sent.length = 0;
   await upd(31, '/summary');
   const sw = sent.find((x) => /\/sendWidget$/.test(x.u));
@@ -658,7 +662,7 @@ assert.equal(
   assert.equal(sw.b.html, WG.WIDGET_HTML);
   assert.equal(sw.b.allow_queries, true);
   assert.ok(u8(sw.b.chat_data) <= 1024 && JSON.parse(sw.b.chat_data).h === WG.menuScreen(SUM, Date.now()).h);
-  assert.deepEqual(Object.keys(sw.b).sort(), ['allow_queries', 'chat_data', 'chat_id', 'html']);
+  assert.deepEqual(Object.keys(sw.b).sort(), ['allow_queries', 'chat_data', 'chat_id', 'disable_notification', 'html']);
   assert.ok(!sent.some((x) => /sendMessage/.test(x.u)), 'при успехе sendWidget текст не шлется');
   sent.length = 0;
   await upd(32, 'Сводка');
@@ -718,12 +722,14 @@ assert.equal(
   await upd(34, '/summary');
   console.error = ce;
   failMethods.delete('sendWidget');
+  delete env.WIDGET_ENABLED;
   const tx = sent.find((x) => /\/sendMessage$/.test(x.u));
   assert.ok(tx, 'нет запасной текстовой сводки');
   assert.match(tx.b.text, /Закон на неделе — 07\.12/);
   assert.match(tx.b.text, /Всего: 2 · принято: 1 · отклонено: 1/);
   assert.match(tx.b.text, /Минфин — 2 документа/);
   assert.equal(tx.b.reply_markup.inline_keyboard[0][0].web_app.url, 'https://ruslan7121.github.io/kalendar-zakonov/');
+  assert.ok(!/sendWidget:/.test(tx.b.text), 'в сводке осталась отладочная строка sendWidget');
   assert.ok(
     errs.some((e) => /sendWidget failed/.test(e)) && !errs.join('').includes(TOKEN),
     'ошибка sendWidget не залогирована или в логе токен',
@@ -733,7 +739,7 @@ assert.equal(
   sent.length = 0;
   await upd(35, '/summary');
   assert.ok(!sent.some((x) => /sendWidget/.test(x.u)));
-  assert.match(sent[0].b.text, /недоступна/);
+  assert.match(sent.find((x) => /sendMessage/.test(x.u)).b.text, /недоступна/);
   // 8) /setup: бот принимает widget_query
   sent.length = 0;
   await W.default.fetch(new Request(`https://bot.example/setup?key=${sec}`), env);
@@ -741,7 +747,244 @@ assert.equal(
     sent.find((x) => /setWebhook/.test(x.u)).b.allowed_updates.includes('widget_query'),
     'webhook не принимает widget_query',
   );
+
+  // ---- 9) интерактивная «Сводка» на inline-кнопках (03.12.2026): одно сообщение, editMessageText, живые данные ----
+  const SV = await import(path.join(ROOT, 'bot', 'summary.mjs'));
+  SUMMARY_JSON = REAL;
+  const NOWL = Date.UTC(2026, 11, 7, 6, 0); // 07.12.2026 09:00 МСК: сегодня 1 закон, ближайшие 7 дней — 4
+  const post = (up) =>
+    W.default.fetch(
+      new Request('https://bot.example/tg', {
+        method: 'POST',
+        headers: { 'x-telegram-bot-api-secret-token': sec },
+        body: JSON.stringify(up),
+      }),
+      env,
+    );
+  const tap = (chat, mid, data) =>
+    post({
+      callback_query: { id: 'c' + ++MID, data, message: { chat: { id: chat, type: 'private' }, message_id: mid } },
+    });
+  const menuV = SV.menuView(REAL, NOWL);
+  assert.match(menuV.text, /^<b>Сводка дня · 7 декабря<\/b>|^<b>Утренняя сводка · 7 декабря<\/b>/);
+  assert.match(
+    SV.menuView(REAL, Date.UTC(2026, 11, 7, 10, 0)).text,
+    /^<b>Сводка дня · 7 декабря<\/b>/,
+    'после 12:00 МСК',
+  );
+  assert.match(menuV.text, /^<b>Утренняя сводка · 7 декабря<\/b>/, 'до 12:00 МСК');
+  const mb = menuV.kb.flat();
+  assert.deepEqual(
+    mb.map((b) => b.text),
+    [
+      '⚖️ Законы вступают в силу (5)',
+      `🏛 Пленарное заседание (${REAL.pl.items.length})`,
+      `🏢 Работа госорганов (${REAL.og.items.length})`,
+      '📅 Открыть календарь',
+    ],
+  );
+  assert.equal(mb[3].web_app.url, 'https://ruslan7121.github.io/kalendar-zakonov/');
+  // обход всех достижимых экранов: лимиты Telegram и корректные кнопки
+  const seenV = new Set();
+  const qV = ['s:m'];
+  let maxText = 0,
+    maxCb = 0,
+    maxBtn = 0,
+    nWeb = 0,
+    nUrl = 0;
+  const kinds = {};
+  while (qV.length) {
+    const code = qV.shift();
+    if (seenV.has(code)) continue;
+    seenV.add(code);
+    const v = SV.viewFor(code, REAL, NOWL);
+    assert.ok(v, `нет экрана для ${code}`);
+    kinds[code.split(':')[1]] = (kinds[code.split(':')[1]] || 0) + 1;
+    assert.ok(v.text.length <= 4096, `${code}: текст ${v.text.length} > 4096`);
+    assert.ok(!/⚙️|sendWidget/.test(v.text));
+    maxText = Math.max(maxText, v.text.length);
+    const flat = v.kb.flat();
+    assert.ok(flat.length <= 100, `${code}: кнопок ${flat.length}`);
+    maxBtn = Math.max(maxBtn, flat.length);
+    for (const b of flat) {
+      if (b.callback_data !== undefined) {
+        assert.ok(u8(b.callback_data) <= 64, `callback_data > 64 байт: ${b.callback_data}`);
+        maxCb = Math.max(maxCb, u8(b.callback_data));
+        if (b.callback_data !== 's:n') qV.push(b.callback_data);
+      } else if (b.web_app) {
+        nWeb++;
+        assert.ok(
+          /^https:\/\/ruslan7121\.github\.io\/kalendar-zakonov\/(\?[^\s]*)?$/.test(b.web_app.url),
+          b.web_app.url,
+        );
+      } else if (b.url) {
+        nUrl++;
+        assert.ok(/^https?:\/\//.test(b.url) && b.url.length <= 1024);
+      } else assert.fail(`кнопка без действия: ${JSON.stringify(b)}`);
+    }
+  }
+  console.log(
+    `summary: экранов ${seenV.size} (${JSON.stringify(kinds)}), макс. текст ${maxText} симв., макс. callback_data ${maxCb} байт, макс. кнопок ${maxBtn}, web_app ${nWeb}, url ${nUrl}`,
+  );
+  assert.ok(
+    kinds.lc >= 5 && kinds.pc === REAL.pl.items.length * 2 && kinds.gc === REAL.og.items.length,
+    JSON.stringify(kinds),
+  );
+  // законы: группы, карточка, кнопки
+  const lv = SV.lawsView(REAL, NOWL, 0);
+  assert.match(lv.text, /Сегодня \(1\) · Завтра \(0\) · Ближайшие 7 дней \(4\)/);
+  assert.equal(lv.kb.length, 6, '5 законов + «Меню»');
+  const l0 = REAL.laws.find((x) => x.d === '07.12.2026');
+  const lawC = SV.viewFor(`s:lc:${l0.id}:0`, REAL, NOWL);
+  assert.ok(lawC.text.includes('Суть') && lawC.text.includes('Кого коснётся') && lawC.text.includes(l0.n.slice(0, 20)));
+  assert.equal(lawC.kb[0][0].web_app.url, `https://ruslan7121.github.io/kalendar-zakonov/?tab=l&law=${l0.id}`);
+  assert.ok(
+    lawC.kb.flat().some((b) => b.url && /^https?:\/\//.test(b.url)),
+    'у закона нет «Официальный источник»',
+  );
+  assert.deepEqual(
+    lawC.kb.at(-1).map((b) => b.callback_data),
+    ['s:l:0', 's:m'],
+  );
+  // пленарка: фильтры, пагинация, возврат на ту же страницу и фильтр
+  const yes = REAL.pl.items.filter((x) => x.ok).length;
+  const pv = SV.viewFor('s:p:y:1', REAL, NOWL);
+  assert.deepEqual(
+    pv.kb[0].map((b) => b.text),
+    [`Все (${REAL.pl.items.length})`, `• Принято (${yes}) •`, `Отклонено (${REAL.pl.items.length - yes})`],
+  );
+  assert.ok(
+    pv.kb.slice(1, -2).every((r) => r[0].text.startsWith('✅')),
+    'в фильтре «Принято» не только принятые',
+  );
+  assert.equal(SV.viewFor('s:p:n:0', REAL, NOWL).kb[1][0].text.slice(0, 1), '❌');
+  const plC = SV.viewFor(`s:pc:y:1:${REAL.pl.items.find((x) => x.ok).id}`, REAL, NOWL);
+  assert.equal(
+    plC.kb[0][0].web_app.url,
+    `https://ruslan7121.github.io/kalendar-zakonov/?d=${REAL.pl.d}&v=${REAL.pl.items.find((x) => x.ok).id}`,
+  );
+  assert.deepEqual(
+    plC.kb[1].map((b) => b.callback_data),
+    ['s:p:y:1', 's:m'],
+    '«К списку» не возвращает на ту же страницу и фильтр',
+  );
+  assert.match(plC.text, /✅ Принят/);
+  // госорганы: органы → документы → карточка
+  const ov = SV.viewFor('s:g:0', REAL, NOWL);
+  assert.match(ov.kb[0][0].text, /^Президент — \d+$/);
+  const dv = SV.viewFor('s:gd:pres:0', REAL, NOWL);
+  assert.deepEqual(
+    dv.kb.at(-1).map((b) => b.callback_data),
+    ['s:g:0', 's:m'],
+  );
+  const orgC = SV.viewFor('s:gc:pres:0:0', REAL, NOWL);
+  assert.equal(
+    orgC.kb[0][0].web_app.url,
+    `https://ruslan7121.github.io/kalendar-zakonov/?tab=c&d=${REAL.og.d}&view=days`,
+  );
+  assert.ok(
+    orgC.kb.flat().some((b) => b.url === REAL.og.items.find((x) => x.o === 'pres').u),
+    'нет «Официальный источник» (http)',
+  );
+  assert.deepEqual(
+    orgC.kb.at(-1).map((b) => b.callback_data),
+    ['s:gd:pres:0', 's:m'],
+  );
+
+  // /summary: одно сообщение, тихо, навигация правит его же (editMessageText), без новых пузырей
+  const CH = 4100;
+  sent.length = 0;
+  await upd(CH, '/summary');
+  const sm = sent.find((x) => /sendMessage$/.test(x.u));
+  assert.equal(sm.b.disable_notification, true, '/summary без disable_notification');
+  assert.equal(sm.b.parse_mode, 'HTML');
+  assert.deepEqual(sm.b.link_preview_options, { is_disabled: true });
+  assert.ok(!sent.some((x) => /sendWidget/.test(x.u)), 'sendWidget вызван при выключенном флаге');
+  const smId = MID; // id сообщения сводки из заглушки
+  sent.length = 0;
+  for (const d of [
+    's:l:0',
+    's:p:a:0',
+    's:p:y:1',
+    `s:pc:y:1:${REAL.pl.items.find((x) => x.ok).id}`,
+    's:g:0',
+    's:gd:pres:0',
+    's:m',
+  ]) {
+    await tap(CH, smId, d);
+  }
+  assert.equal(sent.filter((x) => /editMessageText$/.test(x.u)).length, 7, 'не каждый переход — editMessageText');
+  assert.ok(!sent.some((x) => /sendMessage$/.test(x.u)), 'навигация породила новое сообщение');
+  assert.ok(
+    sent
+      .filter((x) => /editMessageText$/.test(x.u))
+      .every((x) => x.b.message_id === smId && x.b.parse_mode === 'HTML' && x.b.link_preview_options.is_disabled),
+  );
+  const acs = sent.filter((x) => /answerCallbackQuery$/.test(x.u));
+  assert.equal(acs.length, 7);
+  assert.ok(
+    acs.every((x) => Object.keys(x.b).join() === 'callback_query_id'),
+    'answerCallbackQuery с текстом/алертом',
+  );
+  // повторный /summary удаляет старое сообщение сводки и сообщение пользователя
+  sent.length = 0;
+  await upd(CH, 'Сводка');
+  assert.ok(
+    sent.some((x) => /deleteMessage$/.test(x.u) && x.b.message_id === smId),
+    'старая сводка не удалена',
+  );
+  assert.equal(sent.filter((x) => /sendMessage$/.test(x.u)).length, 1);
+  // /start: удаляются все сохранённые сообщения чата (команды пользователя и сообщения бота), затем одно приветствие
+  const rows = () =>
+    sq
+      .prepare('SELECT msg_id FROM chat_msgs WHERE chat_id = ?')
+      .all(CH)
+      .map((r) => r.msg_id);
+  const before = rows();
+  assert.ok(before.length >= 4, `учтено сообщений: ${before.length}`);
+  sent.length = 0;
+  await upd(CH, '/start');
+  const del = sent.filter((x) => /deleteMessages$/.test(x.u));
+  assert.equal(del.length, 1);
+  assert.equal(del[0].b.chat_id, CH);
+  for (const id of before) assert.ok(del[0].b.message_ids.includes(id), `не удалено сообщение ${id}`);
+  const wel = sent.filter((x) => /sendMessage$/.test(x.u));
+  assert.equal(wel.length, 1);
+  assert.equal(wel[0].b.disable_notification, true);
+  assert.ok(
+    sent.findIndex((x) => /deleteMessages$/.test(x.u)) < sent.findIndex((x) => /sendMessage$/.test(x.u)),
+    'приветствие раньше удаления',
+  );
+  assert.equal(rows().length, 1, 'после /start в учёте только приветствие');
+  // кнопка «📋 Сводка» из /start правит само сообщение приветствия
+  const welId = rows()[0];
+  sent.length = 0;
+  await tap(CH, welId, 'sum:menu');
+  assert.ok(!sent.some((x) => /sendMessage$/.test(x.u)), '«Сводка» из /start создала второе сообщение');
+  const e1 = sent.find((x) => /editMessageText$/.test(x.u));
+  assert.equal(e1.b.message_id, welId);
+  assert.ok(!/⚙️|sendWidget/.test(e1.b.text));
+  // deleteMessages отклонён → удаление по одному, ошибки не ломают /start
+  await upd(CH, '/summary');
+  failMethods.add('deleteMessages');
+  failMethods.add('deleteMessage');
+  sent.length = 0;
+  await upd(CH, '/start');
+  failMethods.delete('deleteMessages');
+  failMethods.delete('deleteMessage');
+  assert.ok(sent.filter((x) => /\/deleteMessage$/.test(x.u)).length >= 2, 'нет запасного удаления по одному');
+  assert.equal(sent.filter((x) => /sendMessage$/.test(x.u)).length, 1, 'после ошибок удаления нет приветствия');
+  // данные сайта недоступны → честное сообщение, правка того же сообщения, без заглушек
+  SUMMARY_JSON = null;
+  sent.length = 0;
+  await tap(CH, welId, 's:l:0');
+  assert.match(sent.find((x) => /editMessageText$/.test(x.u)).b.text, /недоступна/);
+  // уведомления подписчикам и /stats тоже без звука
+  SUMMARY_JSON = REAL;
+  sent.length = 0;
+  await upd(+OWNER, '/stats');
+  assert.equal(sent.find((x) => /sendMessage$/.test(x.u)).b.disable_notification, true, '/stats со звуком');
 }
 console.log(
-  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты)',
+  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), интерактивная сводка (editMessageText, фильтры, страницы, карточки), тихая отправка, очистка чата по /start',
 );

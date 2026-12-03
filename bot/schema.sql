@@ -23,3 +23,10 @@ CREATE TABLE IF NOT EXISTS sent (
   ts INTEGER NOT NULL,
   PRIMARY KEY (chat_id, ev)
 );
+-- 03.12.2026: id сообщений личного чата (бот и команды пользователя): /start удаляет всё предыдущее. Бот создаёт таблицу и сам (IF NOT EXISTS).
+CREATE TABLE IF NOT EXISTS chat_msgs (
+  chat_id INTEGER NOT NULL,
+  msg_id INTEGER NOT NULL,
+  ts INTEGER NOT NULL,
+  PRIMARY KEY (chat_id, msg_id)
+);

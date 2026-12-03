@@ -35,3 +35,11 @@
 - Данные: `feed/summary.json` на GitHub Pages. Бот ничего не хранит: код запроса виджета (≤ 64 Б) несёт весь контекст, ответ `answerWidgetQuery` ≤ 1024 Б.
 - Вебхук должен получать `widget_query` (`allowed_updates`, ставится в `/setup`). Настройки в BotFather не нужны.
 - При ошибке sendWidget бот шлёт текстовую сводку на тех же данных.
+
+
+## Интерактивная «Сводка» (03.12.2026)
+
+- По умолчанию `sendWidget` выключен (переменная `WIDGET_ENABLED` не равна `1`); «Сводка» — одно сообщение с inline-кнопками (`bot/summary.mjs`), навигация через `editMessageText`.
+- Состояние экрана — в `callback_data` (≤ 64 байт): `s:m`, `s:l:<стр>`, `s:lc:<id>:<стр>`, `s:p:<фильтр>:<стр>`, `s:pc:<фильтр>:<стр>:<id>`, `s:g:<стр>`, `s:gd:<орган>:<стр>`, `s:gc:<орган>:<стр>:<№>`.
+- Все исходящие `sendMessage` с `disable_notification: true`, `answerCallbackQuery` без текста.
+- Таблица `chat_msgs(chat_id, msg_id, ts)` (создаётся и лениво): id сообщений личного чата. `/start` удаляет их через `deleteMessages` (по 100; запасной путь — `deleteMessage`) и шлёт одно приветствие. `/summary` удаляет прежнюю сводку (id в `meta`, ключ `sm<chat_id>`) и сообщение пользователя.
