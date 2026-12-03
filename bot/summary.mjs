@@ -247,6 +247,31 @@ export const setMatch = (s, g) =>
   arr(s.w).length + arr(s.t).length + arr(s.c).length > 0;
 // период «Моих интересов»: d — сегодня, w — текущая неделя (с понедельника по сегодня), m — текущий месяц (по Москве); по умолчанию m
 export const PERIODS = ['d', 'w', 'm'];
+// ВРЕМЕННО (по просьбе владельца, для проверки вживую): период «Месяц» берёт ноябрь 2026, пока в декабре нет голосований. Убрать: TEST_MONTH = null.
+let TEST_MONTH = '2026-11';
+export const setTestMonth = (v) => {
+  TEST_MONTH = v;
+};
+// месяц периода «Месяц»: { y, mo (0–11) } — тестовый ноябрь или текущий по Москве
+const monthOf = (now) => {
+  if (TEST_MONTH) return { y: +TEST_MONTH.slice(0, 4), mo: +TEST_MONTH.slice(5) - 1, test: true };
+  const t = msk(now);
+  return { y: t.y, mo: t.mo };
+};
+const MON_NOM = [
+  'январе',
+  'феврале',
+  'марте',
+  'апреле',
+  'мае',
+  'июне',
+  'июле',
+  'августе',
+  'сентябре',
+  'октябре',
+  'ноябре',
+  'декабре',
+];
 export const normPeriod = (p) => (PERIODS.includes(p) ? p : 'm');
 const PER_NAME = { d: 'день', w: 'неделю', m: 'месяц' };
 const PER_TITLE = {
@@ -262,7 +287,8 @@ const inPeriod = (x, per, now) => {
   const ts = Date.UTC(yy, mm - 1, dd);
   if (per === 'd') return ts === today;
   if (per === 'w') return ts >= today - ((new Date(today).getUTCDay() + 6) % 7) * 864e5 && ts <= today;
-  return yy === t.y && mm === t.mo + 1;
+  const M = monthOf(now);
+  return yy === M.y && mm === M.mo + 1;
 };
 // сколько законопроектов набора рассмотрено за период; нет mp — null
 export function setCount(sum, s, now, per = 'm') {
@@ -285,7 +311,12 @@ export function myButtonText(sum, my, now) {
 // ссылка набора: «Пленарные заседания» за период (МСК) с фильтрами набора: ym — месяц, per=d|w|m, для дня dd=ДД.ММ.ГГГГ
 export function setQuery(s, now, per = 'm') {
   const t = msk(now);
-  const q = new URLSearchParams({ tab: 'i', ym: `${t.y}-${p2(t.mo + 1)}`, per: normPeriod(per) });
+  const M = monthOf(now);
+  const q = new URLSearchParams({
+    tab: 'i',
+    ym: per === 'm' ? `${M.y}-${p2(M.mo + 1)}` : `${t.y}-${p2(t.mo + 1)}`,
+    per: normPeriod(per),
+  });
   if (per === 'd') q.set('dd', `${p2(t.d)}.${p2(t.mo + 1)}.${t.y}`);
   for (const [k, a] of [
     ['fw', s.w],
@@ -308,7 +339,12 @@ export function myView(sum, my, now) {
       kb: [[MY_SETUP('⚙️ Настроить в приложении')], [cb('🔄 Обновить', 'sum:my')], [BACK]],
     };
   const per = normPeriod(my.period);
-  const lines = ['⭐️ <b>Мои интересы</b>', PER_TITLE[per], ''];
+  const M = monthOf(now);
+  const lines = [
+    '⭐️ <b>Мои интересы</b>',
+    per === 'm' && M.test ? `Принятые и отклонённые законопроекты в ${MON_NOM[M.mo]} ${M.y}` : PER_TITLE[per],
+    '',
+  ];
   ss.forEach((s, i) => {
     const n = setCount(sum, s, now, per);
     lines.push(`${i + 1}. ${esc(setLabel(s))}${n === null ? '' : ` (${n} за ${PER_NAME[per]})`}`);

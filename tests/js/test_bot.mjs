@@ -940,6 +940,7 @@ assert.equal(
   // реальные данные: лимиты Telegram и корректные кнопки на всех трёх экранах
   // ---- «⭐️ Мои интересы» (03.12.2026): пустое состояние, период День/Неделя/Месяц, WebApp-кнопки 1, 2, … ----
   {
+    SV.setTestMonth(null); // основные проверки — по текущему месяцу; тестовый ноябрь (временный) проверяется ниже
     const empty = SV.viewFor('sum:my', FX, NOWM, { sets: [] });
     assert.equal(
       empty.text,
@@ -1043,6 +1044,21 @@ assert.equal(
     );
     for (const s of [...SETS, ...many])
       for (const b of SV.viewFor('sum:my', REAL, NOWL, { sets: [s] }).kb.flat()) assert.ok(u8(b.text) <= 64);
+    // временный тестовый период «Месяц» = ноябрь 2026 (SV.setTestMonth('2026-11') — значение по умолчанию в боевом коде)
+    SV.setTestMonth('2026-11');
+    const nov = SV.viewFor('sum:my:m', FM, NOWM, { sets: SETS });
+    assert.match(
+      nov.text,
+      /законопроекты в ноябре 2026\n\n1\. .+ \(1 за месяц\)\n2\. Пенсионеры \(0 за месяц\)\n3\. Оружие \(0 за месяц\)$/,
+    );
+    assert.equal(new URL(nov.kb[1][0].web_app.url).searchParams.get('ym'), '2026-11');
+    assert.equal(mb({ sets: SETS }), '⭐️ Мои интересы (1 за месяц)');
+    assert.equal(
+      new URL(SV.viewFor('sum:my:w', FM, NOWM, { sets: SETS }).kb[1][0].web_app.url).searchParams.get('ym'),
+      '2026-12',
+      'неделя не должна уходить в ноябрь',
+    );
+    SV.setTestMonth(null);
   }
   for (const code of ['sum:home', 'sum:plenary', 'sum:organs']) {
     const v = SV.viewFor(code, REAL, NOWL);
