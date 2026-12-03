@@ -1323,7 +1323,34 @@ assert.equal(
   sent.length = 0;
   await upd(+OWNER, '/stats');
   assert.equal(sent.find((x) => /sendMessage$/.test(x.u)).b.disable_notification, true, '/stats со звуком');
+  // запасной путь: /start my_<payload> (когда POST /sub с телефона не доходит) сохраняет наборы и сразу открывает «⭐️ Мои интересы»
+  const { packMyStart } = await import(path.join(ROOT, 'bot', 'my_pack.mjs'));
+  const START_SETS = [
+    { w: ['Семьи с детьми'], t: ['Пособия и выплаты'], c: [], on: true },
+    { w: ['Военнослужащие и участники СВО'], t: [], c: [], on: false },
+  ];
+  const packedStart = packMyStart(START_SETS);
+  assert.ok(packedStart && packedStart.start.length <= 64 && packedStart.packed === 2);
+  const UID2 = 5500;
+  sent.length = 0;
+  SUMMARY_JSON = REAL;
+  await upd(UID2, `/start ${packedStart.start}`);
+  assert.deepEqual(JSON.parse(sq.prepare('SELECT sets FROM my_sets WHERE chat_id = ?').get(UID2).sets), START_SETS);
+  const savedMsg = sent.find((x) => /sendMessage$/.test(x.u));
+  assert.match(savedMsg.b.text, /⭐️ <b>Мои интересы<\/b>/);
+  assert.match(savedMsg.b.text, /1\. Семьи с детьми \+ Пособия и выплаты/);
+  assert.match(savedMsg.b.text, /2\. Военнослужащие и участники СВО/);
+  assert.ok(!/Что приняла Госдума/.test(savedMsg.b.text), '/start my_ показал приветствие, а не наборы');
+  assert.match(sq.prepare("SELECT v FROM meta WHERE k = 'last_sub'").get().v, /ok start my sets=2/);
+  sent.length = 0;
+  await upd(UID2, `/start@kalendar_zakonov_bot ${packedStart.start}`);
+  assert.match(sent.find((x) => /sendMessage$/.test(x.u)).b.text, /Семьи с детьми/);
+  sent.length = 0;
+  await upd(UID2 + 1, '/start my_????');
+  assert.match(sent.find((x) => /sendMessage$/.test(x.u)).b.text, /Что приняла Госдума/);
+  assert.equal(sq.prepare('SELECT chat_id FROM my_sets WHERE chat_id = ?').get(UID2 + 1), undefined);
 }
+
 console.log(
-  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), короткая сводка (обложка без «Главного», экраны sum:plenary, sum:organs и sum:my с наборами из D1, WebApp-кнопки, старые кнопки → обложка), тихая отправка, очистка чата по /start',
+  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), короткая сводка (обложка без «Главного», экраны sum:plenary, sum:organs и sum:my с наборами из D1, WebApp-кнопки, старые кнопки → обложка), тихая отправка, очистка чата по /start, /start my_ сохраняет наборы',
 );

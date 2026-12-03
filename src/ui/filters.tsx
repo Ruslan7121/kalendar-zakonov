@@ -50,15 +50,38 @@ export const qHit = (txt: string, q: string) => {
 };
 export const gaTxt = (x: any) =>
   [x[0], x[1], x[2], ...(Array.isArray(x[3]) ? x[3] : [])].filter((z) => typeof z === 'string').join(' ');
-export function ZChip({ on, l, onClick, x, t, n, zk, pressed, none }: any) {
+export type ZTrip = [string[], string[], string[]];
+export type ZSel = { [k: string]: string[] };
+/* Карточка проходит выбранные метки всех групп, кроме skip (внутри группы — «или», между — «и»). */
+export function zMatch(g: ZTrip | undefined, sel: ZSel, skip?: string): boolean {
+  return (['w', 't', 'c'] as const).every(
+    (k, i) => k === skip || !(sel[k] || []).length || (!!g && (sel[k] || []).some((v) => (g[i] || []).includes(v))),
+  );
+}
+/* Сколько карточек несут метку v группы k при текущем выборе других групп. */
+export function zHit(rows: { g?: ZTrip }[], sel: ZSel, k: string, v: string): number {
+  const i = k === 't' ? 1 : k === 'c' ? 2 : 0;
+  let n = 0;
+  for (const r of rows) if (r.g && r.g[i].includes(v) && zMatch(r.g, sel, k)) n++;
+  return n;
+}
+/* Метка недоступна: 0 совпадений и она ещё не выбрана (выбранную всегда можно снять). ready=false — пока данные не загружены, нули не гасим. */
+export function zOff(n: number | null | undefined, on: boolean, ready = true): boolean {
+  return !!ready && !on && n === 0;
+}
+export function ZChip({ on, l, onClick, x, t, n, zk, pressed, none, off }: any) {
   return (
     <button
+      type="button"
+      disabled={!!off}
+      aria-disabled={off ? true : undefined}
       aria-pressed={pressed == null ? undefined : !!pressed}
       data-cofnone={none ? '1' : undefined}
       data-zk={zk}
       data-zv={zk ? l : undefined}
       data-zc={n == null ? undefined : n}
-      onClick={onClick}
+      data-zoff={off ? '1' : undefined}
+      onClick={off ? undefined : onClick}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -70,11 +93,12 @@ export function ZChip({ on, l, onClick, x, t, n, zk, pressed, none }: any) {
         borderRadius: 17,
         border: `1px solid ${on ? t.text.accent : t.border.default}`,
         background: on ? t.fill.accentSubtle : t.bg.base,
-        color: on ? t.text.accent : t.text.primary,
+        color: on ? t.text.accent : off ? t.text.tertiary : t.text.primary,
         fontFamily: t.font.family,
         fontSize: 14,
         fontWeight: on ? 600 : 400,
-        cursor: 'pointer',
+        cursor: off ? 'default' : 'pointer',
+        opacity: off ? 0.4 : 1,
         whiteSpace: 'normal',
         textAlign: 'left',
         boxSizing: 'border-box',
