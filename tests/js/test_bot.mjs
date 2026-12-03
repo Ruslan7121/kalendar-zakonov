@@ -833,6 +833,32 @@ assert.equal(
   // законы: группы, карточка, кнопки
   const lv = SV.lawsView(REAL, NOWL, 0);
   assert.match(lv.text, /<b>Законы вступают в силу<\/b>\n\nСегодня: 1\nЗавтра: 0\nБлижайшие 7 дней: 4\n\n1\. /);
+
+  // 03.12.2026 11:50 МСК: закон на 07.12 попадает в «Ближайшие 7 дней» и обязан быть в тексте + кнопка « 1 »
+  const NOW3 = Date.UTC(2026, 11, 3, 8, 50, 0);
+  const g3 = (await import(path.join(ROOT, 'bot', 'widget.mjs'))).lawGroups(REAL, NOW3);
+  const law0712 = REAL.laws.find((x) => x.d === '07.12.2026');
+  assert.ok(law0712, 'в feed/summary.json нет закона на 07.12.2026');
+  assert.equal(g3.today.length, 0);
+  assert.equal(g3.tomorrow.length, 0);
+  assert.equal(g3.week.length, 1);
+  assert.equal(g3.week[0].id, law0712.id);
+  const lv3 = SV.lawsView(REAL, NOW3, 0);
+  assert.match(
+    lv3.text,
+    /^<b>Законы вступают в силу<\/b>\n\nСегодня: 0\nЗавтра: 0\nБлижайшие 7 дней: 1\n\n1\. Изменение условий содержания под стражей \(07\.12\)$/,
+  );
+  assert.ok(lv3.text.includes(law0712.t), 'закон на 07.12 не попал в текст экрана');
+  assert.equal(lv3.kb[0][0].text, ' 1 ');
+  assert.equal(lv3.kb[0][0].callback_data, `s:lc:${law0712.id}:0`);
+  const card3 = SV.viewFor(lv3.kb[0][0].callback_data, REAL, NOW3);
+  assert.ok(card3.text.includes(law0712.t) && card3.text.includes('Суть'));
+  const menu3 = SV.menuView(REAL, NOW3);
+  assert.match(
+    menu3.text,
+    /<b>Утренняя сводка · 3 декабря<\/b>\n\n⚖️ <b>Законы вступают в силу<\/b>\nСегодня: 0 · Завтра: 0 · За 7 дней: 1\n\n🏛 <b>Пленарное заседание<\/b>/,
+  );
+  assert.match(menu3.text, /\n\n🏢 <b>Работа госорганов<\/b>/);
   // 5 законов: 2 ряда номеров (3+2) и «Меню»
   assert.deepEqual(
     lv.kb.slice(0, -1).map((r) => r.map((b) => b.text)),
