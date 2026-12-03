@@ -213,6 +213,63 @@ const cors = {
   'access-control-allow-headers': 'content-type',
 };
 
+
+
+async function handleCallback(env, cq) {
+  const data = String(cq.data || '');
+  const chatId = cq.message?.chat?.id;
+  if (!chatId) return;
+  await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
+  if (data === 'sum:menu') { await sendSummary(env, chatId); } else if (data === 'sum:force') {
+    await tg(env, 'sendMessage', {
+      chat_id: chatId,
+      text: '<b>Законы вступают в силу</b>\n\nСегодня\n• Штрафы за опасное вождение\n\nЗавтра\n• Новые ставки НДФЛ\n\nНа этой неделе\n• Пенсионные накопления',
+      parse_mode: 'HTML',
+      reply_markup: { inline_keyboard: [[{ text: '← Назад', callback_data: 'sum:back' }]] },
+    });
+  } else if (data === 'sum:plen') {
+    await tg(env, 'sendMessage', {
+      chat_id: chatId,
+      text: '<b>Пленарное заседание</b>\n2 декабря\n\nВсего: 18\nПринято: 14\nОтклонено: 4',
+      parse_mode: 'HTML',
+      reply_markup: { inline_keyboard: [[{ text: '← Назад', callback_data: 'sum:back' }]] },
+    });
+  } else if (data === 'sum:gov') {
+    await tg(env, 'sendMessage', {
+      chat_id: chatId,
+      text: '<b>Работа правительства</b>\n2 декабря\n\nМинфин — 3 документа\nМинтруд — 2 документа\nБанк России — 1 документ',
+      parse_mode: 'HTML',
+      reply_markup: { inline_keyboard: [[{ text: '← Назад', callback_data: 'sum:back' }]] },
+    });
+  } else if (data === 'sum:back') {
+    await sendSummary(env, chatId);
+  }
+}
+
+async function sendSummary(env, chatId) {
+  const now = new Date();
+  const msk = new Date(now.getTime() + 3 * 3600 * 1000);
+  const hour = msk.getUTCHours();
+  const isMorning = hour < 12;
+  const title = isMorning ? 'Утренняя сводка' : 'Сводка дня';
+  const y = new Date(msk.getTime() - 86400000);
+  const yDate = y.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  const notePlen = isMorning ? '' : '\nРезультаты за сегодня появятся после 20:00';
+  const noteGov = isMorning ? '' : '\nСвежие документы за сегодня появятся в течении дня';
+  await tg(env, 'sendMessage', {
+    chat_id: chatId,
+    text: `<b>${title}</b>`,
+    parse_mode: 'HTML',
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: 'Законы вступают в силу', callback_data: 'sum:force' }],
+        [{ text: `Пленарное заседание · ${yDate}${notePlen}`, callback_data: 'sum:plen' }],
+        [{ text: `Работа правительства · ${yDate}${noteGov}`, callback_data: 'sum:gov' }],
+      ],
+    },
+  });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -241,6 +298,11 @@ export default {
       if (req.headers.get('x-telegram-bot-api-secret-token') !== (await webhookSecret(env.BOT_TOKEN)))
         return new Response('forbidden', { status: 403 });
       const up = await req.json().catch(() => ({}));
+      if (up.callback_query) {
+        const cq = up.callback_query;
+        await handleCallback(env, cq);
+        return new Response('ok');
+      }
       const msg = up.message;
       if (!msg || !msg.from || msg.from.is_bot) return new Response('ok');
       await record(env.DB, String(msg.from.id), 'bot');
@@ -249,10 +311,12 @@ export default {
         await tg(env, 'sendMessage', {
           chat_id: msg.chat.id,
           text: WELCOME,
-          reply_markup: { inline_keyboard: [[{ text: '📅 Открыть календарь', web_app: { url: SITE } }]] },
+          reply_markup: { inline_keyboard: [[{ text: '📅 Открыть календарь', web_app: { url: SITE } }], [{ text: '📋 Сводка', callback_data: 'sum:menu' }]] },
         });
       else if (/^\/stats\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID))
         await tg(env, 'sendMessage', { chat_id: msg.chat.id, text: statsText(await stats(env.DB)) });
+      else if (/^\/summary\b/.test(text) || text === 'Сводка')
+        await sendSummary(env, msg.chat.id);
       return new Response('ok');
     }
     if (url.pathname === '/setup' && url.searchParams.get('key') === (await webhookSecret(env.BOT_TOKEN))) {
@@ -260,16 +324,16 @@ export default {
       out.webhook = await tg(env, 'setWebhook', {
         url: `${url.origin}/tg`,
         secret_token: await webhookSecret(env.BOT_TOKEN),
-        allowed_updates: ['message'],
+        allowed_updates: ['message', 'callback_query'],
         drop_pending_updates: true,
       });
       out.cmd_all = await tg(env, 'setMyCommands', {
-        commands: [{ command: 'start', description: 'Открыть календарь законов' }],
+        commands: [{ command: 'start', description: 'Открыть календарь законов' }, { command: 'summary', description: 'Сводка дня' }],
       });
       out.cmd_owner = await tg(env, 'setMyCommands', {
         scope: { type: 'chat', chat_id: Number(env.OWNER_ID) },
         commands: [
-          { command: 'start', description: 'Открыть календарь законов' },
+          { command: 'start', description: 'Открыть календарь законов' }, { command: 'summary', description: 'Сводка дня' },
           { command: 'stats', description: 'Статистика пользователей' },
         ],
       });
