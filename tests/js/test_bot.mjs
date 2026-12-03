@@ -25,8 +25,16 @@ const TOKEN = '123456:TEST-token';
 const OWNER = '777';
 const env = { DB, BOT_TOKEN: TOKEN, OWNER_ID: OWNER };
 const sent = [];
+// 03.12.2026: feed/summary.json (данные виджета «Сводка») подменяется образцом SUMMARY_JSON (null — сайт недоступен); failMethods — методы Telegram, которые «падают»
+let SUMMARY_JSON = null;
+const failMethods = new Set();
 globalThis.fetch = async (u, o) => {
+  if (/feed\/summary\.json/.test(String(u)))
+    return SUMMARY_JSON ? { ok: true, json: async () => SUMMARY_JSON } : { ok: false };
   sent.push({ u: String(u), b: JSON.parse(o.body) });
+  const m = /\/bot[^/]+\/(\w+)/.exec(String(u));
+  if (m && failMethods.has(m[1]))
+    return { json: async () => ({ ok: false, error_code: 400, description: 'Bad Request: method is not available' }) };
   return { json: async () => ({ ok: true }) };
 };
 // подпись initData так, как ее делает Telegram
@@ -454,6 +462,286 @@ assert.equal(
   1,
   'удалена подписка, которой ничего не отправляли',
 );
+
+// ---- виджет «Сводка» (03.12.2026, Bot API 10.4: sendWidget, widget_query, answerWidgetQuery) ----
+{
+  const { execFileSync } = await import('node:child_process');
+  const os = await import('node:os');
+  const zlib = await import('node:zlib');
+  const WG = await import(path.join(ROOT, 'bot', 'widget.mjs'));
+  const u8 = (x) => Buffer.byteLength(x, 'utf8');
+  // 1) образец (только для проверки логики): 3.12.2026 13:00 МСК, четверг
+  const NOW = Date.UTC(2026, 11, 3, 10, 0, 0);
+  const SUM = {
+    v: 1,
+    u: '2026-12-03T09:40:00.000Z',
+    cal: ['03.12.2026', '08.12.2026'],
+    laws: [
+      {
+        id: 'aaaaaaa1',
+        d: '03.12.2026',
+        n: 'Федеральный закон от 01.01.2026 № 1-ФЗ',
+        t: 'Закон сегодня',
+        s: 'Суть сегодня',
+        w: 'Все',
+      },
+      {
+        id: 'aaaaaaa2',
+        d: '04.12.2026',
+        n: 'Федеральный закон от 01.01.2026 № 2-ФЗ',
+        t: 'Закон завтра',
+        s: 'Суть завтра',
+        w: 'Все',
+      },
+      {
+        id: 'aaaaaaa3',
+        d: '07.12.2026',
+        n: 'Федеральный закон от 01.01.2026 № 3-ФЗ',
+        t: 'Закон на неделе',
+        s: 'Суть неделя',
+        w: 'Все',
+      },
+      {
+        id: 'aaaaaaa4',
+        d: '11.12.2026',
+        n: 'Федеральный закон от 01.01.2026 № 4-ФЗ',
+        t: 'Закон позже',
+        s: 'Суть позже',
+        w: 'Все',
+      },
+    ],
+    pl: {
+      d: '02.12.2026',
+      items: [
+        { id: '101', no: '1-8', t: 'Принятый законопроект', r: '3-е чтение', ok: 1, s: 'Суть П', w: 'Кого П' },
+        { id: '102', no: '2-8', t: 'Отклонённый законопроект', r: '1-е чтение', ok: 0, s: 'Суть О', w: 'Кого О' },
+      ],
+    },
+    og: {
+      d: '02.12.2026',
+      items: [
+        {
+          o: 'minfin',
+          on: 'Минфин',
+          k: 'Приказ',
+          n: '1н',
+          t: 'Документ Минфина',
+          s: 'Суть М',
+          w: 'Кого М',
+          u: 'https://minfin.gov.ru/x',
+        },
+        {
+          o: 'minfin',
+          on: 'Минфин',
+          k: 'Письмо',
+          n: '2',
+          t: 'Письмо Минфина',
+          s: 'Суть Л',
+          w: 'Кого Л',
+          u: 'http://minfin.gov.ru/y',
+        },
+        { o: 'cbr', on: 'Банк России', k: 'Указание', n: '7-У', t: 'Указание ЦБ', s: 'Суть Ц', w: 'Кого Ц', u: '' },
+      ],
+    },
+  };
+  // группы по МСК-дате, без выдумок: 0 / 1 / 1 (07.12 — в пределах 7 дней, 11.12 — нет)
+  const g = WG.lawGroups(SUM, NOW);
+  assert.deepEqual([g.today.length, g.tomorrow.length, g.week.length], [1, 1, 1], 'группы «сегодня / завтра / 7 дней»');
+  const men = WG.menuScreen(SUM, NOW);
+  assert.equal(men.h, 'Сводка дня', 'после 12:00 МСК — «Сводка дня»');
+  assert.equal(
+    WG.menuScreen(SUM, Date.UTC(2026, 11, 3, 8, 59)).h,
+    'Утренняя сводка',
+    'до 12:00 МСК — «Утренняя сводка»',
+  );
+  assert.match(men.s, /^3 декабря · обновлено в 12:40$/, 'подзаголовок: дата и время данных по МСК');
+  assert.match(
+    men.i[1][1],
+    /^Итоги голосований · 2 декабря\nРезультаты за 3 декабря появятся после 20:00$/,
+    'заметка пленарного дня',
+  );
+  assert.match(
+    men.i[2][1],
+    /Свежие документы за 3 декабря появятся в течение дня/,
+    'заметка органов (и без опечатки «в течении»)',
+  );
+  assert.ok(!/в течении/.test(JSON.stringify(men)) && !/в течении/.test(WG.WIDGET_HTML));
+  assert.equal(WG.notes(SUM, Date.UTC(2026, 11, 3, 8, 0)).pl, '', 'утром заметок нет');
+  assert.equal(WG.notes({ ...SUM, cal: ['08.12.2026'] }, NOW).pl, '', 'не пленарный день по CAL.p — без заметки');
+  assert.equal(
+    WG.notes({ ...SUM, pl: { ...SUM.pl, d: '03.12.2026' } }, NOW).pl,
+    '',
+    'итоги за сегодня уже есть — без заметки',
+  );
+  assert.equal(WG.notes(SUM, Date.UTC(2026, 11, 5, 10, 0)).og, '', 'суббота — без заметки про документы органов');
+  const ls = WG.lawsScreen(SUM, NOW, 0);
+  assert.deepEqual(
+    ls.i.filter((x) => typeof x === 'string' && x[0] === '#'),
+    ['#Сегодня', '#Завтра', '#Ближайшие 7 дней'],
+  );
+  assert.ok(!JSON.stringify(ls).includes('Закон позже'), '11.12 не входит в 7 дней');
+  const empty = WG.lawsScreen({ ...SUM, laws: [] }, NOW, 0);
+  assert.equal(empty.i.filter((x) => x === '-Законов нет').length, 3, 'пустые группы — аккуратное пустое состояние');
+  const lc = WG.answerFor('l:aaaaaaa3:0', SUM, NOW).c;
+  assert.equal(lc.a, 'law_aaaaaaa3');
+  assert.equal(lc.b[1], 'вступает 7 декабря');
+  assert.equal(
+    WG.answerFor('c:101:y:0', SUM, NOW).c.a,
+    'd02122026_v101',
+    'ссылка в приложение на карточку голосования',
+  );
+  assert.equal(WG.answerFor('P:y:0', SUM, NOW).i.length, 1, 'фильтр «принято»');
+  assert.deepEqual(
+    WG.answerFor('P:a:0', SUM, NOW).f.map((f) => f[0]),
+    ['2', '1', '1'],
+  );
+  assert.equal(WG.answerFor('d:minfin:0:0', SUM, NOW).c.l, 'https://minfin.gov.ru/x', 'официальная https-ссылка');
+  assert.equal(
+    WG.answerFor('d:minfin:1:0', SUM, NOW).c.l,
+    undefined,
+    'http-ссылку виджет открыть не может — кнопки нет',
+  );
+  assert.equal(WG.answerFor('d:minfin:0:0', SUM, NOW).c.a, 'c02122026');
+  assert.equal(WG.answerFor('zz:1', SUM, NOW), null);
+  assert.match(JSON.parse(WG.answerData('zz:1', SUM, NOW)).x, /устарел/);
+  assert.match(JSON.parse(WG.answerData('M', null, NOW)).x, /недоступны/);
+  // 2) виджет укладывается в лимиты Telegram
+  const html = WG.WIDGET_HTML;
+  assert.ok(u8(html) <= 32768, 'HTML больше 32768 байт');
+  const z = zlib.deflateSync(Buffer.from(html), { level: 9 }).length;
+  assert.ok(z <= 3900, `HTML после zlib ${z} байт — близко к лимиту 4096`);
+  assert.ok(
+    !html.includes('\0') && !/<script[^>]+src=|fetch\(|XMLHttpRequest|<input|<select|<textarea|<iframe/.test(html),
+    'в виджете запрещённое',
+  );
+  // 3) реальные данные: все экраны, достижимые из меню, ≤ 1024 байт и без ошибок
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kz-sum-'));
+  execFileSync('node', [path.join(ROOT, 'web', 'extras.mjs'), tmp], { stdio: 'pipe' });
+  const REAL = JSON.parse(fs.readFileSync(path.join(tmp, 'feed', 'summary.json'), 'utf8'));
+  assert.equal(REAL.v, 1);
+  assert.ok(
+    REAL.pl && REAL.pl.items.length > 0 && REAL.og && REAL.og.items.length > 0,
+    'в summary.json нет пленарного дня или документов органов',
+  );
+  const NOWR = Date.now();
+  const seen = new Set();
+  const queue = ['M'];
+  let maxB = 0;
+  while (queue.length) {
+    const code = queue.shift();
+    if (seen.has(code)) continue;
+    seen.add(code);
+    assert.ok(u8(code) <= 64, `код запроса длиннее 64 байт: ${code}`);
+    const d = WG.answerData(code, REAL, NOWR);
+    const sc = JSON.parse(d);
+    assert.ok(!sc.x, `экран ${code}: ${sc.x}`);
+    maxB = Math.max(maxB, u8(d));
+    assert.ok(u8(d) <= 1024, `экран ${code}: ${u8(d)} байт`);
+    for (const it of sc.i || []) if (Array.isArray(it)) queue.push(it[2]);
+    for (const f of sc.f || []) queue.push(f[3]);
+    if (sc.pg) for (const q of sc.pg.slice(0, 2)) if (q) queue.push(q);
+    if (sc.bk) queue.push(sc.bk);
+    if (sc.c && sc.c.a)
+      assert.ok(u8(sc.c.a) <= 64 && /^(law_[0-9a-f]{8}|d\d{8}_v\d+|c\d{8})$/.test(sc.c.a), `startapp ${sc.c.a}`);
+    if (sc.c && sc.c.l) assert.ok(/^https:\/\//.test(sc.c.l) && sc.c.l.length <= 256);
+  }
+  console.log(
+    `widget: экранов на реальных данных ${seen.size}, максимум ${maxB} байт, HTML ${u8(html)} байт / zlib ${z}`,
+  );
+  // 4) /summary и «Сводка» → sendWidget с живыми данными; параметры строго по Bot API 10.4
+  SUMMARY_JSON = SUM;
+  sent.length = 0;
+  await upd(31, '/summary');
+  const sw = sent.find((x) => /\/sendWidget$/.test(x.u));
+  assert.ok(sw, '/summary не вызвал sendWidget');
+  assert.equal(sw.b.chat_id, 31);
+  assert.equal(sw.b.html, WG.WIDGET_HTML);
+  assert.equal(sw.b.allow_queries, true);
+  assert.ok(u8(sw.b.chat_data) <= 1024 && JSON.parse(sw.b.chat_data).h === WG.menuScreen(SUM, Date.now()).h);
+  assert.deepEqual(Object.keys(sw.b).sort(), ['allow_queries', 'chat_data', 'chat_id', 'html']);
+  assert.ok(!sent.some((x) => /sendMessage/.test(x.u)), 'при успехе sendWidget текст не шлется');
+  sent.length = 0;
+  await upd(32, 'Сводка');
+  assert.ok(
+    sent.some((x) => /\/sendWidget$/.test(x.u)),
+    '«Сводка» не вызвала sendWidget',
+  );
+  sent.length = 0;
+  await W.default.fetch(
+    new Request('https://bot.example/tg', {
+      method: 'POST',
+      headers: { 'x-telegram-bot-api-secret-token': sec },
+      body: JSON.stringify({ callback_query: { id: 'cb1', data: 'sum:menu', message: { chat: { id: 33 } } } }),
+    }),
+    env,
+  );
+  assert.ok(
+    sent.some((x) => /\/sendWidget$/.test(x.u)),
+    'кнопка «📋 Сводка» не вызвала sendWidget',
+  );
+  // 5) widget_query → answerWidgetQuery с экраном ≤ 1024 байт
+  const wq = (data) =>
+    W.default.fetch(
+      new Request('https://bot.example/tg', {
+        method: 'POST',
+        headers: { 'x-telegram-bot-api-secret-token': sec },
+        body: JSON.stringify({
+          widget_query: {
+            id: 'wq1',
+            from: { id: 31, is_bot: false },
+            chat: { id: 31, type: 'private' },
+            message_id: 5,
+            data,
+          },
+        }),
+      }),
+      env,
+    );
+  sent.length = 0;
+  assert.equal((await wq('L:0')).status, 200);
+  const an = sent.find((x) => /\/answerWidgetQuery$/.test(x.u));
+  assert.equal(an.b.widget_query_id, 'wq1');
+  assert.ok(u8(an.b.data) <= 1024 && JSON.parse(an.b.data).h === 'Законы вступают в силу');
+  sent.length = 0;
+  await wq('нет такого');
+  assert.match(
+    JSON.parse(sent.find((x) => /\/answerWidgetQuery$/.test(x.u)).b.data).x,
+    /устарел/,
+    'на неизвестный запрос нет ответа',
+  );
+  // 6) sendWidget отклонён (старый клиент / не личный чат) → лог без токена и текстовая сводка с теми же данными
+  const errs = [];
+  const ce = console.error;
+  console.error = (...a) => errs.push(a.join(' '));
+  failMethods.add('sendWidget');
+  sent.length = 0;
+  await upd(34, '/summary');
+  console.error = ce;
+  failMethods.delete('sendWidget');
+  const tx = sent.find((x) => /\/sendMessage$/.test(x.u));
+  assert.ok(tx, 'нет запасной текстовой сводки');
+  assert.match(tx.b.text, /Закон на неделе — 07\.12/);
+  assert.match(tx.b.text, /Всего: 2 · принято: 1 · отклонено: 1/);
+  assert.match(tx.b.text, /Минфин — 2 документа/);
+  assert.equal(tx.b.reply_markup.inline_keyboard[0][0].web_app.url, 'https://ruslan7121.github.io/kalendar-zakonov/');
+  assert.ok(
+    errs.some((e) => /sendWidget failed/.test(e)) && !errs.join('').includes(TOKEN),
+    'ошибка sendWidget не залогирована или в логе токен',
+  );
+  // 7) данные сайта недоступны — честное сообщение, без заглушек и без sendWidget
+  SUMMARY_JSON = null;
+  sent.length = 0;
+  await upd(35, '/summary');
+  assert.ok(!sent.some((x) => /sendWidget/.test(x.u)));
+  assert.match(sent[0].b.text, /недоступна/);
+  // 8) /setup: бот принимает widget_query
+  sent.length = 0;
+  await W.default.fetch(new Request(`https://bot.example/setup?key=${sec}`), env);
+  assert.ok(
+    sent.find((x) => /setWebhook/.test(x.u)).b.allowed_updates.includes('widget_query'),
+    'webhook не принимает widget_query',
+  );
+}
 console.log(
-  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений',
+  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты)',
 );

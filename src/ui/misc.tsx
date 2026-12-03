@@ -96,6 +96,11 @@ export const QS =
           } else if ((mm = sp.match(/^law_([0-9a-f]{8})$/))) {
             q.set('tab', 'l');
             q.set('law', mm[1]);
+          } else if ((mm = sp.match(/^c(\d{2})(\d{2})(\d{4})$/))) {
+            /* 03.12.2026: виджет «Сводка» бота — документы органов за день: cДДММГГГГ → «Работа госорганов», «По дням», этот день */
+            q.set('tab', 'c');
+            q.set('d', `${mm[1]}.${mm[2]}.${mm[3]}`);
+            q.set('view', 'days');
           } else if (sp === 'laws') q.set('tab', 'l');
           else if (sp === 'itogi') q.set('tab', 'i');
           else if (sp === 'news') q.set('tab', 'd');

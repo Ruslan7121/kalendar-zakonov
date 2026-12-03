@@ -1,8 +1,10 @@
 // Бот @kalendar_zakonov_bot (15.11.2026): Cloudflare Worker + база D1.
-//   POST /tg     — webhook Telegram: /start — приветствие и кнопка «Открыть календарь»; /stats — статистика, только владельцу (OWNER_ID).
+//   POST /tg     — webhook Telegram: /start — приветствие и кнопка «Открыть календарь»; /summary — виджет «Сводка» (sendWidget) и его запросы (widget_query);
+//                  /stats — статистика, только владельцу (OWNER_ID).
 //   POST /hit    — мини-приложение при открытии присылает Telegram.WebApp.initData; подпись проверяется по токену бота.
 //   GET  /setup  — один раз после деплоя: webhook и меню команд (/stats видно только владельцу). Ключ — секрет webhook.
 // Храним только хэш Telegram id (sha256 с солью), без имен. Секреты: BOT_TOKEN, OWNER_ID (wrangler secret put).
+import { WIDGET_HTML, menuScreen, answerData, summaryText } from './widget.mjs';
 const SITE = 'https://ruslan7121.github.io/kalendar-zakonov/';
 const ORIGIN = 'https://ruslan7121.github.io';
 const enc = new TextEncoder();
@@ -213,61 +215,70 @@ const cors = {
   'access-control-allow-headers': 'content-type',
 };
 
-
-
+// 03.12.2026: «Сводка» — HTML-виджет Telegram (sendWidget, Bot API 10.4; bot/widget.mjs). Данные — feed/summary.json сайта (реальные данные календаря).
+// Виджет без сети: экраны отдаются в ответ на widget_query (answerWidgetQuery, ≤1024 байт). Если sendWidget недоступен (старый клиент, не личный чат,
+// ошибка API) — ошибка в лог и текстовая сводка с теми же живыми данными. Нет данных сайта — честное сообщение, без заглушек.
+const OPEN_APP = { inline_keyboard: [[{ text: '📅 Открыть календарь', web_app: { url: SITE } }]] };
+export async function loadSummary(fetchFn = fetch) {
+  try {
+    const r = await fetchFn(`${SITE}feed/summary.json`, { cf: { cacheTtl: 120 } });
+    if (!r || !r.ok) return null;
+    const j = await r.json();
+    return j && j.v === 1 && Array.isArray(j.laws) ? j : null;
+  } catch {
+    return null;
+  }
+}
+export async function sendSummary(env, chatId, now = Date.now()) {
+  const sum = await loadSummary();
+  if (!sum) {
+    await tg(env, 'sendMessage', {
+      chat_id: chatId,
+      text: 'Сводка сейчас недоступна: данные календаря не загрузились. Попробуйте позже или откройте календарь.',
+      reply_markup: OPEN_APP,
+    });
+    return 'none';
+  }
+  const r = await tg(env, 'sendWidget', {
+    chat_id: chatId,
+    html: WIDGET_HTML,
+    chat_data: JSON.stringify(menuScreen(sum, now)),
+    allow_queries: true,
+  });
+  if (r && r.ok) return 'widget';
+  console.error(
+    'sendWidget failed:',
+    JSON.stringify({ code: r && r.error_code, description: r && (r.description || r.error) }),
+  );
+  await tg(env, 'sendMessage', {
+    chat_id: chatId,
+    text: summaryText(sum, now),
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+    reply_markup: OPEN_APP,
+  });
+  return 'text';
+}
+// запрос виджета (TelegramWidget.request): экран собирается из свежих данных и уходит в answerWidgetQuery; на каждый запрос — ответ (иначе у виджета TIMEOUT)
+export async function handleWidgetQuery(env, wq, now = Date.now()) {
+  if (!wq || !wq.id) return;
+  const sum = await loadSummary();
+  const r = await tg(env, 'answerWidgetQuery', {
+    widget_query_id: wq.id,
+    data: answerData(String(wq.data || '').slice(0, 64), sum, now),
+  });
+  if (!r || !r.ok)
+    console.error(
+      'answerWidgetQuery failed:',
+      JSON.stringify({ code: r && r.error_code, description: r && r.description }),
+    );
+}
 async function handleCallback(env, cq) {
   const data = String(cq.data || '');
   const chatId = cq.message?.chat?.id;
   if (!chatId) return;
   await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
-  if (data === 'sum:menu') { await sendSummary(env, chatId); } else if (data === 'sum:force') {
-    await tg(env, 'sendMessage', {
-      chat_id: chatId,
-      text: '<b>Законы вступают в силу</b>\n\nСегодня\n• Штрафы за опасное вождение\n\nЗавтра\n• Новые ставки НДФЛ\n\nНа этой неделе\n• Пенсионные накопления',
-      parse_mode: 'HTML',
-      reply_markup: { inline_keyboard: [[{ text: '← Назад', callback_data: 'sum:back' }]] },
-    });
-  } else if (data === 'sum:plen') {
-    await tg(env, 'sendMessage', {
-      chat_id: chatId,
-      text: '<b>Пленарное заседание</b>\n2 декабря\n\nВсего: 18\nПринято: 14\nОтклонено: 4',
-      parse_mode: 'HTML',
-      reply_markup: { inline_keyboard: [[{ text: '← Назад', callback_data: 'sum:back' }]] },
-    });
-  } else if (data === 'sum:gov') {
-    await tg(env, 'sendMessage', {
-      chat_id: chatId,
-      text: '<b>Работа правительства</b>\n2 декабря\n\nМинфин — 3 документа\nМинтруд — 2 документа\nБанк России — 1 документ',
-      parse_mode: 'HTML',
-      reply_markup: { inline_keyboard: [[{ text: '← Назад', callback_data: 'sum:back' }]] },
-    });
-  } else if (data === 'sum:back') {
-    await sendSummary(env, chatId);
-  }
-}
-
-async function sendSummary(env, chatId) {
-  const now = new Date();
-  const msk = new Date(now.getTime() + 3 * 3600 * 1000);
-  const hour = msk.getUTCHours();
-  const isMorning = hour < 12;
-  const title = isMorning ? 'Утренняя сводка' : 'Сводка дня';
-  const y = new Date(msk.getTime() - 86400000);
-  const yDate = y.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
-  const notePlen = isMorning ? '' : '\nРезультаты за сегодня появятся после 20:00';
-  const noteGov = isMorning ? '' : '\nСвежие документы за сегодня появятся в течении дня';
-  await tg(env, 'sendMessage', {
-    chat_id: chatId,
-    text: `<b>${title}</b>`,
-    parse_mode: 'HTML',
-    reply_markup: {
-      inline_keyboard: [
-        [{ text: 'Законы вступают в силу', callback_data: 'sum:force' }],
-        [{ text: `Пленарное заседание · ${yDate}${notePlen}`, callback_data: 'sum:plen' }],
-        [{ text: `Работа правительства · ${yDate}${noteGov}`, callback_data: 'sum:gov' }],
-      ],
-    },
-  });
+  if (data.startsWith('sum:')) await sendSummary(env, chatId);
 }
 
 export default {
@@ -298,6 +309,10 @@ export default {
       if (req.headers.get('x-telegram-bot-api-secret-token') !== (await webhookSecret(env.BOT_TOKEN)))
         return new Response('forbidden', { status: 403 });
       const up = await req.json().catch(() => ({}));
+      if (up.widget_query) {
+        await handleWidgetQuery(env, up.widget_query);
+        return new Response('ok');
+      }
       if (up.callback_query) {
         const cq = up.callback_query;
         await handleCallback(env, cq);
@@ -311,12 +326,16 @@ export default {
         await tg(env, 'sendMessage', {
           chat_id: msg.chat.id,
           text: WELCOME,
-          reply_markup: { inline_keyboard: [[{ text: '📅 Открыть календарь', web_app: { url: SITE } }], [{ text: '📋 Сводка', callback_data: 'sum:menu' }]] },
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: '📅 Открыть календарь', web_app: { url: SITE } }],
+              [{ text: '📋 Сводка', callback_data: 'sum:menu' }],
+            ],
+          },
         });
       else if (/^\/stats\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID))
         await tg(env, 'sendMessage', { chat_id: msg.chat.id, text: statsText(await stats(env.DB)) });
-      else if (/^\/summary\b/.test(text) || text === 'Сводка')
-        await sendSummary(env, msg.chat.id);
+      else if (/^\/summary\b/.test(text) || text === 'Сводка') await sendSummary(env, msg.chat.id);
       return new Response('ok');
     }
     if (url.pathname === '/setup' && url.searchParams.get('key') === (await webhookSecret(env.BOT_TOKEN))) {
@@ -324,16 +343,20 @@ export default {
       out.webhook = await tg(env, 'setWebhook', {
         url: `${url.origin}/tg`,
         secret_token: await webhookSecret(env.BOT_TOKEN),
-        allowed_updates: ['message', 'callback_query'],
+        allowed_updates: ['message', 'callback_query', 'widget_query'],
         drop_pending_updates: true,
       });
       out.cmd_all = await tg(env, 'setMyCommands', {
-        commands: [{ command: 'start', description: 'Открыть календарь законов' }, { command: 'summary', description: 'Сводка дня' }],
+        commands: [
+          { command: 'start', description: 'Открыть календарь законов' },
+          { command: 'summary', description: 'Сводка дня' },
+        ],
       });
       out.cmd_owner = await tg(env, 'setMyCommands', {
         scope: { type: 'chat', chat_id: Number(env.OWNER_ID) },
         commands: [
-          { command: 'start', description: 'Открыть календарь законов' }, { command: 'summary', description: 'Сводка дня' },
+          { command: 'start', description: 'Открыть календарь законов' },
+          { command: 'summary', description: 'Сводка дня' },
           { command: 'stats', description: 'Статистика пользователей' },
         ],
       });
