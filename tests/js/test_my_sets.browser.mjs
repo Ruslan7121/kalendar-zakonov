@@ -190,6 +190,14 @@ try {
     chk(await chip(p, 't', A), `нет метки «${A}»`);
     await sleep(150);
     chk(await ev(p.s, `!document.querySelector('[data-mysave]').disabled`), '«Сохранить» неактивна с меткой');
+    chk(
+      (await ev(p.s, `document.querySelector('[data-mysave]').innerText.trim()`)) === 'Сохранить интересы',
+      'вне Telegram подпись не «Сохранить интересы»',
+    );
+    chk(
+      await ev(p.s, `!document.querySelector('[data-mybotsend]')`),
+      'вне Telegram видна отдельная кнопка «Передать в бот»',
+    );
     await click(p, '[data-mysave]');
     await sleep(200);
     chk(await chip(p, 'c', B), `нет метки «${B}»`);
