@@ -5,7 +5,7 @@
 //   GET  /setup  — один раз после деплоя: webhook и меню команд (/stats видно только владельцу). Ключ — секрет webhook.
 // Храним только хэш Telegram id (sha256 с солью), без имен. Секреты: BOT_TOKEN, OWNER_ID (wrangler secret put).
 import { WIDGET_HTML, menuScreen, answerData, summaryText } from './widget.mjs';
-import { menuView, viewFor } from './summary.mjs';
+import { menuView, viewFor, fitMsg } from './summary.mjs';
 const SITE = 'https://ruslan7121.github.io/kalendar-zakonov/';
 const ORIGIN = 'https://ruslan7121.github.io';
 const enc = new TextEncoder();
@@ -292,7 +292,12 @@ const UNAVAILABLE = {
 };
 // показать экран в том же сообщении (editMessageText); если править нельзя (сообщение удалено) — новое тихое сообщение
 export async function showView(env, chatId, msgId, v) {
-  const body = { chat_id: chatId, text: v.text.slice(0, 4096), ...MSG_OPTS, reply_markup: { inline_keyboard: v.kb } };
+  const body = {
+    chat_id: chatId,
+    text: fitMsg(v.text).slice(0, 4096),
+    ...MSG_OPTS,
+    reply_markup: { inline_keyboard: v.kb },
+  };
   if (msgId) {
     const r = await tg(env, 'editMessageText', { ...body, message_id: msgId });
     if (r && (r.ok || /not modified/i.test(r.description || ''))) return msgId;

@@ -2,7 +2,7 @@
 // Данные — feed/summary.json сайта (живые). Состояние экрана — в callback_data (≤ 64 байт): бот ничего не хранит.
 // Коды: s:m меню · s:l:<стр> законы · s:lc:<id>:<стр> карточка закона · s:p:<ф>:<стр> пленарка (ф: a/y/n) · s:pc:<ф>:<стр>:<id> карточка
 // · s:g:<стр> органы · s:gd:<орган>:<стр> документы органа · s:gc:<орган>:<стр>:<№> карточка документа · s:n — пустая кнопка.
-import { msk, lawGroups, notes, cutw, hd, hdo, orgGroups, docsWord } from './widget.mjs';
+import { msk, lawGroups, notes, hd, hdo, orgGroups, docsWord } from './widget.mjs';
 
 export const SITE_URL = 'https://ruslan7121.github.io/kalendar-zakonov/';
 export const PAGE = 6;
@@ -39,6 +39,28 @@ function nav(total, page, mk) {
 const slice = (arr, page) => arr.slice(page * PAGE, page * PAGE + PAGE);
 const block = (title, body) => (body ? `\n\n<b>${title}</b>\n${esc(body)}` : '');
 
+// аварийный предохранитель: целое сообщение, граница предложения/абзаца, не обрезка на 200–300 символах
+export const MSG_MAX = 3800;
+export function fitMsg(text) {
+  text = String(text || '');
+  if (text.length <= MSG_MAX) return text;
+  const t = text.slice(0, MSG_MAX);
+  const marks = [];
+  for (const sep of ['\n\n', '\n', '. ', '! ', '? ', '… ', '; ']) {
+    const i = t.lastIndexOf(sep);
+    if (i >= Math.floor(MSG_MAX * 0.5)) marks.push(i + (sep === '\n\n' || sep === '\n' ? 0 : sep.length));
+  }
+  const at = marks.length ? Math.max(...marks) : Math.max(t.lastIndexOf(' '), 0);
+  return t.slice(0, at).trimEnd() + '…';
+}
+// номера текущей страницы: 2 ряда по 3, если пунктов больше трёх — широкие кнопки на телефоне
+export function numPad(n, mk) {
+  const btns = Array.from({ length: n }, (_, i) => cb(` ${i + 1} `, mk(i)));
+  if (!n) return [];
+  if (n <= 3) return [btns];
+  return [btns.slice(0, 3), btns.slice(3)];
+}
+
 export function menuView(sum, now) {
   const t = msk(now);
   const g = lawGroups(sum, now);
@@ -46,23 +68,27 @@ export function menuView(sum, now) {
   const n = notes(sum, now);
   const pl = sum.pl;
   const yes = pl ? pl.items.filter((x) => x.ok).length : 0;
-  const lines = [
-    `<b>${t.h < 12 ? 'Утренняя сводка' : 'Сводка дня'} · ${hdo(t)}</b>`,
-    '',
-    `⚖️ Законы вступают в силу: сегодня ${g.today.length} · завтра ${g.tomorrow.length} · ближайшие 7 дней ${g.week.length}`,
-    pl
-      ? `🏛 Пленарное заседание, ${hd(pl.d)}: принято ${yes}, отклонено ${pl.items.length - yes}`
-      : '🏛 Пленарное заседание: нет данных',
-  ];
-  if (n.pl) lines.push(n.pl);
-  lines.push(
-    sum.og
-      ? `🏢 Работа госорганов, ${hd(sum.og.d)}: ${docsWord(sum.og.items.length)}`
-      : '🏢 Работа госорганов: нет данных',
-  );
-  if (n.og) lines.push(n.og);
+  const lines = [`<b>${t.h < 12 ? 'Утренняя сводка' : 'Сводка дня'} · ${hdo(t)}</b>`, ''];
+  lines.push('⚖️ <b>Законы вступают в силу</b>');
+  lines.push(`Сегодня: ${g.today.length} · Завтра: ${g.tomorrow.length} · За 7 дней: ${g.week.length}`);
+  lines.push('');
+  if (pl) {
+    lines.push(`🏛 <b>Пленарное заседание</b> (${hd(pl.d)})`);
+    lines.push(`Всего ${pl.items.length} · принято ${yes} · отклонено ${pl.items.length - yes}`);
+    if (n.pl) lines.push(n.pl);
+  } else {
+    lines.push('🏛 <b>Пленарное заседание</b>', 'Нет данных');
+  }
+  lines.push('');
+  if (sum.og) {
+    lines.push(`🏢 <b>Работа госорганов</b> (${hd(sum.og.d)})`);
+    lines.push(docsWord(sum.og.items.length));
+    if (n.og) lines.push(n.og);
+  } else {
+    lines.push('🏢 <b>Работа госорганов</b>', 'Нет данных');
+  }
   return {
-    text: lines.join('\n'),
+    text: fitMsg(lines.join('\n')),
     kb: [
       [cb(`⚖️ Законы вступают в силу (${nl})`, 's:l:0')],
       [cb(`🏛 Пленарное заседание (${pl ? pl.items.length : 0})`, 's:p:a:0')],
@@ -74,18 +100,30 @@ export function menuView(sum, now) {
 
 export function lawsView(sum, now, page) {
   const g = lawGroups(sum, now);
-  const all = [
-    ...g.today.map((x) => ['Сегодня', x]),
-    ...g.tomorrow.map((x) => ['Завтра', x]),
-    ...g.week.map((x) => [x.d.slice(0, 5), x]),
-  ];
+  const all = [...g.today.map((x) => x), ...g.tomorrow.map((x) => x), ...g.week.map((x) => x)];
   const p = pageOf(page, all.length);
-  const head = `<b>Законы вступают в силу</b>\nСегодня (${g.today.length}) · Завтра (${g.tomorrow.length}) · Ближайшие 7 дней (${g.week.length})`;
-  const text = all.length ? head : `${head}\n\nВ ближайшие 7 дней законов, вступающих в силу, нет.`;
-  const kb = slice(all, p).map(([w, x]) => [cb(`${w} · ${cutw(x.t, 48)}`, `s:lc:${x.id}:${p}`)]);
-  kb.push(...nav(all.length, p, (q) => `s:l:${q}`));
-  kb.push([MENU]);
-  return { text, kb };
+  const pageItems = slice(all, p);
+  const lines = [
+    '<b>Законы вступают в силу</b>',
+    '',
+    `Сегодня: ${g.today.length}`,
+    `Завтра: ${g.tomorrow.length}`,
+    `Ближайшие 7 дней: ${g.week.length}`,
+  ];
+  if (pageItems.length) {
+    lines.push('');
+    pageItems.forEach((x, i) => lines.push(`${i + 1}. ${esc(x.t)} (${x.d.slice(0, 5)})`));
+  } else if (!all.length) {
+    lines.push('', 'В ближайшие 7 дней законов, вступающих в силу, нет.');
+  }
+  return {
+    text: fitMsg(lines.join('\n')),
+    kb: [
+      ...numPad(pageItems.length, (i) => `s:lc:${pageItems[i].id}:${p}`),
+      ...nav(all.length, p, (q) => `s:l:${q}`),
+      [MENU],
+    ],
+  };
 }
 export function lawCardView(sum, now, id, page) {
   const x = (sum.laws || []).find((l) => l.id === id);
@@ -99,7 +137,7 @@ export function lawCardView(sum, now, id, page) {
     block('Суть', x.s) +
     block('Кого коснётся', x.w);
   return {
-    text,
+    text: fitMsg(text),
     kb: [[app(`?tab=l&law=${x.id}`)], srcBtn(x.u), [cb('← К списку', `s:l:${num(page)}`), MENU]].filter(
       (r) => r.length,
     ),
@@ -114,19 +152,24 @@ export function plenView(sum, f, page) {
   const cnt = { a: pl.items.length, y: yes, n: pl.items.length - yes };
   const list = pl.items.filter(PF[f]);
   const p = pageOf(page, list.length);
+  const pageItems = slice(list, p);
   const lab = { a: 'Все', y: 'Принято', n: 'Отклонено' };
   const filters = ['a', 'y', 'n'].map((k) =>
     cb(k === f ? `• ${lab[k]} (${cnt[k]}) •` : `${lab[k]} (${cnt[k]})`, `s:p:${k}:0`),
   );
-  const kb = [
-    filters,
-    ...slice(list, p).map((x) => [cb(`${x.ok ? '✅' : '❌'} ${cutw(x.t, 48)}`, `s:pc:${f}:${p}:${x.id}`)]),
-  ];
-  kb.push(...nav(list.length, p, (q) => `s:p:${f}:${q}`));
-  kb.push([MENU]);
+  const lines = [`<b>Пленарное заседание · ${hd(pl.d)}</b>`, `Всего ${cnt.a} · принято ${cnt.y} · отклонено ${cnt.n}`];
+  if (pageItems.length) {
+    lines.push('');
+    pageItems.forEach((x, i) => lines.push(`${i + 1}. ${x.ok ? '✅' : '❌'} ${esc(x.t)}`));
+  }
   return {
-    text: `<b>Пленарное заседание · ${hd(pl.d)}</b>\nВсего ${cnt.a} · принято ${cnt.y} · отклонено ${cnt.n}`,
-    kb,
+    text: fitMsg(lines.join('\n')),
+    kb: [
+      filters,
+      ...numPad(pageItems.length, (i) => `s:pc:${f}:${p}:${pageItems[i].id}`),
+      ...nav(list.length, p, (q) => `s:p:${f}:${q}`),
+      [MENU],
+    ],
   };
 }
 export function plenCardView(sum, f, page, id) {
@@ -138,7 +181,7 @@ export function plenCardView(sum, f, page, id) {
     block('Суть', x.s) +
     block('Кого коснётся', x.w);
   return {
-    text,
+    text: fitMsg(text),
     kb: [[app(`?d=${pl.d}&v=${x.id}`)], [cb('← К списку', `s:p:${fOf(f)}:${num(page)}`), MENU]],
   };
 }
@@ -151,16 +194,29 @@ export function orgsView(sum, page) {
   const kb = slice(gs, p).map((g) => [cb(`${g.on} — ${g.docs.length}`, `s:gd:${g.o}:0`)]);
   kb.push(...nav(gs.length, p, (q) => `s:g:${q}`));
   kb.push([MENU]);
-  return { text: `<b>Работа госорганов · ${hd(og.d)}</b>\n${docsWord(og.items.length)}, органов: ${gs.length}`, kb };
+  return {
+    text: fitMsg(`<b>Работа госорганов · ${hd(og.d)}</b>\n${docsWord(og.items.length)}, органов: ${gs.length}`),
+    kb,
+  };
 }
 export function orgDocsView(sum, o, page) {
   const g = sum.og && orgGroups(sum.og).find((x) => x.o === o);
   if (!g) return null;
   const p = pageOf(page, g.docs.length);
-  const kb = slice(g.docs, p).map((x) => [cb(cutw(x.t, 60), `s:gc:${o}:${p}:${g.docs.indexOf(x)}`)]);
-  kb.push(...nav(g.docs.length, p, (q) => `s:gd:${o}:${q}`));
-  kb.push([cb('← Органы', 's:g:0'), MENU]);
-  return { text: `<b>${esc(g.on)} · ${hd(sum.og.d)}</b>\n${docsWord(g.docs.length)}`, kb };
+  const pageItems = slice(g.docs, p);
+  const lines = [`<b>${esc(g.on)} · ${hd(sum.og.d)}</b>`, docsWord(g.docs.length)];
+  if (pageItems.length) {
+    lines.push('');
+    pageItems.forEach((x, i) => lines.push(`${i + 1}. ${esc(x.t)}`));
+  }
+  return {
+    text: fitMsg(lines.join('\n')),
+    kb: [
+      ...numPad(pageItems.length, (i) => `s:gc:${o}:${p}:${g.docs.indexOf(pageItems[i])}`),
+      ...nav(g.docs.length, p, (q) => `s:gd:${o}:${q}`),
+      [cb('← Органы', 's:g:0'), MENU],
+    ],
+  };
 }
 export function orgCardView(sum, o, page, i) {
   const g = sum.og && orgGroups(sum.og).find((x) => x.o === o);
@@ -171,7 +227,7 @@ export function orgCardView(sum, o, page, i) {
     block('Суть', x.s) +
     block('Кого коснётся', x.w);
   return {
-    text,
+    text: fitMsg(text),
     kb: [
       [app(`?tab=c&d=${sum.og.d}&view=days`)],
       srcBtn(x.u),

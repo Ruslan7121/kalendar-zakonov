@@ -949,8 +949,8 @@ put(
   }),
 );
 
-// 03.12.2026: feed/summary.json — данные виджета «Сводка» бота (bot/worker.mjs, Telegram Widgets, Bot API 10.4). Только реальные данные календаря.
-// Виджет не ходит в сеть, а на каждый экран бот отвечает ≤1024 байт, поэтому здесь короткие тексты (сут/кого коснётся обрезаны по слову), а группы «Сегодня / Завтра / 7 дней» бот считает сам по текущей дате МСК.
+// 03.12.2026: feed/summary.json — данные сводки бота (bot/summary.mjs, bot/widget.mjs). Только реальные данные календаря.
+// «Суть» (s) и «Кого коснётся» (w) — полностью, до конца абзаца, без обрезки на 200–300 символах. Группы «Сегодня / Завтра / 7 дней» бот считает сам по текущей дате МСК.
 //   u — время сборки (ISO); laws — законы с датой вступления в силу от сегодняшнего дня до +14 дней (id — lawId, d, n — номер закона, t, s, w);
 //   cal — даты пленарных заседаний из CAL.p; pl — последний день с голосованиями по законопроектам (d, items: id последнего голосования, no, t, r — чтение, ok, s, w);
 //   og — последний день с готовыми документами органов (d, items: o — ключ органа, on — название, k — вид, n — номер, t, s, w, u — официальная ссылка).
@@ -962,6 +962,19 @@ put(
         .trim(),
       n,
     );
+  const full = (v) =>
+    String(v || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const paras = (v) =>
+    (Array.isArray(v) ? v : String(v || '').split(/\n+/))
+      .map((p) =>
+        String(p || '')
+          .replace(/\s+/g, ' ')
+          .trim(),
+      )
+      .filter(Boolean)
+      .join('\n\n');
   const num = (t) => (/№\s*([^\s,:;]+)/.exec(t || '') || [])[1] || '';
   const t0 = TODAY0;
   const laws = LAWL.filter((x) => +pd(x.d) >= t0 && +pd(x.d) <= t0 + 14 * 864e5)
@@ -970,9 +983,9 @@ put(
       id: lawId(x),
       d: x.d,
       n: sc(x.law, 90),
-      t: sc(x.title, 110),
-      s: sc(x.sut, 300),
-      w: sc(x.who, 150),
+      t: full(x.title),
+      s: paras(x.sut),
+      w: full(x.who),
       u: lawSrc(x).slice(0, 200),
     }));
   const pday = DAYS[0];
@@ -985,11 +998,11 @@ put(
           .map(({ b, v }) => ({
             id: v.id,
             no: b.no,
-            t: sc(SHORTN[v.id] || b.title, 110),
+            t: full(SHORTN[v.id] || b.title),
             r: v.read || '',
             ok: v.ok ? 1 : 0,
-            s: sc((b.sut || []).join(' '), 300),
-            w: sc(b.who, 150),
+            s: paras(b.sut),
+            w: full(b.who),
           })),
       }
     : null;
@@ -1005,9 +1018,9 @@ put(
             on: CONN[x.o],
             k: sc(x.k || x.ty, 40),
             n: num(x.t),
-            t: sc(x.ti, 110),
-            s: sc(x.sut, 300),
-            w: sc(x.who, 150),
+            t: full(x.ti),
+            s: paras(x.sut),
+            w: full(x.who),
             u: x.u && x.u.length <= 256 ? x.u : '',
           })),
       }

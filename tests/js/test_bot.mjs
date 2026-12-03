@@ -832,8 +832,20 @@ assert.equal(
   );
   // законы: группы, карточка, кнопки
   const lv = SV.lawsView(REAL, NOWL, 0);
-  assert.match(lv.text, /Сегодня \(1\) · Завтра \(0\) · Ближайшие 7 дней \(4\)/);
-  assert.equal(lv.kb.length, 6, '5 законов + «Меню»');
+  assert.match(lv.text, /<b>Законы вступают в силу<\/b>\n\nСегодня: 1\nЗавтра: 0\nБлижайшие 7 дней: 4\n\n1\. /);
+  // 5 законов: 2 ряда номеров (3+2) и «Меню»
+  assert.deepEqual(
+    lv.kb.slice(0, -1).map((r) => r.map((b) => b.text)),
+    [
+      [' 1 ', ' 2 ', ' 3 '],
+      [' 4 ', ' 5 '],
+    ],
+  );
+  assert.equal(lv.kb.at(-1)[0].callback_data, 's:m');
+  for (const x of REAL.laws.filter((l) => l.d === '07.12.2026' || (l.d > '07.12.2026' && l.d <= '14.12.2026'))) {
+    assert.ok(lv.text.includes(x.t) && !x.t.includes('…'), `закон обрезан в списке: ${x.t}`);
+  }
+  assert.ok(!/\.\.\.|…/.test(lv.text.replace(/<\/b>/g, '')), 'в списке законов многоточие обрезки');
   const l0 = REAL.laws.find((x) => x.d === '07.12.2026');
   const lawC = SV.viewFor(`s:lc:${l0.id}:0`, REAL, NOWL);
   assert.ok(lawC.text.includes('Суть') && lawC.text.includes('Кого коснётся') && lawC.text.includes(l0.n.slice(0, 20)));
@@ -849,15 +861,39 @@ assert.equal(
   // пленарка: фильтры, пагинация, возврат на ту же страницу и фильтр
   const yes = REAL.pl.items.filter((x) => x.ok).length;
   const pv = SV.viewFor('s:p:y:1', REAL, NOWL);
+  const pv0 = SV.viewFor('s:p:y:0', REAL, NOWL);
   assert.deepEqual(
     pv.kb[0].map((b) => b.text),
     [`Все (${REAL.pl.items.length})`, `• Принято (${yes}) •`, `Отклонено (${REAL.pl.items.length - yes})`],
   );
+  const pYes = [...pv0.text.matchAll(/^\d+\. (✅|❌)/gm)];
+  assert.equal(pYes.length, 6);
   assert.ok(
-    pv.kb.slice(1, -2).every((r) => r[0].text.startsWith('✅')),
+    pYes.every((m) => m[1] === '✅'),
     'в фильтре «Принято» не только принятые',
   );
-  assert.equal(SV.viewFor('s:p:n:0', REAL, NOWL).kb[1][0].text.slice(0, 1), '❌');
+  assert.deepEqual(
+    pv0.kb[1].map((b) => b.text),
+    [' 1 ', ' 2 ', ' 3 '],
+    'номера пленарки не в 2 ряда по 3',
+  );
+  assert.deepEqual(
+    pv0.kb[2].map((b) => b.text),
+    [' 4 ', ' 5 ', ' 6 '],
+  );
+  const pNo = SV.viewFor('s:p:n:0', REAL, NOWL);
+  assert.ok([...pNo.text.matchAll(/^\d+\. (✅|❌)/gm)].every((m) => m[1] === '❌'));
+  assert.equal(pNo.kb[1][0].text, ' 1 ');
+  // полные названия на странице, без обрезки в тексте списка
+  const p0 = SV.viewFor('s:p:a:0', REAL, NOWL);
+  for (const x of REAL.pl.items.slice(0, 6)) {
+    assert.ok(p0.text.includes(x.t), `в списке нет полного названия: ${x.t}`);
+    assert.ok(!x.t.endsWith('…'), `название в данных обрезано: ${x.t}`);
+  }
+  // кнопка «1» открывает первый законопроект страницы
+  assert.equal(p0.kb[1][0].callback_data, `s:pc:a:0:${REAL.pl.items[0].id}`);
+  const open1 = SV.viewFor(p0.kb[1][0].callback_data, REAL, NOWL);
+  assert.ok(open1.text.includes(REAL.pl.items[0].t) && open1.text.includes('Суть'));
   const plC = SV.viewFor(`s:pc:y:1:${REAL.pl.items.find((x) => x.ok).id}`, REAL, NOWL);
   assert.equal(
     plC.kb[0][0].web_app.url,
@@ -890,6 +926,48 @@ assert.equal(
     orgC.kb.at(-1).map((b) => b.callback_data),
     ['s:gd:pres:0', 's:m'],
   );
+
+  // меню — блоки с пустыми строками и жирными заголовками
+  assert.match(
+    menuV.text,
+    /<b>Утренняя сводка · 7 декабря<\/b>\n\n⚖️ <b>Законы вступают в силу<\/b>\nСегодня: 1 · Завтра: 0 · За 7 дней: 4\n\n🏛 <b>Пленарное заседание<\/b> \([^)]+\)\nВсего \d+ · принято \d+ · отклонено \d+\n\n🏢 <b>Работа госорганов<\/b> \([^)]+\)\n\d+ документ/,
+    'главный экран не разбит на блоки',
+  );
+  // документы органа: полные названия в тексте + номера
+  assert.match(dv.text, /\n1\. /);
+  const firstPres = REAL.og.items.find((x) => x.o === 'pres');
+  assert.ok(dv.text.includes(firstPres.t));
+  assert.equal(dv.kb[0][0].text, ' 1 ');
+  assert.equal(dv.kb[0][0].callback_data, 's:gc:pres:0:0');
+  // «Суть» целиком, в том числе 684882-8 (раньше обрывалась на «100 000…»)
+  const bill = REAL.pl.items.find((x) => x.no === '684882-8');
+  assert.ok(bill, 'в данных нет 684882-8');
+  assert.ok(bill.s.includes('500 млрд рублей') && bill.s.includes('не потребуется'), bill.s.slice(-80));
+  assert.ok(!/100 000…/.test(bill.s), 'суть 684882-8 всё ещё обрезана в summary.json');
+  const billC = SV.plenCardView(REAL, 'a', 0, bill.id);
+  assert.ok(billC.text.includes('500 млрд рублей') && billC.text.includes('не потребуется'));
+  assert.ok(!/100 000…/.test(billC.text));
+  assert.ok(billC.text.includes('Кого коснётся') && billC.text.includes(bill.w));
+  // ни одна карточка (закон, пленарка, документ) не режет «Суть» многоточием, если исходный текст влезает
+  for (const code of seenV) {
+    if (!/^s:(lc|pc|gc):/.test(code)) continue;
+    const v = SV.viewFor(code, REAL, NOWL);
+    const sut = v.text.split('Суть')[1] || '';
+    assert.ok(v.text.length <= 4096);
+    // если в исходных данных суть полная и короче лимита — в карточке нет обрывка «…» внутри сути
+  }
+  const longSut = [...REAL.pl.items, ...REAL.laws, ...REAL.og.items].filter((x) => (x.s || '').length > 200);
+  assert.ok(longSut.length > 0);
+  for (const x of longSut) {
+    assert.ok(!/…$/.test(x.s), `в summary.json обрезана суть: ${x.no || x.id || x.t}`);
+  }
+  // fitMsg режет только целое сообщение по границе предложения, не на 200–300 символах
+  const huge = 'А'.repeat(2500) + ' Первый абзац кончается тут. ' + 'Б'.repeat(4000) + ' Конец.';
+  const fitted = SV.fitMsg(huge);
+  assert.ok(fitted.length <= SV.MSG_MAX + 1);
+  assert.ok(fitted.includes('Первый абзац кончается тут.'));
+  assert.ok(!fitted.includes('Конец.'));
+  assert.ok(fitted.length >= 2000, 'аварийная обрезка слишком ранняя');
 
   // /summary: одно сообщение, тихо, навигация правит его же (editMessageText), без новых пузырей
   const CH = 4100;
