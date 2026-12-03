@@ -163,6 +163,12 @@ try {
         `${tag}: нет строки «Вступили в силу и ближайшие»`,
       );
       assert.equal(await p.ev(`!!document.querySelector('[data-ltoday]')`), true, `${tag}: нет отметки «сегодня»`);
+      const mons = await txt(p, '[data-lmon]');
+      assert.ok(mons.length >= 2, `${tag}: нет разделителей месяцев в ленте законов: ${mons}`);
+      assert.ok(
+        mons.some((x) => /декабрь 2026/i.test(x)) && mons.some((x) => /ноябрь 2026/i.test(x)),
+        `${tag}: подписи месяцев: ${mons}`,
+      );
       const pills = (await txt(p, '[data-lo] .gd-row span:first-child')).filter(Boolean);
       assert.ok(
         pills.filter((x) => x === 'действует').length >= 3,
@@ -214,40 +220,128 @@ try {
         assert.match(f[i], /\|true$/, `${tag}: filter=${flt}: ${f}`);
         await p.close();
       }
-      // 3) ?tab=c&d=02.12.2026&org=pres
+      // 3) ?tab=c&d=ДД.ММ.ГГГГ&org=pres — сразу экран органа (не календарь «По дням»)
       p = await open(sz, theme, '?tab=c&d=02.12.2026&org=pres');
-      const body = await p.ev(`document.body.innerText`);
-      assert.match(body, /2 декабря/);
-      assert.match(body, /Власть\s*18/, `${tag}: нет 18 документов Президента за 2 декабря`);
-      assert.ok(
-        await p.ev(
-          `[...document.querySelectorAll('button')].some(b=>/^☰ Фильтры\\s*1$/.test(b.innerText.replace(/\\s+/g,' ').trim()))`,
-        ),
-        `${tag}: на кнопке «Фильтры» нет отметки одного органа`,
+      assert.equal(
+        await p.ev(`!!document.querySelector('[data-orgmap="feed"]')`),
+        true,
+        `${tag}: ссылка органа не открыла экран органа (data-orgmap=feed)`,
       );
+      assert.equal(
+        await p.ev(`!!document.querySelector('[data-omback]')`),
+        true,
+        `${tag}: нет кнопки «‹» назад на карту`,
+      );
+      const bar = ((await txt(p, '[data-ombar]'))[0] || '').replace(/\s+/g, ' ');
+      assert.match(bar, /Президент/, `${tag}: в шапке нет «Президент»: ${bar}`);
+      assert.match(bar, /2 декабря/, `${tag}: в шапке нет даты «2 декабря»: ${bar}`);
+      const kinds = await p.ev(
+        `[...document.querySelectorAll('[data-omkind]')].map(e=>e.innerText.replace(/\s+/g,' ').trim())`,
+      );
+      assert.ok(
+        kinds.some((x) => x.startsWith('Все')),
+        `${tag}: нет чипа «Все»: ${kinds}`,
+      );
+      assert.ok(
+        await p.ev(`document.querySelectorAll('[data-omdoc]').length > 0`),
+        `${tag}: нет карточек документов органа`,
+      );
+      assert.ok(
+        !(await p.ev(
+          `[...document.querySelectorAll('button')].some(b=>/^Убрать все/.test((b.textContent||'').trim()))`,
+        )),
+        `${tag}: на экране органа осталась «Убрать все»`,
+      );
+      const foot = await p.ev(`(() => {
+        const f = document.querySelector('[data-srcfoot]');
+        const nav = document.querySelector('[data-mnav], [data-mnavbar]');
+        const d = document.querySelector('[data-srcs]');
+        const fr = f && f.getBoundingClientRect();
+        const nr = nav && nav.getBoundingClientRect();
+        const text = ((f && f.innerText) || '').replace(/\\s+/g, ' ').trim();
+        const subs = document.querySelector('[data-subs]');
+        const subsVisible = !!(subs && subs.offsetParent && getComputedStyle(subs).display !== 'none' && getComputedStyle(subs).visibility !== 'hidden');
+        return {
+          text,
+          open: !!(d && d.open),
+          bills: subsVisible && /Все законопроекты/.test(subs.innerText),
+          feeds: subsVisible && /Подписки: RSS/.test(subs.innerText),
+          top: fr && Math.round(fr.top),
+          bottom: fr && Math.round(fr.bottom),
+          navTop: nr ? Math.round(nr.top) : null,
+          vh: window.innerHeight,
+          fully: !!(fr && fr.top >= 0 && fr.bottom <= window.innerHeight + 0.5 && (!nr || fr.bottom <= nr.top + 1)),
+        };
+      })()`);
+      assert.match(foot.text, /^Источники/, `${tag}: нет свёрнутой строки «Источники»: ${JSON.stringify(foot)}`);
+      assert.equal(foot.open, false, `${tag}: «Источники» раскрыты по умолчанию`);
+      assert.ok(!foot.bills && !foot.feeds, `${tag}: в футере видны скрытые ссылки: ${JSON.stringify(foot)}`);
+      await p.ev(`document.querySelector('[data-srcs] summary').click()`);
+      await sleep(200);
+      const opened = await p.ev(
+        `[...document.querySelector('[data-srcslist]').querySelectorAll('a')].map(a=>a.textContent)`,
+      );
+      assert.ok(
+        opened.includes('vote.duma.gov.ru') && opened.includes('sozd.duma.gov.ru'),
+        `${tag}: список источников: ${opened}`,
+      );
+      await p.ev(`document.querySelector('[data-srcs] summary').click()`);
+      await sleep(200);
       await p.shot(`deeplink-${tag}-organs-pres.png`);
-      assert.equal(await p.click('button', '☰ Фильтры'), true);
+      assert.equal(await p.click('[data-omback]'), true, `${tag}: не нажалась «‹»`);
+      await sleep(600);
+      assert.equal(
+        await p.ev(`!!document.querySelector('[data-orgmap="map"]')`),
+        true,
+        `${tag}: «‹» не вернула карту органов`,
+      );
+      await p.close();
+      // короткая страница (1 документ Президента за 23.11.2026): «Источники» целиком над нижней панелью, без прокрутки
+      p = await open(sz, theme, '?tab=c&d=23.11.2026&org=pres');
+      assert.equal(
+        await p.ev(`!!document.querySelector('[data-orgmap="feed"]')`),
+        true,
+        `${tag}: короткая страница не открыла экран органа`,
+      );
+      assert.equal(
+        await p.ev(`document.querySelectorAll('[data-omdoc]').length`),
+        1,
+        `${tag}: на короткой странице не одна карточка`,
+      );
+      const short = await p.ev(`(() => {
+        const f = document.querySelector('[data-srcfoot]');
+        const nav = document.querySelector('[data-mnav], [data-mnavbar]');
+        const fr = f && f.getBoundingClientRect();
+        const nr = nav && nav.getBoundingClientRect();
+        return {
+          text: ((f && f.innerText) || '').replace(/\s+/g, ' ').trim(),
+          cards: document.querySelectorAll('[data-omdoc]').length,
+          top: fr && Math.round(fr.top),
+          bottom: fr && Math.round(fr.bottom),
+          navTop: nr ? Math.round(nr.top) : null,
+          vh: window.innerHeight,
+          fully: !!(fr && fr.top >= 0 && fr.bottom <= window.innerHeight + 0.5 && (!nr || fr.bottom <= nr.top + 1)),
+        };
+      })()`);
+      assert.match(short.text, /^Источники/, `${tag}: на короткой странице нет «Источники»: ${JSON.stringify(short)}`);
+      assert.equal(
+        short.fully,
+        true,
+        `${tag}: на короткой странице «Источники» обрезаны или ушли под панель: ${JSON.stringify(short)}`,
+      );
+      await p.shot(`deeplink-${tag}-organs-short.png`);
+      await p.close();
+      // фильтры: нет «Убрать все», есть «Сбросить» и «Все»
+      p = await open(sz, theme, '?tab=c');
+      await p.ev(`document.querySelector('[data-zbar-open]') && document.querySelector('[data-zbar-open]').click()`);
       await sleep(700);
-      const fb = await p.ev(
-        `[...document.querySelectorAll('button')].map(b=>b.innerText.replace(/\\s+/g,' ').trim()+'|'+(b.getAttribute('aria-pressed')||''))`,
+      const ft = await p.ev(
+        `[...document.querySelectorAll('button')].map(b=>(b.textContent||'').replace(/\s+/g,' ').trim())`,
       );
       assert.ok(
-        fb.includes('Все|false') && fb.some((x) => x.startsWith('Убрать все')),
-        `${tag}: в фильтре органов нет «Все» / «Убрать все»`,
+        ft.includes('Сбросить') && ft.includes('Все') && !ft.some((x) => x.startsWith('Убрать все')),
+        `${tag}: фильтры: ${ft.slice(0, 20)}`,
       );
-      assert.equal(await p.click('button[aria-pressed]', 'Все'), true);
-      await sleep(700);
-      assert.ok(
-        (
-          await p.ev(
-            `[...document.querySelectorAll('button')].map(b=>b.innerText.replace(/\\s+/g,' ').trim()+'|'+(b.getAttribute('aria-pressed')||''))`,
-          )
-        ).includes('Все|true'),
-        `${tag}: «Все» не сбросило выбор органа`,
-      );
-      await p.click('button', '☰ Фильтры');
-      await sleep(500);
-      assert.match(await p.ev(`document.body.innerText`), /Минюст|Минфин/, `${tag}: после «Все» нет других органов`);
       await p.close();
     }
   assert.deepEqual(errors, [], 'ошибки консоли:\n' + errors.join('\n'));

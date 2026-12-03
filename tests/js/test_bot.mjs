@@ -838,7 +838,7 @@ assert.equal(
   const hb = home.kb.flat();
   assert.deepEqual(
     hb.map((b) => b.text),
-    ['Законы вступают в силу', 'Пленарное заседание', 'Работа госорганов', '📱 Открыть календарь'],
+    ['⚖️ Законы вступают в силу', '🏛 Пленарное заседание', '📋 Работа госорганов', '📱 Открыть календарь'],
   );
   assert.equal(hb[0].web_app.url, BASE + '?tab=l&view=active');
   assert.equal(hb[1].callback_data, 'sum:plenary');

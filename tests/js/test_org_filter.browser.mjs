@@ -1,6 +1,6 @@
-// Правило 12 в настоящем браузере (12.11.2026; с П9 органы — первая группа общей панели «Фильтры»): есть «Убрать все» (снимает все галочки)
-// и «Все» (отмечает все органы); после «Убрать все» календарь показывает подсказку [data-cofempty], список остаётся открытым,
-// отдельная галочка по-прежнему переключается. 390 px (мобильный, touch) и 1366 px.
+// Правило 12 в настоящем браузере: в панели «Фильтры» есть «Все» (отмечает все органы) и «Сбросить»;
+// кнопки «Убрать все» нет (03.12.2026, решение владельца). Отдельная галочка по-прежнему переключается.
+// 390 px (мобильный, touch) и 1366 px.
 // Как test_share_scroll.browser.mjs: сборка во временную папку, локальный сервер, Chrome по DevTools; без Chrome — SKIP
 // (при GD_REQUIRE_BROWSER=1 — падает). GD_SHOTS=<папка> — сохранить снимки открытого списка.
 // Запуск: node tests/js/test_org_filter.browser.mjs
@@ -94,11 +94,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ST = `(() => { const g = document.querySelector('[data-calorg] [role=group]'); const bx = g ? [...g.querySelectorAll('input[type=checkbox]')] : [];
   const tg = document.querySelector('[data-cofsum]');
-  return { open: !!g, n: bx.length, on: bx.filter((b) => b.checked).length, none: !!(g && g.querySelector('[data-cofnone]')), allP: g ? g.querySelector('button[aria-pressed]:not([data-cofnone])')?.getAttribute('aria-pressed') : null,
-    noneP: g ? g.querySelector('[data-cofnone]')?.getAttribute('aria-pressed') : null, empty: !!document.querySelector('[data-cofempty]'), label: tg ? tg.textContent : '' }; })()`;
+  const txt = [...document.querySelectorAll('[data-calorg] [role=group] button, [data-zreset], [data-zbar-open]')].map((b) => (b.textContent || '').replace(/\s+/g, ' ').trim());
+  return { open: !!g, n: bx.length, on: bx.filter((b) => b.checked).length, none: !!(g && g.querySelector('[data-cofnone]')), allP: g ? g.querySelector('button[aria-pressed]')?.getAttribute('aria-pressed') : null,
+    empty: !!document.querySelector('[data-cofempty]'), label: tg ? tg.textContent : '', hasAll: txt.some((t) => t === 'Все' || t.startsWith('Все ')), hasNone: txt.some((t) => t.startsWith('Убрать все')), hasReset: !!document.querySelector('[data-zreset]') }; })()`;
 const CLICK = (sel) =>
   `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`;
-const ALLBTN = '[data-calorg] [role=group] button:not([data-cofnone])';
+const ALLBTN = '[data-calorg] [role=group] button';
 const fails = [];
 const rep = [];
 try {
@@ -139,38 +140,36 @@ try {
     await sleep(400);
     let r = await ev(ST);
     rep.push(`${tag} открыт: ${JSON.stringify(r)}`);
-    /* 13.11.2026 (п. 9): в списке только органы с данными (без Президента и Минюста, пока по ним нет записей) */ chk(
-      r.open && r.n >= 4 && r.n <= 16 && r.on === r.n && r.none,
-      `список не открылся или нет «Убрать все» ${JSON.stringify(r)}`,
+    /* 13.11.2026 (п. 9): в списке только органы с данными */ chk(
+      r.open && r.n >= 4 && r.n <= 16 && r.on === r.n && r.hasAll && r.hasReset && !r.hasNone && !r.none,
+      `список не открылся, нет «Все»/«Сбросить» или осталась «Убрать все» ${JSON.stringify(r)}`,
     );
     chk(
-      await ev(
-        `[...document.querySelectorAll('[data-calorg] [role=group] button')].some((b) => /^Убрать все/.test(b.textContent))`,
-      ),
-      'нет текста «Убрать все»',
+      !(await ev(
+        `[...document.querySelectorAll('button')].some((b) => /^Убрать все/.test((b.textContent || '').trim()))`,
+      )),
+      'кнопка «Убрать все» не удалена',
     );
     await shot('1_open');
-    chk(await ev(CLICK('[data-cofnone]')), 'нет [data-cofnone]');
-    await sleep(400);
-    r = await ev(ST);
-    rep.push(`${tag} после «Убрать все»: ${JSON.stringify(r)}`);
-    chk(
-      r.open && r.on === 0 && r.noneP === 'true' && r.allP === 'false' && r.empty && /не выбрано/.test(r.label),
-      `«Убрать все» не сняло все галочки ${JSON.stringify(r)}`,
-    );
-    await shot('2_none');
     chk(await ev(CLICK('[data-calorg] [role=group] label:nth-of-type(1) input')), 'нет галочки');
     await sleep(300);
     r = await ev(ST);
-    chk(r.on === 1 && !r.empty, `одна галочка не включилась ${JSON.stringify(r)}`);
+    chk(r.open && r.on === r.n - 1 && r.allP === 'false', `одна галочка не снялась ${JSON.stringify(r)}`);
     chk(await ev(CLICK(ALLBTN)), 'нет «Все»');
     await sleep(400);
     r = await ev(ST);
     rep.push(`${tag} после «Все»: ${JSON.stringify(r)}`);
     chk(
-      r.open && r.on === r.n && r.n >= 4 && r.allP === 'true' && r.noneP === 'false' && !r.empty && /все/.test(r.label),
+      r.open && r.on === r.n && r.n >= 4 && r.allP === 'true' && /все/.test(r.label),
       `«Все» не отметило все органы ${JSON.stringify(r)}`,
     );
+    await ev(CLICK('[data-calorg] [role=group] label:nth-of-type(1) input'));
+    await sleep(300);
+    chk(await ev(CLICK('[data-zreset]')), 'нет «Сбросить»');
+    await sleep(400);
+    r = await ev(ST);
+    rep.push(`${tag} после «Сбросить»: ${JSON.stringify(r)}`);
+    chk(r.open && r.on === r.n && r.allP === 'true', `«Сбросить» не вернуло все органы ${JSON.stringify(r)}`);
     await shot('3_all');
     await cmd('Target.closeTarget', { targetId });
   }
@@ -184,4 +183,6 @@ try {
 }
 rep.forEach((x) => console.log('  ' + x));
 assert.deepEqual(fails, [], 'правило 12 нарушено:\n  ' + fails.join('\n  '));
-console.log(`OK test_org_filter.browser: «Убрать все» / «Все» (${WIDTHS.map((w) => w.w + 'px').join(', ')})`);
+console.log(
+  `OK test_org_filter.browser: «Все» / «Сбросить», без «Убрать все» (${WIDTHS.map((w) => w.w + 'px').join(', ')})`,
+);

@@ -96,9 +96,9 @@ export function menuView(sum, now) {
   return {
     text: fitMsg(lines.join('\n')),
     kb: [
-      [app('Законы вступают в силу', '?tab=l&view=active')],
-      [cb('Пленарное заседание', 'sum:plenary')],
-      [cb('Работа госорганов', 'sum:organs')],
+      [app('⚖️ Законы вступают в силу', '?tab=l&view=active')],
+      [cb('🏛 Пленарное заседание', 'sum:plenary')],
+      [cb('📋 Работа госорганов', 'sum:organs')],
       [app('📱 Открыть календарь')],
     ],
   };

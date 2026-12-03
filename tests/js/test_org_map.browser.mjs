@@ -361,10 +361,7 @@ try {
     {
       const p = await open('/?tab=c&org=none');
       await sleep(1500);
-      chk(
-        await ev(p.s, `document.querySelectorAll('[data-omtile]').length === 0`),
-        'фильтр «Убрать все» не скрыл плитки карты',
-      );
+      chk(await ev(p.s, `document.querySelectorAll('[data-omtile]').length === 0`), '?org=none не скрыл плитки карты');
       await p.close();
     }
     {
