@@ -341,6 +341,18 @@ try {
     fromLink && fromLink.some((x) => (x.w || []).includes('Пенсионеры')),
     'в start= нет нового набора: ' + JSON.stringify(fromLink),
   );
+  // после передачи busy не должен блокировать следующее сохранение: выбрали новую метку — кнопка снова яркая
+  await ev(s, `window.__openTg = ''`);
+  chk(await chip('w', 'Студенты и молодежь'), 'нет метки «Студенты и молодежь»');
+  await sleep(150);
+  chk(
+    (await ev(s, `document.querySelector('[data-mysave]').innerText.trim()`)) === 'Сохранить интересы',
+    'подпись после новой метки: ' + (await ev(s, `document.querySelector('[data-mysave]').innerText`)),
+  );
+  chk(
+    await ev(s, `!document.querySelector('[data-mysave]').disabled`),
+    'кнопка тусклая после выбора новой метки (застрял busy?)',
+  );
   rep.push(
     `POST /sub ${posts.length} шт., статус ${posts.map((p) => p.status).join(',')}, my_sets chat_id=${row && row.chat_id}`,
   );
