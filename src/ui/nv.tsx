@@ -50,12 +50,23 @@ export const RMO = () => {
 /* Появление и уход окна карточки на «Пленарных заседаниях» (NvModal). Те же значения у панелей «Фильтры». */
 export const CARD_UP = 'gdUp .3s cubic-bezier(.22,.9,.3,1)';
 export const CARD_FADE = 'gdFade .3s ease';
+/* Пока идет CSS-анимация появления, она держит transform и opacity и глушит transition ухода:
+   лист доезжал до верха и исчезал скачком. Сначала фиксируем текущий кадр, потом уводим его. */
+function holdFrame(el: HTMLElement) {
+  const cs = getComputedStyle(el);
+  el.style.animation = 'none';
+  el.style.transition = 'none';
+  if (cs.transform && cs.transform !== 'none') el.style.transform = cs.transform;
+  el.style.opacity = cs.opacity;
+  void el.offsetWidth;
+}
 export function playCardOut(f: HTMLElement | null, b: HTMLElement | null, m: boolean, done: () => void) {
   if (!f || RMO()) {
     done();
     return;
   }
   const ms = m ? 220 : 150;
+  holdFrame(f);
   if (m) {
     f.style.transition = `transform ${ms}ms cubic-bezier(.4,0,1,1)`;
     f.style.transform = `translate3d(0, ${f.offsetHeight + 40}px, 0)`;
@@ -65,6 +76,7 @@ export function playCardOut(f: HTMLElement | null, b: HTMLElement | null, m: boo
     f.style.transform = 'scale(.98)';
   }
   if (b) {
+    holdFrame(b);
     b.style.transition = `opacity ${ms}ms ease`;
     b.style.opacity = '0';
   }
