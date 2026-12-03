@@ -5,7 +5,7 @@
 //   GET  /setup  — один раз после деплоя: webhook и меню команд (/stats видно только владельцу). Ключ — секрет webhook.
 // Храним только хэш Telegram id (sha256 с солью), без имен. Секреты: BOT_TOKEN, OWNER_ID (wrangler secret put).
 import { WIDGET_HTML, menuScreen, answerData, summaryText } from './widget.mjs';
-import { menuView, viewFor, fitMsg } from './summary.mjs';
+import { menuView, viewFor, fitMsg, normPeriod } from './summary.mjs';
 const SITE = 'https://ruslan7121.github.io/kalendar-zakonov/';
 const ORIGIN = 'https://ruslan7121.github.io';
 const enc = new TextEncoder();
@@ -169,6 +169,10 @@ async function ensureSets(db) {
       'CREATE TABLE IF NOT EXISTS my_sets (chat_id INTEGER PRIMARY KEY, sets TEXT NOT NULL, updated INTEGER NOT NULL)',
     )
     .run();
+  // период (d/w/m) последнего выбора на экране «Мои интересы»: колонка добавляется лениво (в боевой таблице её нет); повторное добавление — ошибка, её игнорируем
+  try {
+    await db.prepare("ALTER TABLE my_sets ADD COLUMN period TEXT NOT NULL DEFAULT 'm'").run();
+  } catch {}
   setsReady = true;
 }
 export const cleanSets = (a) =>
@@ -180,6 +184,7 @@ export const cleanSets = (a) =>
 export async function saveSets(db, id, sets, now = Math.floor(Date.now() / 1000)) {
   await ensureSets(db);
   const ss = cleanSets(sets);
+  id = Number(id);
   if (!ss.length) {
     await db.prepare('DELETE FROM my_sets WHERE chat_id = ?').bind(id).run();
     return 0;
@@ -192,14 +197,26 @@ export async function saveSets(db, id, sets, now = Math.floor(Date.now() / 1000)
     .run();
   return ss.length;
 }
-export async function loadSets(db, id) {
-  if (!db || !id) return [];
+// наборы и период пользователя: { sets, period }; нет строки или ошибка D1 — пустые наборы и период m (ошибка пишется в лог, не молча)
+export async function loadMy(db, id) {
+  const none = { sets: [], period: 'm' };
+  if (!db || !id) return none;
   try {
     await ensureSets(db);
-    const r = await db.prepare('SELECT sets FROM my_sets WHERE chat_id = ?').bind(id).first();
-    return r ? cleanSets(JSON.parse(r.sets)) : [];
-  } catch {
-    return [];
+    const r = await db.prepare('SELECT sets, period FROM my_sets WHERE chat_id = ?').bind(Number(id)).first();
+    return r ? { sets: cleanSets(JSON.parse(r.sets)), period: normPeriod(r.period) } : none;
+  } catch (e) {
+    console.error('loadMy failed:', String(e));
+    return none;
+  }
+}
+export const loadSets = async (db, id) => (await loadMy(db, id)).sets;
+export async function savePeriod(db, id, period) {
+  try {
+    await ensureSets(db);
+    await db.prepare('UPDATE my_sets SET period = ? WHERE chat_id = ?').bind(normPeriod(period), Number(id)).run();
+  } catch (e) {
+    console.error('savePeriod failed:', String(e));
   }
 }
 export async function notify(env, events, now = Date.now(), send) {
@@ -360,7 +377,7 @@ export async function showView(env, chatId, msgId, v) {
 export async function sendSummary(env, chatId, now = Date.now(), editId = 0) {
   const sum = await loadSummary();
   if (widgetOn(env)) return sendWidgetSummary(env, chatId, now, sum);
-  const v = sum ? menuView(sum, now) : UNAVAILABLE;
+  const v = sum ? menuView(sum, now, await loadMy(env.DB, chatId)) : UNAVAILABLE;
   if (!editId && env.DB) {
     try {
       const old = await env.DB.prepare('SELECT v FROM meta WHERE k = ?').bind(`sm${chatId}`).first();
@@ -441,7 +458,10 @@ async function handleCallback(env, cq, now = Date.now()) {
   if (!/^(sum:|s:)/.test(data)) return;
   const sum = await loadSummary();
   // sum:my — наборы «Моих интересов» этого пользователя (в личном чате id пользователя = id чата)
-  const ctx = data === 'sum:my' ? { sets: await loadSets(env.DB, cq.from?.id || chatId) } : {};
+  const uid = cq.from?.id || chatId;
+  const mp = /^sum:my:([dwm])$/.exec(data);
+  if (mp) await savePeriod(env.DB, uid, mp[1]);
+  const ctx = /^(sum:|s:)/.test(data) ? await loadMy(env.DB, uid) : {};
   const v = sum ? viewFor(data, sum, now, ctx) || menuView(sum, now) : UNAVAILABLE;
   const id = await showView(env, chatId, msgId, v);
   if (id && env.DB) {

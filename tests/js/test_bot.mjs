@@ -938,7 +938,7 @@ assert.equal(
     assert.equal(m[1], SV.orgEmoji(key, m[2]), `эмодзи органа ${key}`);
   }
   // реальные данные: лимиты Telegram и корректные кнопки на всех трёх экранах
-  // ---- «⭐️ Мои интересы» (03.12.2026): пустое состояние, наборы с подсчётом за месяц и неделю, WebApp-кнопки 1, 2, … ----
+  // ---- «⭐️ Мои интересы» (03.12.2026): пустое состояние, период День/Неделя/Месяц, WebApp-кнопки 1, 2, … ----
   {
     const empty = SV.viewFor('sum:my', FX, NOWM, { sets: [] });
     assert.equal(
@@ -949,10 +949,11 @@ assert.equal(
       empty.kb.flat().map((b) => [b.text, b.web_app && b.web_app.url, b.callback_data]),
       [
         ['⚙️ Настроить в приложении', BASE + '?my=1', undefined],
+        ['🔄 Обновить', undefined, 'sum:my'],
         ['← Назад', undefined, 'sum:home'],
       ],
     );
-    // образец индекса mp: 7.12.2026 (понедельник) — неделя 07–13.12, месяц — декабрь; ноябрьская запись в месяц не входит
+    // образец mp: 7.12.2026 — понедельник (NOWM 09:00 МСК); неделя 07–13.12, день — 07.12, месяц — декабрь
     const FM = {
       ...FX,
       mp: [
@@ -968,37 +969,62 @@ assert.equal(
       { w: ['Пенсионеры'], t: [], c: [], on: false },
       { w: [], t: ['Оружие'], c: [], on: false },
     ];
-    const mv = SV.viewFor('sum:my', FM, NOWM, { sets: SETS });
+    const NOWW = Date.UTC(2026, 11, 10, 6, 0); // четверг 10.12: неделя 07–10.12
+    const txt = (code, now) => SV.viewFor(code, FM, now, { sets: SETS }).text;
     assert.equal(
-      mv.text,
+      txt('sum:my', NOWM),
       [
         '⭐️ <b>Мои интересы</b>',
-        'Принятые и отклонённые законопроекты в декабре',
+        'Принятые и отклонённые законопроекты в этом месяце',
         '',
-        '1. Семьи с детьми + Пособия и выплаты + Новые права (2 за месяц · 1 на этой неделе)',
+        '1. Семьи с детьми + Пособия и выплаты + Новые права (2 за месяц)',
         '2. Пенсионеры (2 за месяц)',
-        '3. Оружие (в этом месяце пока нет)',
+        '3. Оружие (0 за месяц)',
       ].join('\n'),
     );
+    assert.match(txt('sum:my:d', NOWM), /законопроекты за день\n\n1\. .+ \(1 за день\)\n2\. Пенсионеры \(0 за день\)/);
+    assert.match(txt('sum:my:w', NOWW), /за эту неделю\n\n1\. .+ \(1 за неделю\)\n2\. Пенсионеры \(0 за неделю\)/);
+    assert.match(txt('sum:my:m', NOWW), /в этом месяце\n\n1\. .+ \(2 за месяц\)/);
+    const mv = SV.viewFor('sum:my:w', FM, NOWM, { sets: SETS, period: 'm' });
     assert.deepEqual(
       mv.kb.map((r) => r.map((b) => b.text)),
-      [['1', '2', '3'], ['⚙️ Настроить интересы'], ['← Назад']],
+      [['День', '• Неделя', 'Месяц'], ['1', '2', '3'], ['⚙️ Настроить интересы'], ['← Назад']],
     );
-    const u1 = new URL(mv.kb[0][0].web_app.url);
+    assert.deepEqual(
+      mv.kb[0].map((b) => b.callback_data),
+      ['sum:my:d', 'sum:my:w', 'sum:my:m'],
+    );
+    const u1 = new URL(mv.kb[1][0].web_app.url);
     assert.equal(u1.origin + u1.pathname, BASE);
-    assert.equal(u1.searchParams.get('tab'), 'i');
-    assert.equal(u1.searchParams.get('ym'), '2026-12');
+    assert.deepEqual(
+      [u1.searchParams.get('tab'), u1.searchParams.get('ym'), u1.searchParams.get('per'), u1.searchParams.has('dd')],
+      ['i', '2026-12', 'w', false],
+    );
     assert.deepEqual(u1.searchParams.getAll('fw'), ['Семьи с детьми']);
     assert.deepEqual(u1.searchParams.getAll('ft'), ['Пособия и выплаты']);
     assert.deepEqual(u1.searchParams.getAll('fc'), ['Новые права']);
-    const u2 = new URL(mv.kb[0][1].web_app.url);
+    const ud = new URL(SV.viewFor('sum:my:d', FM, NOWM, { sets: SETS }).kb[1][1].web_app.url);
     assert.deepEqual(
-      [u2.searchParams.get('tab'), u2.searchParams.get('ym'), u2.searchParams.getAll('fw'), u2.searchParams.has('ft')],
-      ['i', '2026-12', ['Пенсионеры'], false],
+      [ud.searchParams.get('per'), ud.searchParams.get('dd'), ud.searchParams.getAll('fw')],
+      ['d', '07.12.2026', ['Пенсионеры']],
     );
-    assert.equal(mv.kb[1][0].web_app.url, BASE + '?my=1');
-    assert.equal(mv.kb[2][0].callback_data, 'sum:home');
-    // 7 наборов → номера по 5 в ряд; на реальных данных — лимиты Telegram
+    assert.equal(mv.kb[2][0].web_app.url, BASE + '?my=1');
+    // кнопка на обложке: уникальные законопроекты по всем наборам за период; нет наборов — без числа
+    const mb = (ctx, now = NOWM) =>
+      SV.menuView(FM, now, ctx)
+        .kb.flat()
+        .find((b) => b.callback_data === 'sum:my').text;
+    assert.equal(mb({ sets: [] }), '⭐️ Мои интересы');
+    assert.equal(mb(undefined), '⭐️ Мои интересы');
+    assert.equal(mb({ sets: SETS }), '⭐️ Мои интересы (3 за месяц)'); // уникальные: 07.12, 03.12 (набор 1) + 03.12, 01.12 (набор 2)
+    assert.equal(mb({ sets: SETS, period: 'd' }), '⭐️ Мои интересы (1 за день)');
+    assert.equal(mb({ sets: SETS, period: 'w' }, NOWW), '⭐️ Мои интересы (1 за неделю)');
+    assert.equal(mb({ sets: SETS, period: 'x' }), '⭐️ Мои интересы (3 за месяц)', 'неизвестный период → месяц');
+    assert.ok(Array.isArray(REAL.mp) && REAL.mp.length > 0, 'в summary.json нет индекса mp');
+    for (const x of REAL.mp) {
+      assert.ok(/^\d\d\.\d\d\.\d{4}$/.test(x[0]) && (x[1] === 0 || x[1] === 1), 'mp: дата/итог');
+      assert.ok([x[2], x[3], x[4]].every(Array.isArray), 'mp: три группы меток');
+    }
     const many = Array.from({ length: 7 }, (_, i) => ({
       w: [],
       t: [['Налоги', 'Оружие', 'Бюджет', 'Выборы', 'Миграция', 'Образование', 'Транспорт и ПДД'][i]],
@@ -1006,25 +1032,17 @@ assert.equal(
     }));
     assert.deepEqual(
       SV.viewFor('sum:my', REAL, NOWL, { sets: many }).kb.map((r) => r.length),
-      [5, 2, 1, 1],
+      [3, 5, 2, 1, 1],
     );
-    assert.ok(Array.isArray(REAL.mp) && REAL.mp.length > 0, 'в summary.json нет индекса mp');
-    for (const x of REAL.mp) {
-      assert.ok(/^\d\d\.\d\d\.\d{4}$/.test(x[0]) && (x[1] === 0 || x[1] === 1), 'mp: дата/итог');
-      assert.ok([x[2], x[3], x[4]].every(Array.isArray), 'mp: три группы меток');
-    }
-    // подсчёт на реальных данных совпадает с ручным перебором mp
     const RN = Date.UTC(+REAL.mp[0][0].slice(6), +REAL.mp[0][0].slice(3, 5) - 1, +REAL.mp[0][0].slice(0, 2), 9);
     const tagR = REAL.mp.find((x) => x[3].length)[3][0];
     const mk = REAL.mp[0][0].slice(3);
     assert.equal(
-      SV.setCounts(REAL, { w: [], t: [tagR], c: [] }, RN).m,
+      SV.setCount(REAL, { w: [], t: [tagR], c: [] }, RN, 'm'),
       REAL.mp.filter((x) => x[0].slice(3) === mk && x[3].includes(tagR)).length,
     );
-    for (const s of [...SETS, ...many]) {
-      const v = SV.viewFor('sum:my', REAL, NOWL, { sets: [s] });
-      for (const b of v.kb.flat()) assert.ok(u8(b.text) <= 64);
-    }
+    for (const s of [...SETS, ...many])
+      for (const b of SV.viewFor('sum:my', REAL, NOWL, { sets: [s] }).kb.flat()) assert.ok(u8(b.text) <= 64);
   }
   for (const code of ['sum:home', 'sum:plenary', 'sum:organs']) {
     const v = SV.viewFor(code, REAL, NOWL);
@@ -1093,35 +1111,62 @@ assert.equal(
   );
   assert.equal(sent.filter((x) => /sendMessage$/.test(x.u)).length, 1);
   // «⭐️ Мои интересы» через воркер: без наборов — пустое состояние; POST /sub с sets (подписанная initData) → D1 my_sets → экран со списком и кнопками
-  sent.length = 0;
-  await post({
+  const tagM = REAL.mp.find((x) => x[3].length)[3][0];
+  const cbq = (data, from = CH) => ({
     callback_query: {
       id: 'c' + ++MID,
-      data: 'sum:my',
-      from: { id: CH },
-      message: { chat: { id: CH, type: 'private' }, message_id: smId },
+      data,
+      from: { id: from },
+      message: { chat: { id: from, type: 'private' }, message_id: smId },
     },
   });
-  let myE = sent.find((x) => /editMessageText$/.test(x.u));
+  const lastEdit = () => sent.filter((x) => /editMessageText$/.test(x.u)).pop();
+  const subReq2 = async (body, origin) =>
+    W.default.fetch(
+      new Request('https://bot.example/sub', {
+        method: 'POST',
+        headers: origin ? { origin } : {},
+        body: JSON.stringify(body),
+      }),
+      env,
+    );
+  // CORS: OPTIONS /sub отвечает 204 с разрешением для сайта; POST — те же заголовки, в том числе при отказе (403)
+  const opt = await W.default.fetch(new Request('https://bot.example/sub', { method: 'OPTIONS' }), env);
+  assert.equal(opt.status, 204);
+  assert.equal(opt.headers.get('access-control-allow-origin'), 'https://ruslan7121.github.io');
+  assert.match(opt.headers.get('access-control-allow-methods'), /POST/);
+  const bad = await subReq2({ initData: 'x', sets: [] });
+  assert.equal(bad.status, 403);
+  assert.equal(bad.headers.get('access-control-allow-origin'), 'https://ruslan7121.github.io');
+  sent.length = 0;
+  await post(cbq('sum:my'));
+  let myE = lastEdit();
   assert.match(myE.b.text, /У вас пока нет сохранённых интересов/);
   assert.equal(myE.b.reply_markup.inline_keyboard[0][0].web_app.url, BASE + '?my=1');
-  const subR = await W.default.fetch(
-    new Request('https://bot.example/sub', {
-      method: 'POST',
-      body: JSON.stringify({
-        initData: await init(CH),
-        w: [],
-        t: [],
-        sets: [
-          { w: ['Семьи с детьми'], t: ['Пособия и выплаты'], c: ['Новые права'], on: true },
-          { w: [], t: [REAL.mp.find((x) => x[3].length)[3][0]], c: [], on: false },
-          { w: [], t: [], c: [], on: true },
-          { w: [1, '<b>'.repeat(30)], t: 'x', on: 1 },
-        ],
-        prefs: { vote: true },
-      }),
-    }),
-    env,
+  assert.equal(myE.b.reply_markup.inline_keyboard[1][0].callback_data, 'sum:my', 'нет «🔄 Обновить»');
+  // обложка без наборов: кнопка без числа
+  sent.length = 0;
+  await post(cbq('sum:home'));
+  assert.ok(
+    lastEdit()
+      .b.reply_markup.inline_keyboard.flat()
+      .some((b) => b.text === '⭐️ Мои интересы'),
+  );
+  // наборы приходят из приложения (SQL — числовой chat_id, а не строка)
+  const subR = await subReq2(
+    {
+      initData: await init(CH),
+      w: [],
+      t: [],
+      sets: [
+        { w: ['Семьи с детьми'], t: ['Пособия и выплаты'], c: ['Новые права'], on: true },
+        { w: [], t: [tagM], c: [], on: false },
+        { w: [], t: [], c: [], on: true },
+        { w: [1, '<b>'.repeat(30)], t: 'x', on: 1 },
+      ],
+      prefs: { vote: true },
+    },
+    'https://ruslan7121.github.io',
   );
   assert.deepEqual(await subR.json(), { ok: true, on: false, sets: 2 }, '/sub не сохранил наборы');
   assert.equal(
@@ -1129,34 +1174,63 @@ assert.equal(
     0,
     'наборы включили уведомления',
   );
-  assert.equal(JSON.parse(sq.prepare('SELECT sets FROM my_sets WHERE chat_id = ?').get(CH).sets).length, 2);
+  const row = sq.prepare('SELECT typeof(chat_id) AS ty, period, sets FROM my_sets WHERE chat_id = ?').get(CH);
+  assert.equal(row.ty, 'integer');
+  assert.equal(row.period, 'm', 'период по умолчанию — месяц (колонка добавлена лениво)');
+  assert.equal(JSON.parse(row.sets).length, 2);
+  // «🔄 Обновить» (тот же sum:my) сразу подхватывает наборы; сообщение то же
   sent.length = 0;
-  await tap(CH, smId, 'sum:my'); // без from — по id чата (личный чат)
-  myE = sent.find((x) => /editMessageText$/.test(x.u));
+  await post(cbq('sum:my'));
+  myE = lastEdit();
   assert.equal(myE.b.message_id, smId);
   assert.match(
     myE.b.text,
-    /^⭐️ <b>Мои интересы<\/b>\nПринятые и отклонённые законопроекты в [а-я]+\n\n1\. Семьи с детьми \+ Пособия и выплаты \+ Новые права \(/,
+    /^⭐️ <b>Мои интересы<\/b>\nПринятые и отклонённые законопроекты в этом месяце\n\n1\. Семьи с детьми \+ Пособия и выплаты \+ Новые права \(\d+ за месяц\)\n2\. .+ \(\d+ за месяц\)$/,
   );
-  assert.match(myE.b.text, /\n2\. .+ \((\d+ за месяц( · \d+ на этой неделе)?|в этом месяце пока нет)\)$/);
-  const myKb = myE.b.reply_markup.inline_keyboard;
   assert.deepEqual(
-    myKb.map((r) => r.map((b) => b.text)),
-    [['1', '2'], ['⚙️ Настроить интересы'], ['← Назад']],
-  );
-  assert.ok(
-    myKb[0].every((b) =>
-      /^https:\/\/ruslan7121\.github\.io\/kalendar-zakonov\/\?tab=i&ym=\d{4}-\d\d&/.test(b.web_app.url),
+    myE.b.reply_markup.inline_keyboard.map((r) => r.map((b) => b.text)),
+    [['День', 'Неделя', '• Месяц'].map((x) => x), ['1', '2'], ['⚙️ Настроить интересы'], ['← Назад']].map((r, i) =>
+      i === 0 ? ['День', 'Неделя', '• Месяц'] : r,
     ),
   );
-  // пустой список наборов удаляет строку
-  await W.default.fetch(
-    new Request('https://bot.example/sub', {
-      method: 'POST',
-      body: JSON.stringify({ initData: await init(CH), sets: [] }),
-    }),
-    env,
+  assert.ok(myE.b.reply_markup.inline_keyboard[1].every((b) => /\?tab=i&ym=\d{4}-\d\d&per=m&/.test(b.web_app.url)));
+  // период запоминается в D1 и попадает на кнопку обложки (sum:home, /summary, «📋 Сводка» → sum:menu)
+  for (const [k, w] of [
+    ['d', 'день'],
+    ['w', 'неделю'],
+    ['m', 'месяц'],
+  ]) {
+    sent.length = 0;
+    await post(cbq(`sum:my:${k}`));
+    assert.equal(sq.prepare('SELECT period FROM my_sets WHERE chat_id = ?').get(CH).period, k);
+    assert.ok(
+      lastEdit().b.reply_markup.inline_keyboard[0].find((b) => b.text.startsWith('•')).callback_data === `sum:my:${k}`,
+    );
+    assert.match(lastEdit().b.text, new RegExp(`\\(\\d+ за ${w}\\)`));
+    if (k === 'm') break;
+    sent.length = 0;
+    await post(cbq('sum:home'));
+    const hb2 = lastEdit()
+      .b.reply_markup.inline_keyboard.flat()
+      .find((b) => b.callback_data === 'sum:my');
+    assert.match(hb2.text, new RegExp(`^⭐️ Мои интересы \\(\\d+ за ${w}\\)$`), 'период не на кнопке обложки');
+  }
+  await post(cbq('sum:my:d'));
+  sent.length = 0;
+  await upd(CH, '/summary');
+  assert.match(
+    sent
+      .find((x) => /sendMessage$/.test(x.u))
+      .b.reply_markup.inline_keyboard.flat()
+      .find((b) => b.callback_data === 'sum:my').text,
+    /^⭐️ Мои интересы \(\d+ за день\)$/,
+    '/summary не читает период из D1',
   );
+  // повторное сохранение наборов период не сбрасывает
+  await subReq2({ initData: await init(CH), sets: [{ w: [], t: [tagM], c: [], on: true }] });
+  assert.equal(sq.prepare('SELECT period FROM my_sets WHERE chat_id = ?').get(CH).period, 'd');
+  // пустой список наборов удаляет строку
+  await subReq2({ initData: await init(CH), sets: [] });
   assert.equal(sq.prepare('SELECT COUNT(*) AS n FROM my_sets WHERE chat_id = ?').get(CH).n, 0);
   // /start: удаляются все сохранённые сообщения чата (команды пользователя и сообщения бота), затем одно приветствие
   const rows = () =>

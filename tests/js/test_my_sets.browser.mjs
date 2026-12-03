@@ -411,6 +411,21 @@ try {
     const nfa = await settle(p, 800, true);
     chk(nf <= nfa && nfa < mon.n, `ссылка набора: «И» между группами: A ${nfa}, A+B ${nf}, месяц ${mon.n}`);
     await p.close();
+    // период в ссылке набора из бота: день (dd) и неделя (per=w)
+    p = await open(`/?tab=i&ym=2026-11&per=d&dd=26.11.2026&ft=${encodeURIComponent(A)}`);
+    await until(p.s, `!!document.querySelector('[data-itile]')`);
+    const nd = await settle(p, 800, true);
+    chk(nd === 9, `per=d&dd=26.11.2026 с набором A: ждали 9 плиток, видно ${nd}`);
+    await p.close();
+    p = await open(`/?tab=i&ym=2026-12&per=w&ft=${encodeURIComponent(A)}`);
+    chk(await until(p.s, `!!document.querySelector('[data-myfab]')`, 12000), 'per=w: страница не открылась');
+    await sleep(1500);
+    chk(
+      await ev(p.s, `!!document.querySelector('[data-iq]') || !!document.querySelector('[data-myfab]')`),
+      'per=w: сбой отрисовки',
+    );
+    chk(await ev(p.s, `document.querySelector('[data-mysheet]') === null`), 'per=w: открылось окно настройки');
+    await p.close();
     rep.push(tag(`?my=1, ссылка набора: ноябрь ${mon.n} → A ${nfa} → A+B ${nf}`));
   }
 } finally {

@@ -162,7 +162,7 @@ function ogLines(sum, now) {
 }
 
 // обложка
-export function menuView(sum, now) {
+export function menuView(sum, now, my) {
   const t = msk(now);
   const g = lawGroups(sum, now);
   const lines = [`<b>${t.h < 12 ? 'Утренняя сводка' : 'Сводка дня'} · ${hdo(t)}</b>`];
@@ -178,7 +178,7 @@ export function menuView(sum, now) {
       [app('⚖️ Законы вступают в силу', '?tab=l&view=active')],
       [cb('🏛 Пленарное заседание', 'sum:plenary')],
       [cb('📋 Работа госорганов', 'sum:organs')],
-      [cb('⭐️ Мои интересы', 'sum:my')],
+      [cb(myButtonText(sum, my, now), 'sum:my')],
       [app('📱 Открыть календарь')],
     ],
   };
@@ -245,36 +245,48 @@ export const setLabel = (s) =>
 export const setMatch = (s, g) =>
   [arr(s.w), arr(s.t), arr(s.c)].every((a, i) => !a.length || a.some((v) => arr(g[i]).includes(v))) &&
   arr(s.w).length + arr(s.t).length + arr(s.c).length > 0;
-// сколько законопроектов набора рассмотрено в этом месяце и на этой неделе (по Москве; неделя — с понедельника, только дни этого месяца); нет mp — null
-export function setCounts(sum, s, now) {
-  if (!sum || !Array.isArray(sum.mp)) return null;
+// период «Моих интересов»: d — сегодня, w — текущая неделя (с понедельника по сегодня), m — текущий месяц (по Москве); по умолчанию m
+export const PERIODS = ['d', 'w', 'm'];
+export const normPeriod = (p) => (PERIODS.includes(p) ? p : 'm');
+const PER_NAME = { d: 'день', w: 'неделю', m: 'месяц' };
+const PER_TITLE = {
+  d: 'Принятые и отклонённые законопроекты за день',
+  w: 'Принятые и отклонённые законопроекты за эту неделю',
+  m: 'Принятые и отклонённые законопроекты в этом месяце',
+};
+const inPeriod = (x, per, now) => {
+  if (!Array.isArray(x) || !/^\d{2}\.\d{2}\.\d{4}$/.test(x[0])) return false;
   const t = msk(now);
   const today = Date.UTC(t.y, t.mo, t.d);
-  const mon = today - ((new Date(today).getUTCDay() + 6) % 7) * 864e5;
-  let m = 0,
-    wk = 0;
-  for (const x of sum.mp) {
-    if (!Array.isArray(x) || !/^\d{2}\.\d{2}\.\d{4}$/.test(x[0])) continue;
-    const [dd, mm, yy] = x[0].split('.').map(Number);
-    if (yy !== t.y || mm !== t.mo + 1 || !setMatch(s, [x[2], x[3], x[4]])) continue;
-    m++;
-    const ts = Date.UTC(yy, mm - 1, dd);
-    if (ts >= mon && ts <= today + 6 * 864e5) wk++;
-  }
-  return { m, wk };
+  const [dd, mm, yy] = x[0].split('.').map(Number);
+  const ts = Date.UTC(yy, mm - 1, dd);
+  if (per === 'd') return ts === today;
+  if (per === 'w') return ts >= today - ((new Date(today).getUTCDay() + 6) % 7) * 864e5 && ts <= today;
+  return yy === t.y && mm === t.mo + 1;
+};
+// сколько законопроектов набора рассмотрено за период; нет mp — null
+export function setCount(sum, s, now, per = 'm') {
+  if (!sum || !Array.isArray(sum.mp)) return null;
+  return sum.mp.filter((x) => inPeriod(x, per, now) && setMatch(s, [x[2], x[3], x[4]])).length;
 }
-const cntText = (c) =>
-  !c
-    ? ''
-    : !c.m
-      ? ' (в этом месяце пока нет)'
-      : c.wk
-        ? ` (${c.m} за месяц · ${c.wk} на этой неделе)`
-        : ` (${c.m} за месяц)`;
-// ссылка набора: «Пленарные заседания» за текущий месяц (МСК) с фильтрами набора
-export function setQuery(s, now) {
+// уникальные законопроекты по всем наборам за период (для кнопки на обложке)
+export function totalCount(sum, sets, now, per = 'm') {
+  if (!sum || !Array.isArray(sum.mp)) return null;
+  const ss = (Array.isArray(sets) ? sets : []).filter((s) => s && setLabel(s));
+  return sum.mp.filter((x) => inPeriod(x, per, now) && ss.some((s) => setMatch(s, [x[2], x[3], x[4]]))).length;
+}
+export function myButtonText(sum, my, now) {
+  const ss = (my && my.sets) || [];
+  if (!ss.length) return '⭐️ Мои интересы';
+  const per = normPeriod(my.period);
+  const n = totalCount(sum, ss, now, per);
+  return n === null ? '⭐️ Мои интересы' : `⭐️ Мои интересы (${n} за ${PER_NAME[per]})`;
+}
+// ссылка набора: «Пленарные заседания» за период (МСК) с фильтрами набора: ym — месяц, per=d|w|m, для дня dd=ДД.ММ.ГГГГ
+export function setQuery(s, now, per = 'm') {
   const t = msk(now);
-  const q = new URLSearchParams({ tab: 'i', ym: `${t.y}-${p2(t.mo + 1)}` });
+  const q = new URLSearchParams({ tab: 'i', ym: `${t.y}-${p2(t.mo + 1)}`, per: normPeriod(per) });
+  if (per === 'd') q.set('dd', `${p2(t.d)}.${p2(t.mo + 1)}.${t.y}`);
   for (const [k, a] of [
     ['fw', s.w],
     ['ft', s.t],
@@ -284,8 +296,8 @@ export function setQuery(s, now) {
   return '?' + q.toString();
 }
 const MY_SETUP = (text) => app(text, '?my=1');
-export function myView(sum, sets, now) {
-  const ss = (Array.isArray(sets) ? sets : []).filter((s) => s && setLabel(s)).slice(0, 10);
+export function myView(sum, my, now) {
+  const ss = ((my && my.sets) || []).filter((s) => s && setLabel(s)).slice(0, 10);
   if (!ss.length)
     return {
       text: [
@@ -293,30 +305,42 @@ export function myView(sum, sets, now) {
         '',
         'У вас пока нет сохранённых интересов. Выберите темы в приложении — они появятся здесь.',
       ].join('\n'),
-      kb: [[MY_SETUP('⚙️ Настроить в приложении')], [BACK]],
+      kb: [[MY_SETUP('⚙️ Настроить в приложении')], [cb('🔄 Обновить', 'sum:my')], [BACK]],
     };
-  const t = msk(now);
-  const lines = ['⭐️ <b>Мои интересы</b>', `Принятые и отклонённые законопроекты в ${MON_IN[t.mo]}`, ''];
-  ss.forEach((s, i) => lines.push(`${i + 1}. ${esc(setLabel(s))}${cntText(setCounts(sum, s, now))}`));
-  const nums = ss.map((s, i) => app(String(i + 1), setQuery(s, now)));
+  const per = normPeriod(my.period);
+  const lines = ['⭐️ <b>Мои интересы</b>', PER_TITLE[per], ''];
+  ss.forEach((s, i) => {
+    const n = setCount(sum, s, now, per);
+    lines.push(`${i + 1}. ${esc(setLabel(s))}${n === null ? '' : ` (${n} за ${PER_NAME[per]})`}`);
+  });
+  const pr = [
+    ['d', 'День'],
+    ['w', 'Неделя'],
+    ['m', 'Месяц'],
+  ].map(([k, l]) => cb(`${k === per ? '• ' : ''}${l}`, `sum:my:${k}`));
+  const nums = ss.map((s, i) => app(String(i + 1), setQuery(s, now, per)));
   const rows = [];
   for (let i = 0; i < nums.length; i += 5) rows.push(nums.slice(i, i + 5));
-  return { text: fitMsg(lines.join('\n')), kb: [...rows, [MY_SETUP('⚙️ Настроить интересы')], [BACK]] };
+  return { text: fitMsg(lines.join('\n')), kb: [pr, ...rows, [MY_SETUP('⚙️ Настроить интересы')], [BACK]] };
 }
 
 // экран по коду callback_data; null — код не разобран (бот покажет обложку); ctx.sets — наборы пользователя для sum:my
 export function viewFor(code, sum, now, ctx = {}) {
+  const my = { sets: ctx.sets || [], period: ctx.period };
   switch (String(code || '')) {
     case 'sum:home':
-      return menuView(sum, now);
+      return menuView(sum, now, my);
     case 'sum:plenary':
       return plenaryView(sum, now);
     case 'sum:organs':
       return organsView(sum, now);
     case 'sum:my':
-      return myView(sum, ctx.sets, now);
+    case 'sum:my:d':
+    case 'sum:my:w':
+    case 'sum:my:m':
+      return myView(sum, { ...my, period: String(code).split(':')[2] || my.period }, now);
     default:
       // кнопки старых сообщений (s:m, s:l:0, s:p:a:0, …) не падают, а возвращают обложку
-      return /^s:/.test(String(code || '')) ? menuView(sum, now) : null;
+      return /^s:/.test(String(code || '')) ? menuView(sum, now, my) : null;
   }
 }
