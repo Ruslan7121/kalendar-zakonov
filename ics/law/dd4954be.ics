@@ -8,7 +8,7 @@ X-WR-CALNAME:Льготные авиабилеты: эксперимен
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-dd4954be@kalendar-zakonov
-DTSTAMP:20261203T165406Z
+DTSTAMP:20261203T172850Z
 DTSTART;VALUE=DATE:20261102
 DTEND;VALUE=DATE:20261103
 SUMMARY:Вступает в силу: Льготные авиабилет
