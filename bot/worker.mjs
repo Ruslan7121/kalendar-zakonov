@@ -3,9 +3,10 @@
 //                  /stats — статистика, только владельцу (OWNER_ID).
 //   POST /hit    — мини-приложение при открытии присылает Telegram.WebApp.initData; подпись проверяется по токену бота.
 //   GET  /setup  — один раз после деплоя: webhook и меню команд (/stats видно только владельцу). Ключ — секрет webhook.
+//   GET  /testnotify — тестовое уведомление «Мои интересы» владельцу (ключ как у /setup; ym=ГГГГ-ММ, по умолчанию 2026-11).
 // Храним только хэш Telegram id (sha256 с солью), без имен. Секреты: BOT_TOKEN, OWNER_ID (wrangler secret put).
 import { WIDGET_HTML, menuScreen, answerData, summaryText } from './widget.mjs';
-import { menuView, viewFor, fitMsg, normPeriod, myView } from './summary.mjs';
+import { menuView, viewFor, fitMsg, normPeriod, myView, myNotifyView, yesterdayDot } from './summary.mjs';
 import { unpackMyStart } from './my_pack.mjs';
 const SITE = 'https://ruslan7121.github.io/kalendar-zakonov/';
 const ORIGIN = 'https://ruslan7121.github.io';
@@ -174,9 +175,15 @@ async function ensureSets(db) {
       'CREATE TABLE IF NOT EXISTS my_sets (chat_id INTEGER PRIMARY KEY, sets TEXT NOT NULL, updated INTEGER NOT NULL)',
     )
     .run();
-  // период (d/w/m) последнего выбора на экране «Мои интересы»: колонка добавляется лениво (в боевой таблице её нет); повторное добавление — ошибка, её игнорируем
+  // period / notify / last_notified добавляются лениво (в боевой таблице их может не быть); повторное добавление — ошибка, её игнорируем
   try {
     await db.prepare("ALTER TABLE my_sets ADD COLUMN period TEXT NOT NULL DEFAULT 'm'").run();
+  } catch {}
+  try {
+    await db.prepare('ALTER TABLE my_sets ADD COLUMN notify INTEGER NOT NULL DEFAULT 1').run();
+  } catch {}
+  try {
+    await db.prepare("ALTER TABLE my_sets ADD COLUMN last_notified TEXT NOT NULL DEFAULT ''").run();
   } catch {}
   setsReady = true;
 }
@@ -204,12 +211,18 @@ export async function saveSets(db, id, sets, now = Math.floor(Date.now() / 1000)
 }
 // наборы и период пользователя: { sets, period }; нет строки или ошибка D1 — пустые наборы и период m (ошибка пишется в лог, не молча)
 export async function loadMy(db, id) {
-  const none = { sets: [], period: 'm' };
+  const none = { sets: [], period: 'm', notify: 1 };
   if (!db || !id) return none;
   try {
     await ensureSets(db);
-    const r = await db.prepare('SELECT sets, period FROM my_sets WHERE chat_id = ?').bind(Number(id)).first();
-    return r ? { sets: cleanSets(JSON.parse(r.sets)), period: normPeriod(r.period) } : none;
+    const r = await db.prepare('SELECT sets, period, notify FROM my_sets WHERE chat_id = ?').bind(Number(id)).first();
+    return r
+      ? {
+          sets: cleanSets(JSON.parse(r.sets)),
+          period: normPeriod(r.period),
+          notify: Number(r.notify) === 0 ? 0 : 1,
+        }
+      : none;
   } catch (e) {
     console.error('loadMy failed:', String(e));
     return none;
@@ -224,6 +237,58 @@ export async function savePeriod(db, id, period) {
     console.error('savePeriod failed:', String(e));
   }
 }
+export async function toggleNotify(db, id) {
+  try {
+    await ensureSets(db);
+    const my = await loadMy(db, id);
+    const next = my.notify ? 0 : 1;
+    await db.prepare('UPDATE my_sets SET notify = ? WHERE chat_id = ?').bind(next, Number(id)).run();
+    return next;
+  } catch (e) {
+    console.error('toggleNotify failed:', String(e));
+    return 1;
+  }
+}
+// утренняя рассылка «Мои интересы»: вчера (или opts.scope); без совпадений и при notify=0 не пишем; last_notified защищает от повтора за ту же дату (opts.force — без этой защиты, для теста)
+export async function notifyMy(env, sum, now = Date.now(), send, opts = {}) {
+  if (!env.DB || !sum) return 0;
+  await ensureSets(env.DB);
+  const scope = opts.scope || { day: yesterdayDot(now) };
+  const key = scope.day || scope.ym || '';
+  const rows =
+    (await env.DB.prepare('SELECT chat_id, sets, notify, last_notified FROM my_sets LIMIT 2000').all()).results || [];
+  let n = 0;
+  for (const r of rows) {
+    if (opts.onlyChat && Number(r.chat_id) !== Number(opts.onlyChat)) continue;
+    if (!opts.force && Number(r.notify) === 0) continue;
+    if (!opts.force && key && r.last_notified === key) continue;
+    let sets;
+    try {
+      sets = cleanSets(JSON.parse(r.sets));
+    } catch {
+      continue;
+    }
+    const v = myNotifyView(sum, { sets, notify: Number(r.notify) === 0 ? 0 : 1 }, scope);
+    if (!v.hits) continue;
+    const res = await send({
+      chat_id: r.chat_id,
+      text: v.text,
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+      disable_notification: false,
+      reply_markup: { inline_keyboard: v.kb },
+    });
+    if (res && res.ok) {
+      if (key)
+        await env.DB.prepare('UPDATE my_sets SET last_notified = ? WHERE chat_id = ?').bind(key, r.chat_id).run();
+      n++;
+    } else if (res && (res.error_code === 403 || res.error_code === 400)) {
+      await env.DB.prepare('UPDATE my_sets SET notify = 0 WHERE chat_id = ?').bind(r.chat_id).run();
+    }
+  }
+  return n;
+}
+export const MY_NOTIFY_CRON = '30 5 * * *';
 export async function notify(env, events, now = Date.now(), send) {
   const subs = (await env.DB.prepare('SELECT chat_id, tags, prefs, since FROM subs LIMIT 2000').all()).results || [];
   let n = 0;
@@ -464,6 +529,7 @@ async function handleCallback(env, cq, now = Date.now()) {
   const sum = await loadSummary();
   // sum:my — наборы «Моих интересов» этого пользователя (в личном чате id пользователя = id чата)
   const uid = cq.from?.id || chatId;
+  if (data === 'sum:my:ntf') await toggleNotify(env.DB, uid);
   const mp = /^sum:my:([dwm])$/.exec(data);
   if (mp) await savePeriod(env.DB, uid, mp[1]);
   const ctx = /^(sum:|s:)/.test(data) ? await loadMy(env.DB, uid) : {};
@@ -474,6 +540,47 @@ async function handleCallback(env, cq, now = Date.now()) {
       await env.DB.prepare('INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)').bind(`sm${chatId}`, String(id)).run();
     } catch {}
   }
+}
+
+// тестовое уведомление владельцу за период (по умолчанию ноябрь 2026): без last_notified, чтобы штатная утренняя рассылка не сбилась
+export async function sendTestMyNotify(env, chatId, scope = { ym: '2026-11' }, send) {
+  const sum = await loadSummary();
+  if (!sum) {
+    if (send)
+      await send({
+        chat_id: chatId,
+        text: 'Сводка сейчас недоступна: данные календаря не загрузились. Попробуйте позже.',
+      });
+    return { ok: false, sent: 0, reason: 'no-data' };
+  }
+  const my = await loadMy(env.DB, chatId);
+  const when = scope.ym === '2026-11' ? 'за ноябрь 2026' : '';
+  if (!my.sets.length) {
+    if (send)
+      await send({
+        chat_id: chatId,
+        text: 'Сначала сохраните наборы «Моих интересов» в приложении или кнопкой «Сохранить набор и передать в бот» — затем повторите /testnotify.',
+      });
+    return { ok: true, sent: 0, reason: 'no-sets' };
+  }
+  const v = myNotifyView(sum, my, scope);
+  if (!v.hits) {
+    if (send)
+      await send({
+        chat_id: chatId,
+        text: `По вашим интересам ${when || 'за этот период'} совпадений нет.`,
+      });
+    return { ok: true, sent: 0, reason: 'no-hits', sets: my.sets.length };
+  }
+  const r = await send({
+    chat_id: chatId,
+    text: v.text,
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+    disable_notification: false,
+    reply_markup: { inline_keyboard: v.kb },
+  });
+  return { ok: !!(r && r.ok), sent: r && r.ok ? 1 : 0, hits: v.hits, sets: my.sets.length };
 }
 
 export default {
@@ -580,6 +687,8 @@ export default {
             (le ? `\n\nПоследняя ошибка sendWidget: ${le.v}` : '') +
             (ls ? `\n\nПоследний /sub: ${ls.v}` : ''),
         });
+      } else if (/^\/testnotify\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
+        await sendTestMyNotify(env, msg.chat.id, { ym: '2026-11' }, (b) => sendTracked(env, b));
       } else if (/^\/summary\b/.test(text) || text === 'Сводка') {
         if (priv) await tg(env, 'deleteMessage', { chat_id: msg.chat.id, message_id: msg.message_id });
         await sendSummary(env, msg.chat.id);
@@ -606,16 +715,27 @@ export default {
           { command: 'start', description: 'Открыть календарь законов' },
           { command: 'summary', description: 'Сводка дня' },
           { command: 'stats', description: 'Статистика пользователей' },
+          { command: 'testnotify', description: 'Тест уведомления «Мои интересы»' },
         ],
       });
       return new Response(JSON.stringify(out, null, 1), { headers: { 'content-type': 'application/json' } });
     }
+    if (url.pathname === '/testnotify' && url.searchParams.get('key') === (await webhookSecret(env.BOT_TOKEN))) {
+      const ym = url.searchParams.get('ym') || '2026-11';
+      const out = await sendTestMyNotify(env, Number(env.OWNER_ID), { ym }, (b) => sendTracked(env, b));
+      return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json' } });
+    }
     return new Response('Календарь законов: бот', { status: 404 });
   },
-  // cron каждые 15 минут: уведомления подписчикам (wrangler.toml → [triggers])
-  async scheduled(_event, env, ctx) {
+  // cron: каждые 15 минут — уведомления подписчикам (events.json); 08:30 МСК (30 5 * * *) — «Мои интересы» за вчера
+  async scheduled(event, env, ctx) {
     ctx.waitUntil(
       (async () => {
+        if ((event && event.cron) === MY_NOTIFY_CRON) {
+          const sum = await loadSummary();
+          if (sum) await notifyMy(env, sum, event.scheduledTime || Date.now(), (b) => sendTracked(env, b));
+          return;
+        }
         const r = await fetch(`${SITE}feed/events.json`, { cf: { cacheTtl: 120 } });
         if (!r.ok) return;
         const j = await r.json().catch(() => ({}));

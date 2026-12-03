@@ -8,6 +8,11 @@
 name: bot
 on:
   workflow_dispatch:
+    inputs:
+      test_notify_owner:
+        description: 'После деплоя отправить владельцу тестовое уведомление за ноябрь 2026'
+        type: boolean
+        default: false
 concurrency: { group: bot-deploy, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
@@ -56,3 +61,10 @@ jobs:
           node -e "const r=require('./setup.json'); for (const k of ['webhook','cmd_all','cmd_owner']) if(!r[k]||!r[k].ok){console.error('::error::Telegram отклонил '+k+': '+JSON.stringify(r[k]));process.exit(1)}"
           echo "### Бот развернут: $URL" >> "$GITHUB_STEP_SUMMARY"
           echo "Адрес для сайта (STATS_URL): \`$URL\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Тестовое уведомление владельцу (ноябрь 2026)
+        if: ${{ github.event.inputs.test_notify_owner == 'true' }}
+        run: |
+          KEY=$(printf 'webhook' | openssl dgst -sha256 -hmac "$BOT_TOKEN" -hex | sed 's/^.*= //' | cut -c1-32)
+          curl -sS --fail "$URL/testnotify?key=$KEY&ym=2026-11" | tee testnotify.json
+          node -e "const r=require('./testnotify.json'); if(!r.ok){console.error('::error::testnotify: '+JSON.stringify(r));process.exit(1)}; console.log('testnotify', JSON.stringify(r))"
+          echo "### Тестовое уведомление: \`$(cat testnotify.json)\`" >> "$GITHUB_STEP_SUMMARY"

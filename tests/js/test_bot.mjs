@@ -32,6 +32,7 @@ const failMethods = new Set();
 globalThis.fetch = async (u, o) => {
   if (/feed\/summary\.json/.test(String(u)))
     return SUMMARY_JSON ? { ok: true, json: async () => SUMMARY_JSON } : { ok: false };
+  if (/feed\/events\.json/.test(String(u))) return { ok: true, json: async () => ({ ev: [] }) };
   sent.push({ u: String(u), b: JSON.parse(o.body) });
   const m = /\/bot[^/]+\/(\w+)/.exec(String(u));
   if (m && failMethods.has(m[1]))
@@ -989,7 +990,7 @@ assert.equal(
     const mv = SV.viewFor('sum:my:w', FM, NOWM, { sets: SETS, period: 'm' });
     assert.deepEqual(
       mv.kb.map((r) => r.map((b) => b.text)),
-      [['День', '• Неделя', 'Месяц'], ['1', '2', '3'], ['⚙️ Настроить интересы'], ['← Назад']],
+      [['День', '• Неделя', 'Месяц'], ['1', '2', '3'], ['🔔 Уведомления: вкл'], ['⚙️ Настроить интересы'], ['← Назад']],
     );
     assert.deepEqual(
       mv.kb[0].map((b) => b.callback_data),
@@ -1009,7 +1010,9 @@ assert.equal(
       [ud.searchParams.get('per'), ud.searchParams.get('dd'), ud.searchParams.getAll('fw')],
       ['d', '07.12.2026', ['Пенсионеры']],
     );
-    assert.equal(mv.kb[2][0].web_app.url, BASE + '?my=1');
+    assert.equal(mv.kb[2][0].callback_data, 'sum:my:ntf');
+    assert.equal(mv.kb[3][0].web_app.url, BASE + '?my=1');
+    assert.equal(SV.viewFor('sum:my', FM, NOWM, { sets: SETS, notify: 0 }).kb[2][0].text, '🔕 Уведомления: выкл');
     // кнопка на обложке: уникальные законопроекты по всем наборам за период; нет наборов — без числа
     const mb = (ctx, now = NOWM) =>
       SV.menuView(FM, now, ctx)
@@ -1033,7 +1036,7 @@ assert.equal(
     }));
     assert.deepEqual(
       SV.viewFor('sum:my', REAL, NOWL, { sets: many }).kb.map((r) => r.length),
-      [3, 5, 2, 1, 1],
+      [3, 5, 2, 1, 1, 1],
     );
     const RN = Date.UTC(+REAL.mp[0][0].slice(6), +REAL.mp[0][0].slice(3, 5) - 1, +REAL.mp[0][0].slice(0, 2), 9);
     const tagR = REAL.mp.find((x) => x[3].length)[3][0];
@@ -1059,6 +1062,50 @@ assert.equal(
       'неделя не должна уходить в ноябрь',
     );
     SV.setTestMonth(null);
+    // утреннее уведомление: только включённые наборы, только то, что есть в mp (дата + метки, без названий законопроектов)
+    const dayV = SV.myNotifyView(FM, { sets: SETS }, { day: '07.12.2026' });
+    assert.equal(dayV.hits, 1);
+    assert.equal(
+      dayV.text,
+      '🔔 <b>Новое по вашим интересам</b>\nза 07.12.2026\n\n1. Семьи с детьми + Пособия и выплаты + Новые права (1)',
+    );
+    assert.equal(dayV.kb.length, 2);
+    assert.equal(dayV.kb[0][0].text, SV.fitBtn('1 · Семьи с детьми + Пособия и выплаты + Новые права (1)'));
+    assert.ok(Buffer.byteLength(dayV.kb[0][0].text, 'utf8') <= 64);
+    const udn = new URL(dayV.kb[0][0].web_app.url);
+    assert.deepEqual(
+      [
+        udn.searchParams.get('tab'),
+        udn.searchParams.get('ym'),
+        udn.searchParams.get('per'),
+        udn.searchParams.get('dd'),
+      ],
+      ['i', '2026-12', 'd', '07.12.2026'],
+    );
+    assert.deepEqual(
+      dayV.kb[1].map((b) => [b.text, b.callback_data]),
+      [
+        ['⭐️ Мои интересы', 'sum:my'],
+        ['🔕 Отключить уведомления', 'sum:my:ntf'],
+      ],
+    );
+    const noneV = SV.myNotifyView(FM, { sets: SETS }, { day: '10.12.2026' });
+    assert.equal(noneV.hits, 0);
+    assert.equal(noneV.text, '');
+    const monV = SV.myNotifyView(FM, { sets: SETS }, { ym: '2026-11' });
+    assert.equal(monV.hits, 1, 'за ноябрь учитывается только включённый набор');
+    assert.match(monV.text, /за ноябрь 2026\n\n1\. Семьи с детьми \+ Пособия и выплаты \+ Новые права \(1\)$/);
+    assert.equal(new URL(monV.kb[0][0].web_app.url).searchParams.get('ym'), '2026-11');
+    assert.equal(new URL(monV.kb[0][0].web_app.url).searchParams.get('per'), 'm');
+    assert.ok(!new URL(monV.kb[0][0].web_app.url).searchParams.has('dd'));
+    // выключенные наборы (on: false) в уведомление не входят; пустой mp — 0
+    assert.equal(SV.myNotifyView({ mp: [] }, { sets: SETS }, { ym: '2026-12' }).hits, 0);
+    assert.equal(SV.yesterdayDot(Date.UTC(2026, 11, 3, 5, 30)), '02.12.2026');
+    const long = SV.fitBtn(
+      '1 · ' + 'Очень длинное название набора, которое не должно превысить лимит кнопки Telegram ' + 'ещё текст',
+      64,
+    );
+    assert.ok(Buffer.byteLength(long, 'utf8') <= 64 && long.endsWith('…'));
   }
   for (const code of ['sum:home', 'sum:plenary', 'sum:organs']) {
     const v = SV.viewFor(code, REAL, NOWL);
@@ -1215,9 +1262,10 @@ assert.equal(
     0,
     'наборы включили уведомления',
   );
-  const row = sq.prepare('SELECT typeof(chat_id) AS ty, period, sets FROM my_sets WHERE chat_id = ?').get(CH);
+  const row = sq.prepare('SELECT typeof(chat_id) AS ty, period, notify, sets FROM my_sets WHERE chat_id = ?').get(CH);
   assert.equal(row.ty, 'integer');
   assert.equal(row.period, 'm', 'период по умолчанию — месяц (колонка добавлена лениво)');
+  assert.equal(row.notify, 1, 'уведомления по умолчанию включены (колонка добавлена лениво)');
   assert.equal(JSON.parse(row.sets).length, 2);
   // «🔄 Обновить» (тот же sum:my) сразу подхватывает наборы; сообщение то же
   sent.length = 0;
@@ -1230,9 +1278,7 @@ assert.equal(
   );
   assert.deepEqual(
     myE.b.reply_markup.inline_keyboard.map((r) => r.map((b) => b.text)),
-    [['День', 'Неделя', '• Месяц'].map((x) => x), ['1', '2'], ['⚙️ Настроить интересы'], ['← Назад']].map((r, i) =>
-      i === 0 ? ['День', 'Неделя', '• Месяц'] : r,
-    ),
+    [['День', 'Неделя', '• Месяц'], ['1', '2'], ['🔔 Уведомления: вкл'], ['⚙️ Настроить интересы'], ['← Назад']],
   );
   assert.ok(myE.b.reply_markup.inline_keyboard[1].every((b) => /\?tab=i&ym=\d{4}-\d\d&per=m&/.test(b.web_app.url)));
   // период запоминается в D1 и попадает на кнопку обложки (sum:home, /summary, «📋 Сводка» → sum:menu)
@@ -1270,6 +1316,21 @@ assert.equal(
   // повторное сохранение наборов период не сбрасывает
   await subReq2({ initData: await init(CH), sets: [{ w: [], t: [tagM], c: [], on: true }] });
   assert.equal(sq.prepare('SELECT period FROM my_sets WHERE chat_id = ?').get(CH).period, 'd');
+  assert.equal(sq.prepare('SELECT notify FROM my_sets WHERE chat_id = ?').get(CH).notify, 1);
+  // переключатель «🔔 Уведомления» (sum:my:ntf) пишет notify в D1 и обновляет кнопку
+  sent.length = 0;
+  await post(cbq('sum:my:ntf'));
+  assert.equal(sq.prepare('SELECT notify FROM my_sets WHERE chat_id = ?').get(CH).notify, 0);
+  assert.equal(lastEdit().b.reply_markup.inline_keyboard[2][0].text, '🔕 Уведомления: выкл');
+  assert.equal(
+    sq.prepare('SELECT period FROM my_sets WHERE chat_id = ?').get(CH).period,
+    'd',
+    'переключатель сбросил период',
+  );
+  sent.length = 0;
+  await post(cbq('sum:my:ntf'));
+  assert.equal(sq.prepare('SELECT notify FROM my_sets WHERE chat_id = ?').get(CH).notify, 1);
+  assert.equal(lastEdit().b.reply_markup.inline_keyboard[2][0].text, '🔔 Уведомления: вкл');
   // пустой список наборов удаляет строку
   await subReq2({ initData: await init(CH), sets: [] });
   assert.equal(sq.prepare('SELECT COUNT(*) AS n FROM my_sets WHERE chat_id = ?').get(CH).n, 0);
@@ -1349,8 +1410,120 @@ assert.equal(
   await upd(UID2 + 1, '/start my_????');
   assert.match(sent.find((x) => /sendMessage$/.test(x.u)).b.text, /Что приняла Госдума/);
   assert.equal(sq.prepare('SELECT chat_id FROM my_sets WHERE chat_id = ?').get(UID2 + 1), undefined);
+
+  // утренние уведомления «Мои интересы»: за вчера / за месяц, защита от дубля, /testnotify владельцу
+  const NTF_A = 6101;
+  const NTF_B = 6102;
+  const NTF_C = 6103;
+  const NTF_NOW = Date.UTC(2026, 11, 8, 5, 30); // 08.12.2026 08:30 МСК — вчера 07.12
+  const NTF_SETS_ON = [
+    { w: ['Семьи с детьми'], t: ['Пособия и выплаты'], c: ['Новые права'], on: true },
+    { w: ['Пенсионеры'], t: [], c: [], on: false },
+  ];
+  const NTF_SUM = {
+    v: 1,
+    laws: [],
+    mp: [
+      ['07.12.2026', 1, ['Семьи с детьми'], ['Пособия и выплаты'], ['Новые права']],
+      ['03.12.2026', 0, ['Семьи с детьми'], ['Пособия и выплаты'], ['Новые права']],
+      ['26.11.2026', 1, ['Семьи с детьми'], ['Пособия и выплаты'], ['Новые права']],
+    ],
+  };
+  await W.saveSets(env.DB, NTF_A, NTF_SETS_ON);
+  await W.saveSets(env.DB, NTF_B, NTF_SETS_ON);
+  await W.saveSets(env.DB, NTF_C, [{ w: ['Пенсионеры'], t: [], c: [], on: true }]);
+  sq.prepare('UPDATE my_sets SET notify = 0 WHERE chat_id = ?').run(NTF_B);
+  const ntfOut = [];
+  const ntfSend = async (b) => {
+    ntfOut.push(b);
+    return { ok: true };
+  };
+  assert.equal(await W.notifyMy(env, NTF_SUM, NTF_NOW, ntfSend, { onlyChat: NTF_A }), 1);
+  assert.equal(await W.notifyMy(env, NTF_SUM, NTF_NOW, ntfSend, { onlyChat: NTF_B }), 0, 'notify=0 получил письмо');
+  assert.equal(
+    await W.notifyMy(env, NTF_SUM, NTF_NOW, ntfSend, { onlyChat: NTF_C }),
+    0,
+    'набор без совпадений за вчера',
+  );
+  assert.equal(ntfOut.length, 1);
+  assert.equal(ntfOut[0].chat_id, NTF_A);
+  assert.equal(ntfOut[0].disable_notification, false, 'утреннее уведомление должно быть со звуком');
+  assert.match(ntfOut[0].text, /за 07\.12\.2026/);
+  assert.ok(!/Пенсионеры/.test(ntfOut[0].text), 'выключенный набор попал в текст');
+  assert.equal(
+    sq.prepare('SELECT last_notified FROM my_sets WHERE chat_id = ?').get(NTF_A).last_notified,
+    '07.12.2026',
+  );
+  ntfOut.length = 0;
+  assert.equal(
+    await W.notifyMy(env, NTF_SUM, NTF_NOW, ntfSend, { onlyChat: NTF_A }),
+    0,
+    'повтор за ту же дату ушёл повторно',
+  );
+  assert.equal(ntfOut.length, 0);
+  // тестовая рассылка за ноябрь игнорирует last_notified и notify=0
+  assert.equal(
+    await W.notifyMy(env, NTF_SUM, NTF_NOW, ntfSend, { scope: { ym: '2026-11' }, force: true, onlyChat: NTF_A }),
+    1,
+  );
+  assert.equal(
+    await W.notifyMy(env, NTF_SUM, NTF_NOW, ntfSend, { scope: { ym: '2026-11' }, force: true, onlyChat: NTF_B }),
+    1,
+  );
+  assert.equal(ntfOut.length, 2);
+  assert.ok(ntfOut.every((b) => /за ноябрь 2026/.test(b.text)));
+  // blocked → notify выключается, наборы остаются
+  const ntfBlocked = async () => ({ ok: false, error_code: 403 });
+  sq.prepare("UPDATE my_sets SET last_notified = '' WHERE chat_id = ?").run(NTF_A);
+  assert.equal(await W.notifyMy(env, NTF_SUM, NTF_NOW, ntfBlocked, { onlyChat: NTF_A }), 0);
+  assert.equal(sq.prepare('SELECT notify FROM my_sets WHERE chat_id = ?').get(NTF_A).notify, 0);
+  assert.ok(sq.prepare('SELECT sets FROM my_sets WHERE chat_id = ?').get(NTF_A));
+
+  // cron 08:30 МСК вызывает notifyMy за вчера; 15-минутный cron — нет
+  sq.prepare('UPDATE my_sets SET notify = 1, last_notified = ? WHERE chat_id = ?').run('', NTF_A);
+  SUMMARY_JSON = NTF_SUM;
+  sent.length = 0;
+  const wait = {};
+  wait.waitUntil = (p) => {
+    wait.p = p;
+  };
+  await W.default.scheduled({ cron: W.MY_NOTIFY_CRON, scheduledTime: NTF_NOW }, env, wait);
+  await wait.p;
+  const morning = sent.filter((x) => /sendMessage$/.test(x.u) && x.b.chat_id === NTF_A);
+  assert.equal(morning.length, 1, 'cron 08:30 не отправил уведомление');
+  assert.match(morning[0].b.text, /за 07\.12\.2026/);
+  sent.length = 0;
+  await W.default.scheduled({ cron: '*/15 * * * *', scheduledTime: NTF_NOW }, env, wait);
+  await wait.p;
+  assert.ok(
+    !sent.some((x) => /sendMessage$/.test(x.u) && x.b.text && /Новое по вашим интересам/.test(x.b.text)),
+    '15-минутный cron отправил утреннее уведомление',
+  );
+
+  // /testnotify и GET /testnotify — только владелец; без наборов — честное сообщение, без выдуманных названий
+  sent.length = 0;
+  await upd(NTF_A, '/testnotify');
+  assert.ok(!sent.some((x) => /sendMessage$/.test(x.u)), '/testnotify доступна не владельцу');
+  sent.length = 0;
+  await upd(+OWNER, '/testnotify');
+  assert.match(sent.find((x) => /sendMessage$/.test(x.u)).b.text, /Сначала сохраните наборы/);
+  await W.saveSets(env.DB, +OWNER, NTF_SETS_ON);
+  SUMMARY_JSON = NTF_SUM;
+  sent.length = 0;
+  await upd(+OWNER, '/testnotify');
+  const testMsg = sent.find((x) => /sendMessage$/.test(x.u));
+  assert.match(testMsg.b.text, /🔔 <b>Новое по вашим интересам<\/b>\nза ноябрь 2026/);
+  assert.equal(testMsg.b.disable_notification, false);
+  assert.ok(!/Законопроект|№/.test(testMsg.b.text), 'в уведомлении появились названия, которых нет в mp');
+  assert.equal((await W.default.fetch(new Request('https://bot.example/testnotify?key=x'), env)).status, 404);
+  const tn = await W.default.fetch(new Request(`https://bot.example/testnotify?key=${sec}&ym=2026-11`), env);
+  assert.equal(tn.status, 200);
+  const tnJ = await tn.json();
+  assert.equal(tnJ.ok, true);
+  assert.equal(tnJ.sent, 1);
+  assert.equal(tnJ.hits, 1);
 }
 
 console.log(
-  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), короткая сводка (обложка без «Главного», экраны sum:plenary, sum:organs и sum:my с наборами из D1, WebApp-кнопки, старые кнопки → обложка), тихая отправка, очистка чата по /start, /start my_ сохраняет наборы',
+  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), короткая сводка (обложка без «Главного», экраны sum:plenary, sum:organs и sum:my с наборами из D1, WebApp-кнопки, старые кнопки → обложка), тихая отправка, очистка чата по /start, /start my_ сохраняет наборы, утренние уведомления «Мои интересы» (sum:my:ntf, рассылка за вчера, защита от дубля, /testnotify за ноябрь)',
 );

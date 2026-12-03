@@ -1,6 +1,6 @@
 // 03.12.2026: «Сводка» на inline-кнопках — короткая схема (решение владельца): обложка → пленарка (3 кнопки) / госорганы (кнопки органов) → сразу приложение.
 // Вся навигация внутри бота — editMessageText одного и того же сообщения. Данные — feed/summary.json сайта (живые). Бот ничего не хранит.
-// Коды callback_data: sum:home — обложка · sum:plenary — пленарное заседание · sum:organs — госорганы · sum:my — «⭐️ Мои интересы» (наборы пользователя из D1, их передаёт воркер). Старые кнопки прежних сообщений (s:*) ведут на обложку.
+// Коды callback_data: sum:home — обложка · sum:plenary — пленарное заседание · sum:organs — госорганы · sum:my — «⭐️ Мои интересы» (наборы пользователя из D1, их передаёт воркер) · sum:my:ntf — вкл/выкл утренних уведомлений. Старые кнопки прежних сообщений (s:*) ведут на обложку.
 // Остальное — WebApp-кнопки на сайт: ?tab=l&view=active · ?d=ДД.ММ.ГГГГ&filter=all|passed|rejected · ?tab=c&d=ДД.ММ.ГГГГ&org=<ключ органа>
 //   · ?my=1 (окно настройки «Мои интересы») · ?tab=i&ym=ГГГГ-ММ&fw=…&ft=…&fc=… («Пленарные заседания» за месяц с фильтрами набора).
 import { msk, lawGroups, notes, hd, hdo, dstr, p2, orgGroups, docsWord } from './widget.mjs';
@@ -327,6 +327,78 @@ export function setQuery(s, now, per = 'm') {
   return '?' + q.toString();
 }
 const MY_SETUP = (text) => app(text, '?my=1');
+// длина текста кнопки Telegram — не больше 64 байт UTF-8
+export function fitBtn(s, max = 64) {
+  s = String(s || '');
+  const n = (t) => new TextEncoder().encode(t).length;
+  if (n(s) <= max) return s;
+  const ell = '…';
+  const budget = max - n(ell);
+  let out = '';
+  for (const ch of s) {
+    if (n(out + ch) > budget) break;
+    out += ch;
+  }
+  return out + ell;
+}
+// вчерашняя дата по Москве (ДД.ММ.ГГГГ) — период штатной утренней рассылки
+export const yesterdayDot = (now) => dstr(msk(now - 864e5));
+const MON_ZA = [
+  'январь',
+  'февраль',
+  'март',
+  'апрель',
+  'май',
+  'июнь',
+  'июль',
+  'август',
+  'сентябрь',
+  'октябрь',
+  'ноябрь',
+  'декабрь',
+];
+export const scopeLabel = (scope) => {
+  if (scope && scope.day) return `за ${scope.day}`;
+  if (scope && /^\d{4}-\d{2}$/.test(scope.ym)) return `за ${MON_ZA[+scope.ym.slice(5) - 1]} ${scope.ym.slice(0, 4)}`;
+  return '';
+};
+// запись mp: [ДД.ММ.ГГГГ, ok, w[], t[], c[]] — названий/номеров в feed/summary.json нет
+export const inScope = (x, scope) => {
+  if (!Array.isArray(x) || !/^\d{2}\.\d{2}\.\d{4}$/.test(x[0])) return false;
+  if (scope && scope.day) return x[0] === scope.day;
+  if (scope && scope.ym) return `${x[0].slice(6)}-${x[0].slice(3, 5)}` === scope.ym;
+  return false;
+};
+export const onSets = (sets) => (Array.isArray(sets) ? sets : []).filter((s) => s && setLabel(s) && s.on !== false);
+export function setHits(sum, s, scope) {
+  if (!sum || !Array.isArray(sum.mp)) return [];
+  return sum.mp.filter((x) => inScope(x, scope) && setMatch(s, [x[2], x[3], x[4]]));
+}
+export function setQueryScope(s, scope) {
+  const ym = scope && scope.day ? `${scope.day.slice(6)}-${scope.day.slice(3, 5)}` : (scope && scope.ym) || '';
+  const q = new URLSearchParams({ tab: 'i', ym, per: scope && scope.day ? 'd' : 'm' });
+  if (scope && scope.day) q.set('dd', scope.day);
+  for (const [k, a] of [
+    ['fw', s.w],
+    ['ft', s.t],
+    ['fc', s.c],
+  ])
+    for (const v of arr(a)) q.append(k, v);
+  return '?' + q.toString();
+}
+// уведомление по «Моим интересам»: только включённые наборы с ненулевыми совпадениями; в тексте — числа и названия наборов (в mp нет названий законопроектов)
+export function myNotifyView(sum, my, scope) {
+  const rows = onSets(my && my.sets)
+    .map((s) => ({ s, n: setHits(sum, s, scope).length }))
+    .filter((x) => x.n > 0);
+  const hits = rows.reduce((a, x) => a + x.n, 0);
+  if (!hits) return { text: '', kb: [], hits: 0 };
+  const lines = ['🔔 <b>Новое по вашим интересам</b>', scopeLabel(scope), ''];
+  rows.forEach((r, i) => lines.push(`${i + 1}. ${esc(setLabel(r.s))} (${r.n})`));
+  const kb = rows.map((r, i) => [app(fitBtn(`${i + 1} · ${setLabel(r.s)} (${r.n})`), setQueryScope(r.s, scope))]);
+  kb.push([cb('⭐️ Мои интересы', 'sum:my'), cb('🔕 Отключить уведомления', 'sum:my:ntf')]);
+  return { text: fitMsg(lines.join('\n')), kb, hits };
+}
 export function myView(sum, my, now) {
   const ss = ((my && my.sets) || []).filter((s) => s && setLabel(s)).slice(0, 10);
   if (!ss.length)
@@ -357,12 +429,13 @@ export function myView(sum, my, now) {
   const nums = ss.map((s, i) => app(String(i + 1), setQuery(s, now, per)));
   const rows = [];
   for (let i = 0; i < nums.length; i += 5) rows.push(nums.slice(i, i + 5));
-  return { text: fitMsg(lines.join('\n')), kb: [pr, ...rows, [MY_SETUP('⚙️ Настроить интересы')], [BACK]] };
+  const ntf = cb(my && my.notify === 0 ? '🔕 Уведомления: выкл' : '🔔 Уведомления: вкл', 'sum:my:ntf');
+  return { text: fitMsg(lines.join('\n')), kb: [pr, ...rows, [ntf], [MY_SETUP('⚙️ Настроить интересы')], [BACK]] };
 }
 
 // экран по коду callback_data; null — код не разобран (бот покажет обложку); ctx.sets — наборы пользователя для sum:my
 export function viewFor(code, sum, now, ctx = {}) {
-  const my = { sets: ctx.sets || [], period: ctx.period };
+  const my = { sets: ctx.sets || [], period: ctx.period, notify: ctx.notify };
   switch (String(code || '')) {
     case 'sum:home':
       return menuView(sum, now, my);
@@ -371,6 +444,8 @@ export function viewFor(code, sum, now, ctx = {}) {
     case 'sum:organs':
       return organsView(sum, now);
     case 'sum:my':
+    case 'sum:my:ntf':
+      return myView(sum, my, now);
     case 'sum:my:d':
     case 'sum:my:w':
     case 'sum:my:m':
