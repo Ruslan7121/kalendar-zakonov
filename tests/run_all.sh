@@ -15,7 +15,7 @@ for t in tests/python/test_*.py; do run python3 "$t"; done
 run node pipeline/merge/split_data.mjs --check
 for t in tests/js/test_*.mjs; do
   case "$t" in *.browser.mjs) [ "${TEST_BROWSER:-1}" = 0 ] && { echo "== $t: пропущен (TEST_BROWSER=0)"; continue; } ;; esac
-  run node "$t"
+  run timeout 900 node "$t"
 done
 if [ $fail = 1 ]; then echo "ЕСТЬ ОШИБКИ"; exit 1; fi
 if [ $texts = 1 ]; then echo "ТЕСТЫ OK, ТЕКСТЫ НЕ ГОТОВЫ (код 3)"; exit 3; fi

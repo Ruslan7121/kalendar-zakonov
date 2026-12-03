@@ -61,6 +61,13 @@ const wsUrl = await new Promise((ok, no) => {
   });
 });
 const ws = new WebSocket(wsUrl);
+setTimeout(() => {
+  console.error('test_my_sync.browser: завис (>150 с)');
+  try {
+    ch.kill('SIGKILL');
+  } catch {}
+  process.exit(1);
+}, 150000).unref();
 await new Promise((ok, no) => {
   ws.onopen = ok;
   ws.onerror = no;
