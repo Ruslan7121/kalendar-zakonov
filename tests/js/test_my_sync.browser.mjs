@@ -1,5 +1,5 @@
 // 03.12.2026: синхронизация «Моих интересов» из Mini App в воркер: в Chrome подменяется Telegram.WebApp с настоящей подписью initData (HMAC по токену, поле signature, как у Telegram),
-// запросы к воркеру перехватываются и обрабатываются настоящим bot/worker.mjs на SQLite. Проверяется: POST /sub уходит сразу после «Сохранить набор» (keepalive), с initData,
+// запросы к воркеру перехватываются и обрабатываются настоящим bot/worker.mjs на SQLite. Проверяется: POST /sub уходит сразу после «Сохранить набор и передать в бот» (keepalive), с initData,
 // наборы лежат в my_sets под id пользователя, экран бота sum:my их показывает. Без Chrome — SKIP.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -219,7 +219,7 @@ try {
   );
   await cmd('Page.navigate', { url: BASE + '/?tab=i' }, s);
   chk(
-    await until(s, `!!document.querySelector('[data-itile]') && !!document.querySelector('[data-myfab]')`, 30000),
+    await until(s, `!!document.querySelector('[data-itile]') && !!document.querySelector('[data-myfab]')`, 60000),
     'нет плиток/звёздочки в Telegram-окружении',
   );
   await ev(s, `localStorage.removeItem('kz_my_v1')`);
@@ -235,14 +235,18 @@ try {
   chk(await chip('t', 'Пособия и выплаты'), 'нет метки «Пособия и выплаты»');
   await sleep(200);
   const t0 = Date.now();
+  const lbl = await ev(s, `document.querySelector('[data-mysave]').innerText.trim()`);
+  chk(lbl === 'Сохранить набор и передать в бот', 'подпись кнопки в Telegram: ' + lbl);
+  chk(await ev(s, `!document.querySelector('[data-mysave]').disabled`), 'кнопка неактивна при выбранных метках');
   await ev(s, `document.querySelector('[data-mysave]').click()`);
+  chk(await ev(s, `document.querySelector('[data-mysave]').disabled`), 'после нажатия кнопка не стала тусклой');
   chk(
     (await until(s, `true`, 100)) &&
       (await (async () => {
         for (let i = 0; i < 40 && posts.length === n0; i++) await sleep(100);
         return posts.length > n0;
       })()),
-    'после «Сохранить набор» POST /sub не ушёл за 4 с',
+    'после «Сохранить набор и передать в бот» POST /sub не ушёл за 4 с',
   );
   const last = posts[posts.length - 1];
   if (last) {
@@ -255,6 +259,10 @@ try {
       'sets: ' + JSON.stringify(last.body.sets),
     );
   }
+  chk(
+    await until(s, `document.querySelector('[data-mysave]').innerText.trim() === 'Передано в бот'`, 4000),
+    'после успешного POST подпись не «Передано в бот»',
+  );
   const row = sq.prepare('SELECT chat_id, typeof(chat_id) AS ty, sets FROM my_sets').get();
   chk(row && row.chat_id === UID && row.ty === 'integer', 'в my_sets нет строки пользователя: ' + JSON.stringify(row));
   // второй набор и удаление: каждое изменение — свой POST
@@ -294,28 +302,41 @@ try {
       /2\. Военнослужащие и участники СВО/.test(ed.b.text),
     'бот не показал наборы: ' + (ed && ed.b.text),
   );
-  // сетевой сбой POST /sub (как при блокировке workers.dev): появляется кнопка «Передать в бот» со ссылкой t.me/...?start=my_…
+  // сетевой сбой POST /sub (как при блокировке workers.dev): удаление помечает сеть недоступной,
+  // следующее «Сохранить набор и передать в бот» сразу открывает t.me/...?start=my_… в том же клике
   dropSub = true;
-  await ev(
-    s,
-    `document.querySelector('[data-mydel="1"]') ? document.querySelector('[data-mydel="1"]').click() : document.querySelector('[data-mysave]').click()`,
-  );
-  // удаление набора тоже вызывает mySync; если кнопки удаления нет — не должно случиться
+  await ev(s, `window.__openTg = ''`);
+  chk(await ev(s, `!!document.querySelector('[data-mydel="1"]')`), 'нет кнопки удаления набора');
+  await ev(s, `document.querySelector('[data-mydel="1"]').click()`);
   chk(
-    await until(s, `!!document.querySelector('[data-mybotsend]')`, 8000),
-    'после сетевой ошибки нет кнопки «Передать в бот»',
+    await until(s, `document.querySelector('[data-mysave]').getAttribute('data-mybot') === 'err'`, 4000),
+    'после блокировки /sub статус кнопки не стал err',
   );
-  const url = await ev(s, `document.querySelector('[data-mybotsend]').getAttribute('data-myboturl')`);
   chk(
-    /^https:\/\/t\.me\/kalendar_zakonov_bot\?start=my_[A-Za-z0-9_-]+$/.test(url) && url.split('start=')[1].length <= 64,
-    'ссылка «Передать в бот»: ' + url,
+    await ev(s, `!document.querySelector('[data-mybotsend]')`),
+    'старая отдельная кнопка «Передать в бот» всё ещё на месте',
+  );
+  chk(await chip('w', 'Пенсионеры'), 'нет метки «Пенсионеры»');
+  await sleep(150);
+  const t1 = Date.now();
+  await ev(s, `document.querySelector('[data-mysave]').click()`);
+  chk(await ev(s, `document.querySelector('[data-mysave]').disabled`), 'после передачи кнопка не тусклая');
+  const opened = await ev(s, `window.__openTg || ''`);
+  chk(
+    /^https:\/\/t\.me\/kalendar_zakonov_bot\?start=my_[A-Za-z0-9_-]+$/.test(opened) &&
+      opened.split('start=')[1].length <= 64,
+    'openTelegramLink не вызван или ссылка неверна: ' + opened,
+  );
+  chk(
+    Date.now() - t1 < 800,
+    'openTelegramLink вызван не сразу: ' + (Date.now() - t1) + ' мс (должен быть в том же клике)',
   );
   const { unpackMyStart } = await import(path.join(ROOT, 'bot', 'my_pack.mjs'));
-  const fromLink = unpackMyStart(new URL(url).searchParams.get('start'));
-  chk(fromLink && fromLink.length >= 1, 'в start= не разобрать наборы: ' + url);
-  await ev(s, `document.querySelector('[data-mybotsend]').click()`);
-  const opened = await ev(s, `window.__openTg || ''`);
-  chk(opened === url, 'openTelegramLink не вызван: ' + opened);
+  const fromLink = unpackMyStart(new URL(opened).searchParams.get('start'));
+  chk(
+    fromLink && fromLink.some((x) => (x.w || []).includes('Пенсионеры')),
+    'в start= нет нового набора: ' + JSON.stringify(fromLink),
+  );
   rep.push(
     `POST /sub ${posts.length} шт., статус ${posts.map((p) => p.status).join(',')}, my_sets chat_id=${row && row.chat_id}`,
   );
