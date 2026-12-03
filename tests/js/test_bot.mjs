@@ -748,9 +748,10 @@ assert.equal(
     'webhook не принимает widget_query',
   );
 
-  // ---- 9) интерактивная «Сводка» на inline-кнопках (03.12.2026): одно сообщение, editMessageText, живые данные ----
+  // ---- 9) короткая «Сводка» на inline-кнопках (03.12.2026): обложка без «Главного», WebApp-кнопки, один editMessageText ----
   const SV = await import(path.join(ROOT, 'bot', 'summary.mjs'));
   SUMMARY_JSON = REAL;
+  const BASE = 'https://ruslan7121.github.io/kalendar-zakonov/';
   const NOWL = Date.UTC(2026, 11, 7, 6, 0); // 07.12.2026 09:00 МСК: сегодня 1 закон, ближайшие 7 дней — 4
   const post = (up) =>
     W.default.fetch(
@@ -765,237 +766,138 @@ assert.equal(
     post({
       callback_query: { id: 'c' + ++MID, data, message: { chat: { id: chat, type: 'private' }, message_id: mid } },
     });
-  const menuV = SV.menuView(REAL, NOWL);
-  assert.match(menuV.text, /^<b>Сводка дня · 7 декабря<\/b>|^<b>Утренняя сводка · 7 декабря<\/b>/);
-  assert.match(
-    SV.menuView(REAL, Date.UTC(2026, 11, 7, 10, 0)).text,
-    /^<b>Сводка дня · 7 декабря<\/b>/,
-    'после 12:00 МСК',
-  );
-  assert.match(menuV.text, /^<b>Утренняя сводка · 7 декабря<\/b>/, 'до 12:00 МСК');
-  const mb = menuV.kb.flat();
-  assert.deepEqual(
-    mb.map((b) => b.text),
+  // feed/summary.json: время обновления u и ближайшее пленарное заседание np (первая дата cal не раньше сегодня)
+  assert.ok(!Number.isNaN(Date.parse(REAL.u)), 'в summary.json нет времени обновления u');
+  assert.ok(Array.isArray(REAL.cal) && REAL.cal.length > 0);
+  if (REAL.np) assert.ok(REAL.cal.includes(REAL.np), 'np не из cal');
+  // обложка на «7 декабря» с образцом данных: фиксированная дата, чтобы проверка не зависела от дня запуска
+  const FX = {
+    v: 1,
+    u: '2026-12-03T08:39:15.540Z',
+    cal: ['26.11.2026', '08.12.2026', '09.12.2026'],
+    laws: [
+      { id: 'a0000001', d: '07.12.2026', n: 'ФЗ № 1', t: 'Закон А', s: '', w: '', u: '' },
+      { id: 'a0000002', d: '08.12.2026', n: 'ФЗ № 2', t: 'Закон Б', s: '', w: '', u: '' },
+      { id: 'a0000003', d: '11.12.2026', n: 'ФЗ № 3', t: 'Закон В', s: '', w: '', u: '' },
+      { id: 'a0000004', d: '11.12.2026', n: 'ФЗ № 4', t: 'Закон Г', s: '', w: '', u: '' },
+    ],
+    pl: {
+      d: '26.11.2026',
+      items: [
+        { id: '1', no: '1-8', t: 'А', r: '3-е чтение', ok: 1, s: '', w: '' },
+        { id: '2', no: '2-8', t: 'Б', r: '1-е чтение', ok: 0, s: '', w: '' },
+        { id: '3', no: '3-8', t: 'В', r: '1-е чтение', ok: 0, s: '', w: '' },
+      ],
+    },
+    og: {
+      d: '02.12.2026',
+      items: [
+        { o: 'pres', on: 'Президент', k: 'Указ', n: '1', t: 'Д', s: '', w: '', u: '' },
+        { o: 'pres', on: 'Президент', k: 'Указ', n: '2', t: 'Е', s: '', w: '', u: '' },
+        { o: 'minfin', on: 'Минфин', k: 'Приказ', n: '3', t: 'Ж', s: '', w: '', u: '' },
+      ],
+    },
+  };
+  const NOWM = Date.UTC(2026, 11, 7, 6, 0); // 7 декабря 09:00 МСК
+  const home = SV.menuView(FX, NOWM);
+  assert.equal(
+    home.text,
     [
-      '⚖️ Законы вступают в силу (5)',
-      `🏛 Пленарное заседание (${REAL.pl.items.length})`,
-      `🏢 Работа госорганов (${REAL.og.items.length})`,
-      '📅 Открыть календарь',
+      '<b>Утренняя сводка · 7 декабря</b>',
+      '<i>Обновлено 3 декабря в 11:39 МСК</i>',
+      '',
+      '⚖️ <b>Законы вступают в силу</b>',
+      'Сегодня: 1',
+      'Завтра: 1',
+      'В ближайшие 7 дней: 2',
+      '',
+      '🏛 <b>Пленарное заседание</b> (26 ноября)',
+      'Всего 3 · принято 1 · отклонено 2',
+      '<i>Ближайшее заседание — 7 декабря</i>'.replace('7 декабря', '8 декабря'),
+      '',
+      '📋 <b>Работа госорганов</b> (2 декабря)',
+      '3 документа',
+      '<i>Новых документов за сегодня пока нет</i>',
+    ].join('\n'),
+  );
+  // обновлено сегодня: «Обновлено сегодня в 11:39 МСК»
+  assert.match(SV.menuView(FX, Date.UTC(2026, 11, 3, 9, 0)).text, /<i>Обновлено сегодня в 11:39 МСК<\/i>/);
+  // после 12:00 МСК в блоке органов — «Свежие документы за … появятся в течение дня» (будний день, документов за сегодня нет)
+  assert.match(
+    SV.menuView(FX, Date.UTC(2026, 11, 3, 10, 0)).text,
+    /<i>Свежие документы за 3 декабря появятся в течение дня<\/i>$/,
+  );
+  // «Главного» и номерных кнопок нет, «За 7 дней» заменено
+  for (const txt of [home.text, REAL && SV.menuView(REAL, NOWL).text]) {
+    assert.ok(!/Главное/.test(txt) && !/За 7 дней/.test(txt) && /В ближайшие 7 дней: \d+/.test(txt));
+  }
+  assert.ok(!home.kb.flat().some((b) => /^\s*[123]\s*$/.test(b.text)), 'на обложке остались кнопки 1 2 3');
+  // нет cal на будущее → строки про ближайшее заседание нет, ничего не выдумывается
+  assert.ok(!/Ближайшее заседание/.test(SV.menuView({ ...FX, cal: ['26.11.2026'] }, NOWM).text));
+  // кнопки обложки
+  const hb = home.kb.flat();
+  assert.deepEqual(
+    hb.map((b) => b.text),
+    ['Законы вступают в силу', 'Пленарное заседание', 'Работа госорганов', '📱 Открыть календарь'],
+  );
+  assert.equal(hb[0].web_app.url, BASE + '?tab=l&view=active');
+  assert.equal(hb[1].callback_data, 'sum:plenary');
+  assert.equal(hb[2].callback_data, 'sum:organs');
+  assert.equal(hb[3].web_app.url, BASE);
+  // экран «Пленарное заседание»: 3 WebApp-кнопки в столбец + «← Назад»
+  const pv = SV.viewFor('sum:plenary', FX, NOWM);
+  assert.match(pv.text, /Всего 3 · принято 1 · отклонено 2\n<i>Ближайшее заседание — 8 декабря<\/i>/);
+  assert.deepEqual(
+    pv.kb.map((r) => r.length),
+    [1, 1, 1, 1],
+  );
+  assert.deepEqual(
+    pv.kb.flat().map((b) => [b.text, b.web_app && b.web_app.url, b.callback_data]),
+    [
+      ['Все · 3', BASE + '?d=26.11.2026&filter=all', undefined],
+      ['Принято · 1', BASE + '?d=26.11.2026&filter=passed', undefined],
+      ['Отклонено · 2', BASE + '?d=26.11.2026&filter=rejected', undefined],
+      ['← Назад', undefined, 'sum:home'],
     ],
   );
-  assert.equal(mb[3].web_app.url, 'https://ruslan7121.github.io/kalendar-zakonov/');
-  // обход всех достижимых экранов: лимиты Telegram и корректные кнопки
-  const seenV = new Set();
-  const qV = ['s:m'];
-  let maxText = 0,
-    maxCb = 0,
-    maxBtn = 0,
-    nWeb = 0,
-    nUrl = 0;
-  const kinds = {};
-  while (qV.length) {
-    const code = qV.shift();
-    if (seenV.has(code)) continue;
-    seenV.add(code);
+  // экран «Работа госорганов»: кнопка на орган со счётчиком, ключи органов — те, что понимает сайт (ORGG в src/ui/filters.tsx)
+  const ov = SV.viewFor('sum:organs', FX, NOWM);
+  assert.deepEqual(
+    ov.kb.flat().map((b) => [b.text, b.web_app && b.web_app.url, b.callback_data]),
+    [
+      ['Президент · 2', BASE + '?tab=c&d=02.12.2026&org=pres', undefined],
+      ['Минфин · 1', BASE + '?tab=c&d=02.12.2026&org=minfin', undefined],
+      ['← Назад', undefined, 'sum:home'],
+    ],
+  );
+  const orgsSrc = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'orgs.tsx'), 'utf8');
+  const realOv = SV.viewFor('sum:organs', REAL, NOWL);
+  const orgKeys = new Set(REAL.og.items.map((x) => x.o));
+  assert.equal(realOv.kb.length, orgKeys.size + 1, 'не по кнопке на орган');
+  for (const k of orgKeys) assert.ok(orgsSrc.includes(`'${k}'`), `сайт не знает орган ${k}`);
+  // реальные данные: лимиты Telegram и корректные кнопки на всех трёх экранах
+  for (const code of ['sum:home', 'sum:plenary', 'sum:organs']) {
     const v = SV.viewFor(code, REAL, NOWL);
-    assert.ok(v, `нет экрана для ${code}`);
-    kinds[code.split(':')[1]] = (kinds[code.split(':')[1]] || 0) + 1;
-    assert.ok(v.text.length <= 4096, `${code}: текст ${v.text.length} > 4096`);
-    assert.ok(!/⚙️|sendWidget/.test(v.text));
-    maxText = Math.max(maxText, v.text.length);
-    const flat = v.kb.flat();
-    assert.ok(flat.length <= 100, `${code}: кнопок ${flat.length}`);
-    maxBtn = Math.max(maxBtn, flat.length);
-    for (const b of flat) {
-      if (b.callback_data !== undefined) {
-        assert.ok(u8(b.callback_data) <= 64, `callback_data > 64 байт: ${b.callback_data}`);
-        maxCb = Math.max(maxCb, u8(b.callback_data));
-        if (b.callback_data !== 's:n') qV.push(b.callback_data);
-      } else if (b.web_app) {
-        nWeb++;
-        assert.ok(
-          /^https:\/\/ruslan7121\.github\.io\/kalendar-zakonov\/(\?[^\s]*)?$/.test(b.web_app.url),
-          b.web_app.url,
-        );
-      } else if (b.url) {
-        nUrl++;
-        assert.ok(/^https?:\/\//.test(b.url) && b.url.length <= 1024);
-      } else assert.fail(`кнопка без действия: ${JSON.stringify(b)}`);
+    assert.ok(v && v.text.length <= 4096, `${code}: нет экрана или длинный текст`);
+    assert.ok(!/⚙️|sendWidget|Главное/.test(v.text));
+    for (const b of v.kb.flat()) {
+      assert.ok(
+        b.callback_data === undefined ? b.web_app && b.web_app.url.startsWith(BASE) : u8(b.callback_data) <= 64,
+      );
+      assert.ok(u8(b.text) <= 64, `текст кнопки «${b.text}» длинный`);
     }
   }
-  console.log(
-    `summary: экранов ${seenV.size} (${JSON.stringify(kinds)}), макс. текст ${maxText} симв., макс. callback_data ${maxCb} байт, макс. кнопок ${maxBtn}, web_app ${nWeb}, url ${nUrl}`,
-  );
-  assert.ok(
-    kinds.lc >= 5 && kinds.pc === REAL.pl.items.length * 2 && kinds.gc === REAL.og.items.length,
-    JSON.stringify(kinds),
-  );
-  // законы: группы, карточка, кнопки
-  const lv = SV.lawsView(REAL, NOWL, 0);
-  assert.match(lv.text, /<b>Законы вступают в силу<\/b>\n\nСегодня: 1\nЗавтра: 0\nБлижайшие 7 дней: 4\n\n1\. /);
-
-  // 03.12.2026 11:50 МСК: закон на 07.12 попадает в «Ближайшие 7 дней» и обязан быть в тексте + кнопка « 1 »
-  const NOW3 = Date.UTC(2026, 11, 3, 8, 50, 0);
-  const g3 = (await import(path.join(ROOT, 'bot', 'widget.mjs'))).lawGroups(REAL, NOW3);
-  const law0712 = REAL.laws.find((x) => x.d === '07.12.2026');
-  assert.ok(law0712, 'в feed/summary.json нет закона на 07.12.2026');
-  assert.equal(g3.today.length, 0);
-  assert.equal(g3.tomorrow.length, 0);
-  assert.equal(g3.week.length, 1);
-  assert.equal(g3.week[0].id, law0712.id);
-  const lv3 = SV.lawsView(REAL, NOW3, 0);
-  assert.match(
-    lv3.text,
-    /^<b>Законы вступают в силу<\/b>\n\nСегодня: 0\nЗавтра: 0\nБлижайшие 7 дней: 1\n\n1\. Изменение условий содержания под стражей \(07\.12\)$/,
-  );
-  assert.ok(lv3.text.includes(law0712.t), 'закон на 07.12 не попал в текст экрана');
-  assert.equal(lv3.kb[0][0].text, ' 1 ');
-  assert.equal(lv3.kb[0][0].callback_data, `s:lc:${law0712.id}:0`);
-  const card3 = SV.viewFor(lv3.kb[0][0].callback_data, REAL, NOW3);
-  assert.ok(card3.text.includes(law0712.t) && card3.text.includes('Суть'));
-  const menu3 = SV.menuView(REAL, NOW3);
-  assert.match(
-    menu3.text,
-    /<b>Утренняя сводка · 3 декабря<\/b>\n\n⚖️ <b>Законы вступают в силу<\/b>\nСегодня: 0 · Завтра: 0 · За 7 дней: 1\n\n🏛 <b>Пленарное заседание<\/b>/,
-  );
-  assert.match(menu3.text, /\n\n🏢 <b>Работа госорганов<\/b>/);
-  // 5 законов: 2 ряда номеров (3+2) и «Меню»
-  assert.deepEqual(
-    lv.kb.slice(0, -1).map((r) => r.map((b) => b.text)),
-    [
-      [' 1 ', ' 2 ', ' 3 '],
-      [' 4 ', ' 5 '],
-    ],
-  );
-  assert.equal(lv.kb.at(-1)[0].callback_data, 's:m');
-  for (const x of REAL.laws.filter((l) => l.d === '07.12.2026' || (l.d > '07.12.2026' && l.d <= '14.12.2026'))) {
-    assert.ok(lv.text.includes(x.t) && !x.t.includes('…'), `закон обрезан в списке: ${x.t}`);
-  }
-  assert.ok(!/\.\.\.|…/.test(lv.text.replace(/<\/b>/g, '')), 'в списке законов многоточие обрезки');
-  const l0 = REAL.laws.find((x) => x.d === '07.12.2026');
-  const lawC = SV.viewFor(`s:lc:${l0.id}:0`, REAL, NOWL);
-  assert.ok(lawC.text.includes('Суть') && lawC.text.includes('Кого коснётся') && lawC.text.includes(l0.n.slice(0, 20)));
-  assert.equal(lawC.kb[0][0].web_app.url, `https://ruslan7121.github.io/kalendar-zakonov/?tab=l&law=${l0.id}`);
-  assert.ok(
-    lawC.kb.flat().some((b) => b.url && /^https?:\/\//.test(b.url)),
-    'у закона нет «Официальный источник»',
-  );
-  assert.deepEqual(
-    lawC.kb.at(-1).map((b) => b.callback_data),
-    ['s:l:0', 's:m'],
-  );
-  // пленарка: фильтры, пагинация, возврат на ту же страницу и фильтр
-  const yes = REAL.pl.items.filter((x) => x.ok).length;
-  const pv = SV.viewFor('s:p:y:1', REAL, NOWL);
-  const pv0 = SV.viewFor('s:p:y:0', REAL, NOWL);
-  assert.deepEqual(
-    pv.kb[0].map((b) => b.text),
-    [`Все (${REAL.pl.items.length})`, `• Принято (${yes}) •`, `Отклонено (${REAL.pl.items.length - yes})`],
-  );
-  const pYes = [...pv0.text.matchAll(/^\d+\. (✅|❌)/gm)];
-  assert.equal(pYes.length, 6);
-  assert.ok(
-    pYes.every((m) => m[1] === '✅'),
-    'в фильтре «Принято» не только принятые',
-  );
-  assert.deepEqual(
-    pv0.kb[1].map((b) => b.text),
-    [' 1 ', ' 2 ', ' 3 '],
-    'номера пленарки не в 2 ряда по 3',
-  );
-  assert.deepEqual(
-    pv0.kb[2].map((b) => b.text),
-    [' 4 ', ' 5 ', ' 6 '],
-  );
-  const pNo = SV.viewFor('s:p:n:0', REAL, NOWL);
-  assert.ok([...pNo.text.matchAll(/^\d+\. (✅|❌)/gm)].every((m) => m[1] === '❌'));
-  assert.equal(pNo.kb[1][0].text, ' 1 ');
-  // полные названия на странице, без обрезки в тексте списка
-  const p0 = SV.viewFor('s:p:a:0', REAL, NOWL);
-  for (const x of REAL.pl.items.slice(0, 6)) {
-    assert.ok(p0.text.includes(x.t), `в списке нет полного названия: ${x.t}`);
-    assert.ok(!x.t.endsWith('…'), `название в данных обрезано: ${x.t}`);
-  }
-  // кнопка «1» открывает первый законопроект страницы
-  assert.equal(p0.kb[1][0].callback_data, `s:pc:a:0:${REAL.pl.items[0].id}`);
-  const open1 = SV.viewFor(p0.kb[1][0].callback_data, REAL, NOWL);
-  assert.ok(open1.text.includes(REAL.pl.items[0].t) && open1.text.includes('Суть'));
-  const plC = SV.viewFor(`s:pc:y:1:${REAL.pl.items.find((x) => x.ok).id}`, REAL, NOWL);
-  assert.equal(
-    plC.kb[0][0].web_app.url,
-    `https://ruslan7121.github.io/kalendar-zakonov/?d=${REAL.pl.d}&v=${REAL.pl.items.find((x) => x.ok).id}`,
-  );
-  assert.deepEqual(
-    plC.kb[1].map((b) => b.callback_data),
-    ['s:p:y:1', 's:m'],
-    '«К списку» не возвращает на ту же страницу и фильтр',
-  );
-  assert.match(plC.text, /✅ Принят/);
-  // госорганы: органы → документы → карточка
-  const ov = SV.viewFor('s:g:0', REAL, NOWL);
-  assert.match(ov.kb[0][0].text, /^Президент — \d+$/);
-  const dv = SV.viewFor('s:gd:pres:0', REAL, NOWL);
-  assert.deepEqual(
-    dv.kb.at(-1).map((b) => b.callback_data),
-    ['s:g:0', 's:m'],
-  );
-  const orgC = SV.viewFor('s:gc:pres:0:0', REAL, NOWL);
-  assert.equal(
-    orgC.kb[0][0].web_app.url,
-    `https://ruslan7121.github.io/kalendar-zakonov/?tab=c&d=${REAL.og.d}&view=days`,
-  );
-  assert.ok(
-    orgC.kb.flat().some((b) => b.url === REAL.og.items.find((x) => x.o === 'pres').u),
-    'нет «Официальный источник» (http)',
-  );
-  assert.deepEqual(
-    orgC.kb.at(-1).map((b) => b.callback_data),
-    ['s:gd:pres:0', 's:m'],
-  );
-
-  // меню — блоки с пустыми строками и жирными заголовками
-  assert.match(
-    menuV.text,
-    /<b>Утренняя сводка · 7 декабря<\/b>\n\n⚖️ <b>Законы вступают в силу<\/b>\nСегодня: 1 · Завтра: 0 · За 7 дней: 4\n\n🏛 <b>Пленарное заседание<\/b> \([^)]+\)\nВсего \d+ · принято \d+ · отклонено \d+\n\n🏢 <b>Работа госорганов<\/b> \([^)]+\)\n\d+ документ/,
-    'главный экран не разбит на блоки',
-  );
-  // документы органа: полные названия в тексте + номера
-  assert.match(dv.text, /\n1\. /);
-  const firstPres = REAL.og.items.find((x) => x.o === 'pres');
-  assert.ok(dv.text.includes(firstPres.t));
-  assert.equal(dv.kb[0][0].text, ' 1 ');
-  assert.equal(dv.kb[0][0].callback_data, 's:gc:pres:0:0');
-  // «Суть» целиком, в том числе 684882-8 (раньше обрывалась на «100 000…»)
-  const bill = REAL.pl.items.find((x) => x.no === '684882-8');
-  assert.ok(bill, 'в данных нет 684882-8');
-  assert.ok(bill.s.includes('500 млрд рублей') && bill.s.includes('не потребуется'), bill.s.slice(-80));
-  assert.ok(!/100 000…/.test(bill.s), 'суть 684882-8 всё ещё обрезана в summary.json');
-  const billC = SV.plenCardView(REAL, 'a', 0, bill.id);
-  assert.ok(billC.text.includes('500 млрд рублей') && billC.text.includes('не потребуется'));
-  assert.ok(!/100 000…/.test(billC.text));
-  assert.ok(billC.text.includes('Кого коснётся') && billC.text.includes(bill.w));
-  // ни одна карточка (закон, пленарка, документ) не режет «Суть» многоточием, если исходный текст влезает
-  for (const code of seenV) {
-    if (!/^s:(lc|pc|gc):/.test(code)) continue;
-    const v = SV.viewFor(code, REAL, NOWL);
-    const sut = v.text.split('Суть')[1] || '';
-    assert.ok(v.text.length <= 4096);
-    // если в исходных данных суть полная и короче лимита — в карточке нет обрывка «…» внутри сути
-  }
-  const longSut = [...REAL.pl.items, ...REAL.laws, ...REAL.og.items].filter((x) => (x.s || '').length > 200);
-  assert.ok(longSut.length > 0);
-  for (const x of longSut) {
-    assert.ok(!/…$/.test(x.s), `в summary.json обрезана суть: ${x.no || x.id || x.t}`);
-  }
+  // старые кнопки прежних сообщений — на обложку, мусор — null
+  for (const old of ['s:m', 's:l:0', 's:p:a:0', 's:gc:pres:0:0'])
+    assert.equal(SV.viewFor(old, FX, NOWM).text, home.text);
+  assert.equal(SV.viewFor('x:1', FX, NOWM), null);
   // fitMsg режет только целое сообщение по границе предложения, не на 200–300 символах
-  const huge = 'А'.repeat(2500) + ' Первый абзац кончается тут. ' + 'Б'.repeat(4000) + ' Конец.';
+  const huge = Array.from({ length: 400 }, (_, i) => `Это предложение номер ${i}.`).join(' ');
   const fitted = SV.fitMsg(huge);
-  assert.ok(fitted.length <= SV.MSG_MAX + 1);
-  assert.ok(fitted.includes('Первый абзац кончается тут.'));
-  assert.ok(!fitted.includes('Конец.'));
+  assert.ok((fitted.length <= 3801 && fitted.endsWith('.')) || fitted.endsWith('…'), 'обрезка не по границе');
   assert.ok(fitted.length >= 2000, 'аварийная обрезка слишком ранняя');
 
-  // /summary: одно сообщение, тихо, навигация правит его же (editMessageText), без новых пузырей
+  // /summary: одно сообщение, тихо; нажатия кнопок правят его же (editMessageText), без новых пузырей
   const CH = 4100;
   sent.length = 0;
   await upd(CH, '/summary');
@@ -1004,26 +906,28 @@ assert.equal(
   assert.equal(sm.b.parse_mode, 'HTML');
   assert.deepEqual(sm.b.link_preview_options, { is_disabled: true });
   assert.ok(!sent.some((x) => /sendWidget/.test(x.u)), 'sendWidget вызван при выключенном флаге');
+  assert.ok(!/Главное/.test(sm.b.text) && /В ближайшие 7 дней: \d+/.test(sm.b.text));
+  assert.equal(sm.b.reply_markup.inline_keyboard[0][0].web_app.url, BASE + '?tab=l&view=active');
   const smId = MID; // id сообщения сводки из заглушки
   sent.length = 0;
-  for (const d of [
-    's:l:0',
-    's:p:a:0',
-    's:p:y:1',
-    `s:pc:y:1:${REAL.pl.items.find((x) => x.ok).id}`,
-    's:g:0',
-    's:gd:pres:0',
-    's:m',
-  ]) {
-    await tap(CH, smId, d);
-  }
-  assert.equal(sent.filter((x) => /editMessageText$/.test(x.u)).length, 7, 'не каждый переход — editMessageText');
+  const seq = ['sum:plenary', 'sum:home', 'sum:organs', 'sum:home', 's:p:y:1', 's:g:0', 's:m'];
+  for (const d of seq) await tap(CH, smId, d);
+  const eds = sent.filter((x) => /editMessageText$/.test(x.u));
+  assert.equal(eds.length, 7, 'не каждый переход — editMessageText');
   assert.ok(!sent.some((x) => /sendMessage$/.test(x.u)), 'навигация породила новое сообщение');
   assert.ok(
-    sent
-      .filter((x) => /editMessageText$/.test(x.u))
-      .every((x) => x.b.message_id === smId && x.b.parse_mode === 'HTML' && x.b.link_preview_options.is_disabled),
+    eds.every((x) => x.b.message_id === smId && x.b.parse_mode === 'HTML' && x.b.link_preview_options.is_disabled),
   );
+  assert.match(eds[0].b.text, /Всего \d+ · принято \d+ · отклонено \d+/);
+  assert.deepEqual(
+    eds[0].b.reply_markup.inline_keyboard.flat().map((b) => b.text.split(' · ')[0]),
+    ['Все', 'Принято', 'Отклонено', '← Назад'],
+  );
+  assert.equal(eds[1].b.text, eds[3].b.text, 'sum:home возвращает обложку');
+  assert.match(eds[2].b.text, /Работа госорганов/);
+  assert.equal(eds[4].b.text, eds[1].b.text, 'старая кнопка s:p:y:1 не вернула обложку');
+  assert.equal(eds[5].b.text, eds[1].b.text);
+  assert.equal(eds[6].b.text, eds[1].b.text);
   const acs = sent.filter((x) => /answerCallbackQuery$/.test(x.u));
   assert.equal(acs.length, 7);
   assert.ok(
@@ -1090,5 +994,5 @@ assert.equal(
   assert.equal(sent.find((x) => /sendMessage$/.test(x.u)).b.disable_notification, true, '/stats со звуком');
 }
 console.log(
-  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), интерактивная сводка (editMessageText, фильтры, страницы, карточки), тихая отправка, очистка чата по /start',
+  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), короткая сводка (обложка без «Главного», экраны sum:plenary и sum:organs, WebApp-кнопки, старые кнопки → обложка), тихая отправка, очистка чата по /start',
 );

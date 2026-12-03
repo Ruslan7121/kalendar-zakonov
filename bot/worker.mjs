@@ -288,7 +288,10 @@ const widgetOn = (env) => env.WIDGET_ENABLED === '1'; // WIDGET_ENABLED = false:
 const MSG_OPTS = { parse_mode: 'HTML', link_preview_options: { is_disabled: true } };
 const UNAVAILABLE = {
   text: 'Сводка сейчас недоступна: данные календаря не загрузились. Попробуйте позже или откройте календарь.',
-  kb: [[{ text: '🔄 Повторить', callback_data: 's:m' }], [{ text: '📅 Открыть календарь', web_app: { url: SITE } }]],
+  kb: [
+    [{ text: '🔄 Повторить', callback_data: 'sum:home' }],
+    [{ text: '📱 Открыть календарь', web_app: { url: SITE } }],
+  ],
 };
 // показать экран в том же сообщении (editMessageText); если править нельзя (сообщение удалено) — новое тихое сообщение
 export async function showView(env, chatId, msgId, v) {
@@ -385,11 +388,13 @@ async function handleCallback(env, cq, now = Date.now()) {
   await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
   if (!chatId || data === 's:n') return;
   const msgId = cq.message.message_id;
-  if (data.startsWith('sum:')) {
+  // sum:menu — кнопка «📋 Сводка» из /start: это сообщение превращается в сводку; прочие sum:* — экраны сводки
+  if (data === 'sum:menu') {
     await sendSummary(env, chatId, now, msgId);
     return;
   }
-  if (!data.startsWith('s:')) return;
+  // sum:home / sum:plenary / sum:organs и кнопки старых сообщений (s:*) — правка того же сообщения; старые коды ведут на обложку
+  if (!/^(sum:|s:)/.test(data)) return;
   const sum = await loadSummary();
   const v = sum ? viewFor(data, sum, now) || menuView(sum, now) : UNAVAILABLE;
   const id = await showView(env, chatId, msgId, v);
