@@ -1,5 +1,5 @@
 {
-"upd": "03.12.2026 20:09",
+"upd": "03.12.2026 20:30",
 "status": {
 "gd": "ok n=13 pages=1",
 "gov": "ok n=20",
@@ -25,6 +25,13 @@
 "tm": "19:30",
 "t": "Алексей Оверчук провел рабочую встречу с губернатором Омской области Виталием Хоценко",
 "u": "http://government.ru/news/60646/"
+},
+{
+"o": "minfin",
+"d": "03.12.2026",
+"tm": "19:00",
+"t": "Ольга Доронина: Около 3 трлн рублей из бюджета направят на льготные ипотечные программы в ближайшей трехлетке",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40806-olga_doronina_okolo_3_trln_rublei_iz_byudzheta_napravyat_na_lgotnye_ipotechnye_programmy_v_blizhaishei_trekhletke"
 },
 {
 "o": "gov",
