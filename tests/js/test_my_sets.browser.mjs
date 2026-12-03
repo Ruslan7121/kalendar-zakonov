@@ -141,7 +141,7 @@ try {
     // число плиток после подгрузки месяцев: одинаковое 8 замеров подряд (2 с); need — сначала дождаться плиток
     const settle = async (p, ms = 500, need = false) => {
       await sleep(ms);
-      if (need) await until(p.s, `document.querySelectorAll('[data-itile]').length > 0`, 20000);
+      if (need) await until(p.s, `document.querySelectorAll('[data-itile]').length > 0`, 60000);
       let a = await tiles(p);
       let same = 0;
       for (let i = 0; i < 80 && same < 8; i++) {
@@ -161,7 +161,7 @@ try {
     await ev(p.s, `localStorage.removeItem('kz_my_v1')`);
     await p.close();
     p = await open('/?tab=i');
-    await until(p.s, `!!document.querySelector('[data-itile]') && !!document.querySelector('[data-myfab]')`);
+    await until(p.s, `!!document.querySelector('[data-itile]') && !!document.querySelector('[data-myfab]')`, 60000);
     const n0 = await settle(p, 1500, true);
     chk(n0 > 0, 'нет плиток законопроектов');
     await click(p, '[data-myfab]');

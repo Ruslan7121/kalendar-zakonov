@@ -23,24 +23,28 @@ async function hmac(key, data) {
 export const webhookSecret = async (token) => hex(await hmac(token, 'webhook')).slice(0, 32);
 
 // Проверка initData мини-приложения: https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
-export async function checkInit(initData, token, now = Date.now() / 1000) {
+// Проверка с причиной отказа: { u, why } — why: nohash | badhash | expired | nouser | ok
+export async function checkInitWhy(initData, token, now = Date.now() / 1000) {
   const p = new URLSearchParams(initData || '');
   const hash = p.get('hash');
-  if (!hash) return null;
+  if (!hash) return { u: null, why: 'nohash' };
   p.delete('hash');
   const dcs = [...p.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([k, v]) => `${k}=${v}`)
     .join('\n');
   const calc = hex(await hmac(await hmac('WebAppData', token), dcs));
-  if (calc !== hash) return null;
-  if (now - (+p.get('auth_date') || 0) > 86400) return null;
+  if (calc !== hash) return { u: null, why: 'badhash' };
+  if (now - (+p.get('auth_date') || 0) > 86400) return { u: null, why: 'expired' };
   try {
     const u = JSON.parse(p.get('user') || 'null');
-    return u && u.id ? u : null;
+    return u && u.id ? { u, why: 'ok' } : { u: null, why: 'nouser' };
   } catch {
-    return null;
+    return { u: null, why: 'nouser' };
   }
+}
+export async function checkInit(initData, token, now = Date.now() / 1000) {
+  return (await checkInitWhy(initData, token, now)).u;
 }
 
 async function salt(db) {
@@ -484,17 +488,40 @@ export default {
     if (url.pathname === '/sub') {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       if (req.method !== 'POST') return new Response('method', { status: 405, headers: cors });
+      // последний итог /sub пишется в meta (видно владельцу в /stats): ok или причина отказа — без id и без самих данных
+      const note = async (v) => {
+        try {
+          await env.DB.prepare('INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)')
+            .bind('last_sub', `${new Date().toISOString()} ${v}`)
+            .run();
+        } catch {}
+      };
       let body = {};
+      let parsed = true;
       try {
         body = JSON.parse((await req.text()).slice(0, 32768));
-      } catch {}
-      const u = await checkInit(String(body.initData || '').slice(0, 4096), env.BOT_TOKEN);
-      if (!u || u.is_bot) return new Response('forbidden', { status: 403, headers: cors });
-      const on = await saveSub(env.DB, u.id, body);
-      const sets = Array.isArray(body.sets) ? await saveSets(env.DB, u.id, body.sets) : undefined;
-      return new Response(JSON.stringify({ ok: true, on, sets }), {
-        headers: { ...cors, 'content-type': 'application/json' },
-      });
+      } catch {
+        parsed = false;
+      }
+      const raw = String(body.initData || '');
+      const { u, why } = await checkInitWhy(raw.slice(0, 4096), env.BOT_TOKEN);
+      if (!u || u.is_bot) {
+        const w = !parsed ? 'badjson' : !raw ? 'noinit' : why;
+        await note(`reject ${w} len=${raw.length}`);
+        return new Response(w, { status: w === 'noinit' || w === 'badjson' ? 400 : 403, headers: cors });
+      }
+      try {
+        const on = await saveSub(env.DB, u.id, body);
+        const sets = Array.isArray(body.sets) ? await saveSets(env.DB, u.id, body.sets) : undefined;
+        await note(`ok sets=${sets === undefined ? '-' : sets}`);
+        return new Response(JSON.stringify({ ok: true, on, sets }), {
+          headers: { ...cors, 'content-type': 'application/json' },
+        });
+      } catch (e) {
+        console.error('/sub failed:', String(e));
+        await note(`error ${String(e).slice(0, 120)}`);
+        return new Response('error', { status: 500, headers: cors });
+      }
     }
     if (url.pathname === '/tg' && req.method === 'POST') {
       if (req.headers.get('x-telegram-bot-api-secret-token') !== (await webhookSecret(env.BOT_TOKEN)))
@@ -530,9 +557,13 @@ export default {
         });
       } else if (/^\/stats\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
         const le = await env.DB.prepare("SELECT v FROM meta WHERE k = 'last_widget_err'").first();
+        const ls = await env.DB.prepare("SELECT v FROM meta WHERE k = 'last_sub'").first();
         await sendTracked(env, {
           chat_id: msg.chat.id,
-          text: statsText(await stats(env.DB)) + (le ? `\n\nПоследняя ошибка sendWidget: ${le.v}` : ''),
+          text:
+            statsText(await stats(env.DB)) +
+            (le ? `\n\nПоследняя ошибка sendWidget: ${le.v}` : '') +
+            (ls ? `\n\nПоследний /sub: ${ls.v}` : ''),
         });
       } else if (/^\/summary\b/.test(text) || text === 'Сводка') {
         if (priv) await tg(env, 'deleteMessage', { chat_id: msg.chat.id, message_id: msg.message_id });

@@ -1154,6 +1154,31 @@ assert.equal(
   const bad = await subReq2({ initData: 'x', sets: [] });
   assert.equal(bad.status, 403);
   assert.equal(bad.headers.get('access-control-allow-origin'), 'https://ruslan7121.github.io');
+  // причины отказа различаются и пишутся в meta (видно владельцу в /stats): без initData — 400, чужая подпись — 403, просроченная — 403
+  const why = async (body) => {
+    const r = await subReq2(body);
+    return [
+      r.status,
+      await r.text(),
+      sq.prepare("SELECT v FROM meta WHERE k = 'last_sub'").get().v.replace(/^\S+ /, ''),
+    ];
+  };
+  assert.deepEqual(await why({ sets: [] }), [400, 'noinit', 'reject noinit len=0']);
+  assert.deepEqual((await why({ initData: 'user=%7B%22id%22%3A1%7D&hash=ab', sets: [] })).slice(0, 2), [
+    403,
+    'badhash',
+  ]);
+  assert.deepEqual((await why({ initData: await init(CH, 1000), sets: [] })).slice(0, 2), [403, 'expired']);
+  assert.deepEqual(
+    (await why({ initData: await init(CH, undefined, '1:OTHER'), sets: [] })).slice(0, 2),
+    [403, 'badhash'],
+    'подпись чужим токеном',
+  );
+  assert.equal((await why({ initData: await init(CH), sets: [] }))[2], 'ok sets=0');
+  // /stats владельца показывает последний итог /sub
+  sent.length = 0;
+  await upd(+OWNER, '/stats');
+  assert.match(sent.find((x) => /sendMessage$/.test(x.u)).b.text, /Последний \/sub: \S+ ok sets=0/);
   sent.length = 0;
   await post(cbq('sum:my'));
   let myE = lastEdit();
