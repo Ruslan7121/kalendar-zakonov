@@ -1,0 +1,32 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Переходный период в новых регион
+ ах до 2030 года
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-7662076f@kalendar-zakonov
+DTSTAMP:20261203T225304Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:Вступает в силу: Переходный период 
+ в новых регионах до 2030 года
+DESCRIPTION:Федеральный конституционный зак
+ он от 02.12.2026 № 5-ФКЗ\nОфициальное названи
+ е: «О внесении изменений в отдельные фе
+ деральные конституционные законы».\n\nВ 
+ конституционных законах о принятии в Р
+ оссийскую Федерацию ДНР\, ЛНР\, Запорожс
+ кой и Херсонской областей срок переход
+ ного периода «до 1 января 2027 года» замен
+ ён на «до 1 января 2030 года».\nКого коснёт
+ ся: Жители\, органы власти и организации
+  ДНР\, ЛНР\, Запорожской и Херсонской обл
+ астей.\nОфициальный источник: http://publication
+ .pravo.gov.ru/document/0001202612020023
+URL:http://publication.pravo.gov.ru/document/0001202612020023
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

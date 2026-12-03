@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Правила пастбищной аквакультуры
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-d4682150@kalendar-zakonov
+DTSTAMP:20261203T225304Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Вступает в силу: Правила пастбищной
+  аквакультуры
+DESCRIPTION:Федеральный закон от 02.12.2026 № 391-Ф
+ З\nОфициальное название: «О внесении из
+ менений в Федеральный закон «Об акваку
+ льтуре (рыбоводстве) и о внесении измен
+ ений в отдельные законодательные акты 
+ Российской Федерации»».\n\nЗакон вступа
+ ет в силу с 1 сентября 2027 года и меняет п
+ равила пастбищной аквакультуры\, в том 
+ числе формулировки о полномочиях в сфе
+ ре рыбного хозяйства.\nКого коснётся: Хо
+ зяйства и организации\, которые занимаю
+ тся пастбищной аквакультурой (рыбоводс
+ твом)\, органы власти в сфере рыбного хо
+ зяйства.\nОфициальный источник: http://publica
+ tion.pravo.gov.ru/document/0001202612020028
+URL:http://publication.pravo.gov.ru/document/0001202612020028
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

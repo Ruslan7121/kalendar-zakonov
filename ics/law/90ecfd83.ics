@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Бюджетные правила с 2028 года
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-90ecfd83@kalendar-zakonov
+DTSTAMP:20261203T225304Z
+DTSTART;VALUE=DATE:20280101
+DTEND;VALUE=DATE:20280102
+SUMMARY:Вступает в силу: Бюджетные правила 
+ с 2028 года
+DESCRIPTION:Федеральный закон от 30.11.2026 № 359-Ф
+ З (отдельные положения)\nС 1 января 2028 го
+ да вступает в силу основная часть попра
+ вок к Бюджетному кодексу и статья 6 зако
+ на. Отдельные нормы (абзацы пятый и шест
+ ой подпункта «в» пункта 65 статьи 1) всту
+ пают в силу с 1 июля 2028 года.\nКого коснёт
+ ся: Регионы и муниципалитеты\, их бюджет
+ ы\, получатели бюджетных средств\, Минфи
+ н и казначейство.\nОфициальный источник
+ : http://publication.pravo.gov.ru/document/0001202611300102
+URL:http://publication.pravo.gov.ru/document/0001202611300102
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

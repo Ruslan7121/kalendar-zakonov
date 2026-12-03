@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Состав табачных изделий не тайна
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-abfb469e@kalendar-zakonov
+DTSTAMP:20261203T225304Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Состав табачных из
+ делий не тайна
+DESCRIPTION:Федеральный закон от 02.12.2026 № 394-Ф
+ З\nОфициальное название: «О внесении из
+ менения в статью 5 Федерального закона 
+ «О коммерческой тайне»».\n\nЗакон вступа
+ ет в силу с 1 января 2027 года. Сведения о с
+ оставе табачных изделий\, в том числе о 
+ веществах\, образующихся в результате н
+ агревания и (или) тления\, нельзя отнест
+ и к коммерческой тайне.\nКого коснётся: 
+ Производители и продавцы табачных изде
+ лий\, контролирующие органы и потребите
+ ли.\nОфициальный источник: http://publication.pravo
+ .gov.ru/document/0001202612020031
+URL:http://publication.pravo.gov.ru/document/0001202612020031
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

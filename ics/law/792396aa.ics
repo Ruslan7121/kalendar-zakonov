@@ -1,0 +1,34 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:74 мировых судьи в ЛНР
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-792396aa@kalendar-zakonov
+DTSTAMP:20261203T225304Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:Вступает в силу: 74 мировых судьи в Л
+ НР
+DESCRIPTION:Федеральный закон от 02.12.2026 № 387-Ф
+ З\nОфициальное название: «О внесении из
+ менения в статью 1 Федерального закона 
+ «Об общем числе мировых судей и количес
+ тве судебных участков в субъектах Росс
+ ийской Федерации»».\n\nВ перечень числа 
+ мировых судей по регионам добавлена ст
+ рока «Луганская Народная Республика — 
+ 74». Финансирование связанных расходов 
+ в ЛНР в 2027 году идёт из федерального бюд
+ жета в пределах средств на содержание м
+ ировых судей.\nКого коснётся: Жители Луг
+ анской Народной Республики\, мировые су
+ дьи и участники дел у мировых судей в ЛН
+ Р.\nОфициальный источник: http://publication.pravo.g
+ ov.ru/document/0001202612020036
+URL:http://publication.pravo.gov.ru/document/0001202612020036
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

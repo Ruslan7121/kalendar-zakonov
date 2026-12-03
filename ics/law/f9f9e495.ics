@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Укрупнение районных судов Красн
+ оярского края
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-f9f9e495@kalendar-zakonov
+DTSTAMP:20261203T225304Z
+DTSTART;VALUE=DATE:20271203
+DTEND;VALUE=DATE:20271204
+SUMMARY:Вступает в силу: Укрупнение районны
+ х судов Красноярского края
+DESCRIPTION:Федеральный закон от 02.12.2026 № 384-Ф
+ З (отдельные положения)\nСтатьи 1 и 2 всту
+ пают в силу по истечении одного года по
+ сле официального опубликования: упразд
+ няются некоторые районные суды Красноя
+ рского края и образуются постоянные су
+ дебные присутствия в составе отдельных
+  районных и городских судов края.\nКого 
+ коснётся: Жители\, судьи и участники дел
+  в районах Красноярского края\, где меня
+ ется устройство судов.\nОфициальный ист
+ очник: http://publication.pravo.gov.ru/document/0001202612020025
+URL:http://publication.pravo.gov.ru/document/0001202612020025
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

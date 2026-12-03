@@ -1,0 +1,34 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Льготы победителям школьных оли
+ мпиад
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-f2ea2dd1@kalendar-zakonov
+DTSTAMP:20261203T225304Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Льготы победителям
+  школьных олимпиад
+DESCRIPTION:Федеральный закон от 02.12.2026 № 396-Ф
+ З (отдельные положения)\nС 1 января 2027 го
+ да меняются правила приёма в вузы для п
+ обедителей и призёров олимпиад школьни
+ ков. Новые нормы применяются к олимпиад
+ ам начиная с 2026/27 учебного года\; у побед
+ ителей и призёров олимпиад до 2025/26 учеб
+ ного года включительно право на приём б
+ ез вступительных испытаний и приравнив
+ ание к стобалльникам ЕГЭ сохраняется в 
+ течение четырёх лет после года олимпиа
+ ды.\nКого коснётся: Школьники — победит
+ ели и призёры олимпиад\, абитуриенты и в
+ узы.\nОфициальный источник: http://publication.pra
+ vo.gov.ru/document/0001202612020038
+URL:http://publication.pravo.gov.ru/document/0001202612020038
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

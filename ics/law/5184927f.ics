@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Бюджетные правила с 2027 года
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-5184927f@kalendar-zakonov
+DTSTAMP:20261203T225304Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Бюджетные правила 
+ с 2027 года
+DESCRIPTION:Федеральный закон от 30.11.2026 № 359-Ф
+ З (отдельные положения)\nС 1 января 2027 го
+ да вступает в силу часть поправок к Бюд
+ жетному кодексу\, перечисленных в части
+  2 статьи 7 закона. Другая\, более обширна
+ я часть изменений начнёт действовать с 
+ 1 января 2028 года\, отдельные нормы — с 1 и
+ юля 2028 года.\nКого коснётся: Регионы и му
+ ниципалитеты\, их бюджеты\, получатели б
+ юджетных средств\, Минфин и казначейств
+ о.\nОфициальный источник: http://publication.pravo.g
+ ov.ru/document/0001202611300102
+URL:http://publication.pravo.gov.ru/document/0001202611300102
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
