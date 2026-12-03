@@ -3846,7 +3846,7 @@ function NewsFeed({ m, peek, months, more, focus, orgs, only }: { m: boolean; pe
   const tile = (x: NItem, i: number) => { const hb = !!(x.b && x.b.length); const Tg: any = hb ? 'div' : x.u ? 'a' : 'article'; const c = col(x.o); return <Tg key={i} data-newsitem={x.o} {...(hb ? { 'data-ntext': '1', role: 'button', tabIndex: 0, onClick: () => setNop(x), onKeyDown: (k: any) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); setNop(x); } } } : {})} className="gd-rw" {...(!hb && x.u ? { href: x.u, title: `Открыть на ${host(x.u)}` } : {})} style={{ ...nvTile(c), display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', textDecoration: 'none', color: 'inherit', cursor: x.u || hb ? 'pointer' : 'default' }}>
         <OrgMark o={x.o} c={c} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={nvPill(c)}>{x.tag || name(x.o)}</span>{x.tm ? <span data-ntm="1" style={{ fontSize: 12, color: t.text.tertiary, fontVariantNumeric: 'tabular-nums' }}>{x.tm}</span> : null}</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={nvPill(c)}>{x.tag || name(x.o)}</span>{x.tm && x.tm !== '00:00' ? <span data-ntm="1" style={{ fontSize: 12, color: t.text.tertiary, fontVariantNumeric: 'tabular-nums' }}>{x.tm}</span> : null}</span>
           <div style={{ fontSize: m ? 14.5 : 14, lineHeight: 1.4, color: t.text.primary, overflowWrap: 'anywhere' }}>{x.text}</div>
           {x.sub ? <div className="gd-cl2" style={{ fontSize: 13, lineHeight: 1.4, color: t.text.secondary }}>{x.sub}</div> : null}
         </div>
@@ -4574,7 +4574,8 @@ const bTxt = (x: any) => [x[0], agShort(x[0], x[1]), x[1], x[4] || '', bSut(x[0]
 const rTxt = (g: any) => [g.n, g.t, SHORT[g.ids[g.ids.length - 1]] || ''].join(' ');
 const oTxtMemo = new WeakMap<object, string>();
 function oTxt(x: any): string { const c = oTxtMemo.get(x); if (c !== undefined) return c; const who = typeof x.who === 'string' ? x.who : Array.isArray(x.who) ? x.who.filter((z: any) => typeof z === 'string').join(' ') : ''; const s = [x.t, x.st, x.no, x.full, ...orgSut(x), x.x, who, x.kind, x.k, x.stt, CON[x.o] || ''].filter((z) => typeof z === 'string' && z).join(' '); oTxtMemo.set(x, s); return s; }
-/* Индексы пересобираются, когда подгружается месяц (объекты ORG и CAL заменяются). Пустой запрос индекс не строит. */
+/* Индексы пересобираются, когда подгружается месяц (объекты ORG и CAL заменяются). Пустой запрос индекс не строит.
+   Индекс органов собирается при открытии «Работы госорганов», до первой буквы: иначе первый запрос замирает на сборке. */
 let findGen = 0;
 const findAt: Record<string, number> = {};
 let orgMs: any = null; let billMs: any = null; let resMs: any = null; let govMs: any = null; let lawMs: any = null;
@@ -4588,6 +4589,8 @@ function resIndex() { if (resMs && findAt.res === findGen) return resMs; const d
 function govIndex() { if (govMs && findAt.gov === findGen) return govMs; const docs: Record<string, string>[] = []; let n = 0; for (const d of Object.keys(GOVA)) for (const x of GOVA[d] || []) { const id = 'g' + n++; govIds.set(x, id); docs.push({ id, text: gaTxt(x) }); } govMs = indexDocs(['text'], docs); findAt.gov = findGen; return govMs; }
 function lawIndex() { if (lawMs && findAt.law === findGen) return lawMs; const docs: Record<string, string>[] = []; lawBySig.clear(); let n = 0; for (const k of LKEYS) for (const x of LAWS.months[k] || []) { const id = 'l' + n++; lawBySig.set(lawSig(x), id); docs.push({ id, title: txtOf(x.title), sut: txtOf(x.sut), who: txtOf(x.who), law: txtOf(x.law) }); } lawMs = indexDocs(['title', 'sut', 'who', 'law'], docs); findAt.law = findGen; return lawMs; }
 const inMs = (ms: any, id: string, q: string) => { const set = idsFor(ms, q); return !!set && set.has(id); };
+let orgWatch = false; let orgArm = 0;
+function touchOrgIndex() { if (!orgWatch || orgArm) return; const run = () => { orgArm = 0; if (orgWatch) orgIndex(); }; const w = typeof window !== 'undefined' ? window : null; orgArm = w && w.requestAnimationFrame ? w.requestAnimationFrame(run) : setTimeout(run, 16) as unknown as number; }
 function orgFound(x: any, q: string) { return !normQ(q || '').trim() || inMs(orgIndex(), orgIds.get(x) || '', q); }
 function billFound(x: any, q: string) { return !normQ(q || '').trim() || inMs(billIndex(), billIds.get(x) || '', q); }
 function resFound(g: any, q: string) { return !normQ(q || '').trim() || inMs(resIndex(), resIds.get(g) || '', q); }
@@ -5102,7 +5105,7 @@ function ToTop({ t, cal, my }: { t: any; cal?: boolean; my?: boolean }) {
     </span></button>;
 }
 /* Кэши по всем дням (agShort, plainBill, fullT) пересчитываются после подгрузки месяца. */
-if (GDX) GDX.onMerge = () => { SHB = null; PLB = null; ftDone = false; PEND = calcPend(); findGen++; };
+if (GDX) GDX.onMerge = () => { SHB = null; PLB = null; ftDone = false; PEND = calcPend(); findGen++; touchOrgIndex(); };
 function CalendarApp() {
   const gk: any = useGT0();
   const [tho, setTho] = useState<string | null>(THO0);
@@ -5133,6 +5136,10 @@ function CalendarApp() {
   const Z = 1; GZ = Z;
   /* 15.11.2026: при запуске без параметров открывается «Вступают в силу» (решение владельца); ?tab=c — календарь */
   const [mode, setMode] = useState<'d' | 'c' | 'l' | 'i'>(QS && QS.get('tab') === 'l' ? 'l' : QS && QS.get('tab') === 'i' ? 'i' : QS && QS.get('tab') === 'c' ? 'c' : DLK ? 'i' : QS && (QS.get('tab') === 'd' || (QS.get('v') && QS.get('d') && DAYS.includes(QS.get('d')!))) ? 'd' : (QS && ['q', 'w', 't', 'c', 'org', 'd'].some((k) => QS.has(k))) ? 'c' : 'l');
+  /* 03.12.2026: индекс MiniSearch для органов готов до первого запроса. Все месяцы подгружаются при открытии страницы, не на первую букву. */
+  orgWatch = mode === 'c';
+  useLayoutEffect(() => { if (mode === 'c') orgIndex(); }, [mode, dv]);
+  useEffect(() => { if (mode !== 'c') return; const id = setTimeout(() => gdNeed(null), 0); return () => clearTimeout(id); }, [mode, dv]);
   /* 21.11.2026: «Работа госорганов» — карта органов (по умолчанию) или «По дням»; ссылки ?d=, ?v=, ?view=days открывают «По дням» */
   const [cview, setCview] = useState<'map' | 'days'>(() => (QS && (QS.get('view') === 'days' || QS.get('d') || QS.get('v') || QS.get('w') || QS.get('t') || QS.get('c')) || DLK ? 'days' : 'map'));
   const [lmk, setLmk] = useState(LMK0); const [lq, setLq] = useState('');
