@@ -22,12 +22,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: '22' }
+        with: { node-version: '22', cache: npm }
       - name: Проверка секретов
         run: |
           miss=""; for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID BOT_TOKEN OWNER_ID; do [ -n "${!v}" ] || miss="$miss $v"; done
           [ -z "$miss" ] || { echo "::error::Не заданы секреты:$miss (Settings → Secrets and variables → Actions)"; exit 1; }
           [[ "$OWNER_ID" =~ ^[0-9]+$ ]] || { echo "::error::OWNER_ID должен быть числом (ваш id в Telegram, узнать у @userinfobot)"; exit 1; }
+      - name: Установка зависимостей
+        run: npm ci
       - name: Тесты бота
         run: node tests/js/test_bot.mjs
       - name: База D1
