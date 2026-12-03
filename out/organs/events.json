@@ -126,6 +126,15 @@
   "u": "https://minjust.gov.ru/ru/events/51510/"
  },
  {
+  "id": "minfin:https://minfin.gov.ru/ru/press-center/?id_4=40806-olga_doronina_okolo_3_trln_rublei_iz_byudzheta_napravyat_na_lgotnye_ipotechnye_programmy_v_blizhaishei_trekhletke#03.12.2026",
+  "o": "minfin",
+  "d": "03.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Ольга Доронина: Около 3 трлн рублей из бюджета направят на льготные ипотечные программы в ближайшей трехлетке",
+  "u": "https://minfin.gov.ru/ru/press-center/?id_4=40806-olga_doronina_okolo_3_trln_rublei_iz_byudzheta_napravyat_na_lgotnye_ipotechnye_programmy_v_blizhaishei_trekhletke"
+ },
+ {
   "id": "minfin:https://minfin.gov.ru/ru/press-center/?id_4=40804-o_neftegazovykh_dokhodakh_i_provedenii_operatsii_po_pokupkeprodazhe_inostrannoi_valyuty_i_zolota_na_vnutrennem_valyutnom_rynke#03.12.2026",
   "o": "minfin",
   "d": "03.12.2026",
@@ -151,6 +160,24 @@
   "k": "Новость",
   "t": "Вероника Сергеева: эксперимент по внедрению проектов социального воздействия признан успешным",
   "u": "https://minfin.gov.ru/ru/press-center/?id_4=40805-veronika_sergeeva_eksperiment_po_vnedreniyu_proektov_sotsialnogo_vozdeistviya_priznan_uspeshnym"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612030028#03.12.2026",
+  "o": "gov",
+  "d": "03.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3630-р от 03.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612030028"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612030033#03.12.2026",
+  "o": "gov",
+  "d": "03.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3629-р от 03.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612030033"
  },
  {
   "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8643#03.12.2026",
@@ -461,6 +488,16 @@
   "u": "https://minfin.gov.ru/ru/press-center/?id_4=40802-aleksei_yakovlev_iis_i_pds_formiruyut_osnovu_dolgosrochnykh_investitsii_grazhdan"
  },
  {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612030029#02.12.2026",
+  "o": "gov",
+  "d": "02.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3626-р от 02.12.2026: Об объявлении благодарности Правительства Российской Федерации Жамалетдинову М.Х.",
+  "u": "http://publication.pravo.gov.ru/document/0001202612030029",
+  "x": "Опубликован 03.12.2026"
+ },
+ {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202612030025#02.12.2026",
   "o": "gov",
   "d": "02.12.2026",
@@ -468,6 +505,26 @@
   "k": "Распоряжение",
   "t": "Распоряжение № 3624-р от 02.12.2026",
   "u": "http://publication.pravo.gov.ru/document/0001202612030025",
+  "x": "Опубликован 03.12.2026"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612030026#02.12.2026",
+  "o": "gov",
+  "d": "02.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3621-р от 02.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612030026",
+  "x": "Опубликован 03.12.2026"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612030031#02.12.2026",
+  "o": "gov",
+  "d": "02.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3620-р от 02.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612030031",
   "x": "Опубликован 03.12.2026"
  },
  {
@@ -488,6 +545,16 @@
   "t": "Распоряжение № 3618-р от 02.12.2026: О подписании Соглашения о сервисе, позволяющем осуществлять поиск информации об объектах промышленной собственности, охраняемых в государствах – членах Евразийского экономического…",
   "u": "http://publication.pravo.gov.ru/document/0001202612020042",
   "tf": "Распоряжение № 3618-р от 02.12.2026: О подписании Соглашения о сервисе, позволяющем осуществлять поиск информации об объектах промышленной собственности, охраняемых в государствах – членах Евразийского экономического союза"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612030030#02.12.2026",
+  "o": "gov",
+  "d": "02.12.2026",
+  "ty": "решение",
+  "k": "Постановление",
+  "t": "Постановление № 1659 от 02.12.2026: О внесении изменений в постановление Правительства Российской Федерации от 15 апреля 2014 г. № 313",
+  "u": "http://publication.pravo.gov.ru/document/0001202612030030",
+  "x": "Опубликован 03.12.2026"
  },
  {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202612020043#02.12.2026",
@@ -1480,6 +1547,16 @@
   "x": "Опубликован 01.12.2026"
  },
  {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612030027#30.11.2026",
+  "o": "gov",
+  "d": "30.11.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3593-р от 30.11.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612030027",
+  "x": "Опубликован 03.12.2026"
+ },
+ {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202611300128#30.11.2026",
   "o": "gov",
   "d": "30.11.2026",
@@ -2454,6 +2531,16 @@
   "k": "Постановление",
   "t": "Постановление № 1601 от 27.11.2026: Об утверждении Правил предоставления изготовителем товара информации (технической документации), необходимой для технического обслуживания и ремонта товара",
   "u": "http://publication.pravo.gov.ru/document/0001202611270019"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612030032#27.11.2026",
+  "o": "gov",
+  "d": "27.11.2026",
+  "ty": "решение",
+  "k": "Постановление",
+  "t": "Постановление № 1600 от 27.11.2026: О внесении изменений в постановление Правительства Российской Федерации от 30 июня 2010 г. № 491",
+  "u": "http://publication.pravo.gov.ru/document/0001202612030032",
+  "x": "Опубликован 03.12.2026"
  },
  {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202611270025#27.11.2026",
