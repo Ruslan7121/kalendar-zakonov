@@ -246,13 +246,20 @@ export async function sendSummary(env, chatId, now = Date.now()) {
     allow_queries: true,
   });
   if (r && r.ok) return 'widget';
-  console.error(
-    'sendWidget failed:',
-    JSON.stringify({ code: r && r.error_code, description: r && (r.description || r.error) }),
-  );
+  const err = JSON.stringify({ code: r && r.error_code, description: r && (r.description || r.error) });
+  console.error('sendWidget failed:', err);
+  // последняя ошибка sendWidget — в meta (видна владельцу в /stats) и в конце текстовой сводки, если её просит владелец
+  try {
+    if (env.DB)
+      await env.DB.prepare('INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)')
+        .bind('last_widget_err', `${new Date(now).toISOString()} ${err}`)
+        .run();
+  } catch {}
+  const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const owner = String(chatId) === String(env.OWNER_ID);
   await tg(env, 'sendMessage', {
     chat_id: chatId,
-    text: summaryText(sum, now),
+    text: summaryText(sum, now) + (owner ? `\n\n⚙️ sendWidget: ${esc(err)}` : ''),
     parse_mode: 'HTML',
     disable_web_page_preview: true,
     reply_markup: OPEN_APP,
@@ -333,9 +340,13 @@ export default {
             ],
           },
         });
-      else if (/^\/stats\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID))
-        await tg(env, 'sendMessage', { chat_id: msg.chat.id, text: statsText(await stats(env.DB)) });
-      else if (/^\/summary\b/.test(text) || text === 'Сводка') await sendSummary(env, msg.chat.id);
+      else if (/^\/stats\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
+        const le = await env.DB.prepare("SELECT v FROM meta WHERE k = 'last_widget_err'").first();
+        await tg(env, 'sendMessage', {
+          chat_id: msg.chat.id,
+          text: statsText(await stats(env.DB)) + (le ? `\n\nПоследняя ошибка sendWidget: ${le.v}` : ''),
+        });
+      } else if (/^\/summary\b/.test(text) || text === 'Сводка') await sendSummary(env, msg.chat.id);
       return new Response('ok');
     }
     if (url.pathname === '/setup' && url.searchParams.get('key') === (await webhookSecret(env.BOT_TOKEN))) {
