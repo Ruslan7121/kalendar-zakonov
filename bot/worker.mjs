@@ -5,7 +5,8 @@
 //   GET  /setup  — один раз после деплоя: webhook и меню команд (/stats видно только владельцу). Ключ — секрет webhook.
 // Храним только хэш Telegram id (sha256 с солью), без имен. Секреты: BOT_TOKEN, OWNER_ID (wrangler secret put).
 import { WIDGET_HTML, menuScreen, answerData, summaryText } from './widget.mjs';
-import { menuView, viewFor, fitMsg, normPeriod } from './summary.mjs';
+import { menuView, viewFor, fitMsg, normPeriod, myView } from './summary.mjs';
+import { unpackMyStart } from './my_pack.mjs';
 const SITE = 'https://ruslan7121.github.io/kalendar-zakonov/';
 const ORIGIN = 'https://ruslan7121.github.io';
 const enc = new TextEncoder();
@@ -544,17 +545,31 @@ export default {
       if (priv && /^(\/start\b|\/summary\b|Сводка$)/.test(text)) await trackMsg(env, msg.chat.id, msg.message_id);
       if (/^\/start\b/.test(text)) {
         // всё предыдущее (сообщения бота и команды пользователя, включая этот /start) удаляется, затем одно новое приветствие
+        // запасной путь «Моих интересов»: /start my_<payload> (из Mini App через t.me/...?start=), когда POST /sub недоступен
         if (priv) await clearChat(env, msg.chat.id);
-        await sendTracked(env, {
-          chat_id: msg.chat.id,
-          text: WELCOME,
-          reply_markup: {
-            inline_keyboard: [
-              [{ text: '📅 Открыть календарь', web_app: { url: SITE } }],
-              [{ text: '📋 Сводка', callback_data: 'sum:menu' }],
-            ],
-          },
-        });
+        const raw = (text.match(/^\/start(?:@\w+)?(?:\s+(\S+))?/) || [])[1] || '';
+        const packed = unpackMyStart(raw);
+        if (packed && packed.length) {
+          const n = await saveSets(env.DB, msg.from.id, packed);
+          try {
+            await env.DB.prepare('INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)')
+              .bind('last_sub', `${new Date().toISOString()} ok start my sets=${n}`)
+              .run();
+          } catch {}
+          const sum = (await loadSummary()) || { v: 1, laws: [], mp: [] };
+          await showView(env, msg.chat.id, 0, myView(sum, await loadMy(env.DB, msg.from.id), Date.now()));
+        } else {
+          await sendTracked(env, {
+            chat_id: msg.chat.id,
+            text: WELCOME,
+            reply_markup: {
+              inline_keyboard: [
+                [{ text: '📅 Открыть календарь', web_app: { url: SITE } }],
+                [{ text: '📋 Сводка', callback_data: 'sum:menu' }],
+              ],
+            },
+          });
+        }
       } else if (/^\/stats\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
         const le = await env.DB.prepare("SELECT v FROM meta WHERE k = 'last_widget_err'").first();
         const ls = await env.DB.prepare("SELECT v FROM meta WHERE k = 'last_sub'").first();

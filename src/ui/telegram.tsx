@@ -1,5 +1,6 @@
 // Интеграция с Telegram (мини-приложение, «Поделиться») и настройки адреса службы уведомлений.
 // Вынесено из src/canvas.tsx (рефакторинг 22.11.2026): код не зависит от данных сайта.
+import { packMyStart } from '../../bot/my_pack.mjs';
 
 /* 14.11.2026: ручной выбор темы (кнопка с луной) действует только до закрытия вкладки и сбрасывается, когда меняется тема телефона;
    раньше он сохранялся навсегда, и сайт переставал следовать теме телефона. Старый постоянный выбор удаляем. */
@@ -16,11 +17,15 @@ export const TG: any = (() => {
     return null;
   }
 })();
+export const BOT_TG = 'https://t.me/kalendar_zakonov_bot';
 export const TG_APP = 'https://t.me/kalendar_zakonov_bot/app';
+export const myStartLink = (sets: unknown) => packMyStart(sets)?.url || '';
+export const myStartPack = packMyStart;
 /* 15.11.2026: статистика пользователей для команды /stats бота (bot/worker.mjs, Cloudflare). При открытии в Telegram приложение
    один раз отправляет подписанные Telegram данные запуска (initData); сервер проверяет подпись и хранит только хэш id.
    Пустой адрес — ничего не отправляется (сервер еще не развернут: Actions → bot).
-   03.12.2026: адрес Worker из сводки прогона bot.yml — наборы «Моих интересов» уходят в бот (POST /sub), экран «⭐️ Мои интересы» в сводке. */
+   03.12.2026: адрес Worker из сводки прогона bot.yml — наборы «Моих интересов» уходят в бот (POST /sub), экран «⭐️ Мои интересы» в сводке.
+   Если POST /sub не доходит (в РФ часто недоступен *.workers.dev), Mini App открывает t.me/kalendar_zakonov_bot?start=my_… — бот получает /start my_… с серверов Telegram и сохраняет наборы. */
 export const STATS_URL = 'https://kalendar-zakonov-bot.salat-71.workers.dev';
 export const NOTIF_UI = false;
 /* 18.11.2026 (решение владельца): сообщение при «Поделиться» из Telegram — две строки «Открыть в браузере: …» и «Открыть в Telegram: …».

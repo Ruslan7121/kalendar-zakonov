@@ -161,6 +161,7 @@ const SUMD = fs.mkdtempSync(path.join(os.tmpdir(), 'gd-sum-'));
 execFileSync('node', [path.join(ROOT, 'web', 'extras.mjs'), SUMD], { stdio: 'pipe' });
 const SUMJ = JSON.parse(fs.readFileSync(path.join(SUMD, 'feed', 'summary.json'), 'utf8'));
 const posts = [];
+let dropSub = false;
 const fails = [];
 const rep = [];
 const chk = (c, m) => {
@@ -172,6 +173,10 @@ ws.addEventListener('message', async (e) => {
   const { requestId, request } = m.params;
   const origin = new URL(BASE).origin;
   try {
+    if (dropSub && request.method === 'POST' && /\/sub$/.test(request.url)) {
+      await cmd('Fetch.failRequest', { requestId, errorReason: 'ConnectionRefused' }, m.sessionId);
+      return;
+    }
     const r = await W.default.fetch(
       new Request(request.url, {
         method: request.method,
@@ -208,7 +213,7 @@ try {
   await cmd(
     'Page.addScriptToEvaluateOnNewDocument',
     {
-      source: `window.Telegram = { WebApp: { platform: 'android', version: '8.0', initData: ${JSON.stringify(INIT)}, initDataUnsafe: {}, ready() {}, expand() {}, close() {}, onEvent() {}, offEvent() {}, postEvent() {}, themeParams: {}, colorScheme: 'light', isExpanded: true, CloudStorage: { getItem(k, cb) { cb(null, ''); }, setItem(k, v, cb) { cb && cb(null, true); } } } };`,
+      source: `window.Telegram = { WebApp: { platform: 'android', version: '8.0', initData: ${JSON.stringify(INIT)}, initDataUnsafe: {}, ready() {}, expand() {}, close() {}, openTelegramLink(u) { window.__openTg = u; }, onEvent() {}, offEvent() {}, postEvent() {}, themeParams: {}, colorScheme: 'light', isExpanded: true, CloudStorage: { getItem(k, cb) { cb(null, ''); }, setItem(k, v, cb) { cb && cb(null, true); } } } };`,
     },
     s,
   );
@@ -289,6 +294,28 @@ try {
       /2\. Военнослужащие и участники СВО/.test(ed.b.text),
     'бот не показал наборы: ' + (ed && ed.b.text),
   );
+  // сетевой сбой POST /sub (как при блокировке workers.dev): появляется кнопка «Передать в бот» со ссылкой t.me/...?start=my_…
+  dropSub = true;
+  await ev(
+    s,
+    `document.querySelector('[data-mydel="1"]') ? document.querySelector('[data-mydel="1"]').click() : document.querySelector('[data-mysave]').click()`,
+  );
+  // удаление набора тоже вызывает mySync; если кнопки удаления нет — не должно случиться
+  chk(
+    await until(s, `!!document.querySelector('[data-mybotsend]')`, 8000),
+    'после сетевой ошибки нет кнопки «Передать в бот»',
+  );
+  const url = await ev(s, `document.querySelector('[data-mybotsend]').getAttribute('data-myboturl')`);
+  chk(
+    /^https:\/\/t\.me\/kalendar_zakonov_bot\?start=my_[A-Za-z0-9_-]+$/.test(url) && url.split('start=')[1].length <= 64,
+    'ссылка «Передать в бот»: ' + url,
+  );
+  const { unpackMyStart } = await import(path.join(ROOT, 'bot', 'my_pack.mjs'));
+  const fromLink = unpackMyStart(new URL(url).searchParams.get('start'));
+  chk(fromLink && fromLink.length >= 1, 'в start= не разобрать наборы: ' + url);
+  await ev(s, `document.querySelector('[data-mybotsend]').click()`);
+  const opened = await ev(s, `window.__openTg || ''`);
+  chk(opened === url, 'openTelegramLink не вызван: ' + opened);
   rep.push(
     `POST /sub ${posts.length} шт., статус ${posts.map((p) => p.status).join(',')}, my_sets chat_id=${row && row.chat_id}`,
   );
