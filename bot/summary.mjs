@@ -1,7 +1,8 @@
 // 03.12.2026: «Сводка» на inline-кнопках — короткая схема (решение владельца): обложка → пленарка (3 кнопки) / госорганы (кнопки органов) → сразу приложение.
 // Вся навигация внутри бота — editMessageText одного и того же сообщения. Данные — feed/summary.json сайта (живые). Бот ничего не хранит.
-// Коды callback_data: sum:home — обложка · sum:plenary — пленарное заседание · sum:organs — госорганы. Старые кнопки прежних сообщений (s:*) ведут на обложку.
-// Остальное — WebApp-кнопки на сайт: ?tab=l&view=active · ?d=ДД.ММ.ГГГГ&filter=all|passed|rejected · ?tab=c&d=ДД.ММ.ГГГГ&org=<ключ органа>.
+// Коды callback_data: sum:home — обложка · sum:plenary — пленарное заседание · sum:organs — госорганы · sum:my — «⭐️ Мои интересы» (наборы пользователя из D1, их передаёт воркер). Старые кнопки прежних сообщений (s:*) ведут на обложку.
+// Остальное — WebApp-кнопки на сайт: ?tab=l&view=active · ?d=ДД.ММ.ГГГГ&filter=all|passed|rejected · ?tab=c&d=ДД.ММ.ГГГГ&org=<ключ органа>
+//   · ?my=1 (окно настройки «Мои интересы») · ?tab=i&ym=ГГГГ-ММ&fw=…&ft=…&fc=… («Пленарные заседания» за месяц с фильтрами набора).
 import { msk, lawGroups, notes, hd, hdo, dstr, p2, orgGroups, docsWord } from './widget.mjs';
 
 export const SITE_URL = 'https://ruslan7121.github.io/kalendar-zakonov/';
@@ -177,6 +178,7 @@ export function menuView(sum, now) {
       [app('⚖️ Законы вступают в силу', '?tab=l&view=active')],
       [cb('🏛 Пленарное заседание', 'sum:plenary')],
       [cb('📋 Работа госорганов', 'sum:organs')],
+      [cb('⭐️ Мои интересы', 'sum:my')],
       [app('📱 Открыть календарь')],
     ],
   };
@@ -217,8 +219,93 @@ export function organsView(sum, now) {
   };
 }
 
-// экран по коду callback_data; null — код не разобран (бот покажет обложку)
-export function viewFor(code, sum, now) {
+// ---- «⭐️ Мои интересы» (03.12.2026) ----
+// Набор — метки трёх групп «Фильтров» сайта: w — «Для кого», t — «Тема», c — «Что меняется». Внутри группы — любая метка, между группами — все заполненные.
+// sum.mp — законопроекты с голосованиями за текущий и прошлый месяц: [ДД.ММ.ГГГГ последнего голосования, ok, w[], t[], c[]] (web/extras.mjs).
+const MON_IN = [
+  'январе',
+  'феврале',
+  'марте',
+  'апреле',
+  'мае',
+  'июне',
+  'июле',
+  'августе',
+  'сентябре',
+  'октябре',
+  'ноябре',
+  'декабре',
+];
+const arr = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string') : []);
+export const setLabel = (s) =>
+  [s.w, s.t, s.c]
+    .map((a) => arr(a).join(', '))
+    .filter(Boolean)
+    .join(' + ');
+export const setMatch = (s, g) =>
+  [arr(s.w), arr(s.t), arr(s.c)].every((a, i) => !a.length || a.some((v) => arr(g[i]).includes(v))) &&
+  arr(s.w).length + arr(s.t).length + arr(s.c).length > 0;
+// сколько законопроектов набора рассмотрено в этом месяце и на этой неделе (по Москве; неделя — с понедельника, только дни этого месяца); нет mp — null
+export function setCounts(sum, s, now) {
+  if (!sum || !Array.isArray(sum.mp)) return null;
+  const t = msk(now);
+  const today = Date.UTC(t.y, t.mo, t.d);
+  const mon = today - ((new Date(today).getUTCDay() + 6) % 7) * 864e5;
+  let m = 0,
+    wk = 0;
+  for (const x of sum.mp) {
+    if (!Array.isArray(x) || !/^\d{2}\.\d{2}\.\d{4}$/.test(x[0])) continue;
+    const [dd, mm, yy] = x[0].split('.').map(Number);
+    if (yy !== t.y || mm !== t.mo + 1 || !setMatch(s, [x[2], x[3], x[4]])) continue;
+    m++;
+    const ts = Date.UTC(yy, mm - 1, dd);
+    if (ts >= mon && ts <= today + 6 * 864e5) wk++;
+  }
+  return { m, wk };
+}
+const cntText = (c) =>
+  !c
+    ? ''
+    : !c.m
+      ? ' (в этом месяце пока нет)'
+      : c.wk
+        ? ` (${c.m} за месяц · ${c.wk} на этой неделе)`
+        : ` (${c.m} за месяц)`;
+// ссылка набора: «Пленарные заседания» за текущий месяц (МСК) с фильтрами набора
+export function setQuery(s, now) {
+  const t = msk(now);
+  const q = new URLSearchParams({ tab: 'i', ym: `${t.y}-${p2(t.mo + 1)}` });
+  for (const [k, a] of [
+    ['fw', s.w],
+    ['ft', s.t],
+    ['fc', s.c],
+  ])
+    for (const v of arr(a)) q.append(k, v);
+  return '?' + q.toString();
+}
+const MY_SETUP = (text) => app(text, '?my=1');
+export function myView(sum, sets, now) {
+  const ss = (Array.isArray(sets) ? sets : []).filter((s) => s && setLabel(s)).slice(0, 10);
+  if (!ss.length)
+    return {
+      text: [
+        '⭐️ <b>Мои интересы</b>',
+        '',
+        'У вас пока нет сохранённых интересов. Выберите темы в приложении — они появятся здесь.',
+      ].join('\n'),
+      kb: [[MY_SETUP('⚙️ Настроить в приложении')], [BACK]],
+    };
+  const t = msk(now);
+  const lines = ['⭐️ <b>Мои интересы</b>', `Принятые и отклонённые законопроекты в ${MON_IN[t.mo]}`, ''];
+  ss.forEach((s, i) => lines.push(`${i + 1}. ${esc(setLabel(s))}${cntText(setCounts(sum, s, now))}`));
+  const nums = ss.map((s, i) => app(String(i + 1), setQuery(s, now)));
+  const rows = [];
+  for (let i = 0; i < nums.length; i += 5) rows.push(nums.slice(i, i + 5));
+  return { text: fitMsg(lines.join('\n')), kb: [...rows, [MY_SETUP('⚙️ Настроить интересы')], [BACK]] };
+}
+
+// экран по коду callback_data; null — код не разобран (бот покажет обложку); ctx.sets — наборы пользователя для sum:my
+export function viewFor(code, sum, now, ctx = {}) {
   switch (String(code || '')) {
     case 'sum:home':
       return menuView(sum, now);
@@ -226,6 +313,8 @@ export function viewFor(code, sum, now) {
       return plenaryView(sum, now);
     case 'sum:organs':
       return organsView(sum, now);
+    case 'sum:my':
+      return myView(sum, ctx.sets, now);
     default:
       // кнопки старых сообщений (s:m, s:l:0, s:p:a:0, …) не падают, а возвращают обложку
       return /^s:/.test(String(code || '')) ? menuView(sum, now) : null;

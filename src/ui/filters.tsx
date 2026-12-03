@@ -108,7 +108,10 @@ export const COL = new Set<() => void>();
    Хранится в localStorage и в Telegram.CloudStorage (у пользователя в Telegram, на всех его устройствах). Обычные «Фильтры» ничего не запоминают. */
 export const MYK = 'kz_my_v1';
 export type MyN = { vote: boolean; new: boolean; soon: boolean; quiet: boolean; qs: string; qe: string };
-export type MyS = { t: number; on: boolean; tags: string[]; n: MyN };
+// 03.12.2026: наборы «Моих интересов» (до MY_MAX): метки трёх групп «Фильтров» и свой тумблер; старый формат { on, tags } переводится при загрузке
+export type MySet = { id: string; w: string[]; t: string[]; c: string[]; on: boolean };
+export type MyS = { t: number; sets: MySet[]; n: MyN };
+export const MY_MAX = 10;
 export const MYL = new Set<() => void>();
 export const normQ = (s: string) => s.toLowerCase().replace(/ё/g, 'е');
 export function FPill({

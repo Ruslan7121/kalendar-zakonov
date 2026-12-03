@@ -30,3 +30,9 @@ CREATE TABLE IF NOT EXISTS chat_msgs (
   ts INTEGER NOT NULL,
   PRIMARY KEY (chat_id, msg_id)
 );
+-- 03.12.2026: наборы «Моих интересов» (экран «⭐️ Мои интересы» в сводке): chat_id = id пользователя, sets — JSON [{w, t, c, on}] (до 10). Бот создаёт таблицу и сам (IF NOT EXISTS).
+CREATE TABLE IF NOT EXISTS my_sets (
+  chat_id INTEGER PRIMARY KEY,
+  sets TEXT NOT NULL,
+  updated INTEGER NOT NULL
+);

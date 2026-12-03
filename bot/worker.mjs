@@ -81,7 +81,7 @@ export function statsText(s, now = Date.now()) {
 }
 
 // ---- Уведомления (21.11.2026) ----
-// POST /sub  — мини-приложение присылает {initData, w, t, prefs}: подписка по меткам «Для кого» (w) и «Тема» (t); метки двух групп работают вместе. Хранится chat_id (только у подписавшихся), метки и настройки.
+// POST /sub  — мини-приложение присылает {initData, w, t, prefs, sets}; sets — наборы «Моих интересов» (таблица my_sets, ниже); подписка по меткам «Для кого» (w) и «Тема» (t); метки двух групп работают вместе. Хранится chat_id (только у подписавшихся), метки и настройки.
 // cron (каждые 15 минут) — берёт feed/events.json сайта и пишет подписчикам: результат рассмотрения законопроекта (чтение, итог, суть), новый закон в «Вступают в силу», закон вступает в силу завтра. Тихие часы настраиваются.
 const HM = /^(\d\d):(\d\d)$/;
 const mins = (v, d) => {
@@ -157,6 +157,50 @@ export async function saveSub(db, id, body, now = Math.floor(Date.now() / 1000))
     .bind(id, JSON.stringify({ w, t }), JSON.stringify(prefs), now, now)
     .run();
   return true;
+}
+// ---- «Мои интересы» (03.12.2026): наборы пользователя для экрана «⭐️ Мои интересы» в сводке ----
+// POST /sub присылает sets: [{w, t, c, on}] (до 10; метки трёх групп «Фильтров»). Хранятся в отдельной таблице my_sets (chat_id = id пользователя в Telegram),
+// таблица создаётся лениво (CREATE TABLE IF NOT EXISTS) — боевая D1 kalendar-stats не ломается, subs (уведомления) не меняется. Нет наборов — строка удаляется.
+let setsReady = false;
+async function ensureSets(db) {
+  if (setsReady) return;
+  await db
+    .prepare(
+      'CREATE TABLE IF NOT EXISTS my_sets (chat_id INTEGER PRIMARY KEY, sets TEXT NOT NULL, updated INTEGER NOT NULL)',
+    )
+    .run();
+  setsReady = true;
+}
+export const cleanSets = (a) =>
+  (Array.isArray(a) ? a : [])
+    .filter((x) => x && typeof x === 'object')
+    .map((x) => ({ w: cleanTags(x.w), t: cleanTags(x.t), c: cleanTags(x.c), on: !!x.on }))
+    .filter((x) => x.w.length + x.t.length + x.c.length > 0)
+    .slice(0, 10);
+export async function saveSets(db, id, sets, now = Math.floor(Date.now() / 1000)) {
+  await ensureSets(db);
+  const ss = cleanSets(sets);
+  if (!ss.length) {
+    await db.prepare('DELETE FROM my_sets WHERE chat_id = ?').bind(id).run();
+    return 0;
+  }
+  await db
+    .prepare(
+      'INSERT INTO my_sets(chat_id, sets, updated) VALUES(?, ?, ?) ON CONFLICT(chat_id) DO UPDATE SET sets = excluded.sets, updated = excluded.updated',
+    )
+    .bind(id, JSON.stringify(ss), now)
+    .run();
+  return ss.length;
+}
+export async function loadSets(db, id) {
+  if (!db || !id) return [];
+  try {
+    await ensureSets(db);
+    const r = await db.prepare('SELECT sets FROM my_sets WHERE chat_id = ?').bind(id).first();
+    return r ? cleanSets(JSON.parse(r.sets)) : [];
+  } catch {
+    return [];
+  }
 }
 export async function notify(env, events, now = Date.now(), send) {
   const subs = (await env.DB.prepare('SELECT chat_id, tags, prefs, since FROM subs LIMIT 2000').all()).results || [];
@@ -396,7 +440,9 @@ async function handleCallback(env, cq, now = Date.now()) {
   // sum:home / sum:plenary / sum:organs и кнопки старых сообщений (s:*) — правка того же сообщения; старые коды ведут на обложку
   if (!/^(sum:|s:)/.test(data)) return;
   const sum = await loadSummary();
-  const v = sum ? viewFor(data, sum, now) || menuView(sum, now) : UNAVAILABLE;
+  // sum:my — наборы «Моих интересов» этого пользователя (в личном чате id пользователя = id чата)
+  const ctx = data === 'sum:my' ? { sets: await loadSets(env.DB, cq.from?.id || chatId) } : {};
+  const v = sum ? viewFor(data, sum, now, ctx) || menuView(sum, now) : UNAVAILABLE;
   const id = await showView(env, chatId, msgId, v);
   if (id && env.DB) {
     try {
@@ -420,12 +466,13 @@ export default {
       if (req.method !== 'POST') return new Response('method', { status: 405, headers: cors });
       let body = {};
       try {
-        body = JSON.parse((await req.text()).slice(0, 16384));
+        body = JSON.parse((await req.text()).slice(0, 32768));
       } catch {}
       const u = await checkInit(String(body.initData || '').slice(0, 4096), env.BOT_TOKEN);
       if (!u || u.is_bot) return new Response('forbidden', { status: 403, headers: cors });
       const on = await saveSub(env.DB, u.id, body);
-      return new Response(JSON.stringify({ ok: true, on }), {
+      const sets = Array.isArray(body.sets) ? await saveSets(env.DB, u.id, body.sets) : undefined;
+      return new Response(JSON.stringify({ ok: true, on, sets }), {
         headers: { ...cors, 'content-type': 'application/json' },
       });
     }

@@ -726,7 +726,7 @@ try {
       }
       await p.close();
     }
-    /* «Мои интересы»: явный выбор меток, «Только моё», звёздочка «Для вас», запоминание */
+    /* «Мои интересы» (03.12.2026 — наборы): выбор меток, «Сохранить набор», тумблер набора, звёздочка «Для вас», запоминание. Подробно — test_my_sets.browser.mjs */
     {
       let p = await open('/?tab=i');
       chk(
@@ -734,19 +734,22 @@ try {
         'на «Пленарных заседаниях» нет звёздочки «Мои интересы»',
       );
       await ev(p.s, `localStorage.removeItem('kz_my_v1')`);
+      const n0 = await ev(p.s, `document.querySelectorAll('[data-itile]').length`);
       await click(p, '[data-myfab]');
       await until(p.s, `!!document.querySelector('[data-mysheet]')`, 6000);
-      await sleep(400); // без меток звёздочка сразу открывает выбор
+      await sleep(400); // без наборов звёздочка сразу открывает выбор
       chk(
         await ev(p.s, `!document.querySelector('[data-mynotif]')`),
-        'в окне «Мои интересы» показаны настройки уведомлений, хотя служба не подключена',
+        'в окне «Мои интересы» показаны настройки уведомлений, хотя они выключены',
       );
       const tag = await ev(
         p.s,
-        `(() => { const b = [...document.querySelectorAll('[data-mysheet] button[aria-pressed]')][0]; if (!b) return ''; b.click(); return b.textContent.trim(); })()`,
+        `(() => { const b = [...document.querySelectorAll('[data-mysheet] [data-mygrp] button[aria-pressed]')][0]; if (!b) return ''; b.click(); return b.textContent.trim(); })()`,
       );
       await sleep(200);
       chk(!!tag, 'в окне «Мои интересы» нет меток');
+      await click(p, '[data-mysave]');
+      await sleep(200);
       await click(p, '[data-mydone]');
       await sleep(600);
       await click(p, '[data-myfab]');
@@ -754,18 +757,14 @@ try {
       chk(
         await ev(
           p.s,
-          `!!document.querySelector('[data-mycount]') && document.querySelector('[data-mycount]').innerText === '1'`,
+          `!!document.querySelector('[data-mycount]') && document.querySelector('[data-mycount]').innerText === '1' && document.querySelector('[data-myset="1"]').getAttribute('aria-checked') === 'true'`,
         ),
-        'на звёздочке нет счётчика меток',
+        'на звёздочке нет счётчика наборов или набор не включён',
       );
-      await click(p, '[data-myon]');
-      await sleep(200);
       await click(p, '[data-myfab]');
-      await sleep(400);
-      const n0 = await ev(p.s, `document.querySelectorAll('[data-itile]').length`);
-      await sleep(300);
+      await sleep(600);
       const n1 = await ev(p.s, `document.querySelectorAll('[data-itile]').length`);
-      chk(n1 <= n0, `«Только моё» не сузило список: ${n0} → ${n1}`);
+      chk(n1 <= n0, `включённый набор не сузил список: ${n0} → ${n1}`);
       chk(
         await ev(
           p.s,
@@ -776,9 +775,9 @@ try {
       chk(
         await ev(
           p.s,
-          `(JSON.parse(localStorage.getItem('kz_my_v1') || '{}').tags || []).length === 1 && JSON.parse(localStorage.getItem('kz_my_v1')).on === true`,
+          `(() => { const o = JSON.parse(localStorage.getItem('kz_my_v1') || '{}'); return Array.isArray(o.sets) && o.sets.length === 1 && o.sets[0].on === true; })()`,
         ),
-        'интересы не записались в память',
+        'наборы не записались в память',
       );
       await p.close();
       p = await open('/?tab=i', true);
@@ -789,9 +788,9 @@ try {
       chk(
         await ev(
           p.s,
-          `document.querySelector('[data-myon]').getAttribute('aria-checked') === 'true' && document.querySelector('[data-mysum]').innerText.includes(${JSON.stringify(tag)})`,
+          `document.querySelector('[data-myset="1"]').getAttribute('aria-checked') === 'true' && document.querySelector('[data-mysetl="1"]').innerText.includes(${JSON.stringify(tag)})`,
         ),
-        'после повторного открытия интересы не запомнились',
+        'после повторного открытия наборы не запомнились',
       );
       await ev(p.s, `localStorage.removeItem('kz_my_v1')`);
       await p.close();
@@ -810,7 +809,7 @@ try {
       await sleep(800);
       chk(
         await ev(p.s, `!!document.querySelector('[data-lfound]') || !!document.querySelector('[data-empty="laws"]')`),
-        'в «Вступают в силу» «Только моё» не включил подбор по меткам',
+        'в «Вступают в силу» старый формат «Только моё» не перешёл во включённый набор',
       );
       await ev(p.s, `localStorage.removeItem('kz_my_v1')`);
       await p.close();
