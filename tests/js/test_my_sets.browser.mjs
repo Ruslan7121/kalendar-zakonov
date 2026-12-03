@@ -210,6 +210,43 @@ try {
       Array.isArray(st.sets) && st.sets.length === 2 && st.sets[0].t[0] === A && st.sets[1].c[0] === B,
       'наборы не записались: ' + JSON.stringify(st.sets),
     );
+    // в MySheet можно выключить и снова включить набор тумблером (как в поповере звёздочки)
+    chk(
+      (await ev(p.s, `document.querySelectorAll('[data-mysheet] [data-myset]').length`)) === 2,
+      'в MySheet нет тумблеров наборов',
+    );
+    chk(
+      (await ev(
+        p.s,
+        `[...document.querySelectorAll('[data-mysheet] [data-myset]')].map((e) => e.getAttribute('aria-checked')).join()`,
+      )) === 'true,true',
+      'новые наборы не включены',
+    );
+    await click(p, '[data-mysheet] [data-myset="2"]');
+    await sleep(200);
+    chk(
+      (await ev(p.s, `document.querySelector('[data-mysheet] [data-myset="2"]').getAttribute('aria-checked')`)) ===
+        'false',
+      'тумблер набора 2 не выключился',
+    );
+    chk(
+      (await ev(p.s, `document.querySelector('[data-mysrow="2"]').getAttribute('data-myson')`)) === '0',
+      'кружок набора 2 не стал выключенным',
+    );
+    st = await store(p);
+    chk(
+      st.sets[1] && st.sets[1].on === false && st.sets[0].on === true,
+      'выключение набора 2 не сохранилось: ' + JSON.stringify(st.sets),
+    );
+    await click(p, '[data-mysrow="2"]'); // клик по строке тоже переключает
+    await sleep(200);
+    chk(
+      (await ev(p.s, `document.querySelector('[data-mysheet] [data-myset="2"]').getAttribute('aria-checked')`)) ===
+        'true',
+      'клик по строке не включил набор 2',
+    );
+    st = await store(p);
+    chk(st.sets[1] && st.sets[1].on === true, 'включение набора 2 не сохранилось');
     // повтор того же набора не сохраняется
     await chip(p, 'c', B);
     await sleep(150);
