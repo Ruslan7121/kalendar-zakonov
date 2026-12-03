@@ -47,6 +47,29 @@ export const RMO = () => {
     return false;
   }
 };
+/* Появление и уход окна карточки на «Пленарных заседаниях» (NvModal). Те же значения у панелей «Фильтры». */
+export const CARD_UP = 'gdUp .3s cubic-bezier(.22,.9,.3,1)';
+export const CARD_FADE = 'gdFade .3s ease';
+export function playCardOut(f: HTMLElement | null, b: HTMLElement | null, m: boolean, done: () => void) {
+  if (!f || RMO()) {
+    done();
+    return;
+  }
+  const ms = m ? 220 : 150;
+  if (m) {
+    f.style.transition = `transform ${ms}ms cubic-bezier(.4,0,1,1)`;
+    f.style.transform = `translate3d(0, ${f.offsetHeight + 40}px, 0)`;
+  } else {
+    f.style.transition = `opacity ${ms}ms ease, transform ${ms}ms ease`;
+    f.style.opacity = '0';
+    f.style.transform = 'scale(.98)';
+  }
+  if (b) {
+    b.style.transition = `opacity ${ms}ms ease`;
+    b.style.opacity = '0';
+  }
+  setTimeout(done, ms);
+}
 export const OBOX = (t: any, m?: boolean) =>
   ({
     background: t.bg.base,
