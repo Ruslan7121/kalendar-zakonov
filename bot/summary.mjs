@@ -13,6 +13,84 @@ const esc = (s) =>
 const app = (text, query = '') => ({ text, web_app: { url: SITE_URL + query } });
 const cb = (text, data) => ({ text, callback_data: data });
 const BACK = cb('← Назад', 'sum:home');
+// эмодзи на кнопках органов (экраны сводки); неизвестный орган — 📄
+const ORGEMOJI = {
+  pres: '🦅',
+  gov: '🏢',
+  sf: '🏛',
+  cbr: '🏦',
+  minjust: '⚖️',
+  minfin: '💰',
+  digital: '💻',
+  mintsifry: '💻',
+  mincifry: '💻',
+  minzdrav: '🩺',
+  mvd: '🛡',
+  mintrans: '🚆',
+  mintrud: '👷',
+  economy: '📊',
+  mnr: '🌿',
+  minobrnauki: '🎓',
+  mon: '🎓',
+  minobr: '🎓',
+  minpros: '📚',
+  minstroy: '🏗',
+  minenergo: '⚡️',
+  mcx: '🌾',
+  minselhoz: '🌾',
+  promtorg: '🏭',
+  gd: '📜',
+  fns: '🧾',
+  fas: '🔍',
+  rospotreb: '🧪',
+  rospotrebnadzor: '🧪',
+  mid: '🌐',
+  mchs: '🚒',
+  mil: '🪖',
+  minoborony: '🪖',
+  minkult: '🎭',
+  minkultury: '🎭',
+  minsport: '🏅',
+};
+const ORGEMOJI_NAME = {
+  президент: '🦅',
+  правительство: '🏢',
+  'совет федерации': '🏛',
+  'банк россии': '🏦',
+  минюст: '⚖️',
+  минфин: '💰',
+  минцифры: '💻',
+  минздрав: '🩺',
+  мвд: '🛡',
+  минтранс: '🚆',
+  минтруд: '👷',
+  минэкономразвития: '📊',
+  минприроды: '🌿',
+  минобрнауки: '🎓',
+  минпросвещения: '📚',
+  минстрой: '🏗',
+  минэнерго: '⚡️',
+  минсельхоз: '🌾',
+  минпромторг: '🏭',
+  госдума: '📜',
+  фнс: '🧾',
+  фас: '🔍',
+  роспотребнадзор: '🧪',
+  мид: '🌐',
+  мчс: '🚒',
+  минобороны: '🪖',
+  минкультуры: '🎭',
+  минспорт: '🏅',
+};
+export function orgEmoji(o, on) {
+  if (o && ORGEMOJI[o]) return ORGEMOJI[o];
+  const n = String(on || '')
+    .trim()
+    .toLowerCase()
+    .replace(/ё/g, 'е');
+  return (n && ORGEMOJI_NAME[n]) || '📄';
+}
+
 const pdm = (s) => {
   const [a, b, c] = String(s).split('.').map(Number);
   return Date.UTC(c, b - 1, a);
@@ -114,9 +192,9 @@ export function plenaryView(sum, now) {
   return {
     text: fitMsg(lines.join('\n')),
     kb: [
-      [app(`Все · ${s.all}`, q('all'))],
-      [app(`Принято · ${s.yes}`, q('passed'))],
-      [app(`Отклонено · ${s.no}`, q('rejected'))],
+      [app(`📄 Все · ${s.all}`, q('all'))],
+      [app(`✅ Принято · ${s.yes}`, q('passed'))],
+      [app(`❌ Отклонено · ${s.no}`, q('rejected'))],
       [BACK],
     ],
   };
@@ -131,7 +209,9 @@ export function organsView(sum, now) {
   return {
     text: fitMsg(lines.join('\n')),
     kb: [
-      ...gs.map((x) => [app(`${x.on} · ${x.docs.length}`, `?tab=c&d=${og.d}&org=${encodeURIComponent(x.o)}`)]),
+      ...gs.map((x) => [
+        app(`${orgEmoji(x.o, x.on)} ${x.on} · ${x.docs.length}`, `?tab=c&d=${og.d}&org=${encodeURIComponent(x.o)}`),
+      ]),
       [BACK],
     ],
   };

@@ -854,9 +854,9 @@ assert.equal(
   assert.deepEqual(
     pv.kb.flat().map((b) => [b.text, b.web_app && b.web_app.url, b.callback_data]),
     [
-      ['Все · 3', BASE + '?d=26.11.2026&filter=all', undefined],
-      ['Принято · 1', BASE + '?d=26.11.2026&filter=passed', undefined],
-      ['Отклонено · 2', BASE + '?d=26.11.2026&filter=rejected', undefined],
+      ['📄 Все · 3', BASE + '?d=26.11.2026&filter=all', undefined],
+      ['✅ Принято · 1', BASE + '?d=26.11.2026&filter=passed', undefined],
+      ['❌ Отклонено · 2', BASE + '?d=26.11.2026&filter=rejected', undefined],
       ['← Назад', undefined, 'sum:home'],
     ],
   );
@@ -865,16 +865,71 @@ assert.equal(
   assert.deepEqual(
     ov.kb.flat().map((b) => [b.text, b.web_app && b.web_app.url, b.callback_data]),
     [
-      ['Президент · 2', BASE + '?tab=c&d=02.12.2026&org=pres', undefined],
-      ['Минфин · 1', BASE + '?tab=c&d=02.12.2026&org=minfin', undefined],
+      ['🦅 Президент · 2', BASE + '?tab=c&d=02.12.2026&org=pres', undefined],
+      ['💰 Минфин · 1', BASE + '?tab=c&d=02.12.2026&org=minfin', undefined],
       ['← Назад', undefined, 'sum:home'],
     ],
   );
+  assert.deepEqual(
+    [
+      ['pres'],
+      ['gov'],
+      ['sf'],
+      ['cbr'],
+      ['minjust'],
+      ['minfin'],
+      ['digital'],
+      ['mintsifry'],
+      ['minzdrav'],
+      ['mvd'],
+      ['mintrans'],
+      ['mintrud'],
+      ['economy'],
+      ['mnr'],
+      ['minobrnauki'],
+      ['minpros'],
+      ['minstroy'],
+      ['minenergo'],
+      ['minselhoz'],
+      ['promtorg'],
+      ['unknown', 'Новый орган'],
+    ].map(([o, on]) => [o, SV.orgEmoji(o, on)]),
+    [
+      ['pres', '🦅'],
+      ['gov', '🏢'],
+      ['sf', '🏛'],
+      ['cbr', '🏦'],
+      ['minjust', '⚖️'],
+      ['minfin', '💰'],
+      ['digital', '💻'],
+      ['mintsifry', '💻'],
+      ['minzdrav', '🩺'],
+      ['mvd', '🛡'],
+      ['mintrans', '🚆'],
+      ['mintrud', '👷'],
+      ['economy', '📊'],
+      ['mnr', '🌿'],
+      ['minobrnauki', '🎓'],
+      ['minpros', '📚'],
+      ['minstroy', '🏗'],
+      ['minenergo', '⚡️'],
+      ['minselhoz', '🌾'],
+      ['promtorg', '🏭'],
+      ['unknown', '📄'],
+    ],
+  );
+  assert.equal(SV.orgEmoji('x', 'Президент'), '🦅');
   const orgsSrc = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'orgs.tsx'), 'utf8');
   const realOv = SV.viewFor('sum:organs', REAL, NOWL);
   const orgKeys = new Set(REAL.og.items.map((x) => x.o));
   assert.equal(realOv.kb.length, orgKeys.size + 1, 'не по кнопке на орган');
   for (const k of orgKeys) assert.ok(orgsSrc.includes(`'${k}'`), `сайт не знает орган ${k}`);
+  for (const b of realOv.kb.flat().slice(0, -1)) {
+    const m = b.text.match(/^(\S+) (.+) · (\d+)$/);
+    assert.ok(m, `кнопка органа без эмодзи: «${b.text}»`);
+    const key = new URL(b.web_app.url).searchParams.get('org');
+    assert.equal(m[1], SV.orgEmoji(key, m[2]), `эмодзи органа ${key}`);
+  }
   // реальные данные: лимиты Telegram и корректные кнопки на всех трёх экранах
   for (const code of ['sum:home', 'sum:plenary', 'sum:organs']) {
     const v = SV.viewFor(code, REAL, NOWL);
@@ -921,7 +976,7 @@ assert.equal(
   assert.match(eds[0].b.text, /Всего \d+ · принято \d+ · отклонено \d+/);
   assert.deepEqual(
     eds[0].b.reply_markup.inline_keyboard.flat().map((b) => b.text.split(' · ')[0]),
-    ['Все', 'Принято', 'Отклонено', '← Назад'],
+    ['📄 Все', '✅ Принято', '❌ Отклонено', '← Назад'],
   );
   assert.equal(eds[1].b.text, eds[3].b.text, 'sum:home возвращает обложку');
   assert.match(eds[2].b.text, /Работа госорганов/);
