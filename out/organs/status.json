@@ -1,5 +1,5 @@
 {
- "run": "03.12.2026 16:16 МСК",
+ "run": "03.12.2026 19:07 МСК",
  "window": [
   "26.11.2026",
   "03.12.2026"
@@ -74,7 +74,7 @@
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
    "status": "ok",
-   "n": 12
+   "n": 14
   },
   "cbr_events": {
    "url": "https://www.cbr.ru/rss/eventrss",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 12,
- "total": 1490
+ "new": 3,
+ "total": 1493
 }
