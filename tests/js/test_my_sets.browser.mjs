@@ -191,8 +191,8 @@ try {
     await sleep(150);
     chk(await ev(p.s, `!document.querySelector('[data-mysave]').disabled`), '«Сохранить» неактивна с меткой');
     chk(
-      (await ev(p.s, `document.querySelector('[data-mysave]').innerText.trim()`)) === 'Сохранить набор',
-      'вне Telegram подпись не «Сохранить набор»',
+      (await ev(p.s, `document.querySelector('[data-mysave]').innerText.trim()`)) === 'Сохранить интересы',
+      'вне Telegram подпись не «Сохранить интересы»',
     );
     chk(
       await ev(p.s, `!document.querySelector('[data-mybotsend]')`),
