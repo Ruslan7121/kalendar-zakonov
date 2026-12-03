@@ -1,6 +1,6 @@
 // 03.12.2026: «Сводка» на inline-кнопках — короткая схема (решение владельца): обложка → пленарка (3 кнопки) / госорганы (кнопки органов) → сразу приложение.
 // Вся навигация внутри бота — editMessageText одного и того же сообщения. Данные — feed/summary.json сайта (живые). Бот ничего не хранит.
-// Коды callback_data: sum:home — обложка · sum:plenary — пленарное заседание · sum:organs — госорганы · sum:my — «⭐️ Мои интересы» (наборы пользователя из D1, их передаёт воркер) · sum:my:ntf — вкл/выкл утренних уведомлений. Старые кнопки прежних сообщений (s:*) ведут на обложку.
+// Коды callback_data: sum:home — обложка · sum:plenary — пленарное заседание · sum:organs — госорганы · sum:my — «⭐️ Мои интересы» (наборы пользователя из D1, их передаёт воркер) · sum:my:ntf — вкл/выкл утренних уведомлений · sum:my:kb / sum:my:kl — переключатель «Законопроекты · Законы» внутри «⭐️ Мои интересы» (режим хранится в D1). Старые кнопки прежних сообщений (s:*) ведут на обложку.
 // Остальное — WebApp-кнопки на сайт: ?tab=l&view=active · ?d=ДД.ММ.ГГГГ&filter=all|passed|rejected · ?tab=c&d=ДД.ММ.ГГГГ&org=<ключ органа>
 //   · ?my=1 (окно настройки «Мои интересы») · ?tab=i&ym=ГГГГ-ММ&fw=…&ft=…&fc=… («Пленарные заседания» за месяц с фильтрами набора).
 import { msk, lawGroups, notes, hd, hdo, dstr, p2, orgGroups, docsWord } from './widget.mjs';
@@ -326,6 +326,58 @@ export function setQuery(s, now, per = 'm') {
     for (const v of arr(a)) q.append(k, v);
   return '?' + q.toString();
 }
+// ---- законы (индекс ml в feed/summary.json: [ДД.ММ.ГГГГ вступления в силу, w[], t[], c[], короткое название]) ----
+export const KINDS = ['b', 'l'];
+export const normKind = (k) => (KINDS.includes(k) ? k : 'b');
+const dotTs = (d) => {
+  const [dd, mm, yy] = String(d).split('.').map(Number);
+  return Date.UTC(yy, mm - 1, dd);
+};
+const isDot = (d) => /^\d{2}\.\d{2}\.\d{4}$/.test(String(d));
+// даты вступления в силу, которые входят в период экрана «Законы»: d — сегодня, w — сегодня и ближайшие 6 дней, m — месяц (тестовый ноябрь или текущий)
+const lawInPeriod = (x, per, now) => {
+  if (!Array.isArray(x) || !isDot(x[0])) return false;
+  const t = msk(now);
+  const today = Date.UTC(t.y, t.mo, t.d);
+  const ts = dotTs(x[0]);
+  if (per === 'd') return ts === today;
+  if (per === 'w') return ts >= today && ts <= today + 6 * 864e5;
+  const M = monthOf(now);
+  return ts >= Date.UTC(M.y, M.mo, 1) && ts < Date.UTC(M.y, M.mo + 1, 1);
+};
+// сколько законов набора вступает в силу за период; нет ml (старая сводка) — null
+export function lawCount(sum, s, now, per = 'm') {
+  if (!sum || !Array.isArray(sum.ml)) return null;
+  return sum.ml.filter((x) => lawInPeriod(x, per, now) && setMatch(s, [x[1], x[2], x[3]])).length;
+}
+// ссылка набора на вкладку «Вступают в силу»: фильтры fw/ft/fc (сайт при фильтрах ищет по всем месяцам; без фильтров view=active — вступившие и ближайшие 7 дней)
+export function lawQuery(s) {
+  const q = new URLSearchParams({ tab: 'l', view: 'active' });
+  for (const [k, a] of [
+    ['fw', s.w],
+    ['ft', s.t],
+    ['fc', s.c],
+  ])
+    for (const v of arr(a)) q.append(k, v);
+  return '?' + q.toString();
+}
+// какие даты вступления берёт утреннее уведомление: scope.ym — месяц; scope.day (вчера) — сегодня и завтра (дни, следующие за scope.day)
+export const lawScopeDays = (scope) => {
+  if (scope && scope.day && isDot(scope.day)) {
+    const t = dotTs(scope.day);
+    return [1, 2].map((n) => dstr(msk(t + n * 864e5)));
+  }
+  return [];
+};
+export const lawInScope = (x, scope) => {
+  if (!Array.isArray(x) || !isDot(x[0])) return false;
+  if (scope && scope.ym) return `${x[0].slice(6)}-${x[0].slice(3, 5)}` === scope.ym;
+  return lawScopeDays(scope).includes(x[0]);
+};
+export function lawHits(sum, s, scope) {
+  if (!sum || !Array.isArray(sum.ml)) return [];
+  return sum.ml.filter((x) => lawInScope(x, scope) && setMatch(s, [x[1], x[2], x[3]]));
+}
 const MY_SETUP = (text) => app(text, '?my=1');
 // длина текста кнопки Telegram — не больше 64 байт UTF-8
 export function fitBtn(s, max = 64) {
@@ -386,18 +438,66 @@ export function setQueryScope(s, scope) {
     for (const v of arr(a)) q.append(k, v);
   return '?' + q.toString();
 }
-// уведомление по «Моим интересам»: только включённые наборы с ненулевыми совпадениями; в тексте — числа и названия наборов (в mp нет названий законопроектов)
+// короткая строка законопроекта/закона в уведомлении: не длиннее 70 символов, HTML экранируется
+const shortT = (t) => {
+  t = String(t || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return esc(t.length > 70 ? t.slice(0, 69).trimEnd() + '…' : t);
+};
+const NOTE_LIST = 4; // сколько названий показываем под каждым набором в каждом блоке
+const MON_SHORT = (d) => d.slice(0, 5);
+const lawDaysLabel = (scope) => {
+  if (scope && scope.ym && /^\d{4}-\d{2}$/.test(scope.ym))
+    return `дата вступления — ${MON_ZA[+scope.ym.slice(5) - 1]} ${scope.ym.slice(0, 4)}`;
+  const ds = lawScopeDays(scope);
+  return ds.length ? `вступают в силу сегодня и завтра (${ds.map(MON_SHORT).join(', ')})` : '';
+};
+// уведомление по «Моим интересам»: только включённые наборы с ненулевыми совпадениями; два блока — «🏛 Законопроекты» (голосования за период, mp) и «⚖️ Законы» (вступают в силу, ml)
 export function myNotifyView(sum, my, scope) {
-  const rows = onSets(my && my.sets)
-    .map((s) => ({ s, n: setHits(sum, s, scope).length }))
-    .filter((x) => x.n > 0);
-  const hits = rows.reduce((a, x) => a + x.n, 0);
-  if (!hits) return { text: '', kb: [], hits: 0 };
-  const lines = ['🔔 <b>Новое по вашим интересам</b>', scopeLabel(scope), ''];
-  rows.forEach((r, i) => lines.push(`${i + 1}. ${esc(setLabel(r.s))} (${r.n})`));
-  const kb = rows.map((r, i) => [app(fitBtn(`${i + 1} · ${setLabel(r.s)} (${r.n})`), setQueryScope(r.s, scope))]);
+  const sets = onSets(my && my.sets);
+  const bills = sets
+    .map((s) => ({ s, h: setHits(sum, s, scope) }))
+    .filter((x) => x.h.length > 0)
+    .map((x) => ({ ...x, h: x.h.slice().sort((p, q) => dotTs(q[0]) - dotTs(p[0])) }));
+  const laws = sets
+    .map((s) => ({ s, h: lawHits(sum, s, scope).sort((p, q) => dotTs(p[0]) - dotTs(q[0])) }))
+    .filter((x) => x.h.length > 0);
+  // в заголовках блоков — уникальные записи (один законопроект/закон может подойти нескольким наборам)
+  const nb = new Set(bills.flatMap((x) => x.h)).size;
+  const nl = new Set(laws.flatMap((x) => x.h)).size;
+  const hits = nb + nl;
+  if (!hits) return { text: '', kb: [], hits: 0, bills: 0, laws: 0 };
+  const lines = ['🔔 <b>Новое по вашим интересам</b>', scopeLabel(scope)];
+  const block = (head, sub, rows, line) => {
+    lines.push('', head);
+    if (sub) lines.push(sub);
+    rows.forEach((r, i) => {
+      lines.push(`${i + 1}. ${esc(setLabel(r.s))} (${r.h.length})`);
+      r.h.slice(0, NOTE_LIST).forEach((x) => lines.push(line(x)));
+      if (r.h.length > NOTE_LIST) lines.push(`   … и ещё ${r.h.length - NOTE_LIST}`);
+    });
+  };
+  if (nb)
+    block(`🏛 <b>Законопроекты</b> — рассмотрены в Думе: ${nb}`, '', bills, (x) =>
+      x[5]
+        ? `   ${x[1] ? '✅' : '❌'} ${shortT(x[5])}`
+        : `   ${x[1] ? '✅ принят' : '❌ отклонён'} ${x[0].slice(0, 5)}`,
+    );
+  if (nl)
+    block(
+      `⚖️ <b>Законы</b> — вступают в силу: ${nl}`,
+      lawDaysLabel(scope),
+      laws,
+      (x) => `   ${MON_SHORT(x[0])} · ${shortT(x[4])}`,
+    );
+  const kb = [];
+  bills.forEach((r, i) =>
+    kb.push([app(fitBtn(`🏛 ${i + 1} · ${setLabel(r.s)} (${r.h.length})`), setQueryScope(r.s, scope))]),
+  );
+  laws.forEach((r, i) => kb.push([app(fitBtn(`⚖️ ${i + 1} · ${setLabel(r.s)} (${r.h.length})`), lawQuery(r.s))]));
   kb.push([cb('⭐️ Мои интересы', 'sum:my'), cb('🔕 Отключить уведомления', 'sum:my:ntf')]);
-  return { text: fitMsg(lines.join('\n')), kb, hits };
+  return { text: fitMsg(lines.join('\n')), kb, hits, bills: nb, laws: nl };
 }
 export function myView(sum, my, now) {
   const ss = ((my && my.sets) || []).filter((s) => s && setLabel(s)).slice(0, 10);
@@ -411,31 +511,53 @@ export function myView(sum, my, now) {
       kb: [[MY_SETUP('⚙️ Настроить в приложении')], [cb('🔄 Обновить', 'sum:my')], [BACK]],
     };
   const per = normPeriod(my.period);
+  const kind = normKind(my.kind);
   const M = monthOf(now);
+  const LAW_TITLE = {
+    d: 'Законы, вступающие в силу сегодня',
+    w: 'Законы, вступающие в силу в ближайшие 7 дней',
+    m:
+      per === 'm' && M.test
+        ? `Законы, вступающие в силу в ${MON_NOM[M.mo]} ${M.y}`
+        : 'Законы, вступающие в силу в этом месяце',
+  };
   const lines = [
     '⭐️ <b>Мои интересы</b>',
-    per === 'm' && M.test ? `Принятые и отклонённые законопроекты в ${MON_NOM[M.mo]} ${M.y}` : PER_TITLE[per],
+    kind === 'l'
+      ? LAW_TITLE[per]
+      : per === 'm' && M.test
+        ? `Принятые и отклонённые законопроекты в ${MON_NOM[M.mo]} ${M.y}`
+        : PER_TITLE[per],
     '',
   ];
   ss.forEach((s, i) => {
-    const n = setCount(sum, s, now, per);
-    lines.push(`${i + 1}. ${esc(setLabel(s))}${n === null ? '' : ` (${n} за ${PER_NAME[per]})`}`);
+    if (kind === 'l') {
+      const n = lawCount(sum, s, now, per);
+      lines.push(`${i + 1}. ${esc(setLabel(s))}${n === null ? '' : ` (${n})`}`);
+    } else {
+      const n = setCount(sum, s, now, per);
+      lines.push(`${i + 1}. ${esc(setLabel(s))}${n === null ? '' : ` (${n} за ${PER_NAME[per]})`}`);
+    }
   });
+  const kr = [
+    ['b', 'Законопроекты'],
+    ['l', 'Законы'],
+  ].map(([k, l]) => cb(`${k === kind ? '• ' : ''}${l}`, `sum:my:k${k}`));
   const pr = [
     ['d', 'День'],
     ['w', 'Неделя'],
     ['m', 'Месяц'],
   ].map(([k, l]) => cb(`${k === per ? '• ' : ''}${l}`, `sum:my:${k}`));
-  const nums = ss.map((s, i) => app(String(i + 1), setQuery(s, now, per)));
+  const nums = ss.map((s, i) => app(String(i + 1), kind === 'l' ? lawQuery(s) : setQuery(s, now, per)));
   const rows = [];
   for (let i = 0; i < nums.length; i += 5) rows.push(nums.slice(i, i + 5));
   const ntf = cb(my && my.notify === 0 ? '🔕 Уведомления: выкл' : '🔔 Уведомления: вкл', 'sum:my:ntf');
-  return { text: fitMsg(lines.join('\n')), kb: [pr, ...rows, [ntf], [MY_SETUP('⚙️ Настроить интересы')], [BACK]] };
+  return { text: fitMsg(lines.join('\n')), kb: [kr, pr, ...rows, [ntf], [MY_SETUP('⚙️ Настроить интересы')], [BACK]] };
 }
 
 // экран по коду callback_data; null — код не разобран (бот покажет обложку); ctx.sets — наборы пользователя для sum:my
 export function viewFor(code, sum, now, ctx = {}) {
-  const my = { sets: ctx.sets || [], period: ctx.period, notify: ctx.notify };
+  const my = { sets: ctx.sets || [], period: ctx.period, notify: ctx.notify, kind: ctx.kind };
   switch (String(code || '')) {
     case 'sum:home':
       return menuView(sum, now, my);
@@ -446,6 +568,9 @@ export function viewFor(code, sum, now, ctx = {}) {
     case 'sum:my':
     case 'sum:my:ntf':
       return myView(sum, my, now);
+    case 'sum:my:kb':
+    case 'sum:my:kl':
+      return myView(sum, { ...my, kind: String(code).slice(-1) }, now);
     case 'sum:my:d':
     case 'sum:my:w':
     case 'sum:my:m':

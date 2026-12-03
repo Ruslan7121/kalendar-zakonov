@@ -3,10 +3,10 @@
 //                  /stats — статистика, только владельцу (OWNER_ID).
 //   POST /hit    — мини-приложение при открытии присылает Telegram.WebApp.initData; подпись проверяется по токену бота.
 //   GET  /setup  — один раз после деплоя: webhook и меню команд (/stats видно только владельцу). Ключ — секрет webhook.
-//   GET  /testnotify — тестовое уведомление «Мои интересы» владельцу (ключ как у /setup; ym=ГГГГ-ММ, по умолчанию 2026-11).
+//   GET  /testnotify — тестовое уведомление «Мои интересы» (законопроекты и законы) владельцу (ключ как у /setup; ym=ГГГГ-ММ, по умолчанию 2026-11).
 // Храним только хэш Telegram id (sha256 с солью), без имен. Секреты: BOT_TOKEN, OWNER_ID (wrangler secret put).
 import { WIDGET_HTML, menuScreen, answerData, summaryText } from './widget.mjs';
-import { menuView, viewFor, fitMsg, normPeriod, myView, myNotifyView, yesterdayDot } from './summary.mjs';
+import { menuView, viewFor, fitMsg, normPeriod, normKind, myView, myNotifyView, yesterdayDot } from './summary.mjs';
 import { unpackMyStart } from './my_pack.mjs';
 const SITE = 'https://ruslan7121.github.io/kalendar-zakonov/';
 const ORIGIN = 'https://ruslan7121.github.io';
@@ -183,6 +183,9 @@ async function ensureSets(db) {
     await db.prepare('ALTER TABLE my_sets ADD COLUMN notify INTEGER NOT NULL DEFAULT 1').run();
   } catch {}
   try {
+    await db.prepare("ALTER TABLE my_sets ADD COLUMN kind TEXT NOT NULL DEFAULT 'b'").run();
+  } catch {}
+  try {
     await db.prepare("ALTER TABLE my_sets ADD COLUMN last_notified TEXT NOT NULL DEFAULT ''").run();
   } catch {}
   setsReady = true;
@@ -211,15 +214,19 @@ export async function saveSets(db, id, sets, now = Math.floor(Date.now() / 1000)
 }
 // наборы и период пользователя: { sets, period }; нет строки или ошибка D1 — пустые наборы и период m (ошибка пишется в лог, не молча)
 export async function loadMy(db, id) {
-  const none = { sets: [], period: 'm', notify: 1 };
+  const none = { sets: [], period: 'm', notify: 1, kind: 'b' };
   if (!db || !id) return none;
   try {
     await ensureSets(db);
-    const r = await db.prepare('SELECT sets, period, notify FROM my_sets WHERE chat_id = ?').bind(Number(id)).first();
+    const r = await db
+      .prepare('SELECT sets, period, notify, kind FROM my_sets WHERE chat_id = ?')
+      .bind(Number(id))
+      .first();
     return r
       ? {
           sets: cleanSets(JSON.parse(r.sets)),
           period: normPeriod(r.period),
+          kind: normKind(r.kind),
           notify: Number(r.notify) === 0 ? 0 : 1,
         }
       : none;
@@ -235,6 +242,15 @@ export async function savePeriod(db, id, period) {
     await db.prepare('UPDATE my_sets SET period = ? WHERE chat_id = ?').bind(normPeriod(period), Number(id)).run();
   } catch (e) {
     console.error('savePeriod failed:', String(e));
+  }
+}
+// режим «Законопроекты · Законы» в «⭐️ Мои интересы» (b — законопроекты, l — законы)
+export async function saveKind(db, id, kind) {
+  try {
+    await ensureSets(db);
+    await db.prepare('UPDATE my_sets SET kind = ? WHERE chat_id = ?').bind(normKind(kind), Number(id)).run();
+  } catch (e) {
+    console.error('saveKind failed:', String(e));
   }
 }
 export async function toggleNotify(db, id) {
@@ -532,6 +548,8 @@ async function handleCallback(env, cq, now = Date.now()) {
   if (data === 'sum:my:ntf') await toggleNotify(env.DB, uid);
   const mp = /^sum:my:([dwm])$/.exec(data);
   if (mp) await savePeriod(env.DB, uid, mp[1]);
+  const mk = /^sum:my:k([bl])$/.exec(data);
+  if (mk) await saveKind(env.DB, uid, mk[1]);
   const ctx = /^(sum:|s:)/.test(data) ? await loadMy(env.DB, uid) : {};
   const v = sum ? viewFor(data, sum, now, ctx) || menuView(sum, now) : UNAVAILABLE;
   const id = await showView(env, chatId, msgId, v);
@@ -559,7 +577,7 @@ export async function sendTestMyNotify(env, chatId, scope = { ym: '2026-11' }, s
     if (send)
       await send({
         chat_id: chatId,
-        text: 'Сначала сохраните наборы «Моих интересов» в приложении или кнопкой «Сохранить набор и передать в бот» — затем повторите /testnotify.',
+        text: 'Сначала сохраните наборы «Моих интересов» в приложении или кнопкой «Сохранить интересы» — затем повторите /testnotify.',
       });
     return { ok: true, sent: 0, reason: 'no-sets' };
   }
@@ -580,7 +598,14 @@ export async function sendTestMyNotify(env, chatId, scope = { ym: '2026-11' }, s
     disable_notification: false,
     reply_markup: { inline_keyboard: v.kb },
   });
-  return { ok: !!(r && r.ok), sent: r && r.ok ? 1 : 0, hits: v.hits, sets: my.sets.length };
+  return {
+    ok: !!(r && r.ok),
+    sent: r && r.ok ? 1 : 0,
+    hits: v.hits,
+    bills: v.bills,
+    laws: v.laws,
+    sets: my.sets.length,
+  };
 }
 
 export default {
