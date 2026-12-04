@@ -516,7 +516,7 @@ async function sendWidgetSummary(env, chatId, now, sum) {
   if (r && r.ok) return 'widget';
   const err = JSON.stringify({ code: r && r.error_code, description: r && (r.description || r.error) });
   console.error('sendWidget failed:', err);
-  // последняя ошибка sendWidget — в meta (видна владельцу в /stats) и в конце текстовой сводки, если её просит владелец
+  // ошибка остаётся в meta и в логе Cloudflare, в /stats не показывается
   try {
     if (env.DB)
       await env.DB.prepare('INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)')
@@ -641,7 +641,7 @@ export default {
     if (url.pathname === '/sub') {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       if (req.method !== 'POST') return new Response('method', { status: 405, headers: cors });
-      // последний итог /sub пишется в meta (видно владельцу в /stats): ok или причина отказа — без id и без самих данных
+      // последний итог /sub пишется в meta (не в чат): ok или причина отказа — без id и без самих данных
       const note = async (v) => {
         try {
           await env.DB.prepare('INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)')
@@ -725,15 +725,7 @@ export default {
           });
         }
       } else if (/^\/stats\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
-        const le = await env.DB.prepare("SELECT v FROM meta WHERE k = 'last_widget_err'").first();
-        const ls = await env.DB.prepare("SELECT v FROM meta WHERE k = 'last_sub'").first();
-        await sendTracked(env, {
-          chat_id: msg.chat.id,
-          text:
-            statsText(await stats(env.DB)) +
-            (le ? `\n\nПоследняя ошибка sendWidget: ${le.v}` : '') +
-            (ls ? `\n\nПоследний /sub: ${ls.v}` : ''),
-        });
+        await sendTracked(env, { chat_id: msg.chat.id, text: statsText(await stats(env.DB)) });
       } else if (/^\/testnotify\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
         await sendTestMyNotify(env, msg.chat.id, { ym: '2026-11' }, (b) => sendTracked(env, b));
       } else if (/^\/summary\b/.test(text) || text === 'Сводка') {

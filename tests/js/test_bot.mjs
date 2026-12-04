@@ -1446,10 +1446,12 @@ assert.equal(
     'подпись чужим токеном',
   );
   assert.equal((await why({ initData: await init(CH), sets: [] }))[2], 'ok sets=0');
-  // /stats владельца показывает последний итог /sub
+  // /stats — только счётчики, без служебных строк (итог /sub остаётся в meta)
   sent.length = 0;
   await upd(+OWNER, '/stats');
-  assert.match(sent.find((x) => /sendMessage$/.test(x.u)).b.text, /Последний \/sub: \S+ ok sets=0/);
+  const stMsg = sent.find((x) => /sendMessage$/.test(x.u)).b.text;
+  assert.match(stMsg, /Всего пользователей/);
+  assert.doesNotMatch(stMsg, /Последн|sendWidget|\/sub/);
   sent.length = 0;
   await post(cbq('sum:my'));
   let myE = lastEdit();
