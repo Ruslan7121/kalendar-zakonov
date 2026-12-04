@@ -10,6 +10,19 @@ Promise.all([boot(), tgP])
   .then(() => import('./gen/app.tsx'))
   .then(({ default: App }) => {
     createRoot(root).render(<App />);
+    const splash = document.getElementById('gd-splash');
+    if (splash) {
+      const hide = () => {
+        if (!splash.isConnected) return;
+        splash.remove();
+        document.documentElement.classList.remove('gd-splash-on');
+      };
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        splash.classList.add('gd-out');
+        splash.addEventListener('transitionend', hide, { once: true });
+        setTimeout(hide, 420);
+      }));
+    }
   })
   .catch((e) => {
     console.error(e);
