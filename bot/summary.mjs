@@ -1,6 +1,6 @@
 // 03.12.2026: «Сводка» на inline-кнопках — короткая схема (решение владельца): обложка → пленарка (3 кнопки) / госорганы (кнопки органов) → сразу приложение.
 // Вся навигация внутри бота — editMessageText одного и того же сообщения. Данные — feed/summary.json сайта (живые). Бот ничего не хранит.
-// Коды callback_data: sum:home — обложка · sum:plenary — пленарное заседание · sum:organs — госорганы · sum:my — «⭐️ Мои интересы» (наборы пользователя из D1, их передаёт воркер) · sum:my:ntf — вкл/выкл утренних уведомлений · sum:my:kb / sum:my:kl — переключатель «Законопроекты · Законы» внутри «⭐️ Мои интересы» (режим хранится в D1). Старые кнопки прежних сообщений (s:*) ведут на обложку.
+// Коды callback_data: sum:home — обложка · sum:plenary — пленарное заседание · sum:organs — госорганы · sum:my — «⭐️ Мои интересы» (наборы пользователя из D1, их передаёт воркер) · sum:my:ntf — вкл/выкл утренних уведомлений · sum:my:f — экран выбора вида и периода · sum:my:kb / sum:my:kl и sum:my:d/w/m — выбор вида и периода (возврат на главный экран; режим хранится в D1). Старые кнопки прежних сообщений (s:*) ведут на обложку.
 // Остальное — WebApp-кнопки на сайт: ?tab=l&view=active · ?d=ДД.ММ.ГГГГ&filter=all|passed|rejected · ?tab=c&d=ДД.ММ.ГГГГ&org=<ключ органа>
 //   · ?my=1 (окно настройки «Мои интересы») · ?tab=i&ym=ГГГГ-ММ&fw=…&ft=…&fc=… («Пленарные заседания» за месяц с фильтрами набора).
 import { msk, lawGroups, notes, hd, hdo, dstr, p2, orgGroups, docsWord } from './widget.mjs';
@@ -546,6 +546,35 @@ export function myNotifyView(sum, my, scope) {
   kb.push([cb('⭐️ Мои интересы', 'sum:my'), cb('🔕 Отключить уведомления', 'sum:my:ntf')]);
   return { text: fitMsg(lines.join('\n')), kb, hits, bills: nb, laws: nl };
 }
+const cap1 = (s) =>
+  String(s || '')
+    .charAt(0)
+    .toUpperCase() + String(s || '').slice(1);
+const kindName = (kind, cap) => {
+  const s = kind === 'l' ? 'законы' : 'законопроекты';
+  return cap ? cap1(s) : s;
+};
+// подпись периода в кнопке фильтра (с заглавной) и в тексте «за …»
+const periodWords = (per, now) => {
+  const M = monthOf(now);
+  if (per === 'd') return { btn: 'Сегодня', za: 'сегодня' };
+  if (per === 'w') return { btn: 'Эта неделя', za: 'эту неделю' };
+  return { btn: cap1(MON_ZA[M.mo]), za: MON_ZA[M.mo], year: M.y };
+};
+// наборы по убыванию числа совпадений за период и вид; при равенстве — исходный порядок
+export function rankSets(sum, ss, now, per, kind) {
+  return ss
+    .map((s, i) => ({
+      s,
+      i,
+      n: kind === 'l' ? lawCount(sum, s, now, per) : setCount(sum, s, now, per),
+    }))
+    .sort((a, b) => {
+      const an = a.n == null ? -1 : a.n;
+      const bn = b.n == null ? -1 : b.n;
+      return bn - an || a.i - b.i;
+    });
+}
 export function myView(sum, my, now) {
   const ss = ((my && my.sets) || []).filter((s) => s && setLabel(s)).slice(0, 10);
   if (!ss.length)
@@ -559,29 +588,43 @@ export function myView(sum, my, now) {
     };
   const per = normPeriod(my.period);
   const kind = normKind(my.kind);
-  const M = monthOf(now);
-  const kindName = kind === 'l' ? 'Законы' : 'Законопроекты';
-  const when = per === 'd' ? 'сегодня' : per === 'w' ? 'эта неделя' : `${MON_ZA[M.mo]} ${M.y}`;
-  const counts = ss.map((s) => (kind === 'l' ? lawCount(sum, s, now, per) : setCount(sum, s, now, per)));
-  const lines = [`⭐️ <b>Мои интересы · ${kindName} · ${when}</b>`, ''];
-  ss.forEach((s, i) => {
-    const n = counts[i];
-    lines.push(n == null ? esc(setLabel(s)) : `<b>${n}</b> · ${esc(setLabel(s))}`);
+  const ranked = rankSets(sum, ss, now, per, kind);
+  const pw = periodWords(per, now);
+  const lines = ['⭐️ <b>Мои интересы</b>', ''];
+  ranked.forEach((r, i) => {
+    lines.push(r.n == null ? `${i + 1}. ${esc(setLabel(r.s))}` : `${i + 1}. <b>${r.n}</b> · ${esc(setLabel(r.s))}`);
   });
-  if (counts.length && counts.every((n) => n === 0)) lines.push('', 'За этот период совпадений нет.');
+  const known = ranked.map((r) => r.n).filter((n) => n != null);
+  if (known.length) lines.push('', `Всего <b>${known.reduce((a, b) => a + b, 0)}</b> за ${pw.za}`);
+  if (known.length && known.every((n) => n === 0)) lines.push('За этот период совпадений нет.');
+  const nums = ranked.map((r, i) => app(String(i + 1), kind === 'l' ? lawQuery(r.s) : setQuery(r.s, now, per)));
+  const rows = [];
+  for (let i = 0; i < nums.length; i += 3) rows.push(nums.slice(i, i + 3));
+  const ntf = cb(my && my.notify === 0 ? 'Увед. выкл' : 'Увед. вкл', 'sum:my:ntf');
+  const filter = cb(`${pw.btn} · ${kindName(kind, true)} ▾`, 'sum:my:f');
+  return { text: fitMsg(lines.join('\n')), kb: [[filter], ...rows, [ntf, MY_SETUP('Настроить'), BACK]] };
+}
+// второй экран: вид и период; выбор (sum:my:k* / sum:my:d|w|m) возвращает на главный
+export function myFilterView(sum, my, now) {
+  const per = normPeriod(my.period);
+  const kind = normKind(my.kind);
+  const pw = periodWords(per, now);
+  const nowTxt = pw.year ? `${pw.za} ${pw.year}` : pw.za;
   const mark = (on, l) => (on ? `✓ ${l}` : l);
   const kr = [
     ['b', 'Законопроекты'],
     ['l', 'Законы'],
   ].map(([k, l]) => cb(mark(k === kind, l), `sum:my:k${k}`));
+  const monthBtn = cap1(MON_ZA[monthOf(now).mo]);
   const pr = [
     ['d', 'День'],
     ['w', 'Неделя'],
-    ['m', 'Месяц'],
+    ['m', monthBtn],
   ].map(([k, l]) => cb(mark(k === per, l), `sum:my:${k}`));
-  const rows = ss.map((s, i) => [app(setBtnLabel(s, counts[i]), kind === 'l' ? lawQuery(s) : setQuery(s, now, per))]);
-  const ntf = cb(my && my.notify === 0 ? '🔕 Уведомления: выкл' : '🔔 Уведомления: вкл', 'sum:my:ntf');
-  return { text: fitMsg(lines.join('\n')), kb: [kr, pr, ...rows, [ntf, MY_SETUP('⚙️ Настроить')], [BACK]] };
+  return {
+    text: fitMsg(['<b>Что показать</b>', '', `Сейчас: ${kindName(kind)} за ${nowTxt}`].join('\n')),
+    kb: [kr, pr, [cb('← Готово', 'sum:my')]],
+  };
 }
 
 // экран по коду callback_data; null — код не разобран (бот покажет обложку); ctx.sets — наборы пользователя для sum:my
@@ -597,6 +640,8 @@ export function viewFor(code, sum, now, ctx = {}) {
     case 'sum:my':
     case 'sum:my:ntf':
       return myView(sum, my, now);
+    case 'sum:my:f':
+      return myFilterView(sum, my, now);
     case 'sum:my:kb':
     case 'sum:my:kl':
       return myView(sum, { ...my, kind: String(code).slice(-1) }, now);
