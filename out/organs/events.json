@@ -1,5 +1,23 @@
 [
  {
+  "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8647#04.12.2026",
+  "o": "cbr",
+  "d": "04.12.2026",
+  "ty": "решение",
+  "k": "Указание",
+  "t": "Указание № 7496-У от 19.10.2026",
+  "u": "https://www.cbr.ru/Queries/UniDbQuery/File/90134/8647"
+ },
+ {
+  "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8645#04.12.2026",
+  "o": "cbr",
+  "d": "04.12.2026",
+  "ty": "решение",
+  "k": "Указание",
+  "t": "Указание № 7494-У от 19.10.2026",
+  "u": "https://www.cbr.ru/Queries/UniDbQuery/File/90134/8645"
+ },
+ {
   "id": "pres:http://publication.pravo.gov.ru/document/0001202612030021#03.12.2026",
   "o": "pres",
   "d": "03.12.2026",
