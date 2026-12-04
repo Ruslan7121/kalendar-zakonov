@@ -10,9 +10,31 @@ Promise.all([boot(), tgP])
   .then(() => import('./gen/app.tsx'))
   .then(({ default: App }) => {
     createRoot(root).render(<App />);
+    const splash = document.getElementById('gd-splash');
+    if (splash) {
+      const drop = () => {
+        if (splash.isConnected) splash.remove();
+      };
+      const go = () => {
+        if (root.childElementCount === 0) return requestAnimationFrame(go);
+        // 04.12.2026: в браузере заставка прозрачна первые 0,4 с. Если страница уже готова — убираем её
+        // невидимой, без вспышки. Синий фон не включаем: он мигал даже когда самой заставки не было.
+        const shown =
+          document.documentElement.classList.contains('tg') || parseFloat(getComputedStyle(splash).opacity) > 0.04;
+        if (!shown) {
+          drop();
+          return;
+        }
+        splash.classList.add('gd-out');
+        splash.addEventListener('transitionend', drop, { once: true });
+        setTimeout(drop, 280);
+      };
+      requestAnimationFrame(go);
+    }
   })
   .catch((e) => {
     console.error(e);
+    document.getElementById('gd-splash')?.remove();
     root.innerHTML =
       '<div role="alert" data-gd-load="fatal" style="max-width:640px;margin:40px auto;padding:16px 18px;border:1px solid #F0ABAB;border-radius:12px;background:#FDECEC;color:#1D1D1F;font:15px/1.45 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif"><b>Календарь законов: не удалось загрузить данные.</b><div style="margin-top:6px;color:#4E4E55"></div><button type="button" style="margin-top:10px;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #D9D9DE;background:#fff;color:#0A66D6;font-weight:600">Обновить страницу</button></div>';
     // элементы могут отсутствовать, если страницу в этот момент перезагружают или закрывают
