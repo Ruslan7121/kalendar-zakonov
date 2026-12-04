@@ -1,10 +1,10 @@
 {
- "run": "04.12.2026 23:44 МСК",
+ "run": "05.12.2026 01:10 МСК",
  "window": [
-  "27.11.2026",
-  "04.12.2026"
+  "28.11.2026",
+  "05.12.2026"
  ],
- "ahead_to": "07.12.2026",
+ "ahead_to": "08.12.2026",
  "sources": {
   "pres_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=president",
@@ -69,7 +69,7 @@
   "foiv_daily": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&periodType=daily",
    "status": "ok",
-   "n": 3
+   "n": 0
   },
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
