@@ -1848,6 +1848,107 @@ assert.equal(
   assert.deepEqual([tnJ.hits, tnJ.bills, tnJ.laws], [2, 1, 1]);
 }
 
+// ---- идеи читателей (04.12.2026) ----
+const ideaReq = (body) =>
+  W.default.fetch(
+    new Request('https://bot.example/idea', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+    env,
+  );
+const initUser = async (user) => {
+  const p = new URLSearchParams({
+    auth_date: String(Math.floor(Date.now() / 1000)),
+    query_id: 'AAA',
+    user: JSON.stringify(user),
+  });
+  const dcs = [...p.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([k, v]) => `${k}=${v}`)
+    .join('\n');
+  p.set('hash', hex(await hm(await hm('WebAppData', TOKEN), dcs)));
+  return p.toString();
+};
+const cbIdea = (data, from = +OWNER) =>
+  W.default.fetch(
+    new Request('https://bot.example/tg', {
+      method: 'POST',
+      headers: { 'x-telegram-bot-api-secret-token': sec },
+      body: JSON.stringify({
+        callback_query: {
+          id: 'cb' + data,
+          data,
+          from: { id: from, is_bot: false },
+          message: { message_id: 50, chat: { id: +OWNER, type: 'private' } },
+        },
+      }),
+    }),
+    env,
+  );
+sent.length = 0;
+assert.equal((await ideaReq({ text: '   ' })).status, 400, 'пустая идея принята');
+assert.equal((await ideaReq({ text: 'Фильтр по региону' })).status, 200);
+assert.equal(sent.length, 1, 'идея с сайта не дошла владельцу');
+assert.equal(sent[0].b.chat_id, 777);
+assert.equal(sent[0].b.disable_notification, false, 'новая идея без звука');
+assert.match(sent[0].b.text, /От кого: сайт\n.+\n\nФильтр по региону/);
+assert.ok(!/t\.me|tg:/.test(sent[0].b.text), 'у идеи с сайта есть ссылка на профиль');
+sent.length = 0;
+assert.equal((await ideaReq({ text: 'чужая', initData: 'user=%7B%22id%22%3A1%7D&hash=dead' })).status, 403);
+assert.equal(sent.length, 0, 'идея с поддельной подписью сохранена');
+const good = await ideaReq({
+  text: 'Добавьте поиск <script>',
+  initData: await initUser({ id: 42, first_name: 'Иван', last_name: 'Петров', username: 'ivan_p' }),
+});
+assert.equal(good.status, 200);
+const card = sent.find((x) => /sendMessage/.test(x.u)).b;
+assert.match(card.text, /2 из 2/);
+assert.match(card.text, /От кого: Иван Петров \(<a href="https:\/\/t\.me\/ivan_p">@ivan_p<\/a>\)/);
+assert.ok(card.text.includes('Добавьте поиск ' + '&' + 'lt;script' + '&' + 'gt;'), 'текст идеи: ' + card.text);
+assert.ok(!card.text.includes('<' + 'script>'), 'html идеи не экранирован');
+const prevBtn = card.reply_markup.inline_keyboard[0].find((b) => b.text === '←');
+const delBtn = card.reply_markup.inline_keyboard[0].find((b) => b.text === 'Удалить');
+assert.ok(prevBtn && delBtn && !card.reply_markup.inline_keyboard[0].some((b) => b.text === '→'), 'кнопки новой идеи');
+sent.length = 0;
+await upd(5, '/ideas');
+assert.equal(sent.length, 0, '/ideas ответил не владельцу');
+await upd(+OWNER, '/ideas');
+assert.match(sent.find((x) => /sendMessage/.test(x.u)).b.text, /@ivan_p/);
+sent.length = 0;
+await cbIdea(prevBtn.callback_data, 5);
+assert.ok(!sent.some((x) => /editMessageText/.test(x.u)), 'чужой листает идеи');
+await cbIdea(prevBtn.callback_data);
+const older = sent.find((x) => /editMessageText/.test(x.u));
+assert.match(older.b.text, /1 из 2/);
+assert.match(older.b.text, /От кого: сайт/);
+assert.match(older.b.text, /Фильтр по региону/);
+const delOld = older.b.reply_markup.inline_keyboard[0].find((b) => b.text === 'Удалить').callback_data;
+sent.length = 0;
+await cbIdea(delOld);
+assert.ok(sent.some((x) => x.b.text === 'Удалено'));
+const left = sent.find((x) => /editMessageText/.test(x.u));
+assert.match(left.b.text, /@ivan_p/);
+assert.ok(!/из 2/.test(left.b.text), 'после удаления остался счетчик');
+const delLast = left.b.reply_markup.inline_keyboard[0].find((b) => b.text === 'Удалить').callback_data;
+sent.length = 0;
+await cbIdea(delLast);
+assert.match(sent.find((x) => /editMessageText/.test(x.u)).b.text, /Идей больше нет/);
+sent.length = 0;
+await upd(+OWNER, '/ideas');
+assert.match(sent.find((x) => /sendMessage/.test(x.u)).b.text, /Идей пока нет/);
+sent.length = 0;
+await W.default.fetch(new Request(`https://bot.example/setup?key=${sec}`), env);
+assert.ok(
+  sent.find((x) => x.b.scope).b.commands.some((c) => c.command === 'ideas'),
+  '/ideas нет в меню владельца',
+);
+assert.ok(
+  !sent.find((x) => /setMyCommands/.test(x.u) && !x.b.scope).b.commands.some((c) => c.command === 'ideas'),
+  '/ideas видна всем',
+);
+
 console.log(
-  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), короткая сводка (обложка без «Главного», экраны sum:plenary, sum:organs и sum:my с наборами из D1, WebApp-кнопки, старые кнопки → обложка), тихая отправка, очистка чата по /start, /start my_ сохраняет наборы, переключатель «Законопроекты · Законы» (sum:my:kb / sum:my:kl, режим в D1), утренние уведомления «Мои интересы» с блоками «Законопроекты» и «Законы» (sum:my:ntf, рассылка за вчера, защита от дубля, /testnotify за ноябрь)',
+  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), короткая сводка (обложка без «Главного», экраны sum:plenary, sum:organs и sum:my с наборами из D1, WebApp-кнопки, старые кнопки → обложка), тихая отправка, очистка чата по /start, /start my_ сохраняет наборы, переключатель «Законопроекты · Законы» (sum:my:kb / sum:my:kl, режим в D1), утренние уведомления «Мои интересы» с блоками «Законопроекты» и «Законы» (sum:my:ntf, рассылка за вчера, защита от дубля, /testnotify за ноябрь), идеи читателей (/idea, /ideas, листание и удаление)',
 );

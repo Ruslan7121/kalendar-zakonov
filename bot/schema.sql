@@ -37,3 +37,13 @@ CREATE TABLE IF NOT EXISTS my_sets (
   sets TEXT NOT NULL,
   updated INTEGER NOT NULL
 );
+-- 04.12.2026: идеи читателей. Здесь имя и ник нужны, чтобы владелец открыл профиль. Остальные таблицы по-прежнему без имен.
+CREATE TABLE IF NOT EXISTS ideas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts INTEGER NOT NULL,
+  text TEXT NOT NULL,
+  uid INTEGER,
+  username TEXT,
+  name TEXT,
+  src TEXT NOT NULL DEFAULT 'web'
+);
