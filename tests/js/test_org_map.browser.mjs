@@ -726,7 +726,7 @@ try {
       }
       await p.close();
     }
-    /* «Мои интересы» (03.12.2026 — наборы): выбор меток, «Сохранить набор», тумблер набора, звёздочка «Для вас», запоминание. Подробно — test_my_sets.browser.mjs */
+    /* «Мои интересы» (04.12.2026 — наборы сохраняются сами): выбор метки, тумблер набора, звёздочка «Для вас», запоминание. Подробно — test_my_sets.browser.mjs */
     {
       let p = await open('/?tab=i');
       chk(
@@ -748,8 +748,7 @@ try {
       );
       await sleep(200);
       chk(!!tag, 'в окне «Мои интересы» нет меток');
-      await click(p, '[data-mysave]');
-      await sleep(200);
+      chk(await until(p.s, `document.querySelectorAll('[data-mysrow]').length === 1`, 4000), 'набор не сохранился сам');
       await click(p, '[data-mydone]');
       await sleep(600);
       await click(p, '[data-myfab]');

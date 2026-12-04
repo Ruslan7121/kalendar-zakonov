@@ -2,7 +2,7 @@ import React from "react";
 import { Page, Text, Segmented, Input, Status as Status0, LinkCards, useGrokTheme as useGT0, useState, useMemo, useRef, useEffect, useLayoutEffect, createPortal, flushSync } from 'grok/canvas';
 import type { ChangeEvent, CSSProperties, ReactNode, KeyboardEvent as KbEvent } from 'grok/canvas';
 import { LIGHT, DARK, SYS_L, SYS_D, INK_L, INK_D, SYS, INK, Exp, DKCSS } from './ui/theme';
-import { TG, TG_APP, STATS_URL, NOTIF_UI, tgShare, tgLinkVote, ON_SITE, SITE, myStartPack } from './ui/telegram';
+import { TG, TG_APP, STATS_URL, NOTIF_UI, tgShare, tgLinkVote, ON_SITE, SITE, myStartPack, BOT_TG } from './ui/telegram';
 import { THO0, F, DEF, FNAME, gdMk } from './ui/loader';
 import { Fr, Vote, nums, NV_STG, nvMix, nvPill, RMO, OBOX, OBODY, CARD_UP, CARD_FADE, playCardOut } from './ui/nv';
 import { MON, pendTxt, MONN, dayLabel, FMT, CATS, T300, CATS_S, WORD, pZa, pos, isOff, billNo, normRead, QS, PIN, shareLink, SHARE_PV, qrMatrix, DEP, DEP7, INI_ADD, iniInfo, FT, ftScan, FFULL, rejMot, voteQ, REJ_CATS, REJ_CATS_S, READW, readWord, setOMS, useOMS, TRL, tagSlug, SRCS, pd, fd, calCk, AGSH, VSEL, VSUB, setVsel, useVsel, voteLbl, RD, RSTAT, URLF, stuckFrame, pinCorners, PinSpacer, GEN0, GEN1, GEN2, calGenie } from './ui/misc';
@@ -4742,11 +4742,17 @@ const myOk = (g: any) => MY.sets.some((x) => x.on && mySetOk(x, g));
 const myHit = (g: any) => MY.sets.some((x) => mySetOk(x, g));
 const myLabel = (x: { w: string[]; t: string[]; c: string[] }) => [x.w, x.t, x.c].map((a) => a.join(', ')).filter(Boolean).join(' + ');
 const mySame = (a: { w: string[]; t: string[]; c: string[] }, b: { w: string[]; t: string[]; c: string[] }) => (['w', 't', 'c'] as const).every((k) => a[k].length === b[k].length && a[k].every((v) => b[k].includes(v)));
-let mySyncTm: any = 0;
-/* наборы уходят в бот (POST /sub → D1): экран «⭐️ Мои интересы» в сводке. Уведомления по меткам (w, t) — только когда их окно включено (NOTIF_UI) */
-/* POST /sub с коротким таймаутом (2 с): в РФ *.workers.dev часто недоступен, долгий fetch на iOS «протухает» клик и openTelegramLink уже не открывается */
+let mySyncTm: any = 0; let mySyncGen = 0; let mySyncFb = false; let myTouched = false;
+/* 04.12.2026: наборы сами уходят в бот (POST /sub → D1). Если *.workers.dev недоступен, то же изменение открывает t.me/...?start=my_…
+   (пустой список — start=my_clear: packMyStart его не кодирует). При открытии приложения ссылку не открываем — только после действия пользователя. */
+/* POST /sub с коротким таймаутом: в РФ *.workers.dev часто недоступен, долгий fetch на iOS «протухает» жест и openTelegramLink уже не открывается */
 function myNetDown() { return (MYST === 'err' && MYCODE === 0) || MYST === 'noinit'; }
-function myOpenBot(sets: MySet[]) { const pack = myStartPack(sets); if (!pack || !TG || !TG.openTelegramLink) return ''; try { TG.openTelegramLink(pack.url); } catch (e) {} return pack.url; }
+function myOpenBot(sets: MySet[]) {
+  const url = sets.length ? ((myStartPack(sets) || {}) as { url?: string }).url || '' : `${BOT_TG}?start=my_clear`;
+  if (!url || !TG || !TG.openTelegramLink) return '';
+  try { TG.openTelegramLink(url); } catch (e) {}
+  return url;
+}
 async function myPost(ms = 2000): Promise<'ok' | 'err' | 'noinit'> {
   try {
     if (!TG || !STATS_URL) return MYST === 'idle' ? 'err' : MYST;
@@ -4762,16 +4768,54 @@ async function myPost(ms = 2000): Promise<'ok' | 'err' | 'noinit'> {
     MYL.forEach((f) => f()); return MYST;
   } catch (e) { MYST = 'err'; MYCODE = 0; MYL.forEach((f) => f()); return 'err'; }
 }
-function mySync() { clearTimeout(mySyncTm); mySyncTm = 0; return myPost(2000); }
+function mySync(fallback = false) {
+  if (fallback) mySyncFb = true;
+  clearTimeout(mySyncTm);
+  const gen = ++mySyncGen;
+  const delay = mySyncFb ? 280 : 0;
+  mySyncTm = setTimeout(() => { void mySyncRun(gen); }, delay);
+}
+async function mySyncRun(gen: number) {
+  if (gen !== mySyncGen) return;
+  const fb = mySyncFb; mySyncFb = false; mySyncTm = 0;
+  if (fb && myNetDown()) { myOpenBot(MY.sets); void myPost(2500); return; }
+  const st = await myPost(fb ? 2500 : 2000);
+  if (gen !== mySyncGen) { if (fb && st !== 'ok' && !mySyncFb) myOpenBot(MY.sets); return; }
+  if (fb && st !== 'ok') myOpenBot(MY.sets);
+}
 function persistMY(p: Partial<MyS>) { MY = { ...MY, ...p, n: { ...MY.n, ...(p.n || {}) }, t: Date.now() }; MYL.forEach((f) => f()); const j = JSON.stringify(MY); try { localStorage.setItem(MYK, j); } catch (e) {} try { if (TG && TG.CloudStorage) TG.CloudStorage.setItem(MYK, j, () => {}); } catch (e) {} }
-function setMY(p: Partial<MyS>) { persistMY(p); mySync(); }
+function setMY(p: Partial<MyS>) { myTouched = true; persistMY(p); mySync(true); }
 const mySetOn = (i: number, on: boolean) => setMY({ sets: MY.sets.map((x, j) => (j === i ? { ...x, on } : x)) });
 const myAllOn = (on: boolean) => setMY({ sets: MY.sets.map((x) => ({ ...x, on })) });
 (() => { try { const o = myParse(localStorage.getItem(MYK)); if (o) MY = o; } catch (e) {}
   try { if (TG && TG.CloudStorage) TG.CloudStorage.getItem(MYK, (er: any, v: any) => { const o = !er && v ? myParse(v) : null; if (o && o.t > MY.t) { MY = o; try { localStorage.setItem(MYK, JSON.stringify(o)); } catch (e) {} MYL.forEach((f) => f()); mySync(); } }); } catch (e) {}
-  /* при открытии в Telegram наборы один раз сверяются с ботом (сохранённые до подключения службы тоже появятся в сводке) */
+  /* при открытии в Telegram наборы один раз сверяются с ботом, без перехода в чат (ссылка — только после действия пользователя) */
   if (MY.sets.length) mySync();
-  try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && MY.sets.length) mySync(); }); } catch (e) {} })();
+  try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && (MY.sets.length || myTouched)) mySync(); }); } catch (e) {} })();
+/* набор, который сейчас набирают метками: следующие метки меняют его, а не создают новый. «Ещё набор» отцепляет его, не удаляя. */
+let MYEDIT: string | null = null;
+function myCommitDraft(d: { w: string[]; t: string[]; c: string[] }) {
+  const nd = d.w.length + d.t.length + d.c.length;
+  if (!nd) { MYEDIT = null; return; }
+  const draft = { w: d.w.slice(), t: d.t.slice(), c: d.c.slice() };
+  if (MY.sets.some((x) => x.id !== MYEDIT && mySame(x, draft))) return;
+  if (MYEDIT) {
+    const i = MY.sets.findIndex((x) => x.id === MYEDIT);
+    if (i >= 0) {
+      if (mySame(MY.sets[i], draft)) return;
+      setMY({ sets: MY.sets.map((x, j) => (j === i ? { ...x, ...draft } : x)) });
+      return;
+    }
+    MYEDIT = null;
+  }
+  if (MY.sets.length >= MY_MAX) return;
+  const id = `s${Date.now().toString(36)}${MY.sets.length}`;
+  MYEDIT = id;
+  setMY({ sets: [...MY.sets, { id, ...draft, on: true }] });
+}
+let myDraftTm: any = 0;
+function myCancelDraft() { clearTimeout(myDraftTm); myDraftTm = 0; }
+function myScheduleDraft(d: { w: string[]; t: string[]; c: string[] }) { myCancelDraft(); myDraftTm = setTimeout(() => { myDraftTm = 0; myCommitDraft(d); }, 420); }
 /* ?my=1 (кнопка «⚙️ Настроить» в боте) — сразу окно настройки «Мои интересы»; один раз */
 const MYQ = !!(QS && QS.get('my') === '1'); let MYQU = false;
 function MySw({ on, onClick, attr, label }: { on: boolean; onClick: () => void; attr: Record<string, string>; label: string }) {
@@ -4788,36 +4832,30 @@ function myTagRows(): { g: [string[], string[], string[]] }[] {
 function MySheet({ m, onClose }: { m: boolean; onClose: () => void }) {
   const t = useGrokTheme(); const my = useMY(); const dk = t.kind === 'dark'; const rows = myTagRows();
   const [d, setD] = useState<{ w: string[]; t: string[]; c: string[] }>({ w: [], t: [], c: [] });
-  const [busy, setBusy] = useState(false);
-  const nd = d.w.length + d.t.length + d.c.length; const full = my.sets.length >= MY_MAX; const dup = nd > 0 && my.sets.some((x) => mySame(x, d)); const can = nd > 0 && !full && !dup; const on = can && !busy;
-  /* одна кнопка «Сохранить мои интересы»: сразу тускнеет; в Telegram набор ещё уходит в бот (POST /sub ≤2 с или сразу t.me/...?start=my_…, если сеть уже не пускала workers.dev) */
-  const save = () => {
-    if (!can || busy) return;
-    const next = [...my.sets, { id: `s${Date.now().toString(36)}${my.sets.length}`, w: d.w.slice(), t: d.t.slice(), c: d.c.slice(), on: true }];
-    setBusy(true); persistMY({ sets: next }); setD({ w: [], t: [], c: [] });
-    if (!TG) { setBusy(false); return; }
-    if (myNetDown()) { myOpenBot(next); setBusy(false); return; }
-    void myPost(2000).then((st) => { if (st !== 'ok') myOpenBot(next); setBusy(false); });
-  };
-  const saveLbl = full ? `Сохранено ${MY_MAX} наборов — больше нельзя` : dup ? 'Такой набор уже сохранён' : 'Сохранить мои интересы';
-  const grp = (k: 'w' | 't' | 'c', l: string) => { const vs = (ZG.find((z) => z[0] === k) || ['', '', []])[2] as string[]; return <div data-mygrp={k} style={{ ...nvBlk(), padding: '10px 12px', marginBottom: 10 }}><div style={{ fontSize: 13, fontWeight: 600, color: t.text.secondary, marginBottom: 8 }}>{l}{d[k].length > 0 && <span style={{ color: t.text.accent }}> · {d[k].length}</span>}</div><div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{vs.map((v) => { const on = d[k].includes(v); const off = zOff(zHit(rows, d, k, v), on); return <ZChip key={v} t={t} zk={k} on={on} pressed={on} off={off} l={v} onClick={() => { setBusy(false); setD({ ...d, [k]: on ? d[k].filter((x) => x !== v) : [...d[k], v] }); }} />; })}</div></div>; };
+  const nd = d.w.length + d.t.length + d.c.length;
+  const editing = !!(MYEDIT && my.sets.some((x) => x.id === MYEDIT));
+  const dup = nd > 0 && my.sets.some((x) => x.id !== MYEDIT && mySame(x, d));
+  const full = !editing && my.sets.length >= MY_MAX && nd > 0;
+  useEffect(() => { myScheduleDraft(d); return () => myCancelDraft(); }, [d.w.join('\u0001'), d.t.join('\u0001'), d.c.join('\u0001')]);
+  const stat = dup ? 'Такой набор уже есть' : full ? `Сохранено ${MY_MAX} наборов — больше нельзя` : nd && TG && MYST === 'ok' ? 'Набор в боте' : nd && TG && myNetDown() ? 'Связь с ботом недоступна — откроется бот и заберёт список' : nd ? 'Набор сохраняется сам' : 'Выберите метки — набор сохранится сам и появится в боте';
+  const grp = (k: 'w' | 't' | 'c', l: string) => { const vs = (ZG.find((z) => z[0] === k) || ['', '', []])[2] as string[]; return <div data-mygrp={k} style={{ ...nvBlk(), padding: '10px 12px', marginBottom: 10 }}><div style={{ fontSize: 13, fontWeight: 600, color: t.text.secondary, marginBottom: 8 }}>{l}{d[k].length > 0 && <span style={{ color: t.text.accent }}> · {d[k].length}</span>}</div><div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{vs.map((v) => { const on = d[k].includes(v); const off = zOff(zHit(rows, d, k, v), on); return <ZChip key={v} t={t} zk={k} on={on} pressed={on} off={off} l={v} onClick={() => { setD({ ...d, [k]: on ? d[k].filter((x) => x !== v) : [...d[k], v] }); }} />; })}</div></div>; };
   const sw = (k: 'vote' | 'new' | 'soon' | 'quiet', l: string, sub?: string) => <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderTop: `1px solid ${t.border.subtle}` }}><span style={{ flex: 1, fontSize: 14.5, lineHeight: 1.35, color: t.text.primary }}>{l}{sub && <span style={{ display: 'block', fontSize: 12.5, color: t.text.tertiary }}>{sub}</span>}</span><MySw on={my.n[k]} label={l} attr={{ 'data-mynot': k }} onClick={() => setMY({ n: { [k]: !my.n[k] } as any })} /></div>;
   const tin = (k: 'qs' | 'qe') => <input type="time" data-myq={k} aria-label={k === 'qs' ? 'Тихие часы: с' : 'Тихие часы: до'} value={my.n[k]} onChange={(e) => { const v = e.target.value; if (/^\d\d:\d\d$/.test(v)) setMY({ n: { [k]: v } as any }); }} style={{ height: 36, padding: '0 8px', borderRadius: 10, border: `1px solid ${t.border.default}`, background: t.bg.base, color: t.text.primary, font: 'inherit', fontSize: 15, colorScheme: dk ? 'dark' : 'light' } as any} />;
   return <NvModal onClose={onClose} c={t.text.accent} m={m} k="my"><div data-mysheet="1" style={{ padding: m ? '4px 14px 16px' : '16px 18px 18px' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 40px 10px 2px' }}><b style={{ fontSize: 19, color: t.text.primary }}>★ Мои интересы</b><span style={{ flex: 1 }} /><button type="button" data-myreset="1" disabled={!nd} onClick={() => { setBusy(false); setD({ w: [], t: [], c: [] }); }} style={{ border: 'none', background: 'transparent', color: nd ? t.text.accent : t.text.tertiary, font: 'inherit', fontSize: 14, cursor: nd ? 'pointer' : 'default' }}>Сбросить</button></div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 40px 10px 2px' }}><b style={{ fontSize: 19, color: t.text.primary }}>★ Мои интересы</b><span style={{ flex: 1 }} /><button type="button" data-myreset="1" disabled={!nd} onClick={() => { myCancelDraft(); myCommitDraft(d); MYEDIT = null; setD({ w: [], t: [], c: [] }); }} style={{ border: 'none', background: 'transparent', color: nd ? t.text.accent : t.text.tertiary, font: 'inherit', fontSize: 14, cursor: nd ? 'pointer' : 'default' }}>{nd ? 'Ещё набор' : 'Сбросить'}</button></div>
     {my.sets.length > 0 && <div data-mysaved="1" style={{ ...nvBlk(), padding: '6px 12px', marginBottom: 12 }}><div style={{ fontSize: 13, fontWeight: 600, color: t.text.secondary, padding: '4px 0 2px' }}>Сохранённые наборы · {my.sets.length} из {MY_MAX}</div>
-      {my.sets.map((x, i) => <div key={x.id} data-mysrow={i + 1} data-myson={x.on ? '1' : '0'} onClick={() => mySetOn(i, !x.on)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: i ? `1px solid ${t.border.subtle}` : 'none', cursor: 'pointer' }}><span style={{ flex: 'none', width: 22, height: 22, borderRadius: 11, background: x.on ? t.text.accent : t.border.default, color: x.on ? (dk ? '#04101F' : '#FFFFFF') : t.text.secondary, fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span><span style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.35, color: x.on ? t.text.primary : t.text.secondary, overflowWrap: 'anywhere' }}>{myLabel(x)}</span><span onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flex: 'none' }}><MySw on={x.on} label={`Набор ${i + 1}: ${myLabel(x)}`} attr={{ 'data-myset': String(i + 1) }} onClick={() => mySetOn(i, !x.on)} /></span><button type="button" data-mydel={i + 1} aria-label={`Удалить набор ${i + 1}`} onClick={(e) => { e.stopPropagation(); setMY({ sets: my.sets.filter((_, j) => j !== i) }); }} style={{ flex: 'none', width: 32, height: 32, borderRadius: 16, border: 'none', background: 'transparent', color: t.text.tertiary, fontSize: 20, lineHeight: 1, cursor: 'pointer' }}>×</button></div>)}
+      {my.sets.map((x, i) => <div key={x.id} data-mysrow={i + 1} data-myson={x.on ? '1' : '0'} onClick={() => mySetOn(i, !x.on)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: i ? `1px solid ${t.border.subtle}` : 'none', cursor: 'pointer' }}><span style={{ flex: 'none', width: 22, height: 22, borderRadius: 11, background: x.on ? t.text.accent : t.border.default, color: x.on ? (dk ? '#04101F' : '#FFFFFF') : t.text.secondary, fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span><span style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.35, color: x.on ? t.text.primary : t.text.secondary, overflowWrap: 'anywhere' }}>{myLabel(x)}</span><span onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flex: 'none' }}><MySw on={x.on} label={`Набор ${i + 1}: ${myLabel(x)}`} attr={{ 'data-myset': String(i + 1) }} onClick={() => mySetOn(i, !x.on)} /></span><button type="button" data-mydel={i + 1} aria-label={`Удалить набор ${i + 1}`} onClick={(e) => { e.stopPropagation(); if (MYEDIT === x.id) { myCancelDraft(); MYEDIT = null; setD({ w: [], t: [], c: [] }); } setMY({ sets: my.sets.filter((y) => y.id !== x.id) }); }} style={{ flex: 'none', width: 32, height: 32, borderRadius: 16, border: 'none', background: 'transparent', color: t.text.tertiary, fontSize: 20, lineHeight: 1, cursor: 'pointer' }}>×</button></div>)}
     </div>}
-    <div style={{ fontSize: 13.5, fontWeight: 600, color: t.text.primary, margin: '2px 2px 8px' }}>{my.sets.length ? 'Новый набор' : 'Выберите метки и сохраните набор'}</div>
+    <div style={{ fontSize: 13.5, fontWeight: 600, color: t.text.primary, margin: '2px 2px 8px' }}>{my.sets.length ? 'Новый набор' : 'Выберите метки — набор сохранится сам'}</div>
     {grp('w', 'Для кого')}{grp('t', 'Тема')}{grp('c', 'Что меняется')}
     {nd > 0 && <div data-mydraft="1" style={{ fontSize: 13, color: t.text.secondary, margin: '0 2px 10px', lineHeight: 1.4 }}>{myLabel(d)}</div>}
-    <button type="button" data-mysave="1" data-mybot={MYST} disabled={!on} onClick={save} style={{ width: '100%', minHeight: 46, marginBottom: 10, padding: '10px 14px', border: 'none', borderRadius: 12, background: on ? t.text.accent : t.border.default, color: on ? (dk ? '#04101F' : '#FFFFFF') : t.text.tertiary, opacity: on ? 1 : 0.45, font: 'inherit', fontSize: 16, fontWeight: 600, lineHeight: 1.2, cursor: on ? 'pointer' : 'default' }}>{saveLbl}</button>
+    <div data-mystat="1" data-mybot={MYST} style={{ fontSize: 13.5, color: dup || full || (nd && TG && myNetDown()) ? t.text.accent : t.text.secondary, margin: '0 2px 12px', lineHeight: 1.4 }}>{stat}</div>
     {NOTIF_UI && <div style={{ ...nvBlk(), padding: '10px 12px', marginBottom: 10 }} data-mynotif="1"><div style={{ fontSize: 13, fontWeight: 600, color: t.text.secondary, marginBottom: 4 }}>Уведомления в Telegram</div>
       {!TG ? <div style={{ fontSize: 14, lineHeight: 1.45, color: t.text.secondary, padding: '4px 0 6px' }}>Сообщения приходят в Telegram. Откройте приложение в боте и включите их здесь.<div style={{ marginTop: 8 }}><a href={TG_APP} target="_blank" rel="noopener" style={{ color: t.text.accent, fontWeight: 600 }}>Открыть в Telegram ↗</a></div></div>
       : <>{sw('vote', 'Результат рассмотрения законопроекта', 'В каком чтении рассматривали, о чём он и итог: карточка законопроекта приходит в бот')}{sw('new', 'Новый закон в «Вступают в силу»', 'Когда закон с вашими метками добавлен в ленту: дата вступления в силу и суть')}{sw('soon', 'Закон вступает в силу завтра')}{sw('quiet', 'Тихие часы', 'В это время сообщения не приходят')}{my.n.quiet && <div data-myqrow="1" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 0 8px', fontSize: 14, color: t.text.secondary }}>с {tin('qs')} до {tin('qe')}<span style={{ fontSize: 12.5, color: t.text.tertiary }}>по вашему времени</span></div>}
         <div data-mystatus="1" style={{ fontSize: 12.5, color: t.text.tertiary, paddingTop: 6, lineHeight: 1.4 }}>{!STATS_URL ? 'Служба уведомлений ещё не подключена: настройки сохранены и заработают после подключения.' : !my.sets.length ? 'Сохраните хотя бы один набор выше.' : MYST === 'err' ? 'Не удалось сохранить настройки. Попробуйте позже.' : MYST === 'ok' ? 'Настройки сохранены. Сообщения приходят по выбранным меткам.' : 'Сообщения приходят по выбранным меткам.'}</div></>}
     </div>}
-    <div style={{ fontSize: 12.5, color: t.text.tertiary, margin: '0 2px 12px', lineHeight: 1.45 }}>Внутри набора группы работают как в «Фильтрах»: в группе достаточно любой метки, между группами нужны все выбранные. Включённые наборы складываются — видно всё, что подходит хотя бы под один. Наборы хранятся в приложении и в вашем Telegram, а в боте появляются в «⭐️ Мои интересы».</div>
+    <div style={{ fontSize: 12.5, color: t.text.tertiary, margin: '0 2px 12px', lineHeight: 1.45 }}>Внутри набора группы работают как в «Фильтрах»: в группе достаточно любой метки, между группами нужны все выбранные. Включённые наборы складываются — видно всё, что подходит хотя бы под один. Наборы сохраняются сами и появляются в боте в «⭐️ Мои интересы». Если связь с ботом не проходит, бот откроется и заберёт список — в том числе после удаления.</div>
     <button type="button" data-mydone="1" onClick={onClose} style={{ width: '100%', minHeight: 46, border: `1.5px solid ${t.text.accent}`, borderRadius: 12, background: 'transparent', color: t.text.accent, font: 'inherit', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}>Готово</button>
   </div></NvModal>;
 }

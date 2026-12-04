@@ -1702,6 +1702,16 @@ assert.equal(
   await upd(UID2 + 1, '/start my_????');
   assert.match(sent.find((x) => /sendMessage$/.test(x.u)).b.text, /Что приняла Госдума/);
   assert.equal(sq.prepare('SELECT chat_id FROM my_sets WHERE chat_id = ?').get(UID2 + 1), undefined);
+  sent.length = 0;
+  await upd(UID2, '/start my_clear');
+  assert.equal(sq.prepare('SELECT chat_id FROM my_sets WHERE chat_id = ?').get(UID2), undefined);
+  const clearedMsg = sent.find((x) => /sendMessage$/.test(x.u));
+  assert.match(clearedMsg.b.text, /пока нет сохранённых интересов/);
+  assert.ok(
+    !/Что приняла Госдума/.test(clearedMsg.b.text),
+    '/start my_clear показал приветствие, а не пустые интересы',
+  );
+  assert.match(sq.prepare("SELECT v FROM meta WHERE k = 'last_sub'").get().v, /ok start my sets=0/);
 
   // утренние уведомления «Мои интересы»: за вчера / за месяц, защита от дубля, /testnotify владельцу
   const NTF_A = 6101;

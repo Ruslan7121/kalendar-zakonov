@@ -1,6 +1,6 @@
 // 03.12.2026: синхронизация «Моих интересов» из Mini App в воркер: в Chrome подменяется Telegram.WebApp с настоящей подписью initData (HMAC по токену, поле signature, как у Telegram),
-// запросы к воркеру перехватываются и обрабатываются настоящим bot/worker.mjs на SQLite. Проверяется: POST /sub уходит сразу после «Сохранить мои интересы» (keepalive), с initData,
-// наборы лежат в my_sets под id пользователя, экран бота sum:my их показывает. Без Chrome — SKIP.
+// запросы к воркеру перехватываются и обрабатываются настоящим bot/worker.mjs на SQLite. Проверяется: POST /sub уходит сам после выбора меток (keepalive), с initData,
+// наборы лежат в my_sets под id пользователя, экран бота sum:my их показывает. Удаление при обрыве /sub открывает t.me/...?start=my_…. Без Chrome — SKIP.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -230,25 +230,37 @@ try {
       s,
       `(() => { const b = [...document.querySelectorAll('[data-mygrp="${g}"] button')].find((e) => e.textContent.trim() === ${JSON.stringify(txt)}); if (!b) return false; b.click(); return true; })()`,
     );
-  const n0 = posts.length;
+  const t0 = Date.now();
   chk(await chip('w', 'Семьи с детьми'), 'нет метки «Семьи с детьми»');
   chk(await chip('t', 'Пособия и выплаты'), 'нет метки «Пособия и выплаты»');
-  await sleep(200);
-  const t0 = Date.now();
-  const lbl = await ev(s, `document.querySelector('[data-mysave]').innerText.trim()`);
-  chk(lbl === 'Сохранить мои интересы', 'подпись кнопки в Telegram: ' + lbl);
-  chk(await ev(s, `!document.querySelector('[data-mysave]').disabled`), 'кнопка неактивна при выбранных метках');
-  await ev(s, `document.querySelector('[data-mysave]').click()`);
-  chk(await ev(s, `document.querySelector('[data-mysave]').disabled`), 'после нажатия кнопка не стала тусклой');
+  chk(await ev(s, `!document.querySelector('[data-mysave]')`), 'кнопка «Сохранить мои интересы» всё ещё есть');
   chk(
-    (await until(s, `true`, 100)) &&
-      (await (async () => {
-        for (let i = 0; i < 40 && posts.length === n0; i++) await sleep(100);
-        return posts.length > n0;
-      })()),
-    'после «Сохранить мои интересы» POST /sub не ушёл за 4 с',
+    await until(
+      s,
+      `document.querySelector('[data-mystat]') && document.querySelector('[data-mystat]').innerText.includes('сохран')`,
+      2000,
+    ),
+    'нет строки статуса автосохранения',
   );
-  const last = posts[posts.length - 1];
+  chk(
+    await (async () => {
+      const hit = () =>
+        posts.some(
+          (p) =>
+            p.body &&
+            p.body.sets &&
+            p.body.sets.length === 1 &&
+            p.body.sets[0].w[0] === 'Семьи с детьми' &&
+            p.body.sets[0].t[0] === 'Пособия и выплаты',
+        );
+      for (let i = 0; i < 40 && !hit(); i++) await sleep(100);
+      return hit();
+    })(),
+    'после выбора меток POST /sub с набором не ушёл за 4 с',
+  );
+  const last = [...posts]
+    .reverse()
+    .find((p) => p.body.sets && p.body.sets[0] && p.body.sets[0].t && p.body.sets[0].t[0] === 'Пособия и выплаты');
   if (last) {
     chk(last.t - t0 < 1500, `POST /sub ушёл слишком поздно: ${last.t - t0} мс`);
     chk(last.status === 200, `воркер ответил ${last.status} на POST /sub (initData не принята?)`);
@@ -262,20 +274,33 @@ try {
   chk(
     await until(
       s,
-      `document.querySelector('[data-mysave]').innerText.trim() === 'Сохранить мои интересы' && document.querySelector('[data-mysave]').disabled`,
+      `document.querySelector('[data-mystat]').getAttribute('data-mybot') === 'ok' && document.querySelectorAll('[data-mysrow]').length === 1`,
       4000,
     ),
-    'после успешного POST кнопка не «Сохранить мои интересы» или не тусклая',
+    'после успешного POST набор не появился или статус не ok',
   );
   const row = sq.prepare('SELECT chat_id, typeof(chat_id) AS ty, sets FROM my_sets').get();
   chk(row && row.chat_id === UID && row.ty === 'integer', 'в my_sets нет строки пользователя: ' + JSON.stringify(row));
-  // второй набор и удаление: каждое изменение — свой POST
+  // второй набор: «Ещё набор» отцепляет черновик, следующая метка — отдельный набор и свой POST
   const n1 = posts.length;
+  chk(
+    await ev(
+      s,
+      `!document.querySelector('[data-myreset]').disabled && document.querySelector('[data-myreset]').innerText.includes('Ещё набор')`,
+    ),
+    'нет кнопки «Ещё набор»',
+  );
+  await ev(s, `document.querySelector('[data-myreset]').click()`);
   await chip('w', 'Военнослужащие и участники СВО');
-  await sleep(200);
-  await ev(s, `document.querySelector('[data-mysave]').click()`);
-  for (let i = 0; i < 40 && posts.length === n1; i++) await sleep(100);
-  chk(posts.length > n1 && posts[posts.length - 1].body.sets.length === 2, 'второй набор не ушёл в POST /sub');
+  for (let i = 0; i < 40 && !(posts.length > n1 && posts[posts.length - 1].body.sets.length === 2); i++)
+    await sleep(100);
+  const two = posts.length > n1 ? posts[posts.length - 1].body.sets : [];
+  chk(
+    two.length === 2 &&
+      two.some((x) => (x.w || []).includes('Семьи с детьми') && (x.t || []).includes('Пособия и выплаты')) &&
+      two.some((x) => (x.w || []).includes('Военнослужащие и участники СВО') && !(x.t || []).length),
+    'второй набор не ушёл в POST /sub: ' + JSON.stringify(two),
+  );
   // бот: sum:my от этого пользователя показывает оба набора
   const sentMsgs = [];
   globalThis.fetch = async (u, o) => {
@@ -307,53 +332,61 @@ try {
       /<b>\d+<\/b> · Военнослужащие и участники СВО/.test(ed.b.text),
     'бот не показал наборы: ' + (ed && ed.b.text),
   );
-  // сетевой сбой POST /sub (как при блокировке workers.dev): удаление помечает сеть недоступной,
-  // следующее «Сохранить мои интересы» сразу открывает t.me/...?start=my_… в том же клике
+  // сетевой сбой POST /sub (как при блокировке workers.dev): удаление открывает t.me/...?start=my_… с оставшимися наборами,
+  // следующая метка — тоже, уже без ожидания повторного POST
   dropSub = true;
   await ev(s, `window.__openTg = ''`);
   chk(await ev(s, `!!document.querySelector('[data-mydel="1"]')`), 'нет кнопки удаления набора');
   await ev(s, `document.querySelector('[data-mydel="1"]').click()`);
   chk(
-    await until(s, `document.querySelector('[data-mysave]').getAttribute('data-mybot') === 'err'`, 4000),
-    'после блокировки /sub статус кнопки не стал err',
+    await until(s, `document.querySelector('[data-mystat]').getAttribute('data-mybot') === 'err'`, 4000),
+    'после блокировки /sub статус не стал err',
   );
   chk(
     await ev(s, `!document.querySelector('[data-mybotsend]')`),
     'старая отдельная кнопка «Передать в бот» всё ещё на месте',
   );
-  chk(await chip('w', 'Пенсионеры'), 'нет метки «Пенсионеры»');
-  await sleep(150);
+  const openedDel = await until(s, `window.__openTg || ''`, 4000);
+  const { unpackMyStart } = await import(path.join(ROOT, 'bot', 'my_pack.mjs'));
+  const delSets = unpackMyStart(new URL(openedDel).searchParams.get('start'));
+  chk(
+    delSets &&
+      delSets.length === 1 &&
+      (delSets[0].w || []).includes('Военнослужащие и участники СВО') &&
+      !delSets.some((x) => (x.w || []).includes('Семьи с детьми')),
+    'удаление не убрало набор из ссылки бота: ' + openedDel + ' ' + JSON.stringify(delSets),
+  );
+  await ev(s, `window.__openTg = ''`);
   const t1 = Date.now();
-  await ev(s, `document.querySelector('[data-mysave]').click()`);
-  chk(await ev(s, `document.querySelector('[data-mysave]').disabled`), 'после передачи кнопка не тусклая');
-  const opened = await ev(s, `window.__openTg || ''`);
+  chk(await chip('w', 'Пенсионеры'), 'нет метки «Пенсионеры»');
+  const opened = await until(s, `window.__openTg || ''`, 2500);
   chk(
     /^https:\/\/t\.me\/kalendar_zakonov_bot\?start=my_[A-Za-z0-9_-]+$/.test(opened) &&
       opened.split('start=')[1].length <= 64,
     'openTelegramLink не вызван или ссылка неверна: ' + opened,
   );
   chk(
-    Date.now() - t1 < 800,
-    'openTelegramLink вызван не сразу: ' + (Date.now() - t1) + ' мс (должен быть в том же клике)',
+    Date.now() - t1 < 1200,
+    'openTelegramLink вызван не сразу: ' + (Date.now() - t1) + ' мс (не должен ждать таймаут POST)',
   );
-  const { unpackMyStart } = await import(path.join(ROOT, 'bot', 'my_pack.mjs'));
   const fromLink = unpackMyStart(new URL(opened).searchParams.get('start'));
   chk(
-    fromLink && fromLink.some((x) => (x.w || []).includes('Пенсионеры')),
-    'в start= нет нового набора: ' + JSON.stringify(fromLink),
+    fromLink &&
+      fromLink.some((x) => (x.w || []).includes('Пенсионеры')) &&
+      !fromLink.some((x) => (x.w || []).includes('Семьи с детьми')),
+    'в start= нет нового набора или остался удалённый: ' + JSON.stringify(fromLink),
   );
-  // после передачи busy не должен блокировать следующее сохранение: выбрали новую метку — кнопка снова яркая
+  // последний набор: пустой список не пакуется, бот получает start=my_clear
   await ev(s, `window.__openTg = ''`);
-  chk(await chip('w', 'Студенты и молодежь'), 'нет метки «Студенты и молодежь»');
-  await sleep(150);
+  const t2 = Date.now();
+  chk(await ev(s, `!!document.querySelector('[data-mydel="1"]')`), 'нечего удалять последним');
+  await ev(s, `document.querySelector('[data-mydel="1"]').click()`);
+  const cleared = await until(s, `window.__openTg || ''`, 2500);
   chk(
-    (await ev(s, `document.querySelector('[data-mysave]').innerText.trim()`)) === 'Сохранить мои интересы',
-    'подпись после новой метки: ' + (await ev(s, `document.querySelector('[data-mysave]').innerText`)),
+    cleared === 'https://t.me/kalendar_zakonov_bot?start=my_clear',
+    'последний набор не стёрт ссылкой my_clear: ' + cleared,
   );
-  chk(
-    await ev(s, `!document.querySelector('[data-mysave]').disabled`),
-    'кнопка тусклая после выбора новой метки (застрял busy?)',
-  );
+  chk(Date.now() - t2 < 1200, 'my_clear открыт не сразу: ' + (Date.now() - t2) + ' мс');
   rep.push(
     `POST /sub ${posts.length} шт., статус ${posts.map((p) => p.status).join(',')}, my_sets chat_id=${row && row.chat_id}`,
   );

@@ -1,4 +1,4 @@
-// Снимки MySheet с единой кнопкой «Сохранить мои интересы» (светлая/тёмная, 1280×800 и 390×844).
+// Снимки MySheet: набор сохраняется сам, без кнопки «Сохранить мои интересы» (светлая/тёмная, 1280×800 и 390×844).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -129,18 +129,18 @@ try {
       );
       const ok = await until(
         s,
-        `!!document.querySelector('[data-mysave]') && document.querySelector('[data-mysave]').innerText.includes('Сохранить мои интересы') && !document.querySelector('[data-mysave]').disabled`,
+        `!!document.querySelector('[data-mystat]') && !!document.querySelector('[data-mysrow]') && document.querySelector('[data-mystat]').innerText.length > 0`,
         8000,
       );
       if (!ok)
         throw new Error(
-          'кнопка не активна: ' +
+          'набор не сохранился: ' +
             (await ev(
               s,
-              `document.querySelector('[data-mysave]') && document.querySelector('[data-mysave]').innerText`,
+              `document.querySelector('[data-mystat]') && document.querySelector('[data-mystat]').innerText`,
             )),
         );
-      await ev(s, `document.querySelector('[data-mysave]').scrollIntoView({ block: 'center', inline: 'nearest' })`);
+      await ev(s, `document.querySelector('[data-mystat]').scrollIntoView({ block: 'center', inline: 'nearest' })`);
       await sleep(400);
       const shot = await cmd('Page.captureScreenshot', { format: 'png' }, s);
       const f = path.join(OUT, `${W.name}-${dark ? 'dark' : 'light'}.png`);

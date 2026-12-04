@@ -152,7 +152,7 @@ try {
       }
       return a;
     };
-    // 1) пустое состояние: звёздочка открывает настройку; три группы «Фильтров»; «Сохранить» неактивна без меток
+    // 1) пустое состояние: звёздочка открывает настройку; три группы «Фильтров»; без меток набор не создаётся
     let p = await open('/?tab=i');
     chk(
       await until(p.s, `!!document.querySelector('[data-itile]') && !!document.querySelector('[data-myfab]')`),
@@ -185,29 +185,43 @@ try {
       await ev(p.s, `document.querySelector('[data-mysheet]').innerText.includes('Что меняется')`),
       'нет группы «Что меняется»',
     );
-    chk(await ev(p.s, `document.querySelector('[data-mysave]').disabled`), '«Сохранить» активна без меток');
+    chk(await ev(p.s, `!document.querySelector('[data-mysave]')`), 'кнопка «Сохранить мои интересы» всё ещё есть');
+    chk(
+      await ev(
+        p.s,
+        `document.querySelector('[data-mystat]') && document.querySelector('[data-mystat]').innerText.includes('сохранится сам')`,
+      ),
+      'нет подсказки, что набор сохранится сам',
+    );
+    chk(await ev(p.s, `document.querySelector('[data-myreset]').disabled`), '«Сбросить» активно без меток');
     // 2) два набора: «Тема» = A; «Что меняется» = B; третий — A + B (И между группами)
     chk(await chip(p, 't', A), `нет метки «${A}»`);
-    await sleep(150);
-    chk(await ev(p.s, `!document.querySelector('[data-mysave]').disabled`), '«Сохранить» неактивна с меткой');
     chk(
-      (await ev(p.s, `document.querySelector('[data-mysave]').innerText.trim()`)) === 'Сохранить мои интересы',
-      'вне Telegram подпись не «Сохранить мои интересы»',
+      await until(p.s, `document.querySelectorAll('[data-mysrow]').length === 1`, 4000),
+      'первый набор не сохранился сам',
     );
     chk(
       await ev(p.s, `!document.querySelector('[data-mybotsend]')`),
       'вне Telegram видна отдельная кнопка «Передать в бот»',
     );
-    await click(p, '[data-mysave]');
-    await sleep(200);
+    chk(
+      await ev(p.s, `document.querySelector('[data-myreset]').innerText.includes('Ещё набор')`),
+      'при выбранных метках нет «Ещё набор»',
+    );
+    await click(p, '[data-myreset]');
     chk(await chip(p, 'c', B), `нет метки «${B}»`);
-    await sleep(150);
-    await click(p, '[data-mysave]');
-    await sleep(200);
-    chk((await ev(p.s, `document.querySelectorAll('[data-mysrow]').length`)) === 2, 'в списке не 2 сохранённых набора');
+    chk(
+      await until(p.s, `document.querySelectorAll('[data-mysrow]').length === 2`, 4000),
+      'в списке не 2 сохранённых набора',
+    );
     let st = await store(p);
     chk(
-      Array.isArray(st.sets) && st.sets.length === 2 && st.sets[0].t[0] === A && st.sets[1].c[0] === B,
+      Array.isArray(st.sets) &&
+        st.sets.length === 2 &&
+        st.sets[0].t[0] === A &&
+        !st.sets[0].c.length &&
+        st.sets[1].c[0] === B &&
+        !st.sets[1].t.length,
       'наборы не записались: ' + JSON.stringify(st.sets),
     );
     // в MySheet можно выключить и снова включить набор тумблером (как в поповере звёздочки)
@@ -248,9 +262,14 @@ try {
     st = await store(p);
     chk(st.sets[1] && st.sets[1].on === true, 'включение набора 2 не сохранилось');
     // повтор того же набора не сохраняется
+    await click(p, '[data-myreset]');
     await chip(p, 'c', B);
-    await sleep(150);
-    chk(await ev(p.s, `document.querySelector('[data-mysave]').disabled`), 'дубль набора можно сохранить');
+    chk(
+      await until(p.s, `document.querySelector('[data-mystat]').innerText.includes('Такой набор уже есть')`, 2000),
+      'дубль набора можно сохранить',
+    );
+    await sleep(600);
+    chk((await ev(p.s, `document.querySelectorAll('[data-mysrow]').length`)) === 2, 'дубль добавил набор');
     await chip(p, 'c', B);
     await click(p, '[data-mydone]');
     await sleep(700);
@@ -346,9 +365,10 @@ try {
     await until(p.s, `!!document.querySelector('[data-mysheet]')`, 6000);
     await chip(p, 't', A);
     await chip(p, 'c', B);
-    await sleep(150);
-    await click(p, '[data-mysave]');
-    await sleep(200);
+    chk(
+      await until(p.s, `document.querySelectorAll('[data-mysrow]').length === 3`, 4000),
+      'третий набор не сохранился сам',
+    );
     await click(p, '[data-mydone]');
     await sleep(600);
     await click(p, '[data-myfab]');

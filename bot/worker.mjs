@@ -597,7 +597,7 @@ export async function sendTestMyNotify(env, chatId, scope = { ym: '2026-11' }, s
     if (send)
       await send({
         chat_id: chatId,
-        text: 'Сначала сохраните наборы «Моих интересов» в приложении или кнопкой «Сохранить мои интересы» — затем повторите /testnotify.',
+        text: 'Сначала сохраните наборы «Моих интересов» в приложении — затем повторите /testnotify.',
       });
     return { ok: true, sent: 0, reason: 'no-sets' };
   }
@@ -697,11 +697,13 @@ export default {
       if (priv && /^(\/start\b|\/summary\b|Сводка$)/.test(text)) await trackMsg(env, msg.chat.id, msg.message_id);
       if (/^\/start\b/.test(text)) {
         // всё предыдущее (сообщения бота и команды пользователя, включая этот /start) удаляется, затем одно новое приветствие
-        // запасной путь «Моих интересов»: /start my_<payload> (из Mini App через t.me/...?start=), когда POST /sub недоступен
+        // запасной путь «Моих интересов»: /start my_<payload> (из Mini App через t.me/...?start=), когда POST /sub недоступен.
+        // пустой список packMyStart не кодирует: Mini App открывает start=my_clear (или my_0), чтобы удаление последнего набора тоже дошло.
         if (priv) await clearChat(env, msg.chat.id);
         const raw = (text.match(/^\/start(?:@\w+)?(?:\s+(\S+))?/) || [])[1] || '';
-        const packed = unpackMyStart(raw);
-        if (packed && packed.length) {
+        const clearMy = raw === 'my_clear' || raw === 'my_0';
+        const packed = clearMy ? [] : unpackMyStart(raw);
+        if (clearMy || (packed && packed.length)) {
           const n = await saveSets(env.DB, msg.from.id, packed);
           try {
             await env.DB.prepare('INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)')
