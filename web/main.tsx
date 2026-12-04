@@ -19,6 +19,7 @@ Promise.all([boot(), tgP])
         if (root.childElementCount === 0) return requestAnimationFrame(go);
         // 04.12.2026: в браузере заставка прозрачна первые 0,4 с. Если страница уже готова — убираем её
         // невидимой, без вспышки. Синий фон не включаем: он мигал даже когда самой заставки не было.
+        // 04.12.2026: на заставке настоящий логотип, вшитый в страницу, а не плоский значок.
         const shown =
           document.documentElement.classList.contains('tg') || parseFloat(getComputedStyle(splash).opacity) > 0.04;
         if (!shown) {
