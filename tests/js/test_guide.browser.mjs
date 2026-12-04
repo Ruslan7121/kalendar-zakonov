@@ -82,6 +82,31 @@ try {
   });
   chk(home.close, 'кнопка «Закрыть» не видна сразу');
   chk(home.pages === 'l|i|c|d|about', 'страницы: ' + home.pages);
+  const idea = await p.evaluate(() => {
+    const b = document.querySelector('[data-idea]');
+    const row = document.querySelector('[data-gpage="about"]');
+    if (!b || !row) return null;
+    const ib = getComputedStyle(b).backgroundColor;
+    const rb = getComputedStyle(row).backgroundColor;
+    const r = b.getBoundingClientRect();
+    return {
+      text: (b.textContent || '').trim(),
+      differ: ib !== rb,
+      accent: /10,\s*100,\s*214/.test(ib),
+      seen: r.width > 40 && r.top >= 0 && r.bottom <= window.innerHeight + 1,
+    };
+  });
+  chk(!!idea && idea.text === 'Предложить идею', 'нет кнопки идеи: ' + JSON.stringify(idea));
+  chk(!!idea && idea.differ && idea.accent, 'кнопка идеи не выделена: ' + JSON.stringify(idea));
+  chk(!!idea && idea.seen, 'кнопка идеи не видна: ' + JSON.stringify(idea));
+  await p.locator('[data-idea]').click();
+  chk(await until(p, () => !!document.querySelector('[data-ideatext]')), 'нет поля идеи');
+  chk(
+    await p.evaluate(() => ((document.querySelector('[data-ideasend]') || {}).textContent || '').includes('Отправить')),
+    'нет отправки идеи',
+  );
+  await p.locator('[data-act="menu"]').click();
+  chk(await until(p, () => !!document.querySelector('[data-ghome]')), 'из идеи нет возврата к разделам');
   chk(home.icons, 'нет значков страниц');
   chk(home.locked, 'страница не заблокирована');
   chk(home.steps === 0, 'пункты открылись до выбора страницы');

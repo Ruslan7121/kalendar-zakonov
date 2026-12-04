@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CSSProperties, ReactNode } from 'react';
+import { BOT_TG, STATS_URL, TG } from './telegram';
 
 const ACCENT = '#0A64D6';
 
 type Step = { title: string; text: string };
-type PageId = 'l' | 'i' | 'c' | 'd' | 'about';
+type PageId = 'l' | 'i' | 'c' | 'd' | 'about' | 'idea';
 
 const SOURCES: [string, string][] = [
   ['Система обеспечения законодательной деятельности', 'https://sozd.duma.gov.ru'],
@@ -216,6 +217,8 @@ function About() {
 export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClose: () => void }) {
   const [page, setPage] = useState<PageId | null>(null);
   const [step, setStep] = useState(0);
+  const [idea, setIdea] = useState('');
+  const [ideaSt, setIdeaSt] = useState<'' | 'send' | 'ok' | 'err'>('');
   const onCloseR = useRef(onClose);
   onCloseR.current = onClose;
   const chosen = PAGES.find((p) => p.id === page);
@@ -272,6 +275,28 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
   const openPage = (id: PageId) => {
     setPage(id);
     setStep(0);
+    if (id === 'idea' && ideaSt === 'ok') {
+      setIdea('');
+      setIdeaSt('');
+    }
+  };
+  const sendIdea = async () => {
+    const text = idea.trim();
+    if (!text || ideaSt === 'send') return;
+    setIdeaSt('send');
+    try {
+      const initData = (TG && TG.initData) || '';
+      const r = await fetch(`${STATS_URL}/idea`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text, initData }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      setIdea('');
+      setIdeaSt('ok');
+    } catch {
+      setIdeaSt('err');
+    }
   };
 
   const shell = (title: string, back: boolean, body: ReactNode) => (
@@ -328,43 +353,104 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
   const home = shell(
     'Справка',
     false,
-    <div data-gbody="1" style={scrollBox}>
-      <p style={{ margin: '0 0 10px', color: t?.text?.secondary || '#6e6e73' }}>Выберите страницу</p>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {PAGES.map((p) => (
-          <button key={p.id} type="button" data-gpage={p.id} onClick={() => openPage(p.id)} style={row(t)}>
+    <>
+      <div data-gbody="1" style={scrollBox}>
+        <p style={{ margin: '0 0 10px', color: t?.text?.secondary || '#6e6e73' }}>Выберите страницу</p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {PAGES.map((p) => (
+            <button key={p.id} type="button" data-gpage={p.id} onClick={() => openPage(p.id)} style={row(t)}>
+              <span style={iconBox}>
+                <PageIcon id={p.id} />
+              </span>
+              <span style={{ flex: 1, textAlign: 'left', fontWeight: 600 }}>{p.title}</span>
+              <span aria-hidden="true" style={{ color: t?.text?.tertiary || '#8e8e93' }}>
+                ›
+              </span>
+            </button>
+          ))}
+          <button type="button" data-gpage="about" data-act="about" onClick={() => openPage('about')} style={row(t)}>
             <span style={iconBox}>
-              <PageIcon id={p.id} />
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={ACCENT}
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v6M12 8h.01" />
+              </svg>
             </span>
-            <span style={{ flex: 1, textAlign: 'left', fontWeight: 600 }}>{p.title}</span>
+            <span style={{ flex: 1, textAlign: 'left', fontWeight: 600 }}>О приложении</span>
             <span aria-hidden="true" style={{ color: t?.text?.tertiary || '#8e8e93' }}>
               ›
             </span>
           </button>
-        ))}
-        <button type="button" data-gpage="about" data-act="about" onClick={() => openPage('about')} style={row(t)}>
-          <span style={iconBox}>
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke={ACCENT}
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 11v6M12 8h.01" />
-            </svg>
-          </span>
-          <span style={{ flex: 1, textAlign: 'left', fontWeight: 600 }}>О приложении</span>
-          <span aria-hidden="true" style={{ color: t?.text?.tertiary || '#8e8e93' }}>
-            ›
-          </span>
+        </div>
+      </div>
+      <div style={{ padding: '8px 14px 14px', flex: 'none', borderTop: `1px solid ${t?.border?.subtle || '#e4e4e7'}` }}>
+        <button type="button" data-idea="1" onClick={() => openPage('idea')} style={ideaBtn()}>
+          Предложить идею
         </button>
       </div>
-    </div>,
+    </>,
+  );
+
+  const ideaForm = (
+    <div data-gbody="1" data-ideaform="1" style={scrollBox}>
+      {ideaSt === 'ok' ? (
+        <p style={{ margin: 0 }}>Отправлено. Спасибо.</p>
+      ) : (
+        <>
+          <p style={{ margin: '0 0 10px', color: t?.text?.secondary || '#6e6e73' }}>
+            Напишите, что добавить или поправить.
+            {TG ? ' К сообщению добавится ваш ник.' : ''}
+          </p>
+          <textarea
+            data-ideatext="1"
+            value={idea}
+            maxLength={1000}
+            rows={6}
+            onChange={(e) => setIdea(e.target.value)}
+            style={{
+              width: '100%',
+              boxSizing: 'border-box',
+              minHeight: 120,
+              resize: 'vertical',
+              border: `1px solid ${t?.border?.subtle || '#d2d2d7'}`,
+              borderRadius: 12,
+              padding: 12,
+              font: 'inherit',
+              fontSize: 16,
+              lineHeight: 1.4,
+              color: t?.text?.primary || '#1d1d1f',
+              background: t?.bg?.subtle || '#f5f5f7',
+            }}
+          />
+          <button
+            type="button"
+            data-ideasend="1"
+            disabled={!idea.trim() || ideaSt === 'send'}
+            onClick={sendIdea}
+            style={{ ...ideaBtn(), marginTop: 10, opacity: !idea.trim() || ideaSt === 'send' ? 0.5 : 1 }}
+          >
+            {ideaSt === 'send' ? 'Отправка…' : 'Отправить'}
+          </button>
+          {ideaSt === 'err' && (
+            <p style={{ margin: '10px 0 0' }}>
+              Не отправилось. Текст остался в поле —{' '}
+              <a href={BOT_TG} target="_blank" rel="noopener">
+                напишите боту
+              </a>
+              .
+            </p>
+          )}
+        </>
+      )}
+    </div>
   );
 
   const inner = !page
@@ -377,52 +463,54 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
             <About />
           </div>,
         )
-      : shell(
-          chosen?.title || '',
-          true,
-          <>
-            <div
-              data-gsteps="1"
-              style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '0 12px 8px', flex: 'none' }}
-            >
-              {steps.map((s, i) => (
+      : page === 'idea'
+        ? shell('Предложить идею', true, ideaForm)
+        : shell(
+            chosen?.title || '',
+            true,
+            <>
+              <div
+                data-gsteps="1"
+                style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '0 12px 8px', flex: 'none' }}
+              >
+                {steps.map((s, i) => (
+                  <button
+                    key={s.title}
+                    type="button"
+                    data-gstep={s.title}
+                    aria-pressed={i === step}
+                    onClick={() => setStep(i)}
+                    style={chip(i === step, t)}
+                  >
+                    {s.title}
+                  </button>
+                ))}
+              </div>
+              <div data-gbody="1" style={scrollBox}>
+                {cur && <TextBlock text={cur.text} />}
+              </div>
+              <div style={{ display: 'flex', gap: 8, padding: '0 12px 12px', flex: 'none' }}>
                 <button
-                  key={s.title}
                   type="button"
-                  data-gstep={s.title}
-                  aria-pressed={i === step}
-                  onClick={() => setStep(i)}
-                  style={chip(i === step, t)}
+                  data-act="back"
+                  disabled={step === 0}
+                  onClick={() => setStep((n) => Math.max(0, n - 1))}
+                  style={navBtn(t, step === 0)}
                 >
-                  {s.title}
+                  Назад
                 </button>
-              ))}
-            </div>
-            <div data-gbody="1" style={scrollBox}>
-              {cur && <TextBlock text={cur.text} />}
-            </div>
-            <div style={{ display: 'flex', gap: 8, padding: '0 12px 12px', flex: 'none' }}>
-              <button
-                type="button"
-                data-act="back"
-                disabled={step === 0}
-                onClick={() => setStep((n) => Math.max(0, n - 1))}
-                style={navBtn(t, step === 0)}
-              >
-                Назад
-              </button>
-              <button
-                type="button"
-                data-act="next"
-                disabled={step >= steps.length - 1}
-                onClick={() => setStep((n) => Math.min(steps.length - 1, n + 1))}
-                style={navBtn(t, step >= steps.length - 1, true)}
-              >
-                Дальше
-              </button>
-            </div>
-          </>,
-        );
+                <button
+                  type="button"
+                  data-act="next"
+                  disabled={step >= steps.length - 1}
+                  onClick={() => setStep((n) => Math.min(steps.length - 1, n + 1))}
+                  style={navBtn(t, step >= steps.length - 1, true)}
+                >
+                  Дальше
+                </button>
+              </div>
+            </>,
+          );
 
   const node = (
     <div
@@ -471,6 +559,20 @@ const iconBox: CSSProperties = {
   flex: 'none',
 };
 
+function ideaBtn(): CSSProperties {
+  return {
+    width: '100%',
+    minHeight: 52,
+    border: 'none',
+    borderRadius: 14,
+    background: ACCENT,
+    color: '#fff',
+    font: 'inherit',
+    fontSize: 16,
+    fontWeight: 700,
+    cursor: 'pointer',
+  };
+}
 function row(t: any): CSSProperties {
   return {
     display: 'flex',

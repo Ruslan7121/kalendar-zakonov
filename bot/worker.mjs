@@ -1,7 +1,8 @@
 // Бот @kalendar_zakonov_bot (15.11.2026): Cloudflare Worker + база D1.
 //   POST /tg     — webhook Telegram: /start — приветствие и кнопка «Открыть календарь»; /summary — виджет «Сводка» (sendWidget) и его запросы (widget_query);
-//                  /stats — статистика, только владельцу (OWNER_ID).
+//                  /stats — статистика, только владельцу (OWNER_ID); /ideas — идеи читателей, только владельцу (листать и удалять).
 //   POST /hit    — мини-приложение при открытии присылает Telegram.WebApp.initData; подпись проверяется по токену бота.
+//   POST /idea   — текст идеи. С initData сохраняются имя и ник (владелец открывает профиль), без подписи — «сайт».
 //   GET  /setup  — один раз после деплоя: webhook и меню команд (/stats видно только владельцу). Ключ — секрет webhook.
 //   GET  /testnotify — тестовое уведомление «Мои интересы» (законопроекты и законы) владельцу (ключ как у /setup; ym=ГГГГ-ММ, по умолчанию 2026-11).
 // Храним только хэш Telegram id (sha256 с солью), без имен. Секреты: BOT_TOKEN, OWNER_ID (wrangler secret put).
@@ -548,8 +549,188 @@ export async function handleWidgetQuery(env, wq, now = Date.now()) {
       JSON.stringify({ code: r && r.error_code, description: r && r.description }),
     );
 }
+// ---- Идеи читателей (04.12.2026): карточка владельцу, листать ← → и удалять. Имя и ник хранятся только здесь. ----
+const IDEA_MONTHS = [
+  'января',
+  'февраля',
+  'марта',
+  'апреля',
+  'мая',
+  'июня',
+  'июля',
+  'августа',
+  'сентября',
+  'октября',
+  'ноября',
+  'декабря',
+];
+let ideasReady = false;
+async function ensureIdeas(db) {
+  if (ideasReady || !db) return;
+  await db
+    .prepare(
+      "CREATE TABLE IF NOT EXISTS ideas (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, text TEXT NOT NULL, uid INTEGER, username TEXT, name TEXT, src TEXT NOT NULL DEFAULT 'web')",
+    )
+    .run();
+  ideasReady = true;
+}
+const escHtml = (x) =>
+  String(x)
+    .replace(/&/g, '&' + 'amp;')
+    .replace(/</g, '&' + 'lt;')
+    .replace(/>/g, '&' + 'gt;');
+const cleanIdeaUser = (u) => {
+  const s = String((u && u.username) || '').replace(/^@/, '');
+  return /^[A-Za-z0-9_]{4,32}$/.test(s) ? s : '';
+};
+const cleanIdeaName = (u) =>
+  [u && u.first_name, u && u.last_name]
+    .filter(Boolean)
+    .join(' ')
+    .replace(/[\u0000-\u001F]/g, '')
+    .trim()
+    .slice(0, 80);
+export function ideaWhen(ts) {
+  const t = new Date(Number(ts) * 1000 + 3 * 3600 * 1000);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${t.getUTCDate()} ${IDEA_MONTHS[t.getUTCMonth()]} ${t.getUTCFullYear()}, ${p(t.getUTCHours())}:${p(t.getUTCMinutes())}`;
+}
+export function ideaFrom(row) {
+  if (!row || !row.uid) return 'От кого: сайт';
+  const name = escHtml(String(row.name || '').trim() || 'Пользователь');
+  const user = String(row.username || '').replace(/^@/, '');
+  if (/^[A-Za-z0-9_]{4,32}$/.test(user))
+    return `От кого: ${name} (<a href="https://t.me/${user}">@${escHtml(user)}</a>)`;
+  const id = Number(row.uid);
+  if (id > 0) return `От кого: <a href="tg://user?id=${id}">${name}</a>`;
+  return `От кого: ${name}`;
+}
+export function ideaCard(row, index, total) {
+  const head = total > 1 ? `${index} из ${total}\n\n` : '';
+  const text = `${head}${ideaFrom(row)}\n${ideaWhen(row.ts)}\n\n${escHtml(row.text)}`;
+  const kb = [];
+  if (index > 1) kb.push({ text: '←', callback_data: `idea:p:${row.id}` });
+  kb.push({ text: 'Удалить', callback_data: `idea:d:${row.id}` });
+  if (index < total) kb.push({ text: '→', callback_data: `idea:n:${row.id}` });
+  return { text, kb: [kb] };
+}
+async function ideaPos(db, id) {
+  await ensureIdeas(db);
+  const total = +((await db.prepare('SELECT COUNT(*) AS n FROM ideas').first()) || {}).n;
+  const index = +((await db.prepare('SELECT COUNT(*) AS n FROM ideas WHERE id <= ?').bind(id).first()) || {}).n;
+  return { index, total };
+}
+async function ideaNeighbor(db, id, dir) {
+  await ensureIdeas(db);
+  if (dir === 'n') return db.prepare('SELECT * FROM ideas WHERE id > ? ORDER BY id LIMIT 1').bind(id).first();
+  return db.prepare('SELECT * FROM ideas WHERE id < ? ORDER BY id DESC LIMIT 1').bind(id).first();
+}
+export async function saveIdea(db, fields, now = Math.floor(Date.now() / 1000)) {
+  await ensureIdeas(db);
+  const text = String((fields && fields.text) || '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+    .trim()
+    .slice(0, 1000);
+  if (!text) return { ok: false, why: 'empty' };
+  const hour = +(
+    (await db
+      .prepare('SELECT COUNT(*) AS n FROM ideas WHERE ts >= ?')
+      .bind(now - 3600)
+      .first()) || {}
+  ).n;
+  if (hour >= 30) return { ok: false, why: 'limit' };
+  if (fields.uid) {
+    const soon = +(
+      (await db
+        .prepare('SELECT COUNT(*) AS n FROM ideas WHERE uid = ? AND ts >= ?')
+        .bind(fields.uid, now - 20)
+        .first()) || {}
+    ).n;
+    if (soon) return { ok: false, why: 'soon' };
+  }
+  const info = await db
+    .prepare('INSERT INTO ideas(ts, text, uid, username, name, src) VALUES(?, ?, ?, ?, ?, ?)')
+    .bind(now, text, fields.uid || null, fields.username || null, fields.name || null, fields.src || 'web')
+    .run();
+  const id = Number((info && (info.lastInsertRowid || (info.meta && info.meta.last_row_id))) || 0);
+  const row = id
+    ? await db.prepare('SELECT * FROM ideas WHERE id = ?').bind(id).first()
+    : await db.prepare('SELECT * FROM ideas ORDER BY id DESC LIMIT 1').first();
+  return { ok: true, row };
+}
+async function showIdea(env, chatId, messageId, row) {
+  if (!row) {
+    const text = 'Идей пока нет.';
+    if (messageId)
+      await tg(env, 'editMessageText', {
+        chat_id: chatId,
+        message_id: messageId,
+        text,
+        reply_markup: { inline_keyboard: [] },
+      });
+    else await sendTracked(env, { chat_id: chatId, text });
+    return;
+  }
+  const pos = await ideaPos(env.DB, row.id);
+  const card = ideaCard(row, pos.index, pos.total);
+  const body = {
+    chat_id: chatId,
+    text: card.text,
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+    reply_markup: { inline_keyboard: card.kb },
+  };
+  if (!messageId) return sendTracked(env, body);
+  const r = await tg(env, 'editMessageText', { ...body, message_id: messageId });
+  if (!r || !r.ok) await sendTracked(env, body);
+}
+async function handleIdeaCallback(env, cq) {
+  if (String(cq.from?.id || '') !== String(env.OWNER_ID)) {
+    await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
+    return;
+  }
+  const m = /^idea:([pnd]):(\d+)$/.exec(String(cq.data || ''));
+  const chatId = cq.message?.chat?.id;
+  const msgId = cq.message?.message_id;
+  if (!m || !chatId || !msgId) {
+    await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
+    return;
+  }
+  const dir = m[1];
+  const id = Number(m[2]);
+  if (dir === 'd') {
+    const next = await ideaNeighbor(env.DB, id, 'n');
+    const prev = await ideaNeighbor(env.DB, id, 'p');
+    await ensureIdeas(env.DB);
+    await env.DB.prepare('DELETE FROM ideas WHERE id = ?').bind(id).run();
+    await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Удалено' });
+    const show = next || prev;
+    if (!show) {
+      await tg(env, 'editMessageText', {
+        chat_id: chatId,
+        message_id: msgId,
+        text: 'Идей больше нет.',
+        reply_markup: { inline_keyboard: [] },
+      });
+      return;
+    }
+    await showIdea(env, chatId, msgId, show);
+    return;
+  }
+  const nb = await ideaNeighbor(env.DB, id, dir);
+  if (!nb) {
+    await tg(env, 'answerCallbackQuery', {
+      callback_query_id: cq.id,
+      text: dir === 'p' ? 'Раньше идей нет' : 'Дальше идей нет',
+    });
+    return;
+  }
+  await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
+  await showIdea(env, chatId, msgId, nb);
+}
 async function handleCallback(env, cq, now = Date.now()) {
   const data = String(cq.data || '');
+  if (data.startsWith('idea:')) return handleIdeaCallback(env, cq);
   const chatId = cq.message?.chat?.id;
   // тихий ответ на нажатие: без текста и алерта
   await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
@@ -676,6 +857,44 @@ export default {
         return new Response('error', { status: 500, headers: cors });
       }
     }
+    if (url.pathname === '/idea') {
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      if (req.method !== 'POST') return new Response('method', { status: 405, headers: cors });
+      let body;
+      try {
+        body = JSON.parse((await req.text()).slice(0, 8192));
+      } catch {
+        return new Response('badjson', { status: 400, headers: cors });
+      }
+      if (!body || typeof body !== 'object') return new Response('badjson', { status: 400, headers: cors });
+      const raw = String(body.initData || '');
+      const fields = { text: body.text, uid: null, username: '', name: '', src: 'web' };
+      if (raw) {
+        const { u, why } = await checkInitWhy(raw.slice(0, 4096), env.BOT_TOKEN);
+        if (!u || u.is_bot) return new Response(why || 'bad', { status: 403, headers: cors });
+        fields.uid = Number(u.id);
+        fields.username = cleanIdeaUser(u);
+        fields.name = cleanIdeaName(u);
+        fields.src = 'tg';
+      }
+      const saved = await saveIdea(env.DB, fields);
+      if (!saved.ok) return new Response(saved.why, { status: saved.why === 'empty' ? 400 : 429, headers: cors });
+      if (env.OWNER_ID && saved.row) {
+        const pos = await ideaPos(env.DB, saved.row.id);
+        const card = ideaCard(saved.row, pos.index, pos.total);
+        await sendTracked(env, {
+          chat_id: Number(env.OWNER_ID),
+          text: card.text,
+          parse_mode: 'HTML',
+          disable_web_page_preview: true,
+          disable_notification: false,
+          reply_markup: { inline_keyboard: card.kb },
+        });
+      }
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { ...cors, 'content-type': 'application/json' },
+      });
+    }
     if (url.pathname === '/tg' && req.method === 'POST') {
       if (req.headers.get('x-telegram-bot-api-secret-token') !== (await webhookSecret(env.BOT_TOKEN)))
         return new Response('forbidden', { status: 403 });
@@ -728,6 +947,10 @@ export default {
         await sendTracked(env, { chat_id: msg.chat.id, text: statsText(await stats(env.DB)) });
       } else if (/^\/testnotify\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
         await sendTestMyNotify(env, msg.chat.id, { ym: '2026-11' }, (b) => sendTracked(env, b));
+      } else if (/^\/ideas\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
+        await ensureIdeas(env.DB);
+        const row = await env.DB.prepare('SELECT * FROM ideas ORDER BY id DESC LIMIT 1').first();
+        await showIdea(env, msg.chat.id, 0, row);
       } else if (/^\/summary\b/.test(text) || text === 'Сводка') {
         if (priv) await tg(env, 'deleteMessage', { chat_id: msg.chat.id, message_id: msg.message_id });
         await sendSummary(env, msg.chat.id);
@@ -754,6 +977,7 @@ export default {
           { command: 'start', description: 'Открыть календарь законов' },
           { command: 'summary', description: 'Сводка дня' },
           { command: 'stats', description: 'Статистика пользователей' },
+          { command: 'ideas', description: 'Идеи читателей' },
           { command: 'testnotify', description: 'Тест уведомления «Мои интересы»' },
         ],
       });
