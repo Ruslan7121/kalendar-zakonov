@@ -17,11 +17,15 @@ Promise.all([boot(), tgP])
         splash.remove();
         document.documentElement.classList.remove('gd-splash-on');
       };
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        splash.classList.add('gd-out');
-        splash.addEventListener('transitionend', hide, { once: true });
-        setTimeout(hide, 420);
-      }));
+      const go = () => {
+        if (root.childElementCount === 0) return requestAnimationFrame(go);
+        requestAnimationFrame(() => {
+          splash.classList.add('gd-out');
+          splash.addEventListener('transitionend', hide, { once: true });
+          setTimeout(hide, 420);
+        });
+      };
+      requestAnimationFrame(go);
     }
   })
   .catch((e) => {
