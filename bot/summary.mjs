@@ -337,16 +337,31 @@ const inPeriod = (x, per, now) => {
   const M = monthOf(now);
   return yy === M.y && mm === M.mo + 1;
 };
+// 04.12.2026: у законопроекта в mp своя запись на каждый день голосования (x[6] — номер); «Итоги» сайта показывают законопроект один раз в любом периоде,
+// где у него было голосование, поэтому внутри периода берём уникальные номера, последнее голосование первым. Нет номера (старая сводка) — запись считается отдельной.
+export const uniqBills = (list) => {
+  const seen = new Set();
+  return [...list]
+    .sort((a, b) => dotTs(b[0]) - dotTs(a[0]))
+    .filter((x) => {
+      const k = x[6];
+      if (!k) return true;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+};
 // сколько законопроектов набора рассмотрено за период; нет mp — null
 export function setCount(sum, s, now, per = 'm') {
   if (!sum || !Array.isArray(sum.mp)) return null;
-  return sum.mp.filter((x) => inPeriod(x, per, now) && setMatch(s, [x[2], x[3], x[4]])).length;
+  return uniqBills(sum.mp.filter((x) => inPeriod(x, per, now) && setMatch(s, [x[2], x[3], x[4]]))).length;
 }
 // уникальные законопроекты по всем наборам за период (для кнопки на обложке)
 export function totalCount(sum, sets, now, per = 'm') {
   if (!sum || !Array.isArray(sum.mp)) return null;
   const ss = (Array.isArray(sets) ? sets : []).filter((s) => s && setLabel(s));
-  return sum.mp.filter((x) => inPeriod(x, per, now) && ss.some((s) => setMatch(s, [x[2], x[3], x[4]]))).length;
+  return uniqBills(sum.mp.filter((x) => inPeriod(x, per, now) && ss.some((s) => setMatch(s, [x[2], x[3], x[4]]))))
+    .length;
 }
 export function myButtonText(sum, my, now) {
   const ss = (my && my.sets) || [];
@@ -397,13 +412,32 @@ export function lawCount(sum, s, now, per = 'm') {
   if (!sum || !Array.isArray(sum.ml)) return null;
   return sum.ml.filter((x) => lawInPeriod(x, per, now) && setMatch(s, [x[1], x[2], x[3]])).length;
 }
-// ссылка набора на вкладку «Вступают в силу»: фильтры fw/ft/fc (сайт при фильтрах ищет по всем месяцам; без фильтров view=active — вступившие и ближайшие 7 дней)
-export function lawQuery(s) {
-  const q = new URLSearchParams({ tab: 'l', view: 'active' });
+// даты (ДД.ММ.ГГГГ, включительно), которые бот считает «вступают в силу» для периода: те же, что в lawInPeriod
+export function lawRange(per, now) {
+  const t = msk(now);
+  const today = Date.UTC(t.y, t.mo, t.d);
+  let a = today;
+  let b = today;
+  if (per === 'w') b = today + 6 * 864e5;
+  else if (per !== 'd') {
+    const M = monthOf(now);
+    a = Date.UTC(M.y, M.mo, 1);
+    b = Date.UTC(M.y, M.mo + 1, 0);
+  }
+  return { from: dstr(msk(a)), to: dstr(msk(b)) };
+}
+// ссылка набора на вкладку «Вступают в силу»: метки w/t/c (так их читают «Фильтры» сайта; fw/ft/fc — только у «Пленарных заседаний») и период lf–lt (ДД.ММ.ГГГГ): сайт показывает ровно законы набора с датой вступления в силу в этом периоде
+// (без периода сайт ищет по всем месяцам); сохранённые наборы «Моих интересов» на такую выборку не накладываются
+export function lawQuery(s, range) {
+  const q = new URLSearchParams({ tab: 'l' });
+  if (range && isDot(range.from) && isDot(range.to)) {
+    q.set('lf', range.from);
+    q.set('lt', range.to);
+  } else q.set('view', 'active');
   for (const [k, a] of [
-    ['fw', s.w],
-    ['ft', s.t],
-    ['fc', s.c],
+    ['w', s.w],
+    ['t', s.t],
+    ['c', s.c],
   ])
     for (const v of arr(a)) q.append(k, v);
   return '?' + q.toString();
@@ -471,7 +505,7 @@ export const inScope = (x, scope) => {
 export const onSets = (sets) => (Array.isArray(sets) ? sets : []).filter((s) => s && setLabel(s) && s.on !== false);
 export function setHits(sum, s, scope) {
   if (!sum || !Array.isArray(sum.mp)) return [];
-  return sum.mp.filter((x) => inScope(x, scope) && setMatch(s, [x[2], x[3], x[4]]));
+  return uniqBills(sum.mp.filter((x) => inScope(x, scope) && setMatch(s, [x[2], x[3], x[4]])));
 }
 export function setQueryScope(s, scope) {
   const ym = scope && scope.day ? `${scope.day.slice(6)}-${scope.day.slice(3, 5)}` : (scope && scope.ym) || '';
@@ -542,7 +576,19 @@ export function myNotifyView(sum, my, scope) {
   bills.forEach((r, i) =>
     kb.push([app(fitBtn(`🏛 ${i + 1} · ${setLabel(r.s)} (${r.h.length})`), setQueryScope(r.s, scope))]),
   );
-  laws.forEach((r, i) => kb.push([app(fitBtn(`⚖️ ${i + 1} · ${setLabel(r.s)} (${r.h.length})`), lawQuery(r.s))]));
+  const lrange =
+    scope && scope.ym && /^\d{4}-\d{2}$/.test(scope.ym)
+      ? {
+          from: `01.${scope.ym.slice(5)}.${scope.ym.slice(0, 4)}`,
+          to: dstr(msk(Date.UTC(+scope.ym.slice(0, 4), +scope.ym.slice(5), 0))),
+        }
+      : (() => {
+          const ds = lawScopeDays(scope);
+          return ds.length ? { from: ds[0], to: ds[ds.length - 1] } : undefined;
+        })();
+  laws.forEach((r, i) =>
+    kb.push([app(fitBtn(`⚖️ ${i + 1} · ${setLabel(r.s)} (${r.h.length})`), lawQuery(r.s, lrange))]),
+  );
   kb.push([cb('⭐️ Мои интересы', 'sum:my'), cb('🔕 Отключить уведомления', 'sum:my:ntf')]);
   return { text: fitMsg(lines.join('\n')), kb, hits, bills: nb, laws: nl };
 }
@@ -597,7 +643,9 @@ export function myView(sum, my, now) {
   const known = ranked.map((r) => r.n).filter((n) => n != null);
   if (known.length) lines.push('', `Всего <b>${known.reduce((a, b) => a + b, 0)}</b> за ${pw.za}`);
   if (known.length && known.every((n) => n === 0)) lines.push('За этот период совпадений нет.');
-  const nums = ranked.map((r, i) => app(String(i + 1), kind === 'l' ? lawQuery(r.s) : setQuery(r.s, now, per)));
+  const nums = ranked.map((r, i) =>
+    app(String(i + 1), kind === 'l' ? lawQuery(r.s, lawRange(per, now)) : setQuery(r.s, now, per)),
+  );
   const rows = [];
   for (let i = 0; i < nums.length; i += 3) rows.push(nums.slice(i, i + 3));
   const ntf = cb(my && my.notify === 0 ? 'Увед. выкл' : 'Увед. вкл', 'sum:my:ntf');

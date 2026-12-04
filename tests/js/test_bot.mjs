@@ -1192,6 +1192,33 @@ assert.equal(
           [0, 2, 'Оружие'],
         ],
       );
+      // 04.12.2026: законопроект с голосованиями в разные дни периода — одна карточка сайта; в mp своя запись на каждый день, считаются уникальные номера
+      const MULTI = {
+        v: 1,
+        mp: [
+          ['10.11.2026', 0, ['Студенты и молодежь'], [], [], 'Закон А, 1-е чтение', '1-8'],
+          ['24.11.2026', 1, ['Студенты и молодежь'], [], [], 'Закон А, 3-е чтение', '1-8'],
+          ['12.11.2026', 1, ['Студенты и молодежь'], [], [], 'Закон Б', '2-8'],
+          ['02.12.2026', 1, ['Студенты и молодежь'], [], [], 'Закон А, после праздников', '1-8'],
+        ],
+      };
+      const STU = { w: ['Студенты и молодежь'], t: [], c: [] };
+      assert.equal(SV.setCount(MULTI, STU, NOWM, 'm'), 2, 'ноябрь: А (дважды) и Б — два законопроекта');
+      assert.equal(SV.totalCount(MULTI, [STU], NOWM, 'm'), 2);
+      assert.equal(
+        SV.uniqBills(MULTI.mp.filter((x) => x[0].endsWith('.11.2026')))[0][5],
+        'Закон А, 3-е чтение',
+        'берётся последнее голосование периода',
+      );
+      // период ссылки на законы — те же даты, что считает бот (lawInPeriod)
+      assert.deepEqual(SV.lawRange('m', NOWM), { from: '01.11.2026', to: '30.11.2026' });
+      assert.deepEqual(SV.lawRange('d', NOWM), { from: '07.12.2026', to: '07.12.2026' });
+      assert.deepEqual(SV.lawRange('w', NOWM), { from: '07.12.2026', to: '13.12.2026' });
+      assert.equal(
+        SV.lawQuery(STU, { from: '01.11.2026', to: '30.11.2026' }),
+        '?tab=l&lf=01.11.2026&lt=30.11.2026&w=' + encodeURIComponent('Студенты и молодежь').replace(/%20/g, '+'),
+        'законы: метки w/t/c, а не fw/ft/fc (их читает только «Пленарные заседания»)',
+      );
       const TIE_SETS = [
         { w: ['Студенты и молодежь'], t: [], c: [] },
         { w: ['Пенсионеры'], t: [], c: [] },
@@ -1249,14 +1276,12 @@ assert.equal(
       ['i', '2026-12', 'd', '07.12.2026'],
     );
     const uln = new URL(dayV.kb[1][0].web_app.url);
-    assert.deepEqual(
-      [uln.searchParams.get('tab'), uln.searchParams.get('view')],
-      ['l', 'active'],
-      'ссылка законов — вкладка «Вступают в силу»',
-    );
-    assert.deepEqual(uln.searchParams.getAll('fw'), ['Семьи с детьми']);
-    assert.deepEqual(uln.searchParams.getAll('ft'), ['Пособия и выплаты']);
-    assert.deepEqual(uln.searchParams.getAll('fc'), ['Новые права']);
+    // законы: метки w/t/c (так их читают «Фильтры» сайта), период lf–lt = дни, которые берёт уведомление (сегодня и завтра после scope.day)
+    assert.equal(uln.searchParams.get('tab'), 'l', 'ссылка законов — вкладка «Вступают в силу»');
+    assert.deepEqual([uln.searchParams.get('lf'), uln.searchParams.get('lt')], ['08.12.2026', '09.12.2026']);
+    assert.deepEqual(uln.searchParams.getAll('w'), ['Семьи с детьми']);
+    assert.deepEqual(uln.searchParams.getAll('t'), ['Пособия и выплаты']);
+    assert.deepEqual(uln.searchParams.getAll('c'), ['Новые права']);
     assert.deepEqual(
       dayV.kb[2].map((b) => [b.text, b.callback_data]),
       [
@@ -1578,8 +1603,13 @@ assert.equal(
   assert.equal(lawE.b.reply_markup.inline_keyboard[0][0].callback_data, 'sum:my:f');
   assert.equal(lawE.b.message_id, smId, 'переключатель не должен слать новое сообщение');
   const lawU = new URL(lawE.b.reply_markup.inline_keyboard[1][0].web_app.url);
-  assert.deepEqual([lawU.searchParams.get('tab'), lawU.searchParams.get('view')], ['l', 'active']);
-  assert.deepEqual(lawU.searchParams.getAll('ft'), [tagM]);
+  assert.equal(lawU.searchParams.get('tab'), 'l');
+  assert.ok(
+    /^\d\d\.\d\d\.\d{4}$/.test(lawU.searchParams.get('lf')) &&
+      lawU.searchParams.get('lf') === lawU.searchParams.get('lt'),
+    'день: lf = lt',
+  );
+  assert.deepEqual(lawU.searchParams.getAll('t'), [tagM]);
   sent.length = 0;
   await post(cbq('sum:my:m'));
   assert.match(lastEdit().b.reply_markup.inline_keyboard[0][0].text, / · Законы ▾$/);
