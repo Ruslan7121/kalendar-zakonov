@@ -655,7 +655,10 @@ function navBtn(t: any, off: boolean, accent?: boolean): CSSProperties {
   };
 }
 
-export function GuideBtn({ t, onClick }: { t: any; m: boolean; onClick: () => void }) {
+export function GuideBtn({ t, m, onClick }: { t: any; m: boolean; onClick: () => void }) {
+  const dark = t?.bg?.base === '#1C1C1E';
+  const accent = dark ? '#409CFF' : '#0A66D6';
+  const s = m ? 36 : 40;
   return (
     <button
       onClick={onClick}
@@ -663,17 +666,22 @@ export function GuideBtn({ t, onClick }: { t: any; m: boolean; onClick: () => vo
       aria-label="Как пользоваться сайтом"
       title="Как пользоваться сайтом"
       style={{
-        width: 36,
-        height: 36,
+        width: s,
+        height: s,
+        flexShrink: 0,
         border: 'none',
-        background: t?.bg?.subtle || '#f5f5f7',
+        background: '#1C1C1E',
         borderRadius: '50%',
         cursor: 'pointer',
-        fontSize: 18,
+        fontSize: m ? 20 : 22,
+        fontWeight: 700,
+        lineHeight: 1,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        color: t?.text?.primary || '#1d1d1f',
+        color: '#fff',
+        boxShadow: `0 0 0 2px ${accent}, 0 0 14px 2px ${dark ? 'rgba(64,156,255,.9)' : 'rgba(10,102,214,.8)'}`,
+        WebkitTapHighlightColor: 'transparent',
       }}
     >
       ?
