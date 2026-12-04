@@ -370,8 +370,9 @@ const tg = (env, method, body) =>
     .then((r) => r.json())
     .catch((e) => ({ ok: false, error: String(e) }));
 
-// ---- Учёт сообщений чата (03.12.2026): /start удаляет всё предыдущее в личном чате ----
+// ---- Учёт сообщений чата (03.12.2026): в личном чате команда и кнопка стирают верхние сообщения ----
 // chat_msgs(chat_id, msg_id, ts) — id сообщений бота и команд пользователя, только личные чаты. Таблица создаётся лениво (CREATE TABLE IF NOT EXISTS).
+// 04.12.2026: так делает не только /start. У кнопки остаётся её сообщение (его правят), остальные сохранённые выше удаляются. Команда оставляет один новый ответ.
 let msgsReady = false;
 async function ensureMsgs(db) {
   if (msgsReady) return;
@@ -397,15 +398,17 @@ export async function sendTracked(env, body) {
   if (r && r.ok && r.result) await trackMsg(env, body.chat_id, r.result.message_id);
   return r;
 }
-// удалить все сохранённые сообщения чата: пачками по 100 (deleteMessages), при отказе — по одному; ошибки (старше 48 ч, уже удалено) молча игнорируются
-export async function clearChat(env, chatId) {
+// удалить сохранённые сообщения чата, кроме keep (сообщение кнопки, которое остаётся на экране).
+// Пачками по 100 (deleteMessages), при отказе — по одному; ошибки (старше 48 ч, уже удалено) молча игнорируются.
+export async function clearChat(env, chatId, keep = 0) {
   if (!env.DB || !(Number(chatId) > 0)) return 0;
+  const keepId = Number(keep) || 0;
   let ids = [];
   try {
     await ensureMsgs(env.DB);
-    ids = (
-      (await env.DB.prepare('SELECT msg_id FROM chat_msgs WHERE chat_id = ?').bind(chatId).all()).results || []
-    ).map((r) => r.msg_id);
+    ids = ((await env.DB.prepare('SELECT msg_id FROM chat_msgs WHERE chat_id = ?').bind(chatId).all()).results || [])
+      .map((r) => r.msg_id)
+      .filter((id) => Number(id) !== keepId);
   } catch {}
   for (let i = 0; i < ids.length; i += 100) {
     const part = ids.slice(i, i + 100);
@@ -413,8 +416,12 @@ export async function clearChat(env, chatId) {
     if (!r || !r.ok) for (const id of part) await tg(env, 'deleteMessage', { chat_id: chatId, message_id: id });
   }
   try {
-    await env.DB.prepare('DELETE FROM chat_msgs WHERE chat_id = ?').bind(chatId).run();
-    await env.DB.prepare('DELETE FROM meta WHERE k = ?').bind(`sm${chatId}`).run();
+    if (keepId)
+      await env.DB.prepare('DELETE FROM chat_msgs WHERE chat_id = ? AND msg_id != ?').bind(chatId, keepId).run();
+    else {
+      await env.DB.prepare('DELETE FROM chat_msgs WHERE chat_id = ?').bind(chatId).run();
+      await env.DB.prepare('DELETE FROM meta WHERE k = ?').bind(`sm${chatId}`).run();
+    }
     await env.DB.prepare('DELETE FROM chat_msgs WHERE ts < ?')
       .bind(Math.floor(Date.now() / 1000) - 30 * 86400)
       .run();
@@ -905,6 +912,10 @@ export default {
       }
       if (up.callback_query) {
         const cq = up.callback_query;
+        const chat = cq.message && cq.message.chat;
+        // кнопка в личном чате: верхние сообщения стираются, остаётся то, на котором нажали
+        if (chat && chat.type === 'private' && String(cq.from && cq.from.id) === String(chat.id))
+          await clearChat(env, chat.id, cq.message.message_id);
         await handleCallback(env, cq);
         return new Response('ok');
       }
@@ -913,7 +924,13 @@ export default {
       await record(env.DB, String(msg.from.id), 'bot');
       const text = String(msg.text || '');
       const priv = msg.chat.type === 'private';
-      if (priv && /^(\/start\b|\/summary\b|Сводка$)/.test(text)) await trackMsg(env, msg.chat.id, msg.message_id);
+      const owner = String(msg.from.id) === String(env.OWNER_ID);
+      const handled =
+        /^\/start\b/.test(text) ||
+        /^\/summary\b/.test(text) ||
+        text === 'Сводка' ||
+        (owner && /^\/(stats|ideas|testnotify)\b/.test(text));
+      if (priv && handled && msg.message_id) await trackMsg(env, msg.chat.id, msg.message_id);
       if (/^\/start\b/.test(text)) {
         // всё предыдущее (сообщения бота и команды пользователя, включая этот /start) удаляется, затем одно новое приветствие
         // запасной путь «Моих интересов»: /start my_<payload> (из Mini App через t.me/...?start=), когда POST /sub недоступен.
@@ -943,16 +960,19 @@ export default {
             },
           });
         }
-      } else if (/^\/stats\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
+      } else if (/^\/stats\b/.test(text) && owner) {
+        if (priv) await clearChat(env, msg.chat.id);
         await sendTracked(env, { chat_id: msg.chat.id, text: statsText(await stats(env.DB)) });
-      } else if (/^\/testnotify\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
+      } else if (/^\/testnotify\b/.test(text) && owner) {
+        if (priv) await clearChat(env, msg.chat.id);
         await sendTestMyNotify(env, msg.chat.id, { ym: '2026-11' }, (b) => sendTracked(env, b));
-      } else if (/^\/ideas\b/.test(text) && String(msg.from.id) === String(env.OWNER_ID)) {
+      } else if (/^\/ideas\b/.test(text) && owner) {
+        if (priv) await clearChat(env, msg.chat.id);
         await ensureIdeas(env.DB);
         const row = await env.DB.prepare('SELECT * FROM ideas ORDER BY id DESC LIMIT 1').first();
         await showIdea(env, msg.chat.id, 0, row);
       } else if (/^\/summary\b/.test(text) || text === 'Сводка') {
-        if (priv) await tg(env, 'deleteMessage', { chat_id: msg.chat.id, message_id: msg.message_id });
+        if (priv) await clearChat(env, msg.chat.id);
         await sendSummary(env, msg.chat.id);
       }
       return new Response('ok');

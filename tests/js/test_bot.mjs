@@ -131,8 +131,9 @@ sent.length = 0;
 await upd(5, '/stats');
 assert.equal(sent.length, 0, '/stats ответил не владельцу');
 await upd(+OWNER, '/stats');
-assert.equal(sent.length, 1);
-assert.match(sent[0].b.text, /Всего пользователей: 7/, 'в /stats нет пользователей бота (5 и владельца)');
+const statsMsg = sent.find((x) => /sendMessage$/.test(x.u));
+assert.ok(statsMsg, '/stats без ответа');
+assert.match(statsMsg.b.text, /Всего пользователей: 7/, 'в /stats нет пользователей бота (5 и владельца)');
 sent.length = 0;
 await upd(8, '/start');
 assert.equal(
@@ -1389,13 +1390,12 @@ assert.equal(
     acs.every((x) => Object.keys(x.b).join() === 'callback_query_id'),
     'answerCallbackQuery с текстом/алертом',
   );
-  // повторный /summary удаляет старое сообщение сводки и сообщение пользователя
+  // повторный «Сводка» стирает старую сводку и сообщение пользователя, остаётся один ответ
   sent.length = 0;
   await upd(CH, 'Сводка');
-  assert.ok(
-    sent.some((x) => /deleteMessage$/.test(x.u) && x.b.message_id === smId),
-    'старая сводка не удалена',
-  );
+  const gone = sent.filter((x) => /deleteMessages$/.test(x.u)).flatMap((x) => x.b.message_ids || []);
+  const goneOne = sent.filter((x) => /\/deleteMessage$/.test(x.u)).map((x) => x.b.message_id);
+  assert.ok(gone.includes(smId) || goneOne.includes(smId), 'старая сводка не удалена');
   assert.equal(sent.filter((x) => /sendMessage$/.test(x.u)).length, 1);
   // «⭐️ Мои интересы» через воркер: без наборов — пустое состояние; POST /sub с sets (подписанная initData) → D1 my_sets → экран со списком и кнопками
   const tagM = REAL.mp.find((x) => x[3].length)[3][0];
@@ -1634,6 +1634,7 @@ assert.equal(
       .prepare('SELECT msg_id FROM chat_msgs WHERE chat_id = ?')
       .all(CH)
       .map((r) => r.msg_id);
+  for (const id of [9101, 9102, 9103, 9104]) await W.trackMsg(env, CH, id);
   const before = rows();
   assert.ok(before.length >= 4, `учтено сообщений: ${before.length}`);
   sent.length = 0;
@@ -1949,6 +1950,50 @@ assert.ok(
   '/ideas видна всем',
 );
 
+// кнопка и команда стирают верхние сообщения: остаётся сообщение кнопки или один новый ответ
+{
+  const ownIds = () =>
+    sq
+      .prepare('SELECT msg_id FROM chat_msgs WHERE chat_id = ?')
+      .all(+OWNER)
+      .map((r) => r.msg_id);
+  sent.length = 0;
+  await upd(+OWNER, '/start');
+  const welcome = ownIds();
+  assert.equal(welcome.length, 1, 'после /start не одно сообщение');
+  sent.length = 0;
+  assert.equal((await ideaReq({ text: 'Сообщение ниже' })).status, 200);
+  const both = ownIds();
+  assert.equal(both.length, 2, 'идея не легла под приветствие');
+  const lower = both.find((id) => id !== welcome[0]);
+  const card2 = sent.find((x) => /sendMessage$/.test(x.u));
+  const del2 = card2.b.reply_markup.inline_keyboard[0].find((b) => b.text === 'Удалить').callback_data;
+  sent.length = 0;
+  await W.default.fetch(
+    new Request('https://bot.example/tg', {
+      method: 'POST',
+      headers: { 'x-telegram-bot-api-secret-token': sec },
+      body: JSON.stringify({
+        callback_query: {
+          id: 'cb-above',
+          data: del2,
+          from: { id: +OWNER, is_bot: false },
+          message: { message_id: lower, chat: { id: +OWNER, type: 'private' } },
+        },
+      }),
+    }),
+    env,
+  );
+  const wiped = sent.filter((x) => /deleteMessages$/.test(x.u)).flatMap((x) => x.b.message_ids || []);
+  assert.ok(wiped.includes(welcome[0]), 'кнопка не стёрла верхнее сообщение');
+  assert.ok(!wiped.includes(lower), 'кнопка стёрла своё сообщение');
+  assert.deepEqual(ownIds(), [lower], 'после кнопки в чате не одно сообщение');
+  sent.length = 0;
+  await upd(+OWNER, '/stats');
+  assert.equal(ownIds().length, 1, '/stats не стёр верхние');
+  assert.ok(!ownIds().includes(lower), '/stats оставил старое сообщение');
+}
+
 console.log(
-  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), короткая сводка (обложка без «Главного», экраны sum:plenary, sum:organs и sum:my с наборами из D1, WebApp-кнопки, старые кнопки → обложка), тихая отправка, очистка чата по /start, /start my_ сохраняет наборы, переключатель «Законопроекты · Законы» (sum:my:kb / sum:my:kl, режим в D1), утренние уведомления «Мои интересы» с блоками «Законопроекты» и «Законы» (sum:my:ntf, рассылка за вчера, защита от дубля, /testnotify за ноябрь), идеи читателей (/idea, /ideas, листание и удаление)',
+  'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), короткая сводка (обложка без «Главного», экраны sum:plenary, sum:organs и sum:my с наборами из D1, WebApp-кнопки, старые кнопки → обложка), тихая отправка, очистка чата по /start, /start my_ сохраняет наборы, переключатель «Законопроекты · Законы» (sum:my:kb / sum:my:kl, режим в D1), утренние уведомления «Мои интересы» с блоками «Законопроекты» и «Законы» (sum:my:ntf, рассылка за вчера, защита от дубля, /testnotify за ноябрь), идеи читателей (/idea, /ideas, листание и удаление), кнопки и команды стирают верхние сообщения',
 );
