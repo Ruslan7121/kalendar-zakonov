@@ -1,5 +1,5 @@
 {
-"upd": "04.12.2026 20:43",
+"upd": "04.12.2026 21:04",
 "status": {
 "gd": "ok n=13 pages=1",
 "gov": "ok n=20",
@@ -12,6 +12,20 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "gov",
+"d": "04.12.2026",
+"tm": "20:45",
+"t": "Александр Новак провел 24-е пленарное заседание Межправительственной комиссии по социально-экономическому сотрудничеству между Россией и Южной Осетией",
+"u": "http://government.ru/news/60664/"
+},
+{
+"o": "minfin",
+"d": "04.12.2026",
+"tm": "19:38",
+"t": "Алексей Яковлев: Привлечение инвестиций является приоритетом текущего этапа развития партнерского финансирования",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40807-aleksei_yakovlev_privlechenie_investitsii_yavlyaetsya_prioritetom_tekushchego_etapa_razvitiya_partnyorskogo_finansirovaniya"
+},
 {
 "o": "gov",
 "d": "04.12.2026",
