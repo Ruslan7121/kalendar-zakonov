@@ -16,6 +16,9 @@
 # остаются в ветке, чтобы закэшированный старый index.html (до 10 минут) не ломался.
 # Нехешированный app.js оставлен копией последней сборки только для таких старых index.html;
 # новый index.html на него не ссылается.
+# Telegram iOS WebView может держать index.html дольше 10 минут и открывать старый бандл.
+# Поэтому: version.json (без долгого кэша у клиента), ?kz= в ссылках бота и перезагрузка
+# мини-приложения, если текущий app.*.js не совпадает с version.json (hash initData сохраняется).
 set -euo pipefail
 
 KEEP=${PUBLISH_KEEP:-3}                # сколько прежних app.<hash>.js держать в gh-pages
@@ -85,8 +88,9 @@ trap cleanup EXIT
 
 cp web/dist/app.js "$STAGE/$JS"
 mkdir -p "$STAGE/data"; for f in $DATA_FILES; do cp "web/dist/data/$f" "$STAGE/data/$f"; done
-sed "s#<script src=\"app.js\"></script>#<script src=\"$JS\"></script>#" web/dist/index.html > "$STAGE/index.html"
+sed "s#<script src=\"app.js\"></script>#<script>window.__KZ_JS=\"$JS\"</script><script src=\"$JS\"></script>#" web/dist/index.html > "$STAGE/index.html"
 grep -q "<script src=\"$JS\"></script>" "$STAGE/index.html" || die "не удалось подставить $JS в index.html"
+printf '{"js":"%s"}\n' "$JS" > "$STAGE/version.json"
 # статические файлы сайта (П5, П11, П13): web/dist/extras.txt — список путей (favicon, превью, страницы законопроектов, RSS, .ics)
 EXTRAS=$( [ -s web/dist/extras.txt ] && cat web/dist/extras.txt || true )
 for f in $EXTRAS; do [ -s "web/dist/$f" ] || die "сборка не дала web/dist/$f"; mkdir -p "$STAGE/x/$(dirname "$f")"; cp "web/dist/$f" "$STAGE/x/$f"; done
@@ -98,6 +102,7 @@ cd "$WT"
 
 cp "$STAGE/$JS" "$JS"
 cp "$STAGE/index.html" index.html
+cp "$STAGE/version.json" version.json
 cp "$STAGE/$JS" app.js            # мост для закэшированного старого index.html
 mkdir -p data; cp "$STAGE"/data/*.json data/   # имена по хешу содержимого: прежние файлы не перезаписываются
 touch .nojekyll
@@ -127,6 +132,7 @@ cat > README.md <<MD
 Вручную ветку не править.
 
 - \`index.html\` ссылается на \`$JS\` — имя по хешу содержимого, поэтому после выкладки браузер не может взять старый JS из кэша.
+- \`version.json\` указывает актуальный \`$JS\` (мини-приложение и бот сверяются с ним, чтобы сбросить кэш Telegram WebView).
 - Предыдущие \`app.<hash>.js\` (последние $KEEP) оставлены для страниц, закэшированных до выкладки (GitHub Pages: \`max-age=600\`).
 - \`app.js\` — копия последней сборки только для старых закэшированных \`index.html\`; новый \`index.html\` его не использует.
 - \`data/\` — данные по месяцам (\`core.<hash>.json\`, \`m-ГГГГ-ММ.<hash>.json\`), их читает \`$JS\`; оставлены и файлы, нужные прежним \`app.<hash>.js\`.
@@ -136,7 +142,7 @@ git add -A
 CHANGED=$(git diff --cached --name-only)
 # в коммите допустимы только файлы сайта (14.11.2026: + day/ и fractions/ — страницы дней и статистики фракций из web/extras.mjs;
 # без них с 13.11 падали все выкладки — и deploy, и ежедневный прогон)
-BAD=$(echo "$CHANGED" | grep -v -E '^(index\.html|404\.html|app\.js|app\.[0-9a-f]{10}\.js|README\.md|\.nojekyll|favicon\.svg|og\.png|manifest\.webmanifest|tg-web-app\.js|sw\.js|robots\.txt|sitemap\.xml|(bill|feed|ics|day|fractions|law|v)/[A-Za-z0-9._/-]+|help/[a-z0-9-]+\.png|data/(core|m-[0-9]{4}-[0-9]{2})\.[0-9a-f]{10}\.json|data/live\.json)$' || true)
+BAD=$(echo "$CHANGED" | grep -v -E '^(index\.html|404\.html|app\.js|app\.[0-9a-f]{10}\.js|version\.json|README\.md|\.nojekyll|favicon\.svg|og\.png|manifest\.webmanifest|tg-web-app\.js|sw\.js|robots\.txt|sitemap\.xml|(bill|feed|ics|day|fractions|law|v)/[A-Za-z0-9._/-]+|help/[a-z0-9-]+\.png|data/(core|m-[0-9]{4}-[0-9]{2})\.[0-9a-f]{10}\.json|data/live\.json)$' || true)
 [ -z "$BAD" ] || die "в коммит gh-pages попали неожиданные файлы: $BAD"
 if git diff --cached --quiet -- . ':(exclude)README.md'; then
   echo "publish.sh: сайт не изменился ($JS уже опубликован), коммит не нужен"; exit 0

@@ -11,7 +11,19 @@ const esc = (s) =>
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
-const app = (text, query = '') => ({ text, web_app: { url: SITE_URL + query } });
+let siteJsVer = '';
+export const setSiteJsVer = (v) => {
+  siteJsVer = /^[0-9a-f]{10}$/.test(String(v || '')) ? String(v) : '';
+};
+// ссылка мини-приложения: kz= из version.json, чтобы Telegram WebView не держал старый index.html
+export const siteUrl = (query = '') => {
+  const url = SITE_URL + (query || '');
+  if (!siteJsVer) return url;
+  const u = new URL(url);
+  u.searchParams.set('kz', siteJsVer);
+  return u.href;
+};
+const app = (text, query = '') => ({ text, web_app: { url: siteUrl(query) } });
 const cb = (text, data) => ({ text, callback_data: data });
 const BACK = cb('← Назад', 'sum:home');
 // эмодзи на кнопках органов (экраны сводки); неизвестный орган — 📄
@@ -242,6 +254,60 @@ export const setLabel = (s) =>
     .map((a) => arr(a).join(', '))
     .filter(Boolean)
     .join(' + ');
+
+const SET_EMOJI = {
+  'Семьи с детьми': '👨‍👩‍👧',
+  Пенсионеры: '👴',
+  'Военнослужащие и участники СВО': '🪖',
+  'Студенты и молодежь': '🎓',
+  Работники: '💼',
+  'Предприниматели и самозанятые': '🏪',
+  Автомобилисты: '🚗',
+  'Владельцы жилья и арендаторы': '🏠',
+  'Люди с инвалидностью': '♿',
+  'Сельские жители': '🌾',
+  Избиратели: '🗳️',
+  'Иностранные граждане': '🌍',
+  'Нотариусы и адвокаты': '⚖️',
+  'Подозреваемые и осужденные': '⛓️',
+  Пациенты: '🩺',
+  Пассажиры: '🚌',
+  Малоимущие: '🤲',
+  'Пострадавшие от терактов и ЧС': '🆘',
+  'Органы власти и госкомпании': '🏛',
+  Садоводы: '🌱',
+  'Фермеры и аграрии': '🚜',
+  'Заемщики и должники': '💳',
+  'Владельцы оружия': '🔫',
+  'Владельцы животных': '🐾',
+  Инвесторы: '📈',
+  'Клиенты банков': '🏦',
+  'Банки и финансовые организации': '🏦',
+  'Коренные малочисленные народы': '🪶',
+  'Все граждане': '👥',
+  'Участники судебных дел': '⚖️',
+  'Депутаты Госдумы': '🏛',
+  Оружие: '🔫',
+};
+const setEmoji = (s) => {
+  for (const v of [
+    ...(Array.isArray(s && s.w) ? s.w : []),
+    ...(Array.isArray(s && s.t) ? s.t : []),
+    ...(Array.isArray(s && s.c) ? s.c : []),
+  ])
+    if (SET_EMOJI[v]) return SET_EMOJI[v];
+  return '⭐️';
+};
+const utf8n = (s) => new TextEncoder().encode(String(s || '')).length;
+// кнопка набора: эмодзи, имя (обрезается), число; хвост « · N» не отрезается
+export function setBtnLabel(s, n) {
+  const suf = n == null || n === '' ? '' : ` · ${n}`;
+  const head = `${setEmoji(s)} `;
+  const mid = setLabel(s) || '';
+  const full = head + mid + suf;
+  if (utf8n(full) <= 64) return full;
+  return fitBtn(head + mid, 64 - utf8n(suf)) + suf;
+}
 export const setMatch = (s, g) =>
   [arr(s.w), arr(s.t), arr(s.c)].every((a, i) => !a.length || a.some((v) => arr(g[i]).includes(v))) &&
   arr(s.w).length + arr(s.t).length + arr(s.c).length > 0;
@@ -258,27 +324,8 @@ const monthOf = (now) => {
   const t = msk(now);
   return { y: t.y, mo: t.mo };
 };
-const MON_NOM = [
-  'январе',
-  'феврале',
-  'марте',
-  'апреле',
-  'мае',
-  'июне',
-  'июле',
-  'августе',
-  'сентябре',
-  'октябре',
-  'ноябре',
-  'декабре',
-];
 export const normPeriod = (p) => (PERIODS.includes(p) ? p : 'm');
 const PER_NAME = { d: 'день', w: 'неделю', m: 'месяц' };
-const PER_TITLE = {
-  d: 'Принятые и отклонённые законопроекты за день',
-  w: 'Принятые и отклонённые законопроекты за эту неделю',
-  m: 'Принятые и отклонённые законопроекты в этом месяце',
-};
 const inPeriod = (x, per, now) => {
   if (!Array.isArray(x) || !/^\d{2}\.\d{2}\.\d{4}$/.test(x[0])) return false;
   const t = msk(now);
@@ -513,46 +560,28 @@ export function myView(sum, my, now) {
   const per = normPeriod(my.period);
   const kind = normKind(my.kind);
   const M = monthOf(now);
-  const LAW_TITLE = {
-    d: 'Законы, вступающие в силу сегодня',
-    w: 'Законы, вступающие в силу в ближайшие 7 дней',
-    m:
-      per === 'm' && M.test
-        ? `Законы, вступающие в силу в ${MON_NOM[M.mo]} ${M.y}`
-        : 'Законы, вступающие в силу в этом месяце',
-  };
-  const lines = [
-    '⭐️ <b>Мои интересы</b>',
-    kind === 'l'
-      ? LAW_TITLE[per]
-      : per === 'm' && M.test
-        ? `Принятые и отклонённые законопроекты в ${MON_NOM[M.mo]} ${M.y}`
-        : PER_TITLE[per],
-    '',
-  ];
+  const kindName = kind === 'l' ? 'Законы' : 'Законопроекты';
+  const when = per === 'd' ? 'сегодня' : per === 'w' ? 'эта неделя' : `${MON_ZA[M.mo]} ${M.y}`;
+  const counts = ss.map((s) => (kind === 'l' ? lawCount(sum, s, now, per) : setCount(sum, s, now, per)));
+  const lines = [`⭐️ <b>Мои интересы · ${kindName} · ${when}</b>`, ''];
   ss.forEach((s, i) => {
-    if (kind === 'l') {
-      const n = lawCount(sum, s, now, per);
-      lines.push(`${i + 1}. ${esc(setLabel(s))}${n === null ? '' : ` (${n})`}`);
-    } else {
-      const n = setCount(sum, s, now, per);
-      lines.push(`${i + 1}. ${esc(setLabel(s))}${n === null ? '' : ` (${n} за ${PER_NAME[per]})`}`);
-    }
+    const n = counts[i];
+    lines.push(n == null ? esc(setLabel(s)) : `<b>${n}</b> · ${esc(setLabel(s))}`);
   });
+  if (counts.length && counts.every((n) => n === 0)) lines.push('', 'За этот период совпадений нет.');
+  const mark = (on, l) => (on ? `✓ ${l}` : l);
   const kr = [
     ['b', 'Законопроекты'],
     ['l', 'Законы'],
-  ].map(([k, l]) => cb(`${k === kind ? '• ' : ''}${l}`, `sum:my:k${k}`));
+  ].map(([k, l]) => cb(mark(k === kind, l), `sum:my:k${k}`));
   const pr = [
     ['d', 'День'],
     ['w', 'Неделя'],
     ['m', 'Месяц'],
-  ].map(([k, l]) => cb(`${k === per ? '• ' : ''}${l}`, `sum:my:${k}`));
-  const nums = ss.map((s, i) => app(String(i + 1), kind === 'l' ? lawQuery(s) : setQuery(s, now, per)));
-  const rows = [];
-  for (let i = 0; i < nums.length; i += 5) rows.push(nums.slice(i, i + 5));
+  ].map(([k, l]) => cb(mark(k === per, l), `sum:my:${k}`));
+  const rows = ss.map((s, i) => [app(setBtnLabel(s, counts[i]), kind === 'l' ? lawQuery(s) : setQuery(s, now, per))]);
   const ntf = cb(my && my.notify === 0 ? '🔕 Уведомления: выкл' : '🔔 Уведомления: вкл', 'sum:my:ntf');
-  return { text: fitMsg(lines.join('\n')), kb: [kr, pr, ...rows, [ntf], [MY_SETUP('⚙️ Настроить интересы')], [BACK]] };
+  return { text: fitMsg(lines.join('\n')), kb: [kr, pr, ...rows, [ntf, MY_SETUP('⚙️ Настроить')], [BACK]] };
 }
 
 // экран по коду callback_data; null — код не разобран (бот покажет обложку); ctx.sets — наборы пользователя для sum:my

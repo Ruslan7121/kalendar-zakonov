@@ -6,7 +6,18 @@
 //   GET  /testnotify — тестовое уведомление «Мои интересы» (законопроекты и законы) владельцу (ключ как у /setup; ym=ГГГГ-ММ, по умолчанию 2026-11).
 // Храним только хэш Telegram id (sha256 с солью), без имен. Секреты: BOT_TOKEN, OWNER_ID (wrangler secret put).
 import { WIDGET_HTML, menuScreen, answerData, summaryText } from './widget.mjs';
-import { menuView, viewFor, fitMsg, normPeriod, normKind, myView, myNotifyView, yesterdayDot } from './summary.mjs';
+import {
+  menuView,
+  viewFor,
+  fitMsg,
+  normPeriod,
+  normKind,
+  myView,
+  myNotifyView,
+  yesterdayDot,
+  siteUrl,
+  setSiteJsVer,
+} from './summary.mjs';
 import { unpackMyStart } from './my_pack.mjs';
 const SITE = 'https://ruslan7121.github.io/kalendar-zakonov/';
 const ORIGIN = 'https://ruslan7121.github.io';
@@ -420,26 +431,35 @@ const cors = {
 // 03.12.2026: «Сводка» — HTML-виджет Telegram (sendWidget, Bot API 10.4; bot/widget.mjs). Данные — feed/summary.json сайта (реальные данные календаря).
 // Виджет без сети: экраны отдаются в ответ на widget_query (answerWidgetQuery, ≤1024 байт). Если sendWidget недоступен (старый клиент, не личный чат,
 // ошибка API) — ошибка в лог и текстовая сводка с теми же живыми данными. Нет данных сайта — честное сообщение, без заглушек.
-const OPEN_APP = { inline_keyboard: [[{ text: '📅 Открыть календарь', web_app: { url: SITE } }]] };
+const OPEN_APP = () => ({ inline_keyboard: [[{ text: '📅 Открыть календарь', web_app: { url: siteUrl() } }]] });
 export async function loadSummary(fetchFn = fetch) {
   try {
     const r = await fetchFn(`${SITE}feed/summary.json`, { cf: { cacheTtl: 120 } });
     if (!r || !r.ok) return null;
     const j = await r.json();
-    return j && j.v === 1 && Array.isArray(j.laws) ? j : null;
+    if (!(j && j.v === 1 && Array.isArray(j.laws))) return null;
+    try {
+      const vr = await fetchFn(`${SITE}version.json`, { cf: { cacheTtl: 60 } });
+      if (vr && vr.ok) {
+        const vj = await vr.json();
+        const h = vj && String(vj.js || '').replace(/^app\.|\.js$/g, '');
+        if (h) setSiteJsVer(h);
+      }
+    } catch {}
+    return j;
   } catch {
     return null;
   }
 }
 const widgetOn = (env) => env.WIDGET_ENABLED === '1'; // WIDGET_ENABLED = false: sendWidget сейчас не используется
 const MSG_OPTS = { parse_mode: 'HTML', link_preview_options: { is_disabled: true } };
-const UNAVAILABLE = {
+const UNAVAILABLE = () => ({
   text: 'Сводка сейчас недоступна: данные календаря не загрузились. Попробуйте позже или откройте календарь.',
   kb: [
     [{ text: '🔄 Повторить', callback_data: 'sum:home' }],
-    [{ text: '📱 Открыть календарь', web_app: { url: SITE } }],
+    [{ text: '📱 Открыть календарь', web_app: { url: siteUrl() } }],
   ],
-};
+});
 // показать экран в том же сообщении (editMessageText); если править нельзя (сообщение удалено) — новое тихое сообщение
 export async function showView(env, chatId, msgId, v) {
   const body = {
@@ -463,7 +483,7 @@ export async function showView(env, chatId, msgId, v) {
 export async function sendSummary(env, chatId, now = Date.now(), editId = 0) {
   const sum = await loadSummary();
   if (widgetOn(env)) return sendWidgetSummary(env, chatId, now, sum);
-  const v = sum ? menuView(sum, now, await loadMy(env.DB, chatId)) : UNAVAILABLE;
+  const v = sum ? menuView(sum, now, await loadMy(env.DB, chatId)) : UNAVAILABLE();
   if (!editId && env.DB) {
     try {
       const old = await env.DB.prepare('SELECT v FROM meta WHERE k = ?').bind(`sm${chatId}`).first();
@@ -483,7 +503,7 @@ async function sendWidgetSummary(env, chatId, now, sum) {
     await tg(env, 'sendMessage', {
       chat_id: chatId,
       text: 'Сводка сейчас недоступна: данные календаря не загрузились. Попробуйте позже или откройте календарь.',
-      reply_markup: OPEN_APP,
+      reply_markup: OPEN_APP(),
     });
     return 'none';
   }
@@ -510,7 +530,7 @@ async function sendWidgetSummary(env, chatId, now, sum) {
     text: summaryText(sum, now),
     parse_mode: 'HTML',
     disable_web_page_preview: true,
-    reply_markup: OPEN_APP,
+    reply_markup: OPEN_APP(),
   });
   return 'text';
 }
@@ -551,7 +571,7 @@ async function handleCallback(env, cq, now = Date.now()) {
   const mk = /^sum:my:k([bl])$/.exec(data);
   if (mk) await saveKind(env.DB, uid, mk[1]);
   const ctx = /^(sum:|s:)/.test(data) ? await loadMy(env.DB, uid) : {};
-  const v = sum ? viewFor(data, sum, now, ctx) || menuView(sum, now) : UNAVAILABLE;
+  const v = sum ? viewFor(data, sum, now, ctx) || menuView(sum, now) : UNAVAILABLE();
   const id = await showView(env, chatId, msgId, v);
   if (id && env.DB) {
     try {
@@ -577,7 +597,7 @@ export async function sendTestMyNotify(env, chatId, scope = { ym: '2026-11' }, s
     if (send)
       await send({
         chat_id: chatId,
-        text: 'Сначала сохраните наборы «Моих интересов» в приложении или кнопкой «Сохранить интересы» — затем повторите /testnotify.',
+        text: 'Сначала сохраните наборы «Моих интересов» в приложении или кнопкой «Сохранить мои интересы» — затем повторите /testnotify.',
       });
     return { ok: true, sent: 0, reason: 'no-sets' };
   }
@@ -696,7 +716,7 @@ export default {
             text: WELCOME,
             reply_markup: {
               inline_keyboard: [
-                [{ text: '📅 Открыть календарь', web_app: { url: SITE } }],
+                [{ text: '📅 Открыть календарь', web_app: { url: siteUrl() } }],
                 [{ text: '📋 Сводка', callback_data: 'sum:menu' }],
               ],
             },

@@ -4788,7 +4788,7 @@ function MySheet({ m, onClose }: { m: boolean; onClose: () => void }) {
   const [d, setD] = useState<{ w: string[]; t: string[]; c: string[] }>({ w: [], t: [], c: [] });
   const [busy, setBusy] = useState(false);
   const nd = d.w.length + d.t.length + d.c.length; const full = my.sets.length >= MY_MAX; const dup = nd > 0 && my.sets.some((x) => mySame(x, d)); const can = nd > 0 && !full && !dup; const on = can && !busy;
-  /* одна кнопка «Сохранить интересы»: сразу тускнеет; в Telegram набор ещё уходит в бот (POST /sub ≤2 с или сразу t.me/...?start=my_…, если сеть уже не пускала workers.dev) */
+  /* одна кнопка «Сохранить мои интересы»: сразу тускнеет; в Telegram набор ещё уходит в бот (POST /sub ≤2 с или сразу t.me/...?start=my_…, если сеть уже не пускала workers.dev) */
   const save = () => {
     if (!can || busy) return;
     const next = [...my.sets, { id: `s${Date.now().toString(36)}${my.sets.length}`, w: d.w.slice(), t: d.t.slice(), c: d.c.slice(), on: true }];
@@ -4797,7 +4797,7 @@ function MySheet({ m, onClose }: { m: boolean; onClose: () => void }) {
     if (myNetDown()) { myOpenBot(next); setBusy(false); return; }
     void myPost(2000).then((st) => { if (st !== 'ok') myOpenBot(next); setBusy(false); });
   };
-  const saveLbl = full ? `Сохранено ${MY_MAX} наборов — больше нельзя` : dup ? 'Такой набор уже сохранён' : 'Сохранить интересы';
+  const saveLbl = full ? `Сохранено ${MY_MAX} наборов — больше нельзя` : dup ? 'Такой набор уже сохранён' : 'Сохранить мои интересы';
   const grp = (k: 'w' | 't' | 'c', l: string) => { const vs = (ZG.find((z) => z[0] === k) || ['', '', []])[2] as string[]; return <div data-mygrp={k} style={{ ...nvBlk(), padding: '10px 12px', marginBottom: 10 }}><div style={{ fontSize: 13, fontWeight: 600, color: t.text.secondary, marginBottom: 8 }}>{l}{d[k].length > 0 && <span style={{ color: t.text.accent }}> · {d[k].length}</span>}</div><div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{vs.map((v) => { const on = d[k].includes(v); const off = zOff(zHit(rows, d, k, v), on); return <ZChip key={v} t={t} zk={k} on={on} pressed={on} off={off} l={v} onClick={() => { setBusy(false); setD({ ...d, [k]: on ? d[k].filter((x) => x !== v) : [...d[k], v] }); }} />; })}</div></div>; };
   const sw = (k: 'vote' | 'new' | 'soon' | 'quiet', l: string, sub?: string) => <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderTop: `1px solid ${t.border.subtle}` }}><span style={{ flex: 1, fontSize: 14.5, lineHeight: 1.35, color: t.text.primary }}>{l}{sub && <span style={{ display: 'block', fontSize: 12.5, color: t.text.tertiary }}>{sub}</span>}</span><MySw on={my.n[k]} label={l} attr={{ 'data-mynot': k }} onClick={() => setMY({ n: { [k]: !my.n[k] } as any })} /></div>;
   const tin = (k: 'qs' | 'qe') => <input type="time" data-myq={k} aria-label={k === 'qs' ? 'Тихие часы: с' : 'Тихие часы: до'} value={my.n[k]} onChange={(e) => { const v = e.target.value; if (/^\d\d:\d\d$/.test(v)) setMY({ n: { [k]: v } as any }); }} style={{ height: 36, padding: '0 8px', borderRadius: 10, border: `1px solid ${t.border.default}`, background: t.bg.base, color: t.text.primary, font: 'inherit', fontSize: 15, colorScheme: dk ? 'dark' : 'light' } as any} />;

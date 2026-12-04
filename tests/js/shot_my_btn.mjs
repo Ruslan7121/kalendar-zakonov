@@ -1,4 +1,4 @@
-// Снимки MySheet с единой кнопкой «Сохранить интересы» (светлая/тёмная, 1280×800 и 390×844).
+// Снимки MySheet с единой кнопкой «Сохранить мои интересы» (светлая/тёмная, 1280×800 и 390×844).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -129,7 +129,7 @@ try {
       );
       const ok = await until(
         s,
-        `!!document.querySelector('[data-mysave]') && document.querySelector('[data-mysave]').innerText.includes('Сохранить интересы') && !document.querySelector('[data-mysave]').disabled`,
+        `!!document.querySelector('[data-mysave]') && document.querySelector('[data-mysave]').innerText.includes('Сохранить мои интересы') && !document.querySelector('[data-mysave]').disabled`,
         8000,
       );
       if (!ok)

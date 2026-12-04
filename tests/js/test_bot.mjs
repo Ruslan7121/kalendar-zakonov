@@ -32,6 +32,7 @@ const failMethods = new Set();
 globalThis.fetch = async (u, o) => {
   if (/feed\/summary\.json/.test(String(u)))
     return SUMMARY_JSON ? { ok: true, json: async () => SUMMARY_JSON } : { ok: false };
+  if (/version\.json/.test(String(u))) return { ok: false };
   if (/feed\/events\.json/.test(String(u))) return { ok: true, json: async () => ({ ev: [] }) };
   sent.push({ u: String(u), b: JSON.parse(o.body) });
   const m = /\/bot[^/]+\/(\w+)/.exec(String(u));
@@ -753,6 +754,11 @@ assert.equal(
   const SV = await import(path.join(ROOT, 'bot', 'summary.mjs'));
   SUMMARY_JSON = REAL;
   const BASE = 'https://ruslan7121.github.io/kalendar-zakonov/';
+  SV.setSiteJsVer('abc123def0');
+  assert.equal(new URL(SV.siteUrl('?my=1')).searchParams.get('kz'), 'abc123def0');
+  assert.equal(new URL(SV.siteUrl('?my=1')).searchParams.get('my'), '1');
+  SV.setSiteJsVer('');
+  assert.equal(SV.siteUrl('?my=1'), BASE + '?my=1');
   const NOWL = Date.UTC(2026, 11, 7, 6, 0); // 07.12.2026 09:00 МСК: сегодня 1 закон, ближайшие 7 дней — 4
   const post = (up) =>
     W.default.fetch(
@@ -994,26 +1000,35 @@ assert.equal(
     assert.equal(
       txt('sum:my', NOWM),
       [
-        '⭐️ <b>Мои интересы</b>',
-        'Принятые и отклонённые законопроекты в этом месяце',
+        '⭐️ <b>Мои интересы · Законопроекты · декабрь 2026</b>',
         '',
-        '1. Семьи с детьми + Пособия и выплаты + Новые права (2 за месяц)',
-        '2. Пенсионеры (2 за месяц)',
-        '3. Оружие (0 за месяц)',
+        '<b>2</b> · Семьи с детьми + Пособия и выплаты + Новые права',
+        '<b>2</b> · Пенсионеры',
+        '<b>0</b> · Оружие',
       ].join('\n'),
     );
-    assert.match(txt('sum:my:d', NOWM), /законопроекты за день\n\n1\. .+ \(1 за день\)\n2\. Пенсионеры \(0 за день\)/);
-    assert.match(txt('sum:my:w', NOWW), /за эту неделю\n\n1\. .+ \(1 за неделю\)\n2\. Пенсионеры \(0 за неделю\)/);
-    assert.match(txt('sum:my:m', NOWW), /в этом месяце\n\n1\. .+ \(2 за месяц\)/);
+    assert.match(
+      txt('sum:my:d', NOWM),
+      /Мои интересы · Законопроекты · сегодня[\s\S]*<b>1<\/b> · Семьи с детьми[\s\S]*<b>0<\/b> · Пенсионеры/,
+    );
+    assert.match(
+      txt('sum:my:w', NOWW),
+      /Мои интересы · Законопроекты · эта неделя[\s\S]*<b>1<\/b> · Семьи с детьми[\s\S]*<b>0<\/b> · Пенсионеры/,
+    );
+    assert.match(
+      txt('sum:my:m', NOWW),
+      /Мои интересы · Законопроекты · декабрь 2026\b[\s\S]*<b>2<\/b> · Семьи с детьми/,
+    );
     const mv = SV.viewFor('sum:my:w', FM, NOWM, { sets: SETS, period: 'm' });
     assert.deepEqual(
       mv.kb.map((r) => r.map((b) => b.text)),
       [
-        ['• Законопроекты', 'Законы'],
-        ['День', '• Неделя', 'Месяц'],
-        ['1', '2', '3'],
-        ['🔔 Уведомления: вкл'],
-        ['⚙️ Настроить интересы'],
+        ['✓ Законопроекты', 'Законы'],
+        ['День', '✓ Неделя', 'Месяц'],
+        [SV.setBtnLabel(SETS[0], 1)],
+        [SV.setBtnLabel(SETS[1], 0)],
+        [SV.setBtnLabel(SETS[2], 0)],
+        ['🔔 Уведомления: вкл', '⚙️ Настроить'],
         ['← Назад'],
       ],
     );
@@ -1034,14 +1049,14 @@ assert.equal(
     assert.deepEqual(u1.searchParams.getAll('fw'), ['Семьи с детьми']);
     assert.deepEqual(u1.searchParams.getAll('ft'), ['Пособия и выплаты']);
     assert.deepEqual(u1.searchParams.getAll('fc'), ['Новые права']);
-    const ud = new URL(SV.viewFor('sum:my:d', FM, NOWM, { sets: SETS }).kb[2][1].web_app.url);
+    const ud = new URL(SV.viewFor('sum:my:d', FM, NOWM, { sets: SETS }).kb[3][0].web_app.url);
     assert.deepEqual(
       [ud.searchParams.get('per'), ud.searchParams.get('dd'), ud.searchParams.getAll('fw')],
       ['d', '07.12.2026', ['Пенсионеры']],
     );
-    assert.equal(mv.kb[3][0].callback_data, 'sum:my:ntf');
-    assert.equal(mv.kb[4][0].web_app.url, BASE + '?my=1');
-    assert.equal(SV.viewFor('sum:my', FM, NOWM, { sets: SETS, notify: 0 }).kb[3][0].text, '🔕 Уведомления: выкл');
+    assert.equal(mv.kb[5][0].callback_data, 'sum:my:ntf');
+    assert.equal(mv.kb[5][1].web_app.url, BASE + '?my=1');
+    assert.equal(SV.viewFor('sum:my', FM, NOWM, { sets: SETS, notify: 0 }).kb[5][0].text, '🔕 Уведомления: выкл');
     // кнопка на обложке: уникальные законопроекты по всем наборам за период; нет наборов — без числа
     const mb = (ctx, now = NOWM) =>
       SV.menuView(FM, now, ctx)
@@ -1073,7 +1088,7 @@ assert.equal(
     }));
     assert.deepEqual(
       SV.viewFor('sum:my', REAL, NOWL, { sets: many }).kb.map((r) => r.length),
-      [2, 3, 5, 2, 1, 1, 1],
+      [2, 3, 1, 1, 1, 1, 1, 1, 1, 2, 1],
     );
     const RN = Date.UTC(+REAL.mp[0][0].slice(6), +REAL.mp[0][0].slice(3, 5) - 1, +REAL.mp[0][0].slice(0, 2), 9);
     const tagR = REAL.mp.find((x) => x[3].length)[3][0];
@@ -1092,20 +1107,20 @@ assert.equal(
     assert.equal(SV.lawCount({ mp: [] }, SETS[0], NOWM, 'm'), null);
     assert.match(
       SV.viewFor('sum:my:kl', FM, NOWM, { sets: SETS, period: 'w' }).text,
-      /в ближайшие 7 дней\n\n1\. .+ \(3\)\n2\. Пенсионеры \(\d\)/,
+      /Мои интересы · Законы · эта неделя[\s\S]*<b>3<\/b> · Семьи с детьми[\s\S]*<b>\d<\/b> · Пенсионеры/,
     );
     // временный тестовый период «Месяц» = ноябрь 2026 (SV.setTestMonth('2026-11') — значение по умолчанию в боевом коде)
     SV.setTestMonth('2026-11');
     const nov = SV.viewFor('sum:my:m', FM, NOWM, { sets: SETS });
     assert.match(
       nov.text,
-      /законопроекты в ноябре 2026\n\n1\. .+ \(1 за месяц\)\n2\. Пенсионеры \(0 за месяц\)\n3\. Оружие \(0 за месяц\)$/,
+      /Мои интересы · Законопроекты · ноябрь 2026<\/b>\n\n<b>1<\/b> · Семьи с детьми[\s\S]*<b>0<\/b> · Пенсионеры\n<b>0<\/b> · Оружие$/,
     );
     assert.equal(new URL(nov.kb[2][0].web_app.url).searchParams.get('ym'), '2026-11');
     assert.equal(SV.lawCount(FM, SETS[0], NOWM, 'm'), 1, 'тестовый ноябрь для законов');
     assert.match(
       SV.viewFor('sum:my:kl', FM, NOWM, { sets: SETS, period: 'm' }).text,
-      /вступающие в силу в ноябре 2026\n/,
+      /Мои интересы · Законы · ноябрь 2026/,
     );
     assert.equal(mb({ sets: SETS }), '⭐️ Мои интересы (1 за месяц)');
     assert.equal(
@@ -1375,20 +1390,24 @@ assert.equal(
   assert.equal(myE.b.message_id, smId);
   assert.match(
     myE.b.text,
-    /^⭐️ <b>Мои интересы<\/b>\nПринятые и отклонённые законопроекты в этом месяце\n\n1\. Семьи с детьми \+ Пособия и выплаты \+ Новые права \(\d+ за месяц\)\n2\. .+ \(\d+ за месяц\)$/,
+    /^⭐️ <b>Мои интересы · Законопроекты · [а-яё]+ \d{4}<\/b>\n\n<b>\d+<\/b> · Семьи с детьми \+ Пособия и выплаты \+ Новые права\n<b>\d+<\/b> · /,
   );
-  assert.deepEqual(
-    myE.b.reply_markup.inline_keyboard.map((r) => r.map((b) => b.text)),
-    [
-      ['• Законопроекты', 'Законы'],
-      ['День', 'Неделя', '• Месяц'],
-      ['1', '2'],
-      ['🔔 Уведомления: вкл'],
-      ['⚙️ Настроить интересы'],
-      ['← Назад'],
-    ],
-  );
-  assert.ok(myE.b.reply_markup.inline_keyboard[2].every((b) => /\?tab=i&ym=\d{4}-\d\d&per=m&/.test(b.web_app.url)));
+  {
+    const myKb = myE.b.reply_markup.inline_keyboard;
+    assert.deepEqual(
+      myKb.map((r) => r.map((b) => b.text)),
+      [
+        ['✓ Законопроекты', 'Законы'],
+        ['День', 'Неделя', '✓ Месяц'],
+        [myKb[2][0].text],
+        [myKb[3][0].text],
+        ['🔔 Уведомления: вкл', '⚙️ Настроить'],
+        ['← Назад'],
+      ],
+    );
+    assert.ok(myKb[2][0].web_app && myKb[3][0].web_app);
+    assert.ok(myKb.slice(2, 4).every((r) => r.every((b) => /\?tab=i&ym=\d{4}-\d\d&per=m&/.test(b.web_app.url))));
+  }
   // период запоминается в D1 и попадает на кнопку обложки (sum:home, /summary, «📋 Сводка» → sum:menu)
   for (const [k, w] of [
     ['d', 'день'],
@@ -1399,9 +1418,15 @@ assert.equal(
     await post(cbq(`sum:my:${k}`));
     assert.equal(sq.prepare('SELECT period FROM my_sets WHERE chat_id = ?').get(CH).period, k);
     assert.ok(
-      lastEdit().b.reply_markup.inline_keyboard[1].find((b) => b.text.startsWith('•')).callback_data === `sum:my:${k}`,
+      lastEdit().b.reply_markup.inline_keyboard[1].find((b) => b.text.startsWith('✓')).callback_data === `sum:my:${k}`,
     );
-    assert.match(lastEdit().b.text, new RegExp(`\\(\\d+ за ${w}\\)`));
+    assert.match(lastEdit().b.text, /<b>\d+<\/b> · /);
+    assert.match(
+      lastEdit().b.text,
+      k === 'm'
+        ? /Мои интересы · Законопроекты · [а-яё]+ \d{4}/
+        : new RegExp(`Мои интересы · Законопроекты · ${k === 'd' ? 'сегодня' : 'эта неделя'}`),
+    );
     if (k === 'm') break;
     sent.length = 0;
     await post(cbq('sum:home'));
@@ -1446,12 +1471,12 @@ assert.equal(
   await post(cbq('sum:my:kl'));
   assert.deepEqual({ ...kindOf() }, { kind: 'l', period: 'd', notify: 1 });
   let lawE = lastEdit();
-  assert.match(lawE.b.text, /^⭐️ <b>Мои интересы<\/b>\nЗаконы, вступающие в силу сегодня\n\n1\. .+ \(\d+\)$/);
+  assert.match(lawE.b.text, /^⭐️ <b>Мои интересы · Законы · сегодня<\/b>\n\n<b>\d+<\/b> · /);
   assert.deepEqual(
     lawE.b.reply_markup.inline_keyboard[0].map((b) => [b.text, b.callback_data]),
     [
       ['Законопроекты', 'sum:my:kb'],
-      ['• Законы', 'sum:my:kl'],
+      ['✓ Законы', 'sum:my:kl'],
     ],
   );
   assert.equal(lawE.b.message_id, smId, 'переключатель не должен слать новое сообщение');
@@ -1460,16 +1485,16 @@ assert.equal(
   assert.deepEqual(lawU.searchParams.getAll('ft'), [tagM]);
   sent.length = 0;
   await post(cbq('sum:my:m'));
-  assert.match(lastEdit().b.text, /Законы, вступающие в силу в (ноябре 2026|этом месяце)/);
+  assert.match(lastEdit().b.text, /Мои интересы · Законы · [а-яё]+ \d{4}/);
   assert.deepEqual({ ...kindOf() }, { kind: 'l', period: 'm', notify: 1 }, 'период сбросил режим');
   sent.length = 0;
   await post(cbq('sum:my')); // «🔄 Обновить» остаётся в режиме «Законы»
-  assert.match(lastEdit().b.text, /Законы, вступающие в силу/);
+  assert.match(lastEdit().b.text, /Мои интересы · Законы ·/);
   sent.length = 0;
   await post(cbq('sum:my:kb'));
   assert.equal(kindOf().kind, 'b');
-  assert.match(lastEdit().b.text, /Принятые и отклонённые законопроекты/);
-  assert.equal(lastEdit().b.reply_markup.inline_keyboard[0][0].text, '• Законопроекты');
+  assert.match(lastEdit().b.text, /Мои интересы · Законопроекты ·/);
+  assert.equal(lastEdit().b.reply_markup.inline_keyboard[0][0].text, '✓ Законопроекты');
   await post(cbq('sum:my:d'));
   // пустой список наборов удаляет строку
   await subReq2({ initData: await init(CH), sets: [] });
@@ -1538,9 +1563,9 @@ assert.equal(
   await upd(UID2, `/start ${packedStart.start}`);
   assert.deepEqual(JSON.parse(sq.prepare('SELECT sets FROM my_sets WHERE chat_id = ?').get(UID2).sets), START_SETS);
   const savedMsg = sent.find((x) => /sendMessage$/.test(x.u));
-  assert.match(savedMsg.b.text, /⭐️ <b>Мои интересы<\/b>/);
-  assert.match(savedMsg.b.text, /1\. Семьи с детьми \+ Пособия и выплаты/);
-  assert.match(savedMsg.b.text, /2\. Военнослужащие и участники СВО/);
+  assert.match(savedMsg.b.text, /⭐️ <b>Мои интересы · Законопроекты · /);
+  assert.match(savedMsg.b.text, /<b>\d+<\/b> · Семьи с детьми \+ Пособия и выплаты/);
+  assert.match(savedMsg.b.text, /<b>\d+<\/b> · Военнослужащие и участники СВО/);
   assert.ok(!/Что приняла Госдума/.test(savedMsg.b.text), '/start my_ показал приветствие, а не наборы');
   assert.match(sq.prepare("SELECT v FROM meta WHERE k = 'last_sub'").get().v, /ok start my sets=2/);
   sent.length = 0;

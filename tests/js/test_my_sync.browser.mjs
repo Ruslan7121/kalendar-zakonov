@@ -1,5 +1,5 @@
 // 03.12.2026: синхронизация «Моих интересов» из Mini App в воркер: в Chrome подменяется Telegram.WebApp с настоящей подписью initData (HMAC по токену, поле signature, как у Telegram),
-// запросы к воркеру перехватываются и обрабатываются настоящим bot/worker.mjs на SQLite. Проверяется: POST /sub уходит сразу после «Сохранить интересы» (keepalive), с initData,
+// запросы к воркеру перехватываются и обрабатываются настоящим bot/worker.mjs на SQLite. Проверяется: POST /sub уходит сразу после «Сохранить мои интересы» (keepalive), с initData,
 // наборы лежат в my_sets под id пользователя, экран бота sum:my их показывает. Без Chrome — SKIP.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -236,7 +236,7 @@ try {
   await sleep(200);
   const t0 = Date.now();
   const lbl = await ev(s, `document.querySelector('[data-mysave]').innerText.trim()`);
-  chk(lbl === 'Сохранить интересы', 'подпись кнопки в Telegram: ' + lbl);
+  chk(lbl === 'Сохранить мои интересы', 'подпись кнопки в Telegram: ' + lbl);
   chk(await ev(s, `!document.querySelector('[data-mysave]').disabled`), 'кнопка неактивна при выбранных метках');
   await ev(s, `document.querySelector('[data-mysave]').click()`);
   chk(await ev(s, `document.querySelector('[data-mysave]').disabled`), 'после нажатия кнопка не стала тусклой');
@@ -246,7 +246,7 @@ try {
         for (let i = 0; i < 40 && posts.length === n0; i++) await sleep(100);
         return posts.length > n0;
       })()),
-    'после «Сохранить интересы» POST /sub не ушёл за 4 с',
+    'после «Сохранить мои интересы» POST /sub не ушёл за 4 с',
   );
   const last = posts[posts.length - 1];
   if (last) {
@@ -262,10 +262,10 @@ try {
   chk(
     await until(
       s,
-      `document.querySelector('[data-mysave]').innerText.trim() === 'Сохранить интересы' && document.querySelector('[data-mysave]').disabled`,
+      `document.querySelector('[data-mysave]').innerText.trim() === 'Сохранить мои интересы' && document.querySelector('[data-mysave]').disabled`,
       4000,
     ),
-    'после успешного POST кнопка не «Сохранить интересы» или не тусклая',
+    'после успешного POST кнопка не «Сохранить мои интересы» или не тусклая',
   );
   const row = sq.prepare('SELECT chat_id, typeof(chat_id) AS ty, sets FROM my_sets').get();
   chk(row && row.chat_id === UID && row.ty === 'integer', 'в my_sets нет строки пользователя: ' + JSON.stringify(row));
@@ -280,6 +280,7 @@ try {
   const sentMsgs = [];
   globalThis.fetch = async (u, o) => {
     if (/feed\/summary\.json/.test(String(u))) return { ok: true, json: async () => SUMJ };
+    if (/version\.json/.test(String(u))) return { ok: false };
     sentMsgs.push({ u: String(u), b: JSON.parse(o.body) });
     return { json: async () => ({ ok: true, result: { message_id: 1 } }) };
   };
@@ -302,12 +303,12 @@ try {
   const ed = sentMsgs.find((x) => /editMessageText$/.test(x.u));
   chk(
     ed &&
-      /1\. Семьи с детьми \+ Пособия и выплаты/.test(ed.b.text) &&
-      /2\. Военнослужащие и участники СВО/.test(ed.b.text),
+      /<b>\d+<\/b> · Семьи с детьми \+ Пособия и выплаты/.test(ed.b.text) &&
+      /<b>\d+<\/b> · Военнослужащие и участники СВО/.test(ed.b.text),
     'бот не показал наборы: ' + (ed && ed.b.text),
   );
   // сетевой сбой POST /sub (как при блокировке workers.dev): удаление помечает сеть недоступной,
-  // следующее «Сохранить интересы» сразу открывает t.me/...?start=my_… в том же клике
+  // следующее «Сохранить мои интересы» сразу открывает t.me/...?start=my_… в том же клике
   dropSub = true;
   await ev(s, `window.__openTg = ''`);
   chk(await ev(s, `!!document.querySelector('[data-mydel="1"]')`), 'нет кнопки удаления набора');
@@ -346,7 +347,7 @@ try {
   chk(await chip('w', 'Студенты и молодежь'), 'нет метки «Студенты и молодежь»');
   await sleep(150);
   chk(
-    (await ev(s, `document.querySelector('[data-mysave]').innerText.trim()`)) === 'Сохранить интересы',
+    (await ev(s, `document.querySelector('[data-mysave]').innerText.trim()`)) === 'Сохранить мои интересы',
     'подпись после новой метки: ' + (await ev(s, `document.querySelector('[data-mysave]').innerText`)),
   );
   chk(
