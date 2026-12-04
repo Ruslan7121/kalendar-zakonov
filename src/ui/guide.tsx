@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CSSProperties, ReactNode } from 'react';
 import { BOT_TG, STATS_URL, TG } from './telegram';
+import { packIdeaStart } from '../../bot/idea_pack.mjs';
 
 const ACCENT = '#0A64D6';
 
@@ -284,19 +285,43 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
     const text = idea.trim();
     if (!text || ideaSt === 'send') return;
     setIdeaSt('send');
-    try {
-      const initData = (TG && TG.initData) || '';
-      const r = await fetch(`${STATS_URL}/idea`, {
+    const post = (initData: string) =>
+      fetch(`${STATS_URL}/idea`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ text, initData }),
-      });
-      if (!r.ok) throw new Error(String(r.status));
+        signal: AbortSignal.timeout(6000),
+      }).then((r) => r.ok);
+    let ok = false;
+    try {
+      ok = await post((TG && TG.initData) || '');
+    } catch {
+      ok = false;
+    }
+    // подпись Telegram протухла или не принята — текст всё равно уходит, без имени
+    if (!ok && TG && TG.initData) {
+      try {
+        ok = await post('');
+      } catch {
+        ok = false;
+      }
+    }
+    // сервер с телефона часто недоступен: короткая идея уходит через чат бота, его доставляет сам Telegram
+    if (!ok && TG && TG.openTelegramLink) {
+      const start = packIdeaStart(text);
+      if (start) {
+        try {
+          TG.openTelegramLink(`${BOT_TG}?start=${start}`);
+          ok = true;
+        } catch {
+          ok = false;
+        }
+      }
+    }
+    if (ok) {
       setIdea('');
       setIdeaSt('ok');
-    } catch {
-      setIdeaSt('err');
-    }
+    } else setIdeaSt('err');
   };
 
   const shell = (title: string, back: boolean, body: ReactNode) => (
@@ -407,7 +432,6 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
         <>
           <p style={{ margin: '0 0 10px', color: t?.text?.secondary || '#6e6e73' }}>
             Напишите, что добавить или поправить.
-            {TG ? ' К сообщению добавится ваш ник.' : ''}
           </p>
           <textarea
             data-ideatext="1"

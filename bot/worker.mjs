@@ -2,7 +2,8 @@
 //   POST /tg     — webhook Telegram: /start — приветствие и кнопка «Открыть календарь»; /summary — виджет «Сводка» (sendWidget) и его запросы (widget_query);
 //                  /stats — статистика, только владельцу (OWNER_ID); /ideas — идеи читателей, только владельцу (листать и удалять).
 //   POST /hit    — мини-приложение при открытии присылает Telegram.WebApp.initData; подпись проверяется по токену бота.
-//   POST /idea   — текст идеи. С initData сохраняются имя и ник (владелец открывает профиль), без подписи — «сайт».
+//   POST /idea   — текст идеи. С верной initData сохраняются имя и ник, без подписи — «сайт».
+//                  Если телефон не достучался до сервера, мини-приложение открывает t.me/…?start=iz… (idea_pack.mjs).
 //   GET  /setup  — один раз после деплоя: webhook и меню команд (/stats видно только владельцу). Ключ — секрет webhook.
 //   GET  /testnotify — тестовое уведомление «Мои интересы» (законопроекты и законы) владельцу (ключ как у /setup; ym=ГГГГ-ММ, по умолчанию 2026-11).
 // Храним только хэш Telegram id (sha256 с солью), без имен. Секреты: BOT_TOKEN, OWNER_ID (wrangler secret put).
@@ -20,6 +21,7 @@ import {
   setSiteJsVer,
 } from './summary.mjs';
 import { unpackMyStart } from './my_pack.mjs';
+import { unpackIdeaStart } from './idea_pack.mjs';
 const SITE = 'https://ruslan7121.github.io/kalendar-zakonov/';
 const ORIGIN = 'https://ruslan7121.github.io';
 const enc = new TextEncoder();
@@ -735,6 +737,19 @@ async function handleIdeaCallback(env, cq) {
   await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
   await showIdea(env, chatId, msgId, nb);
 }
+async function notifyIdea(env, row) {
+  if (!env.OWNER_ID || !row) return;
+  const pos = await ideaPos(env.DB, row.id);
+  const card = ideaCard(row, pos.index, pos.total);
+  await sendTracked(env, {
+    chat_id: Number(env.OWNER_ID),
+    text: card.text,
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+    disable_notification: false,
+    reply_markup: { inline_keyboard: card.kb },
+  });
+}
 async function handleCallback(env, cq, now = Date.now()) {
   const data = String(cq.data || '');
   if (data.startsWith('idea:')) return handleIdeaCallback(env, cq);
@@ -886,18 +901,7 @@ export default {
       }
       const saved = await saveIdea(env.DB, fields);
       if (!saved.ok) return new Response(saved.why, { status: saved.why === 'empty' ? 400 : 429, headers: cors });
-      if (env.OWNER_ID && saved.row) {
-        const pos = await ideaPos(env.DB, saved.row.id);
-        const card = ideaCard(saved.row, pos.index, pos.total);
-        await sendTracked(env, {
-          chat_id: Number(env.OWNER_ID),
-          text: card.text,
-          parse_mode: 'HTML',
-          disable_web_page_preview: true,
-          disable_notification: false,
-          reply_markup: { inline_keyboard: card.kb },
-        });
-      }
+      await notifyIdea(env, saved.row);
       return new Response(JSON.stringify({ ok: true }), {
         headers: { ...cors, 'content-type': 'application/json' },
       });
@@ -937,9 +941,25 @@ export default {
         // пустой список packMyStart не кодирует: Mini App открывает start=my_clear (или my_0), чтобы удаление последнего набора тоже дошло.
         if (priv) await clearChat(env, msg.chat.id);
         const raw = (text.match(/^\/start(?:@\w+)?(?:\s+(\S+))?/) || [])[1] || '';
+        const ideaText = unpackIdeaStart(raw);
         const clearMy = raw === 'my_clear' || raw === 'my_0';
-        const packed = clearMy ? [] : unpackMyStart(raw);
-        if (clearMy || (packed && packed.length)) {
+        const packed = clearMy || ideaText ? [] : unpackMyStart(raw);
+        if (ideaText) {
+          const saved = await saveIdea(env.DB, {
+            text: ideaText,
+            uid: Number(msg.from.id) || null,
+            username: cleanIdeaUser(msg.from),
+            name: cleanIdeaName(msg.from),
+            src: 'tg',
+          });
+          if (saved.ok) await notifyIdea(env, saved.row);
+          await sendTracked(env, {
+            chat_id: msg.chat.id,
+            text: saved.ok
+              ? 'Спасибо, идея отправлена.'
+              : 'Не получилось сохранить. Напишите текст следующим сообщением.',
+          });
+        } else if (clearMy || (packed && packed.length)) {
           const n = await saveSets(env.DB, msg.from.id, packed);
           try {
             await env.DB.prepare('INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)')

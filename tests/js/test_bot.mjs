@@ -1994,6 +1994,23 @@ assert.ok(
   assert.ok(!ownIds().includes(lower), '/stats оставил старое сообщение');
 }
 
+// запасной путь: телефон не достучался до сервера — /start iz<base64url> сохраняет короткую идею и пишет владельцу
+{
+  const { packIdeaStart, unpackIdeaStart } = await import(path.join(ROOT, 'bot', 'idea_pack.mjs'));
+  const packed = packIdeaStart('Обновите заставку');
+  assert.ok(packed.startsWith('iz') && packed.length <= 64, packed);
+  assert.equal(unpackIdeaStart(packed), 'Обновите заставку');
+  assert.equal(packIdeaStart('я'.repeat(40)), '', 'длинная идея не должна лезть в start');
+  assert.equal(unpackIdeaStart('iz!!!'), '');
+  sent.length = 0;
+  await upd(4242, '/start ' + packed);
+  const toOwner = sent.find((x) => /sendMessage$/.test(x.u) && x.b.chat_id === 777);
+  const toUser = sent.find((x) => /sendMessage$/.test(x.u) && x.b.chat_id === 4242);
+  assert.ok(toOwner && /Обновите заставку/.test(toOwner.b.text), 'идея из /start не дошла владельцу');
+  assert.match(toUser.b.text, /идея отправлена/);
+  assert.ok(!/Что приняла Госдума/.test(toUser.b.text), '/start iz показал приветствие');
+}
+
 console.log(
   'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), короткая сводка (обложка без «Главного», экраны sum:plenary, sum:organs и sum:my с наборами из D1, WebApp-кнопки, старые кнопки → обложка), тихая отправка, очистка чата по /start, /start my_ сохраняет наборы, переключатель «Законопроекты · Законы» (sum:my:kb / sum:my:kl, режим в D1), утренние уведомления «Мои интересы» с блоками «Законопроекты» и «Законы» (sum:my:ntf, рассылка за вчера, защита от дубля, /testnotify за ноябрь), идеи читателей (/idea, /ideas, листание и удаление), кнопки и команды стирают верхние сообщения',
 );
