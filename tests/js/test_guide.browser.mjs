@@ -81,7 +81,7 @@ try {
     };
   });
   chk(home.close, 'кнопка «Закрыть» не видна сразу');
-  chk(home.pages === 'l|i|c|d|about', 'страницы: ' + home.pages);
+  chk(home.pages === 'about|l|i|c|d', 'страницы: ' + home.pages);
   const idea = await p.evaluate(() => {
     const b = document.querySelector('[data-idea]');
     const row = document.querySelector('[data-gpage="about"]');

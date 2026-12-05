@@ -372,17 +372,6 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
       <div data-gbody="1" style={scrollBox}>
         <p style={{ margin: '0 0 10px', color: t?.text?.secondary || '#6e6e73' }}>Выберите страницу</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {PAGES.map((p) => (
-            <button key={p.id} type="button" data-gpage={p.id} onClick={() => openPage(p.id)} style={row(t)}>
-              <span style={iconBox}>
-                <PageIcon id={p.id} />
-              </span>
-              <span style={{ flex: 1, textAlign: 'left', fontWeight: 600 }}>{p.title}</span>
-              <span aria-hidden="true" style={{ color: t?.text?.tertiary || '#8e8e93' }}>
-                ›
-              </span>
-            </button>
-          ))}
           <button type="button" data-gpage="about" data-act="about" onClick={() => openPage('about')} style={row(t)}>
             <span style={iconBox}>
               <svg
@@ -404,6 +393,17 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
               ›
             </span>
           </button>
+          {PAGES.map((p) => (
+            <button key={p.id} type="button" data-gpage={p.id} onClick={() => openPage(p.id)} style={row(t)}>
+              <span style={iconBox}>
+                <PageIcon id={p.id} />
+              </span>
+              <span style={{ flex: 1, textAlign: 'left', fontWeight: 600 }}>{p.title}</span>
+              <span aria-hidden="true" style={{ color: t?.text?.tertiary || '#8e8e93' }}>
+                ›
+              </span>
+            </button>
+          ))}
         </div>
       </div>
       <div style={{ padding: '8px 14px 14px', flex: 'none', borderTop: `1px solid ${t?.border?.subtle || '#e4e4e7'}` }}>
@@ -648,7 +648,7 @@ function navBtn(t: any, off: boolean, accent?: boolean): CSSProperties {
 export function GuideBtn({ t, m, onClick }: { t: any; m: boolean; onClick: () => void }) {
   const dark = t?.bg?.base === '#1C1C1E';
   const accent = dark ? '#409CFF' : '#0A66D6';
-  const s = m ? 36 : 40;
+  const s = m ? 36 : 44;
   return (
     <button
       onClick={onClick}
@@ -658,19 +658,20 @@ export function GuideBtn({ t, m, onClick }: { t: any; m: boolean; onClick: () =>
       style={{
         width: s,
         height: s,
+        boxSizing: 'border-box',
         flexShrink: 0,
-        border: 'none',
+        border: `2px solid ${accent}`,
         background: '#1C1C1E',
         borderRadius: '50%',
         cursor: 'pointer',
-        fontSize: m ? 20 : 22,
+        fontSize: m ? 18 : 22,
         fontWeight: 700,
         lineHeight: 1,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         color: '#fff',
-        boxShadow: `0 0 0 2px ${accent}, 0 0 14px 2px ${dark ? 'rgba(64,156,255,.9)' : 'rgba(10,102,214,.8)'}`,
+        boxShadow: `0 0 8px ${dark ? 'rgba(64,156,255,.85)' : 'rgba(10,102,214,.75)'}`,
         WebkitTapHighlightColor: 'transparent',
       }}
     >
