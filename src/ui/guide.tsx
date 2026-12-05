@@ -225,7 +225,7 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
   const [page, setPage] = useState<PageId | null>(null);
   const [step, setStep] = useState(0);
   const [idea, setIdea] = useState('');
-  const [ideaSt, setIdeaSt] = useState<'' | 'send' | 'ok' | 'err' | 'tg'>('');
+  const [ideaSt, setIdeaSt] = useState<'' | 'send' | 'ok' | 'err'>('');
   const onCloseR = useRef(onClose);
   onCloseR.current = onClose;
   const pageR = useRef(page);
@@ -314,15 +314,8 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
         /* ссылка не открылась — пробуем сервер */
       }
     }
-    // С сайта workers.dev часто недоступен. Ссылку боту открываем сразу из нажатия, иначе браузер её блокирует.
-    if (!inApp) {
-      const url = ideaHref(text);
-      const w = window.open(url, '_blank', 'noopener');
-      if (w) {
-        setIdeaSt('tg');
-        return;
-      }
-    }
+    // С сайта не открываем t.me сами: window.open(..., 'noopener') на iPhone
+    // возвращает null и оставляет белый лист Safari, хотя идея уже ушла на сервер.
     setIdeaSt('send');
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 2500);
@@ -481,15 +474,6 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
           >
             {ideaSt === 'send' ? 'Отправка…' : 'Отправить'}
           </button>
-          {ideaSt === 'tg' && (
-            <p style={{ margin: '10px 0 0' }}>
-              Текст открыт в Telegram. Нажмите «Отправить» в чате с{' '}
-              <a href={ideaHref(idea)} target="_blank" rel="noopener">
-                ботом
-              </a>
-              .
-            </p>
-          )}
           {ideaSt === 'err' && (
             <p style={{ margin: '10px 0 0' }}>
               Не отправилось. Текст остался в поле —{' '}
