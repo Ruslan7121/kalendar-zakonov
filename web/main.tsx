@@ -17,18 +17,9 @@ Promise.all([boot(), tgP])
       };
       const go = () => {
         if (root.childElementCount === 0) return requestAnimationFrame(go);
-        // 04.12.2026: в браузере заставка прозрачна первые 0,4 с. Если страница уже готова — убираем её
-        // невидимой, без вспышки. Синий фон не включаем: он мигал даже когда самой заставки не было.
-        // 04.12.2026: на заставке настоящий логотип, вшитый в страницу, а не плоский значок.
-        const shown =
-          document.documentElement.classList.contains('tg') || parseFloat(getComputedStyle(splash).opacity) > 0.04;
-        if (!shown) {
-          drop();
-          return;
-        }
-        splash.classList.add('gd-out');
-        splash.addEventListener('transitionend', drop, { once: true });
-        setTimeout(drop, 280);
+        // 05.12.2026: заставка проявляется только если загрузка длиннее 0,45 с. Готовый экран её не показывает.
+        // Снимаем сразу, без затухания: затухание оставляет заставку поверх интерфейса, это и есть моргание.
+        drop();
       };
       requestAnimationFrame(go);
     }

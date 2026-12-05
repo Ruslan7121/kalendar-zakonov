@@ -44,5 +44,10 @@ assert.deepEqual(r.ev, ['web_app_ready', 'web_app_expand'], `старый Telegr
 r = run('', false);
 assert.deepEqual(r.ev, [], 'обычный браузер: событий Telegram быть не должно');
 assert.equal(r.cls, '');
-assert.match(html, /\.tg #gd-splash\{opacity:1!important/, 'заставка в Telegram должна быть видна сразу');
-console.log('OK test_tg_boot: web_app_ready — первой строкой страницы, заставка в Telegram сразу');
+assert.match(
+  html,
+  /#gd-splash\{opacity:0;animation:gdsh/,
+  'заставка сначала невидима и не вспыхивает поверх готового экрана',
+);
+assert.doesNotMatch(html, /\.tg #gd-splash\{opacity:1!important/, 'в Telegram заставка не должна быть видна сразу');
+console.log('OK test_tg_boot: web_app_ready — первой строкой страницы, заставка не вспыхивает');
