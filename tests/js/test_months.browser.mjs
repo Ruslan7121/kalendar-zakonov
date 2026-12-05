@@ -137,7 +137,8 @@ try {
       await sleep(2500);
       const got = months();
       if (!ok) fails.push(tag('/: страница не отрисовалась'));
-      if (!got.includes('core') || !got.includes('m-2026-11')) fails.push(tag(`/: не запрошены core и ноябрь: ${got}`));
+      if (!got.includes('core')) fails.push(tag(`/: нет core: ${got}`));
+      if (got.some((x) => x.startsWith('m-'))) fails.push(tag(`/: месяц запрошен без нужды: ${got}`));
       if (got.includes('m-2026-09')) fails.push(tag(`/: сентябрь загружен без запроса: ${got}`));
       rep.push(tag(`/: запрошено ${got.join(', ')}`));
       await p.close();

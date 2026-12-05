@@ -331,7 +331,7 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
       key={view}
       data-guide="1"
       data-ghome={page ? undefined : '1'}
-      className={m ? 'gd-sheet' : 'gd-anim'}
+      className="gd-anim"
       style={{
         width: 'min(440px, 100%)',
         maxHeight: 'min(640px, calc(100dvh - 24px))',
