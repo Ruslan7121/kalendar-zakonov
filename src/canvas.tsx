@@ -26,6 +26,11 @@ if (TG) {
      шапка сайта опускается на высоту безопасной зоны (--tg-safe-area-inset-top + --tg-content-safe-area-inset-top, их ставит скрипт Telegram) */
   try { if (/^(ios|android)$/.test(TG.platform || '') && TG.isVersionAtLeast && TG.isVersionAtLeast('8.0') && TG.requestFullscreen && !TG.isFullscreen) TG.requestFullscreen(); } catch (e) {}
   try { if (STATS_URL && TG.initData) fetch(`${STATS_URL}/hit`, { method: 'POST', body: TG.initData, keepalive: true }).catch(() => {}); } catch (e) {}
+  /* 05.12.2026: первый запуск — один раз разрешение боту писать. Дальше бот может присылать сообщения, повторно окно не открывается. */
+  try {
+    if (TG.requestWriteAccess && (!TG.isVersionAtLeast || TG.isVersionAtLeast('6.9')) && !localStorage.getItem('gd-bot-write'))
+      TG.requestWriteAccess((ok: boolean) => { try { localStorage.setItem('gd-bot-write', ok ? '1' : '0'); } catch (e) {} });
+  } catch (e) {}
   /* кнопка «Назад» Telegram видна, пока открыто окно карточки, панель фильтров или выбор месяца; нажатие = Escape */
   try {
     let shown = false; const sync = () => { const open = !!document.querySelector('[data-gdwin], [data-zclose], [data-tgback]'); if (open !== shown) { shown = open; try { open ? TG.BackButton.show() : TG.BackButton.hide(); } catch (e) {} } };
@@ -4403,7 +4408,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
       {L.length ? <><div style={{ display: 'grid', gridTemplateColumns: '440px minmax(0, 1fr)', gap: 20, alignItems: 'stretch' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}><div style={{ minWidth: 0 }}><div title={tg} style={{ fontSize: 20, fontWeight: 700, color: t.text.primary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.3 }}>{tg}</div><div style={{ fontSize: 12.5, color: t.text.tertiary, height: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{nSel > 1 ? (zs.filter((a) => a.length).length > 1 ? 'законопроекты, у которых есть метки из каждой выбранной группы' : 'законопроекты хотя бы с одной из выбранных меток') : `${pp[4]} · законопроектов: ${sel.length}`}</div></div>{frFix}{totFix}</div>
         <div style={{ position: 'relative', alignSelf: 'stretch', minHeight: 240 }}><div data-icols="1" style={{ position: 'absolute', inset: 0, display: 'flex', gap: 12, alignItems: 'stretch' }}>{col(0, 'Для кого')}{col(1, 'Тема')}{col(2, 'Что меняется')}</div></div>
-      </div>{list.length > 0 ? tilesB : emptyI(true)}</> : emptyI(false)}
+      </div>{list.length > 0 ? tilesB : !ld0 ? null : emptyI(true)}</> : !ld0 ? null : emptyI(false)}
       {modal}
     </div>;
   }
@@ -4427,7 +4432,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
       {frBlock}
       {totRow}
       {list.length > 0 && tilesB}
-    </> : emptyI(false)}
+    </> : !ld0 ? null : emptyI(false)}
     {modal}
   </div>;
 }
@@ -5280,10 +5285,9 @@ function CalendarApp() {
   const Z = 1; GZ = Z;
   /* 15.11.2026: при запуске без параметров открывается «Вступают в силу» (решение владельца); ?tab=c — календарь */
   const [mode, setMode] = useState<'d' | 'c' | 'l' | 'i'>(QS && QS.get('tab') === 'l' ? 'l' : QS && QS.get('tab') === 'i' ? 'i' : QS && QS.get('tab') === 'c' ? 'c' : DLK || IDF ? 'i' : QS && (QS.get('tab') === 'd' || (QS.get('v') && QS.get('d') && DAYS.includes(QS.get('d')!))) ? 'd' : (QS && ['q', 'w', 't', 'c', 'org', 'd'].some((k) => QS.has(k))) ? 'c' : 'l');
-  /* 03.12.2026: индекс MiniSearch для органов готов до первого запроса. Все месяцы подгружаются при открытии страницы, не на первую букву. */
+  /* 03.12.2026: индекс MiniSearch для органов готов до первого запроса. Архив всех месяцев — только когда есть поиск или фильтр, иначе страница висит на скачивании. */
   orgWatch = mode === 'c';
   useLayoutEffect(() => { if (mode === 'c') orgIndex(); }, [mode, dv]);
-  useEffect(() => { if (mode !== 'c') return; const id = setTimeout(() => gdNeed(null), 0); return () => clearTimeout(id); }, [mode, dv]);
   /* 21.11.2026: «Работа госорганов» — карта органов (по умолчанию) или «По дням»; ссылки ?d=, ?v=, ?view=days открывают «По дням» */
   const [cview, setCview] = useState<'map' | 'days'>(() => (IORG ? 'map' : (QS && (QS.get('view') === 'days' || QS.get('d') || QS.get('v') || QS.get('w') || QS.get('t') || QS.get('c')) || DLK ? 'days' : 'map')));
   const [lmk, setLmk] = useState(LMK0); const [lq, setLq] = useState('');
@@ -5350,7 +5354,11 @@ function CalendarApp() {
   const NMS = useMemo(() => [...new Set<string>((GDX ? GDX.M.DAYS : Object.keys(DATA)).map((d: string) => d.slice(3)))].sort((a, b) => (a.slice(3) + a.slice(0, 2)).localeCompare(b.slice(3) + b.slice(0, 2))), []);
   const NDQ = QS ? QS.get('d') || '' : ''; /* ссылка ?d= — лента сразу подгружает месяц этого дня и прокручивается к нему */
   const [nmk, setNmk] = useState(() => { const i = NMS.indexOf(NDQ.slice(3)); return i >= 0 ? NMS.length - i : 1; }); const nms = NMS.slice(Math.max(0, NMS.length - nmk));
-  const gdSt = gdNeed(qq || FAV_ONLY || (mode === 'c' && (!!cq.trim() || zN() > 0)) ? null : mode === 'c' ? [cmk] : mode === 'd' ? nms : []); void dv;
+  /* 05.12.2026: вкладка не закрывается экраном «Загружаю данные». Нужный месяц качается в фоне, страница уже видна. Весь архив ждём только у поиска, избранного и фильтров. */
+  const needAll = !!(qq || FAV_ONLY || (mode === 'c' && (!!cq.trim() || zN() > 0)));
+  if (!needAll && mode === 'c') gdNeed([cmk]);
+  if (!needAll && mode === 'd') gdNeed(nms);
+  const gdSt = needAll ? gdNeed(null) : null; void dv;
   const hits = useMemo(() => { if (!qq) return []; const out: { d: string; v: Vote[] }[] = []; for (const d of [...DAYS].reverse()) { const vs = parse(DATA[d]).filter((v) => normQ([v.id, v.doc, v.q, v.full, (PLAIN[v.id] || {}).title || ''].join(' ')).includes(qq)); if (vs.length) out.push({ d, v: vs }); } return out; }, [qq, dv]);
   const favHits = useMemo(() => { if (!FAV_ONLY || !FAVS.size) return [] as { d: string; v: Vote[] }[]; const out: { d: string; v: Vote[] }[] = []; const seen = new Set<string>(); for (const d of [...DAYS].reverse()) { const vs = parse(DATA[d]).filter((v) => { const b = billNo(v.doc); if (!b || !FAVS.has(b) || seen.has(b + '@' + v.id)) return false; seen.add(b + '@' + v.id); return true; }); if (vs.length) out.push({ d, v: vs }); } return out; }, [FAV_ONLY, FAVS.size, dv]);
   const favLaws = useMemo(() => { if (!FAV_ONLY || !FAVS.size) return [] as { mk: string; law: string; title: string; d: string }[]; const out: { mk: string; law: string; title: string; d: string }[] = []; try { for (const mk of Object.keys(LAWS.months || {})) { for (const x of (LAWS.months[mk] || [])) { const k = lawNo(x.law || ''); if (k && FAVS.has(k)) out.push({ mk, law: x.law, title: x.title, d: x.d }); } } } catch {} return out; }, [FAV_ONLY, FAVS.size, dv]);
