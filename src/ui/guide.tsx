@@ -661,7 +661,7 @@ export function GuideBtn({ t, m, onClick }: { t: any; m: boolean; onClick: () =>
         boxSizing: 'border-box',
         flexShrink: 0,
         border: `2px solid ${accent}`,
-        background: '#1C1C1E',
+        background: dark ? '#1C1C1E' : '#FFFFFF',
         borderRadius: '50%',
         cursor: 'pointer',
         fontSize: m ? 18 : 22,
@@ -670,7 +670,7 @@ export function GuideBtn({ t, m, onClick }: { t: any; m: boolean; onClick: () =>
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        color: '#fff',
+        color: dark ? '#fff' : accent,
         boxShadow: `0 0 8px ${dark ? 'rgba(64,156,255,.85)' : 'rgba(10,102,214,.75)'}`,
         WebkitTapHighlightColor: 'transparent',
       }}
