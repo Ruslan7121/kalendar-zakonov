@@ -287,17 +287,7 @@ export async function boot(): Promise<void> {
     tick = 0;
   }
   prefetch(ms.filter((k) => loaded.has(k)).map(realMk));
-  // 05.12.2026: как раньше — последний месяц качается сразу после первой отрисовки, страница его не ждёт.
-  // Лёгкий файл (без ORG): полный ноябрь ~2,7 МБ вешал все вкладки, пока его разбирали.
-  if (
-    !raw.length &&
-    M.DAYS.length &&
-    typeof document !== 'undefined' &&
-    typeof document.addEventListener === 'function'
-  ) {
-    const lm = M.DAYS[M.DAYS.length - 1].slice(3);
-    const key = M.file['v:' + lm] ? 'v:' + lm : lm;
-    if (!G.has(key)) setTimeout(() => G.need([key]), 0);
-  }
+  // 05.12.2026: на «Вступают в силу» месяц сам не качаем. Тест главной запрещает запрос m-* без ссылки.
+  // Последний пленарный день уже в core (HOT). Файл месяца — когда открывают «Пленарные» или «Новости».
   setTimeout(startLive, 0); // оперативные новости — после первой отрисовки, раз в 2 минуты, пока вкладка видна
 }
