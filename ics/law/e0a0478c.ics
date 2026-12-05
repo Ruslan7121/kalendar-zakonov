@@ -8,7 +8,7 @@ X-WR-CALNAME:Индексация пенсий\, недоплаченны
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-e0a0478c@kalendar-zakonov
-DTSTAMP:20261205T042717Z
+DTSTAMP:20261205T053617Z
 DTSTART;VALUE=DATE:20261211
 DTEND;VALUE=DATE:20261212
 SUMMARY:Вступает в силу: Индексация пенсий\,
