@@ -215,16 +215,22 @@ function About() {
   );
 }
 
-export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClose: () => void }) {
+export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; onClose: () => void }) {
   const [page, setPage] = useState<PageId | null>(null);
   const [step, setStep] = useState(0);
   const [idea, setIdea] = useState('');
   const [ideaSt, setIdeaSt] = useState<'' | 'send' | 'ok' | 'err'>('');
   const onCloseR = useRef(onClose);
   onCloseR.current = onClose;
+  const pageR = useRef(page);
+  pageR.current = page;
   const chosen = PAGES.find((p) => p.id === page);
   const steps = chosen?.steps || [];
   const cur = steps[Math.min(step, Math.max(0, steps.length - 1))];
+  const toMenu = () => {
+    setPage(null);
+    setStep(0);
+  };
 
   useEffect(() => {
     const y = window.scrollY;
@@ -255,7 +261,12 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
-      e.stopPropagation();
+      e.stopImmediatePropagation();
+      if (pageR.current) {
+        setPage(null);
+        setStep(0);
+        return;
+      }
       onCloseR.current();
     };
     document.addEventListener('keydown', onKey, true);
@@ -314,10 +325,13 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
       .finally(() => clearTimeout(timer));
   };
 
+  const view = !page ? 'home' : page === 'idea' ? (ideaSt === 'ok' ? 'thanks' : 'idea') : page;
   const shell = (title: string, back: boolean, body: ReactNode) => (
     <div
+      key={view}
       data-guide="1"
       data-ghome={page ? undefined : '1'}
+      className={m ? 'gd-sheet' : 'gd-anim'}
       style={{
         width: 'min(440px, 100%)',
         maxHeight: 'min(640px, calc(100dvh - 24px))',
@@ -337,8 +351,8 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
       <div style={{ padding: '12px 12px 8px', flex: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {back ? (
-            <button type="button" data-act="menu" onClick={() => setPage(null)} style={ghost(t)}>
-              Разделы
+            <button type="button" data-act="menu" onClick={toMenu} style={ghost(t)}>
+              Назад
             </button>
           ) : (
             <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em' }}>{title}</div>
@@ -507,9 +521,8 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
                 <button
                   type="button"
                   data-act="back"
-                  disabled={step === 0}
-                  onClick={() => setStep((n) => Math.max(0, n - 1))}
-                  style={navBtn(t, step === 0)}
+                  onClick={() => (step === 0 ? toMenu() : setStep((n) => Math.max(0, n - 1)))}
+                  style={navBtn(t, false)}
                 >
                   Назад
                 </button>
@@ -529,6 +542,8 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
   const node = (
     <div
       data-gscrim="1"
+      data-tgback="1"
+      className="gd-fade"
       style={{
         position: 'fixed',
         inset: 0,

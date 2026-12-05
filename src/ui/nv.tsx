@@ -1,6 +1,8 @@
 // Базовые элементы карточек и окон: кольца, плитки, значки, модальное окно (NvModal).
 // Вынесено из src/canvas.tsx (рефакторинг 22.11.2026): код не зависит от данных сайта.
 
+import { useEffect } from 'grok/canvas';
+
 export type Fr = { v: number[]; size: number };
 export type Vote = {
   id: string;
@@ -50,6 +52,47 @@ export const RMO = () => {
 /* Появление и уход окна карточки на «Пленарных заседаниях» (NvModal). Те же значения у панелей «Фильтры». */
 export const CARD_UP = 'gdUp .3s cubic-bezier(.22,.9,.3,1)';
 export const CARD_FADE = 'gdFade .3s ease';
+/* Пока открыт лист «Фильтры», страница под ним не едет: ни колесом, ни пальцем. */
+export function useBgLock(on: boolean) {
+  useEffect(() => {
+    if (!on) return;
+    const y = window.scrollY;
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = {
+      overflow: html.style.overflow,
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+    };
+    html.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${y}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    const block = (e: Event) => {
+      const node = e.target instanceof Element ? e.target : null;
+      if (node && node.closest('.gd-sheet')) return;
+      if (e.cancelable) e.preventDefault();
+    };
+    document.addEventListener('touchmove', block, { passive: false });
+    document.addEventListener('wheel', block, { passive: false });
+    return () => {
+      document.removeEventListener('touchmove', block);
+      document.removeEventListener('wheel', block);
+      html.style.overflow = prev.overflow;
+      body.style.position = prev.position;
+      body.style.top = prev.top;
+      body.style.left = prev.left;
+      body.style.right = prev.right;
+      body.style.width = prev.width;
+      window.scrollTo(0, y);
+    };
+  }, [on]);
+}
 /* Пока идет CSS-анимация появления, она держит transform и opacity и глушит transition ухода:
    лист доезжал до верха и исчезал скачком. Сначала фиксируем текущий кадр, потом уводим его. */
 function holdFrame(el: HTMLElement) {

@@ -184,6 +184,8 @@ try {
   chk(about.links.includes('https://minjust.gov.ru'), 'нет ссылки Минюста');
 
   await p.keyboard.press('Escape');
+  chk(await until(p, () => !!document.querySelector('[data-ghome]')), 'Escape из раздела не вернул к списку справки');
+  await p.keyboard.press('Escape');
   chk(await until(p, () => !document.querySelector('[data-guide]'), 3000), 'Escape не закрыл справку');
   const y3 = await p.evaluate(() => window.scrollY);
   chk(Math.abs(y3 - y0) < 2, 'после выхода страница сдвинулась: ' + y0 + ' → ' + y3);
