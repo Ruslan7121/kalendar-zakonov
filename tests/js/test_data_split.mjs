@@ -143,6 +143,24 @@ console.log(`  по одному месяцу: ${tot} голосований п�
   assert.equal(r.T.ORG.length, 0, 'ORG приехал с лёгким файлом');
   console.log(`  лёгкий ${mk}: ${lite} байт против полного ${full}, ORG нет, голосования на месте`);
 }
+// 3c) последний день с голосованиями уже в core и не протекает в DATA, пока месяц не загружен
+{
+  const core = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/core.json'), 'utf8'));
+  const hot = core.HOT;
+  const lastVote = [...O.DAYS].reverse().find((d) => (O.COUNT[d] || 0) > 0);
+  assert.equal(hot && hot.d, lastVote, 'HOT — не последний день с голосованиями');
+  assert.equal(hot.DATA[hot.d], O.DATA[hot.d], 'HOT.DATA отличается от canvas');
+  assert.ok(
+    hot.p.some((p) => p.d === hot.d),
+    'в HOT нет повестки дня',
+  );
+  const r = await loadSite({ dataDir: dd, names: NAMES });
+  assert.equal(r.T.DATA[hot.d], undefined, 'HOT попал в DATA до загрузки месяца');
+  assert.equal(r.G.S.HOT.DATA[hot.d], O.DATA[hot.d]);
+  const sid = Object.keys(hot.SHORT)[0];
+  assert.equal(r.T.SHORT[sid], O.SHORT[sid], 'короткое название последнего дня не в core');
+  console.log(`  последний день ${hot.d} в core, в DATA его нет до загрузки месяца`);
+}
 
 // 4) первая отрисовка и ссылки в другой месяц
 const last = O.DAYS[O.DAYS.length - 1].slice(3);

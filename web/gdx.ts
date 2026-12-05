@@ -271,6 +271,13 @@ export async function boot(): Promise<void> {
   S.CAL.g = [];
   S.ORG = [];
   S.ORGNEWS = [];
+  // 05.12.2026: последний пленарный день уже в core. Названия (SHORT) и числа (VT) сразу в объектах экрана.
+  // Сами голосования и повестка остаются в S.HOT: в DATA/CAL.p чужой день не кладём, пока не пришёл файл месяца.
+  if (core.HOT) {
+    S.HOT = core.HOT;
+    if (core.HOT.SHORT) Object.assign(S.SHORT, core.HOT.SHORT);
+    if (core.HOT.VT) Object.assign(S.VT, core.HOT.VT);
+  }
   (globalThis as any).__GDX = G;
   const raw = firstMonths(window.location);
   const ms = wantsLite(window.location) ? raw.map((k) => (M.file['v:' + k] ? 'v:' + k : k)) : raw;

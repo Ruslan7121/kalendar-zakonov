@@ -270,6 +270,29 @@ export async function split(file = CANVAS) {
   if (MS.length > 36) throw new Error('split_data: больше 36 месяцев — расширьте кодировку порядка');
   core.CAL = { ...T.CAL, p: [], g: [] }; // p, g — по месяцам; порядок ключей CAL как в canvas
   for (const n of CORE) core[n] = T[n];
+  // 05.12.2026: последний день с голосованиями лежит в core (HOT). «Пленарные» рисуют его сразу,
+  // не дожидаясь файла месяца. В DATA и CAL.p его не вливаем — пока файл месяца не пришёл,
+  // в этих объектах не должно быть чужих дней (так проверяет test_data_split).
+  const hotDay = [...T.DAYS].reverse().find((d) => (T.COUNT[d] || 0) > 0);
+  if (hotDay && T.DATA[hotDay]) {
+    const ids = [];
+    for (const line of String(T.DATA[hotDay]).split('\n')) {
+      const id = line.split('|')[0];
+      if (id) ids.push(id);
+    }
+    const pick = (obj, keys) => {
+      const o = {};
+      for (const k of keys) if (obj && Object.prototype.hasOwnProperty.call(obj, k)) o[k] = obj[k];
+      return o;
+    };
+    core.HOT = {
+      d: hotDay,
+      DATA: { [hotDay]: T.DATA[hotDay] },
+      SHORT: pick(T.SHORT, ids),
+      VT: pick(T.VT, ids),
+      p: T.CAL.p.filter((x) => x.d === hotDay),
+    };
+  }
   // записи о голосованиях/законопроектах: в месяц, где ключ встречается в данных месяца; в core — если он есть в общих данных или коде (или нигде)
   // «общими» считаются только ссылки из кода и из данных, которые показываются без месяца (законы месяца LAWS, CAL.u/w/n);
   // ZTAG, PLAIN, PROC, RES_T, BUDGET — справочники по ключу: их записи показываются только в карточках дней, т. е. вместе с месяцем.
