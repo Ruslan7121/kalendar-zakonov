@@ -134,6 +134,47 @@ await upd(+OWNER, '/stats');
 const statsMsg = sent.find((x) => /sendMessage$/.test(x.u));
 assert.ok(statsMsg, '/stats без ответа');
 assert.match(statsMsg.b.text, /Всего пользователей: 7/, 'в /stats нет пользователей бота (5 и владельца)');
+assert.deepEqual(
+  statsMsg.b.reply_markup.inline_keyboard[0].map((b) => [b.text, b.callback_data]),
+  [
+    ['Обновить', 'st:r'],
+    ['Сводка дня', 'st:s'],
+  ],
+  'под /stats нет кнопок',
+);
+const tapStats = (data, from = +OWNER) =>
+  W.default.fetch(
+    new Request('https://bot.example/tg', {
+      method: 'POST',
+      headers: { 'x-telegram-bot-api-secret-token': sec },
+      body: JSON.stringify({
+        callback_query: {
+          id: 'st' + ++MID,
+          data,
+          from: { id: from, is_bot: false },
+          message: { message_id: 4242, chat: { id: from, type: 'private' } },
+        },
+      }),
+    }),
+    env,
+  );
+sent.length = 0;
+await tapStats('st:r');
+const statsEdit = sent.find((x) => /editMessageText$/.test(x.u));
+assert.ok(statsEdit && statsEdit.b.message_id === 4242, '«Обновить» не правит то же сообщение');
+assert.match(statsEdit.b.text, /Всего пользователей/);
+assert.equal(statsEdit.b.reply_markup.inline_keyboard[0][0].callback_data, 'st:r');
+sent.length = 0;
+await tapStats('st:r', 5);
+assert.ok(!sent.some((x) => /editMessageText$/.test(x.u)), '«Обновить» сработал не у владельца');
+sent.length = 0;
+await tapStats('st:s');
+assert.match(
+  sent.find((x) => /editMessageText$/.test(x.u)).b.text,
+  /Сводка|недоступна/,
+  '«Сводка дня» не открыла сводку',
+);
+sent.length = 0;
 sent.length = 0;
 await upd(8, '/start');
 assert.equal(

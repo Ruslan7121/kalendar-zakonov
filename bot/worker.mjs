@@ -99,6 +99,15 @@ export function statsText(s, now = Date.now()) {
   const when = `${t.slice(8, 10)}.${t.slice(5, 7)}.${t.slice(0, 4)}, ${t.slice(11, 16)} МСК`;
   return `📊 Пользователи — ${when}\n\nНовые за сегодня: ${s.new_today}\nАктивные за сегодня: ${s.day}\nАктивные за 7 дней: ${s.week}\nАктивные за 30 дней: ${s.month}\nВсего пользователей: ${s.total}`;
 }
+// кнопки под /stats: обновить цифры в том же сообщении или открыть сводку дня
+export const statsKb = () => ({
+  inline_keyboard: [
+    [
+      { text: 'Обновить', callback_data: 'st:r' },
+      { text: 'Сводка дня', callback_data: 'st:s' },
+    ],
+  ],
+});
 
 // ---- Уведомления (21.11.2026) ----
 // POST /sub  — мини-приложение присылает {initData, w, t, prefs, sets}; sets — наборы «Моих интересов» (таблица my_sets, ниже); подписка по меткам «Для кого» (w) и «Тема» (t); метки двух групп работают вместе. Хранится chat_id (только у подписавшихся), метки и настройки.
@@ -758,6 +767,20 @@ async function handleCallback(env, cq, now = Date.now()) {
   await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
   if (!chatId || data === 's:n') return;
   const msgId = cq.message.message_id;
+  // st:r — «Обновить» под /stats: те же цифры заново, сообщение не множится
+  if (data === 'st:r') {
+    if (String(cq.from?.id || '') !== String(env.OWNER_ID)) return;
+    const text = statsText(await stats(env.DB));
+    const body = { chat_id: chatId, text, reply_markup: statsKb() };
+    const r = await tg(env, 'editMessageText', { ...body, message_id: msgId });
+    if (!r || (!r.ok && !/not modified/i.test((r && r.description) || ''))) await sendTracked(env, body);
+    return;
+  }
+  // st:s — «Сводка дня»: это сообщение становится сводкой
+  if (data === 'st:s') {
+    await sendSummary(env, chatId, now, msgId);
+    return;
+  }
   // sum:menu — кнопка «📋 Сводка» из /start: это сообщение превращается в сводку; прочие sum:* — экраны сводки
   if (data === 'sum:menu') {
     await sendSummary(env, chatId, now, msgId);
@@ -982,7 +1005,11 @@ export default {
         }
       } else if (/^\/stats\b/.test(text) && owner) {
         if (priv) await clearChat(env, msg.chat.id);
-        await sendTracked(env, { chat_id: msg.chat.id, text: statsText(await stats(env.DB)) });
+        await sendTracked(env, {
+          chat_id: msg.chat.id,
+          text: statsText(await stats(env.DB)),
+          reply_markup: statsKb(),
+        });
       } else if (/^\/testnotify\b/.test(text) && owner) {
         if (priv) await clearChat(env, msg.chat.id);
         await sendTestMyNotify(env, msg.chat.id, { ym: '2026-11' }, (b) => sendTracked(env, b));
