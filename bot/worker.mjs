@@ -994,6 +994,20 @@ export default {
       } else if (/^\/summary\b/.test(text) || text === 'Сводка') {
         if (priv) await clearChat(env, msg.chat.id);
         await sendSummary(env, msg.chat.id);
+      } else if (priv && text && !text.startsWith('/')) {
+        // Сайт открывает t.me/бот?text=… когда POST /idea не доходит. Обычное сообщение в личке — это идея.
+        const saved = await saveIdea(env.DB, {
+          text,
+          uid: Number(msg.from.id) || null,
+          username: cleanIdeaUser(msg.from),
+          name: cleanIdeaName(msg.from),
+          src: 'tg',
+        });
+        if (saved.ok) await notifyIdea(env, saved.row);
+        await sendTracked(env, {
+          chat_id: msg.chat.id,
+          text: saved.ok ? 'Спасибо, идея отправлена.' : 'Не получилось сохранить. Напишите текст ещё раз чуть позже.',
+        });
       }
       return new Response('ok');
     }

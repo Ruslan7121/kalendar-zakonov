@@ -2011,6 +2011,23 @@ assert.ok(
   assert.ok(!/Что приняла Госдума/.test(toUser.b.text), '/start iz показал приветствие');
 }
 
+// сайт открывает t.me/бот?text=… — обычное сообщение в личке сохраняется как идея
+{
+  sent.length = 0;
+  await upd(5151, 'Сделайте фильтр по региону на сайте');
+  const toOwner = sent.find((x) => /sendMessage$/.test(x.u) && x.b.chat_id === 777);
+  const toUser = sent.find((x) => /sendMessage$/.test(x.u) && x.b.chat_id === 5151);
+  assert.ok(toOwner && /Сделайте фильтр по региону на сайте/.test(toOwner.b.text), 'текст из чата не дошёл владельцу');
+  assert.match(toUser.b.text, /идея отправлена/);
+  sent.length = 0;
+  await upd(5151, '/start');
+  assert.match(
+    sent.find((x) => /sendMessage$/.test(x.u) && x.b.chat_id === 5151).b.text,
+    /Что приняла Госдума/,
+    'обычный /start стал идеей',
+  );
+}
+
 console.log(
   'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), короткая сводка (обложка без «Главного», экраны sum:plenary, sum:organs и sum:my с наборами из D1, WebApp-кнопки, старые кнопки → обложка), тихая отправка, очистка чата по /start, /start my_ сохраняет наборы, переключатель «Законопроекты · Законы» (sum:my:kb / sum:my:kl, режим в D1), утренние уведомления «Мои интересы» с блоками «Законопроекты» и «Законы» (sum:my:ntf, рассылка за вчера, защита от дубля, /testnotify за ноябрь), идеи читателей (/idea, /ideas, листание и удаление), кнопки и команды стирают верхние сообщения',
 );

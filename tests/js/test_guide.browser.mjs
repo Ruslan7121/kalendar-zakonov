@@ -1,5 +1,5 @@
-// Справка («?»): сначала выбор страницы и значок, «Закрыть» сразу.
-// Сайт под справкой не листается. Пункты и тексты — дословно. Escape закрывает.
+// Справка («?»): сначала выбор страницы и значок, на главном окне «Закрыть» справа.
+// В разделе «Закрыть» нет, справа «Назад». Сайт под справкой не листается.
 // Без Playwright/WebKit — SKIP (при GD_REQUIRE_WEBKIT=1 — падает; так в CI). Запуск: node tests/js/test_guide.browser.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -127,6 +127,19 @@ try {
       ((document.querySelector('[data-gbody]') || {}).innerText || '').includes('каждый закон стоит'),
     ),
     'первый пункт не про законы',
+  );
+  const backPos = await p.evaluate(() => {
+    const close = document.querySelector('[data-guide] [data-act="close"]');
+    const menu = document.querySelector('[data-act="menu"]');
+    const card = document.querySelector('[data-guide]');
+    if (!menu || !card) return null;
+    const r = menu.getBoundingClientRect();
+    const c = card.getBoundingClientRect();
+    return { close: !!close, right: r.left > c.left + c.width / 2, text: (menu.textContent || '').trim() };
+  });
+  chk(
+    !!backPos && !backPos.close && backPos.right && backPos.text === 'Назад',
+    'в разделе «Назад» не справа: ' + JSON.stringify(backPos),
   );
   const names = await p.evaluate(() =>
     [...document.querySelectorAll('[data-gstep]')].map((b) => b.getAttribute('data-gstep')),

@@ -1,5 +1,6 @@
 // Справка — отдельный экран, страница сайта под ним не листается.
-// Сначала выбор страницы и её значок, кнопка «Закрыть» сразу. Тексты — docs/GUIDE_TEXTS.md, дословно.
+// На главном окне справа «Закрыть». В разделах «Закрыть» нет: справа «Назад» к списку.
+// Тексты — docs/GUIDE_TEXTS.md, дословно.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CSSProperties, ReactNode } from 'react';
@@ -215,11 +216,16 @@ function About() {
   );
 }
 
+function ideaHref(text: string) {
+  const start = packIdeaStart(text);
+  return start ? `${BOT_TG}?start=${start}` : `${BOT_TG}?text=${encodeURIComponent(text)}`;
+}
+
 export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; onClose: () => void }) {
   const [page, setPage] = useState<PageId | null>(null);
   const [step, setStep] = useState(0);
   const [idea, setIdea] = useState('');
-  const [ideaSt, setIdeaSt] = useState<'' | 'send' | 'ok' | 'err'>('');
+  const [ideaSt, setIdeaSt] = useState<'' | 'send' | 'ok' | 'err' | 'tg'>('');
   const onCloseR = useRef(onClose);
   onCloseR.current = onClose;
   const pageR = useRef(page);
@@ -295,8 +301,9 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
   const sendIdea = () => {
     const text = idea.trim();
     if (!text || ideaSt === 'send') return;
-    // Короткая идея из Telegram уходит сразу ссылкой боту. POST на workers.dev с телефона часто висит десятки секунд и не нужен.
-    const start = TG && TG.openTelegramLink ? packIdeaStart(text) : '';
+    const inApp = !!(TG && TG.openTelegramLink);
+    // Короткая идея из Telegram уходит сразу ссылкой боту. POST на workers.dev с телефона часто висит десятки секунд.
+    const start = inApp ? packIdeaStart(text) : '';
     if (start) {
       try {
         TG.openTelegramLink(`${BOT_TG}?start=${start}`);
@@ -305,6 +312,15 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
         return;
       } catch {
         /* ссылка не открылась — пробуем сервер */
+      }
+    }
+    // С сайта workers.dev часто недоступен. Ссылку боту открываем сразу из нажатия, иначе браузер её блокирует.
+    if (!inApp) {
+      const url = ideaHref(text);
+      const w = window.open(url, '_blank', 'noopener');
+      if (w) {
+        setIdeaSt('tg');
+        return;
       }
     }
     setIdeaSt('send');
@@ -350,30 +366,28 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
     >
       <div style={{ padding: '12px 12px 8px', flex: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div
+            style={{
+              fontSize: 18,
+              fontWeight: 700,
+              letterSpacing: '-0.02em',
+              lineHeight: 1.25,
+              flex: '1 1 auto',
+              minWidth: 0,
+            }}
+          >
+            {title}
+          </div>
           {back ? (
             <button type="button" data-act="menu" onClick={toMenu} style={ghost(t)}>
               Назад
             </button>
           ) : (
-            <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em' }}>{title}</div>
+            <button type="button" data-act="close" aria-label="Закрыть" onClick={onClose} style={ghost(t)}>
+              Закрыть
+            </button>
           )}
-          <button
-            type="button"
-            data-act="close"
-            aria-label="Закрыть"
-            onClick={onClose}
-            style={{ ...ghost(t), marginLeft: 'auto' }}
-          >
-            Закрыть
-          </button>
         </div>
-        {back && (
-          <div
-            style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.25, padding: '2px 4px 0' }}
-          >
-            {title}
-          </div>
-        )}
       </div>
       {body}
     </div>
@@ -467,13 +481,22 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
           >
             {ideaSt === 'send' ? 'Отправка…' : 'Отправить'}
           </button>
+          {ideaSt === 'tg' && (
+            <p style={{ margin: '10px 0 0' }}>
+              Текст открыт в Telegram. Нажмите «Отправить» в чате с{' '}
+              <a href={ideaHref(idea)} target="_blank" rel="noopener">
+                ботом
+              </a>
+              .
+            </p>
+          )}
           {ideaSt === 'err' && (
             <p style={{ margin: '10px 0 0' }}>
               Не отправилось. Текст остался в поле —{' '}
-              <a href={BOT_TG} target="_blank" rel="noopener">
-                напишите боту
-              </a>
-              .
+              <a href={ideaHref(idea) || BOT_TG} target="_blank" rel="noopener">
+                откройте бота
+              </a>{' '}
+              и нажмите «Отправить».
             </p>
           )}
         </>
