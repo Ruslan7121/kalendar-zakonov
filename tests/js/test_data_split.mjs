@@ -126,6 +126,24 @@ for (const mk of MS) {
 assert.ok(totV >= 54, `октябрьские и др. законопроекты вне повестки: ${totV}`);
 console.log(`  по одному месяцу: ${tot} голосований по законопроектам видны в календаре, вне повестки ${totV}`);
 
+// 3b) лёгкий файл месяца (v:) — голосования без документов органов
+{
+  const idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/index.json'), 'utf8'));
+  const mk = O.DAYS[O.DAYS.length - 1].slice(3);
+  const full = fs.statSync(path.join(ROOT, 'data', idx.file[mk])).size;
+  const lite = fs.statSync(path.join(ROOT, 'data', idx.file['v:' + mk])).size;
+  assert.ok(lite < full * 0.6, `лёгкий ${mk}: ${lite} байт, полный ${full}`);
+  const J = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', idx.file['v:' + mk]), 'utf8'));
+  assert.equal(J.ORG, undefined, 'в лёгком файле не должно быть ORG');
+  const r = await loadSite({ dataDir: dd, names: NAMES });
+  await need(r.G, ['v:' + mk]);
+  assert.ok(r.G.has('v:' + mk) && !r.G.has(mk), `лёгкий ${mk} не должен отмечаться как полный: ${r.G.loaded()}`);
+  for (const d of O.DAYS.filter((d) => d.slice(3) === mk))
+    assert.equal(r.T.DATA[d], O.DATA[d], `${d}: DATA лёгкого месяца`);
+  assert.equal(r.T.ORG.length, 0, 'ORG приехал с лёгким файлом');
+  console.log(`  лёгкий ${mk}: ${lite} байт против полного ${full}, ORG нет, голосования на месте`);
+}
+
 // 4) первая отрисовка и ссылки в другой месяц
 const last = O.DAYS[O.DAYS.length - 1].slice(3);
 // 16.11.2026: без ссылки открывается «Вступают в силу» — до отрисовки только core; календарь (?tab=c) — core + последний и текущий месяц

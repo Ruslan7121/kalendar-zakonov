@@ -7,8 +7,10 @@
 // (объединение CAL.p ∪ DATA, ORGX, LAWS_FIX, …), и раскладывает получившиеся значения:
 //   data/core.json            — общее: законы месяца (LAWS), ZTAG, PLAIN, PROC, RES_T, депутаты, бюджет, CAL.u/w/n и
 //                               записи о законопроектах/голосованиях, на которые ссылается код или общие данные;
-//   data/months/ГГГГ-ММ.json  — всё, что относится к дням месяца: DATA, SUM (с NV), FULL, GOVA, SFN, CAL.p, CAL.g, ORG,
-//                               ORGNEWS и записи SHORT/TX/VT/TRACK/INFO/BP о голосованиях и законопроектах этого месяца;
+//   data/months/ГГГГ-ММ.json  — месяц целиком: DATA, SUM, FULL, GOVA, SFN, CAL.p, CAL.g, ORG, ORGNEWS,
+//                               SHORT/TX/VT/TRACK/INFO/BP. Этот файл берёт «Работа госорганов».
+//   data/months/ГГГГ-ММ-v.json — тот же месяц без ORG. Его берут «Пленарные заседания» и «Новости»:
+//                               ноябрь без документов органов, страница не ждёт файл ~2,7 МБ.
 //   data/index.json           — оглавление: месяцы, файлы и их хеши, DAYS/COUNT, порядок ключей и элементов массивов
 //                               (после подгрузки любых месяцев объекты совпадают с canvas по содержимому и порядку).
 //   web/gen/app.tsx           — код сайта = src/canvas.tsx, где эти константы взяты из загрузчика web/gdx.ts (GDX.S.*),
@@ -327,13 +329,23 @@ export async function split(file = CANVAS) {
     }),
   );
   const files = { core: dump(core) };
-  for (const m of MS) files[m] = dump(M[m]);
+  const LITE_SKIP = new Set(['ORG']);
+  for (const m of MS) {
+    files[m] = dump(M[m]);
+    const lite = {};
+    for (const [k, v] of Object.entries(M[m])) if (!LITE_SKIP.has(k)) lite[k] = v;
+    if (Object.keys(lite).length) files['v:' + m] = dump(lite);
+  }
   const hash = Object.fromEntries(Object.entries(files).map(([k, s]) => [k, h10(s)]));
   const idx = {
     v: 1,
     src: 'src/canvas.tsx',
     months: MS,
-    file: Object.fromEntries([['core', 'core.json'], ...MS.map((m) => [m, `months/${mkFile(m)}.json`])]),
+    file: Object.fromEntries([
+      ['core', 'core.json'],
+      ...MS.map((m) => [m, `months/${mkFile(m)}.json`]),
+      ...MS.filter((m) => files['v:' + m]).map((m) => ['v:' + m, `months/${mkFile(m)}-v.json`]),
+    ]),
     hash,
     DAYS: T.DAYS,
     COUNT: T.COUNT,
@@ -356,7 +368,12 @@ async function main() {
   // код сайта и оглавление для сборки (web/gen в git не идёт)
   const G = path.join(ROOT, 'web', 'gen');
   fs.mkdirSync(G, { recursive: true });
-  const pub = (k) => (k === 'core' ? `core.${idx.hash.core}.json` : `m-${mkFile(k)}.${idx.hash[k]}.json`);
+  const pub = (k) =>
+    k === 'core'
+      ? `core.${idx.hash.core}.json`
+      : k.startsWith('v:')
+        ? `m-${mkFile(k.slice(2))}-v.${idx.hash[k]}.json`
+        : `m-${mkFile(k)}.${idx.hash[k]}.json`;
   const man = { ...idx, file: Object.fromEntries(Object.keys(files).map((k) => [k, pub(k)])) };
   fs.writeFileSync(path.join(G, 'app.tsx'), app);
   fs.writeFileSync(path.join(G, 'manifest.json'), JSON.stringify(man));
@@ -402,7 +419,7 @@ async function main() {
   }
   const kb = (s) => (Buffer.byteLength(s) / 1024).toFixed(0) + ' КБ';
   console.log(
-    `split_data: core ${kb(files.core)}; ${idx.months.map((m) => `${m} ${kb(files[m])}`).join(', ')}; web/gen/app.tsx ${kb(app)}${dist ? `; ${dist}/data/` : ''}`,
+    `split_data: core ${kb(files.core)}; ${idx.months.map((m) => `${m} ${kb(files[m])}${files['v:' + m] ? `/${kb(files['v:' + m])}` : ''}`).join(', ')}; web/gen/app.tsx ${kb(app)}${dist ? `; ${dist}/data/` : ''}`,
   );
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

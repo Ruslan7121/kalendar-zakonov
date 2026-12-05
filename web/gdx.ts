@@ -1,7 +1,8 @@
 // 12.11.2026 (пункт 10): загрузчик данных сайта по месяцам (data/*.json, их пишет pipeline/merge/split_data.mjs).
 // До первой отрисовки: core + месяц дня из ссылки ?d= (иначе последний день с голосованиями) + текущий месяц календаря.
 // Остальные месяцы — когда экран их просит (GDX.need из canvas). Следующий месяц — заранее, в фоне.
-// Предыдущий не качаем сами: ноябрь ~2,8 МБ, его разбор на телефоне надолго вешает «Пленарные заседания».
+// «Пленарные» и «Новости» берут лёгкий файл месяца (ключ v:ММ.ГГГГ, без ORG). Полный ноябрь ~2,7 МБ
+// из‑за документов органов вешал разбор на телефоне. «Работа госорганов» по-прежнему берёт полный файл.
 // Объекты GDX.S.* — те самые константы DATA, CAL, ORG, … кода сайта: месяц вливается в них на месте, в порядке ключей и
 // элементов canvas (оглавление ko/ord), после чего подписчики (useGDV) перерисовывают экран. Не загрузился месяц —
 // GDX.err[месяц], экран показывает ошибку и «Повторить», а не пустой календарь.
@@ -66,34 +67,46 @@ function merge(mk: string, J: any) {
     }
   for (const n of M.split.bill) if (J[n]) Object.assign(S[n], J[n]);
   for (const p of M.split.arr) {
-    (chunks[p] = chunks[p] || {})[mi] = J[p] || [];
+    if (p in J) (chunks[p] = chunks[p] || {})[mi] = J[p] || [];
     const a = arrRef(p);
     const c: Record<string, number> = {};
     a.length = 0;
     for (const ch of M.ord[p]) {
       const k = parseInt(ch, 36);
-      const src = chunks[p][k];
-      if (!src) continue;
+      const src = chunks[p] && chunks[p][k];
       const i = c[k] || 0;
+      if (!src || i >= src.length) continue;
       c[k] = i + 1;
       a.push(src[i]);
     }
   }
-  loaded.add(mk);
   delete err[mk];
+  delete err['v:' + mk];
   try {
     G.onMerge && G.onMerge();
   } catch (e) {
     console.error(e);
   }
 }
+function realMk(mk: string) {
+  return mk.startsWith('v:') ? mk.slice(2) : mk;
+}
 function load(mk: string): Promise<void> {
-  if (loaded.has(mk)) return Promise.resolve();
+  if (loaded.has(mk) || (mk.startsWith('v:') && loaded.has(realMk(mk)))) return Promise.resolve();
+  const file = M.file[mk] || M.file[realMk(mk)];
+  if (!file) return Promise.resolve();
   if (!busy[mk])
-    busy[mk] = getJSON(M.file[mk])
+    busy[mk] = getJSON(file)
       .then(
         (J) => {
-          merge(mk, J);
+          const real = realMk(mk);
+          // Полный месяц уже влит — лёгкий файл не затирает ORG пустым массивом.
+          if (mk.startsWith('v:') && loaded.has(real)) {
+            loaded.add(mk);
+            return;
+          }
+          merge(real, J);
+          loaded.add(mk);
         },
         (e) => {
           err[mk] = (e && e.message) || String(e);
@@ -109,13 +122,14 @@ function load(mk: string): Promise<void> {
 function prefetch(ms: string[]) {
   const nb = new Set<string>();
   ms.forEach((k) => {
-    const i = M.months.indexOf(k);
+    const i = M.months.indexOf(realMk(k));
     const j = i + 1;
     if (j >= 0 && j < M.months.length) nb.add(M.months[j]);
   });
   const go = () =>
     nb.forEach((k) => {
-      if (!loaded.has(k) && !err[k]) load(k);
+      const lite = M.file['v:' + k] ? 'v:' + k : k;
+      if (!loaded.has(lite) && !loaded.has(k) && !err[lite] && !err[k]) load(lite);
     });
   const ric = (window as any).requestIdleCallback;
   ric ? ric(go, { timeout: 1500 }) : setTimeout(go, 300);
@@ -179,10 +193,10 @@ const G: any = {
     }
   },
   pollLive: () => pollLive(), // проверить сейчас (тесты; плашку «N новых» показывает только то, что пришло после первого ответа)
-  has: (mk: string) => loaded.has(mk),
+  has: (mk: string) => loaded.has(mk) || (mk.startsWith('v:') && loaded.has(realMk(mk))),
   // вызывается из render: только запускает загрузку, синхронно ничего не перерисовывает
   need(ms: string[]) {
-    const want = ms.filter((k) => M.file[k] && !loaded.has(k) && !err[k] && !busy[k]);
+    const want = ms.filter((k) => M.file[k] && !G.has(k) && !err[k] && !busy[k]);
     want.forEach((k) => {
       load(k).then(() => {
         if (loaded.has(k)) prefetch([k]);
@@ -234,6 +248,20 @@ export function firstMonths(loc: { search: string; hash: string }, now = new Dat
   ms.push(`${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`);
   return [...new Set(ms)].filter((k) => M.file[k]);
 }
+function wantsLite(loc: { search: string; hash: string }): boolean {
+  const q = new URLSearchParams(loc.search);
+  try {
+    new URLSearchParams((loc.hash || '').replace(/^#/, '')).forEach((v, k) => {
+      if (!q.has(k)) q.set(k, v);
+    });
+  } catch (e) {
+    /* как в canvas */
+  }
+  const tab = q.get('tab') || '';
+  const sp = q.get('tgWebAppStartParam') || '';
+  if (tab === 'c' || tab === 'd' || ['q', 'w', 't', 'c', 'org'].some((k) => q.has(k))) return false;
+  return tab === 'i' || sp === 'itogi';
+}
 export async function boot(): Promise<void> {
   const core = await getJSON(M.file.core); // без общего файла сайт не работает — ошибку покажет main.tsx
   for (const n of M.split.core) S[n] = core[n];
@@ -244,13 +272,25 @@ export async function boot(): Promise<void> {
   S.ORG = [];
   S.ORGNEWS = [];
   (globalThis as any).__GDX = G;
-  const ms = firstMonths(window.location);
+  const raw = firstMonths(window.location);
+  const ms = wantsLite(window.location) ? raw.map((k) => (M.file['v:' + k] ? 'v:' + k : k)) : raw;
   await Promise.all(ms.map(load)); // ошибка месяца не роняет страницу: экран покажет её и «Повторить»
   if (tick) {
     clearTimeout(tick);
     tick = 0;
   }
-  prefetch(ms.filter((k) => loaded.has(k)));
-  // Последний месяц сам не качаем: ноябрь ~2,8 МБ, из‑за него все вкладки ждали. Месяц берёт только открытый экран.
+  prefetch(ms.filter((k) => loaded.has(k)).map(realMk));
+  // 05.12.2026: как раньше — последний месяц качается сразу после первой отрисовки, страница его не ждёт.
+  // Лёгкий файл (без ORG): полный ноябрь ~2,7 МБ вешал все вкладки, пока его разбирали.
+  if (
+    !raw.length &&
+    M.DAYS.length &&
+    typeof document !== 'undefined' &&
+    typeof document.addEventListener === 'function'
+  ) {
+    const lm = M.DAYS[M.DAYS.length - 1].slice(3);
+    const key = M.file['v:' + lm] ? 'v:' + lm : lm;
+    if (!G.has(key)) setTimeout(() => G.need([key]), 0);
+  }
   setTimeout(startLive, 0); // оперативные новости — после первой отрисовки, раз в 2 минуты, пока вкладка видна
 }
