@@ -281,47 +281,37 @@ export function Guide({ t, onClose }: { t: any; m?: boolean; tab?: string; onClo
       setIdeaSt('');
     }
   };
-  const sendIdea = async () => {
+  const sendIdea = () => {
     const text = idea.trim();
     if (!text || ideaSt === 'send') return;
-    setIdeaSt('send');
-    const post = (initData: string) =>
-      fetch(`${STATS_URL}/idea`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text, initData }),
-        signal: AbortSignal.timeout(6000),
-      }).then((r) => r.ok);
-    let ok = false;
-    try {
-      ok = await post((TG && TG.initData) || '');
-    } catch {
-      ok = false;
-    }
-    // подпись Telegram протухла или не принята — текст всё равно уходит, без имени
-    if (!ok && TG && TG.initData) {
+    // Короткая идея из Telegram уходит сразу ссылкой боту. POST на workers.dev с телефона часто висит десятки секунд и не нужен.
+    const start = TG && TG.openTelegramLink ? packIdeaStart(text) : '';
+    if (start) {
       try {
-        ok = await post('');
+        TG.openTelegramLink(`${BOT_TG}?start=${start}`);
+        setIdea('');
+        setIdeaSt('ok');
+        return;
       } catch {
-        ok = false;
+        /* ссылка не открылась — пробуем сервер */
       }
     }
-    // сервер с телефона часто недоступен: короткая идея уходит через чат бота, его доставляет сам Telegram
-    if (!ok && TG && TG.openTelegramLink) {
-      const start = packIdeaStart(text);
-      if (start) {
-        try {
-          TG.openTelegramLink(`${BOT_TG}?start=${start}`);
-          ok = true;
-        } catch {
-          ok = false;
-        }
-      }
-    }
-    if (ok) {
-      setIdea('');
-      setIdeaSt('ok');
-    } else setIdeaSt('err');
+    setIdeaSt('send');
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    fetch(`${STATS_URL}/idea`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text, initData: (TG && TG.initData) || '' }),
+      signal: ctrl.signal,
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        setIdea('');
+        setIdeaSt('ok');
+      })
+      .catch(() => setIdeaSt('err'))
+      .finally(() => clearTimeout(timer));
   };
 
   const shell = (title: string, back: boolean, body: ReactNode) => (
