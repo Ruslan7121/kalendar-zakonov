@@ -441,6 +441,14 @@ export async function clearChat(env, chatId, keep = 0) {
 }
 const WELCOME =
   'Что приняла Госдума и кого это коснется — каждый день, простым языком.\n\nГолосования по фракциям, суть законопроектов, законы, вступающие в силу. Только официальные источники.';
+const welcomeKb = () => ({
+  inline_keyboard: [
+    [{ text: '📅 Открыть календарь', web_app: { url: siteUrl() } }],
+    [{ text: '📋 Сводка', callback_data: 'sum:menu' }],
+  ],
+});
+const sendWelcome = (env, chatId) =>
+  sendTracked(env, { chat_id: chatId, text: WELCOME, reply_markup: welcomeKb() });
 const cors = {
   'access-control-allow-origin': ORIGIN,
   'access-control-allow-methods': 'POST, OPTIONS',
@@ -952,10 +960,12 @@ export default {
       const text = String(msg.text || '');
       const priv = msg.chat.type === 'private';
       const owner = String(msg.from.id) === String(env.OWNER_ID);
+      const plain = priv && !!text && !text.startsWith('/');
       const handled =
         /^\/start\b/.test(text) ||
         /^\/summary\b/.test(text) ||
         text === 'Сводка' ||
+        plain ||
         (owner && /^\/(stats|ideas|testnotify)\b/.test(text));
       if (priv && handled && msg.message_id) await trackMsg(env, msg.chat.id, msg.message_id);
       if (/^\/start\b/.test(text)) {
@@ -980,7 +990,7 @@ export default {
             chat_id: msg.chat.id,
             text: saved.ok
               ? 'Спасибо, идея отправлена.'
-              : 'Не получилось сохранить. Напишите текст следующим сообщением.',
+              : 'Не получилось сохранить. Отправьте идею ещё раз из приложения.',
           });
         } else if (clearMy || (packed && packed.length)) {
           const n = await saveSets(env.DB, msg.from.id, packed);
@@ -992,16 +1002,7 @@ export default {
           const sum = (await loadSummary()) || { v: 1, laws: [], mp: [] };
           await showView(env, msg.chat.id, 0, myView(sum, await loadMy(env.DB, msg.from.id), Date.now()));
         } else {
-          await sendTracked(env, {
-            chat_id: msg.chat.id,
-            text: WELCOME,
-            reply_markup: {
-              inline_keyboard: [
-                [{ text: '📅 Открыть календарь', web_app: { url: siteUrl() } }],
-                [{ text: '📋 Сводка', callback_data: 'sum:menu' }],
-              ],
-            },
-          });
+          await sendWelcome(env, msg.chat.id);
         }
       } else if (/^\/stats\b/.test(text) && owner) {
         if (priv) await clearChat(env, msg.chat.id);
@@ -1021,20 +1022,10 @@ export default {
       } else if (/^\/summary\b/.test(text) || text === 'Сводка') {
         if (priv) await clearChat(env, msg.chat.id);
         await sendSummary(env, msg.chat.id);
-      } else if (priv && text && !text.startsWith('/')) {
-        // Сайт открывает t.me/бот?text=… когда POST /idea не доходит. Обычное сообщение в личке — это идея.
-        const saved = await saveIdea(env.DB, {
-          text,
-          uid: Number(msg.from.id) || null,
-          username: cleanIdeaUser(msg.from),
-          name: cleanIdeaName(msg.from),
-          src: 'tg',
-        });
-        if (saved.ok) await notifyIdea(env, saved.row);
-        await sendTracked(env, {
-          chat_id: msg.chat.id,
-          text: saved.ok ? 'Спасибо, идея отправлена.' : 'Не получилось сохранить. Напишите текст ещё раз чуть позже.',
-        });
+      } else if (plain) {
+        // Обычный текст в личке — не идея: стираем его и показываем главную.
+        await clearChat(env, msg.chat.id);
+        await sendWelcome(env, msg.chat.id);
       }
       return new Response('ok');
     }

@@ -2052,14 +2052,25 @@ assert.ok(
   assert.ok(!/Что приняла Госдума/.test(toUser.b.text), '/start iz показал приветствие');
 }
 
-// сайт открывает t.me/бот?text=… — обычное сообщение в личке сохраняется как идея
+// обычный текст в личке — не идея: сообщение стирается, остаётся главная
 {
+  const ideasBefore = sq.prepare('SELECT COUNT(*) AS n FROM ideas').get().n;
+  const before = MID;
   sent.length = 0;
   await upd(5151, 'Сделайте фильтр по региону на сайте');
-  const toOwner = sent.find((x) => /sendMessage$/.test(x.u) && x.b.chat_id === 777);
+  const userMsg = before + 1;
+  assert.equal(sq.prepare('SELECT COUNT(*) AS n FROM ideas').get().n, ideasBefore, 'текст из чата сохранился как идея');
+  assert.ok(
+    !sent.some((x) => /sendMessage$/.test(x.u) && x.b.chat_id === 777),
+    'текст из чата ушёл владельцу как идея',
+  );
   const toUser = sent.find((x) => /sendMessage$/.test(x.u) && x.b.chat_id === 5151);
-  assert.ok(toOwner && /Сделайте фильтр по региону на сайте/.test(toOwner.b.text), 'текст из чата не дошёл владельцу');
-  assert.match(toUser.b.text, /идея отправлена/);
+  assert.match(toUser.b.text, /Что приняла Госдума/);
+  assert.match(toUser.b.text, /Только официальные источники/);
+  assert.equal(toUser.b.reply_markup.inline_keyboard[0][0].text, '📅 Открыть календарь');
+  assert.equal(toUser.b.reply_markup.inline_keyboard[1][0].callback_data, 'sum:menu');
+  const wiped = sent.filter((x) => /deleteMessages$/.test(x.u)).flatMap((x) => x.b.message_ids || []);
+  assert.ok(wiped.includes(userMsg), 'сообщение пользователя не стёрто');
   sent.length = 0;
   await upd(5151, '/start');
   assert.match(
