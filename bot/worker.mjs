@@ -453,8 +453,7 @@ const welcomeKb = () => ({
     [{ text: '📋 Сводка', callback_data: 'sum:menu' }],
   ],
 });
-const sendWelcome = (env, chatId) =>
-  sendTracked(env, { chat_id: chatId, text: WELCOME, reply_markup: welcomeKb() });
+const sendWelcome = (env, chatId) => sendTracked(env, { chat_id: chatId, text: WELCOME, reply_markup: welcomeKb() });
 const cors = {
   'access-control-allow-origin': ORIGIN,
   'access-control-allow-methods': 'POST, OPTIONS',
