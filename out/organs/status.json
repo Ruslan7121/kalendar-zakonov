@@ -1,10 +1,10 @@
 {
- "run": "06.12.2026 23:27 МСК",
+ "run": "07.12.2026 01:20 МСК",
  "window": [
-  "29.11.2026",
-  "06.12.2026"
+  "30.11.2026",
+  "07.12.2026"
  ],
- "ahead_to": "09.12.2026",
+ "ahead_to": "10.12.2026",
  "sources": {
   "pres_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=president",
@@ -83,8 +83,8 @@
   },
   "mintrud_docs": {
    "url": "https://mintrud.gov.ru/document/rss",
-   "status": "blocked:нет соединения (curl 6)",
-   "n": 0
+   "status": "ok",
+   "n": 64
   },
   "mintrud_news": {
    "url": "https://mintrud.gov.ru/news/news/list",
