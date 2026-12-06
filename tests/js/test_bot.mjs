@@ -90,7 +90,9 @@ assert.equal(
 for (const id of [11, 12, 13, 11]) assert.equal((await hit(await init(id))).status, 204);
 await hit('user=%7B%22id%22%3A99%7D&hash=deadbeef');
 let s = await W.stats(DB);
-assert.deepEqual(s, { total: 3, new_today: 3, day: 3, week: 3, month: 3 }, JSON.stringify(s));
+const z = { total: 0, new_today: 0, day: 0, week: 0, month: 0 };
+const asBot = (b) => ({ site: { ...z }, bot: b });
+assert.deepEqual(s, asBot({ total: 3, new_today: 3, day: 3, week: 3, month: 3 }), JSON.stringify(s));
 assert.ok(
   !sq
     .prepare('SELECT uid FROM users')
@@ -103,15 +105,33 @@ const now = Math.floor(Date.now() / 1000);
 await W.record(DB, '21', 'app', now - 10 * 86400);
 await W.record(DB, '22', 'app', now - 40 * 86400);
 s = await W.stats(DB, now);
-assert.deepEqual(s, { total: 5, new_today: 3, day: 3, week: 3, month: 4 }, JSON.stringify(s));
+assert.deepEqual(s, asBot({ total: 5, new_today: 3, day: 3, week: 3, month: 4 }), JSON.stringify(s));
 // старый пользователь вернулся сегодня — активен, но не новый
 await W.record(DB, '22', 'app', now);
 s = await W.stats(DB, now);
-assert.deepEqual(s, { total: 5, new_today: 3, day: 4, week: 4, month: 5 }, JSON.stringify(s));
+assert.deepEqual(s, asBot({ total: 5, new_today: 3, day: 4, week: 4, month: 5 }), JSON.stringify(s));
 assert.match(
   W.statsText(s),
-  /Новые за сегодня: 3\nАктивные за сегодня: 4\nАктивные за 7 дней: 4\nАктивные за 30 дней: 5\nВсего пользователей: 5/,
+  /Бот\nНовые за сегодня: 3\nАктивные за сегодня: 4\nАктивные за 7 дней: 4\nАктивные за 30 дней: 5\nВсего пользователей: 5/,
 );
+// сайт: анонимный id, повтор не плодит пользователя, сырой id в базе не лежит
+const visit = (id) => W.default.fetch(new Request('https://bot.example/visit', { method: 'POST', body: id }), env);
+assert.equal((await visit('short')).status, 400, 'короткий id сайта принят');
+assert.equal((await visit('a'.repeat(32))).status, 204);
+assert.equal((await visit('a'.repeat(32))).status, 204);
+assert.equal((await visit('b'.repeat(32))).status, 204);
+s = await W.stats(DB, now);
+assert.deepEqual(s.site, { total: 2, new_today: 2, day: 2, week: 2, month: 2 }, JSON.stringify(s.site));
+assert.equal(s.bot.total, 5, 'посетители сайта попали в бота');
+assert.equal(sq.prepare("SELECT COUNT(*) AS n FROM users WHERE src = 'web'").get().n, 2);
+assert.ok(
+  !sq
+    .prepare('SELECT uid FROM users')
+    .all()
+    .some((r) => String(r.uid).includes('aaaa')),
+  'в базе лежит id посетителя сайта',
+);
+assert.match(W.statsText(s), /Сайт\nНовые за сегодня: 2[\s\S]*\n\nБот\n/);
 
 // webhook
 const sec = await W.webhookSecret(TOKEN);

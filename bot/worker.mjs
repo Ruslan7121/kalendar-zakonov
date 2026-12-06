@@ -2,6 +2,7 @@
 //   POST /tg     — webhook Telegram: /start — приветствие и кнопка «Открыть календарь»; /summary — виджет «Сводка» (sendWidget) и его запросы (widget_query);
 //                  /stats — статистика, только владельцу (OWNER_ID); /ideas — идеи читателей, только владельцу (листать и удалять).
 //   POST /hit    — мини-приложение при открытии присылает Telegram.WebApp.initData; подпись проверяется по токену бота.
+//   POST /visit  — заход на сайт в браузере: анонимный id, в базе только хэш (src=web). В /stats это отдельно от бота.
 //   POST /idea   — текст идеи. С верной initData сохраняются имя и ник, без подписи — «сайт».
 //                  Если телефон не достучался до сервера, мини-приложение открывает t.me/…?start=iz… (idea_pack.mjs).
 //   GET  /setup  — один раз после деплоя: webhook и меню команд (/stats видно только владельцу). Ключ — секрет webhook.
@@ -84,20 +85,25 @@ const dayStart = (now) => {
   const m = now + 3 * 3600;
   return m - (m % 86400) - 3 * 3600;
 };
-export async function stats(db, now = Math.floor(Date.now() / 1000)) {
+const countUsers = async (db, where, now) => {
   const d = dayStart(now);
   const r = await db
     .prepare(
-      'SELECT COUNT(*) AS total, COALESCE(SUM(first_seen >= ?1), 0) AS new_today, COALESCE(SUM(last_seen >= ?1), 0) AS day, COALESCE(SUM(last_seen >= ?2), 0) AS week, COALESCE(SUM(last_seen >= ?3), 0) AS month FROM users',
+      `SELECT COUNT(*) AS total, COALESCE(SUM(first_seen >= ?1), 0) AS new_today, COALESCE(SUM(last_seen >= ?1), 0) AS day, COALESCE(SUM(last_seen >= ?2), 0) AS week, COALESCE(SUM(last_seen >= ?3), 0) AS month FROM users WHERE ${where}`,
     )
     .bind(d, now - 7 * 86400, now - 30 * 86400)
     .first();
   return { total: +r.total, new_today: +r.new_today, day: +r.day, week: +r.week, month: +r.month };
+};
+export async function stats(db, now = Math.floor(Date.now() / 1000)) {
+  return { site: await countUsers(db, "src = 'web'", now), bot: await countUsers(db, "src <> 'web'", now) };
 }
 export function statsText(s, now = Date.now()) {
   const t = new Date(now + 3 * 3600 * 1000).toISOString();
   const when = `${t.slice(8, 10)}.${t.slice(5, 7)}.${t.slice(0, 4)}, ${t.slice(11, 16)} МСК`;
-  return `📊 Пользователи — ${when}\n\nНовые за сегодня: ${s.new_today}\nАктивные за сегодня: ${s.day}\nАктивные за 7 дней: ${s.week}\nАктивные за 30 дней: ${s.month}\nВсего пользователей: ${s.total}`;
+  const lines = (x) =>
+    `Новые за сегодня: ${x.new_today}\nАктивные за сегодня: ${x.day}\nАктивные за 7 дней: ${x.week}\nАктивные за 30 дней: ${x.month}\nВсего пользователей: ${x.total}`;
+  return `📊 Пользователи — ${when}\n\nСайт\n${lines(s.site)}\n\nБот\n${lines(s.bot)}`;
 }
 // кнопки под /stats: обновить цифры в том же сообщении или открыть сводку дня
 export const statsKb = () => ({
@@ -870,6 +876,14 @@ export default {
       if (req.method !== 'POST') return new Response('method', { status: 405, headers: cors });
       const u = await checkInit((await req.text()).slice(0, 4096), env.BOT_TOKEN);
       if (u && !u.is_bot) await record(env.DB, String(u.id), 'app');
+      return new Response(null, { status: 204, headers: cors });
+    }
+    if (url.pathname === '/visit') {
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      if (req.method !== 'POST') return new Response('method', { status: 405, headers: cors });
+      const id = (await req.text()).trim().slice(0, 80);
+      if (!/^[a-zA-Z0-9_-]{16,64}$/.test(id)) return new Response('bad', { status: 400, headers: cors });
+      await record(env.DB, `web:${id}`, 'web');
       return new Response(null, { status: 204, headers: cors });
     }
     if (url.pathname === '/sub') {
