@@ -8,7 +8,7 @@ X-WR-CALNAME:Электронные справки банков по сч
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-a864109c@kalendar-zakonov
-DTSTAMP:20261206T012219Z
+DTSTAMP:20261206T023125Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:Вступает в силу: Электронные справк
