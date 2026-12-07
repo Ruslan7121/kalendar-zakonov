@@ -112,6 +112,15 @@
   "x": "Зарегистрирован Минюстом 03.12.2026 № 89488. Опубликован 04.12.2026"
  },
  {
+  "id": "mintrud:https://mintrud.gov.ru/social/invalid-defence/473#04.12.2026",
+  "o": "mintrud",
+  "d": "04.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Замминистра Дмитрий Лигомина принял участие во II Всероссийском инклюзивном форуме «Открыто для всех»",
+  "u": "https://mintrud.gov.ru/social/invalid-defence/473"
+ },
+ {
   "id": "minjust:http://publication.pravo.gov.ru/document/0001202612040003#04.12.2026",
   "o": "minjust",
   "d": "04.12.2026",
