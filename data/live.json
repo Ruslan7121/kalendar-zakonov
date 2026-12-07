@@ -1,17 +1,24 @@
 {
-"upd": "07.12.2026 14:22",
+"upd": "07.12.2026 14:24",
 "status": {
-"gd": "ok n=14 pages=1",
+"gd": "ok n=26 pages=2",
 "gov": "ok n=20",
 "sf": "ok n=20",
 "cbr": "ok n=13",
 "minfin": "ok n=18",
-"mintrud": "ok n=12",
+"mintrud": "blocked:нет соединения (curl 6)",
 "minjust": "ok n=20",
 "minzdrav": "ok n=10",
-"economy": "blocked:нет соединения (curl 28)"
+"economy": "blocked:нет соединения (curl 6)"
 },
 "items": [
+{
+"o": "sf",
+"d": "07.12.2026",
+"tm": "14:17",
+"t": "Сенаторы и эксперты обсудили распространение требований законодательства на иностранные цифровые платформы",
+"u": "http://council.gov.ru/events/news/179007/"
+},
 {
 "o": "sf",
 "d": "07.12.2026",
