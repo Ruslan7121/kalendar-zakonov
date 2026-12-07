@@ -1,12 +1,12 @@
 {
-"upd": "07.12.2026 19:51",
+"upd": "07.12.2026 19:53",
 "status": {
 "gd": "ok n=28 pages=2",
 "gov": "ok n=20",
 "sf": "ok n=20",
 "cbr": "ok n=14",
 "minfin": "ok n=18",
-"mintrud": "blocked:нет соединения (curl 6)",
+"mintrud": "ok n=12",
 "minjust": "ok n=20",
 "minzdrav": "ok n=10",
 "economy": "blocked:нет соединения (curl 28)"
@@ -325,6 +325,13 @@
 "d": "07.12.2026",
 "t": "Михаил Мурашко: Повышение качества жизни пациентов — конечная цель развития медицинской науки",
 "u": "https://minzdrav.gov.ru/news/2026/12/07/33620-mihail-murashko-povyshenie-kachestva-zhizni-patsientov-konechnaya-tsel-razvitiya-meditsinskoy-nauki",
+"tm": ""
+},
+{
+"o": "mintrud",
+"d": "07.12.2026",
+"t": "Лучших специалистов рабочих профессий России наградят в Кремле 8 декабря",
+"u": "https://mintrud.gov.ru/employment/420",
 "tm": ""
 },
 {
