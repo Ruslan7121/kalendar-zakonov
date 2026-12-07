@@ -639,6 +639,163 @@ function ghost(t: any): CSSProperties {
     flex: 'none',
   };
 }
+
+const BILL_ABOUT = [
+  'Законопроект — проект федерального закона, внесенный в Госдуму. Пока его не приняли и он не вступил в силу, это не закон. Здесь показано, как по нему голосовали депутаты Госдумы в выбранный день.',
+  'Госдума — палата парламента России. В ней 450 депутатов. Они работают на заседаниях в Москве и встречаются с избирателями в регионах.',
+  'Между заседаниями законопроекты готовят комитеты: обсуждают текст и решают, выносить ли его на голосование.',
+];
+const BILL_RULES = [
+  'Голосования проходят во вторник, среду и четверг.',
+  'В понедельник и пятницу заседаний палаты нет: работают комитеты.',
+  'Одна неделя месяца — региональная. Часто это первая неделя. В этот период депутаты встречаются с избирателями в регионах, голосований нет.',
+];
+
+/* Знак «?» у заголовка «Законопроекты»: коротко, что это и когда Дума голосует (статья 40 Регламента). */
+export function BillQ({ t, m }: { t: any; m?: boolean }) {
+  const [on, setOn] = useState(false);
+  const dark = t?.bg?.base === '#1C1C1E';
+  const accent = t?.text?.accent || (dark ? '#409CFF' : '#0A66D6');
+  useEffect(() => {
+    if (!on) return;
+    const y = window.scrollY;
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = {
+      overflow: html.style.overflow,
+      position: body.style.position,
+      top: body.style.top,
+      width: body.style.width,
+    };
+    html.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${y}px`;
+    body.style.width = '100%';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setOn(false);
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      html.style.overflow = prev.overflow;
+      body.style.position = prev.position;
+      body.style.top = prev.top;
+      body.style.width = prev.width;
+      window.scrollTo(0, y);
+    };
+  }, [on]);
+  return (
+    <>
+      <button
+        type="button"
+        data-billq="1"
+        aria-label="Что такое законопроекты"
+        title="Что такое законопроекты"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOn(true);
+        }}
+        style={{
+          width: 26,
+          height: 26,
+          flex: 'none',
+          border: 0,
+          borderRadius: '50%',
+          background: t?.fill?.accentSubtle || (dark ? '#14365C' : '#DDE9FD'),
+          color: accent,
+          font: 'inherit',
+          fontSize: 16,
+          fontWeight: 700,
+          lineHeight: 1,
+          cursor: 'pointer',
+          padding: 0,
+        }}
+      >
+        ?
+      </button>
+      {on &&
+        createPortal(
+          <div
+            data-billabout="1"
+            onClick={() => setOn(false)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 320,
+              display: 'flex',
+              alignItems: m ? 'flex-end' : 'center',
+              justifyContent: 'center',
+              padding: 12,
+              boxSizing: 'border-box',
+              background: 'rgba(0,0,0,.38)',
+              fontFamily: t?.font?.family || 'inherit',
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="bill-about-title"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: 'min(440px, 100%)',
+                maxHeight: 'min(640px, calc(100dvh - 24px))',
+                overflow: 'auto',
+                background: t?.bg?.base || '#fff',
+                color: t?.text?.primary || '#1d1d1f',
+                border: `1px solid ${t?.border?.subtle || '#e8e8ec'}`,
+                borderRadius: 20,
+                boxShadow: '0 16px 48px rgba(0,0,0,.22)',
+                fontSize: 15,
+                lineHeight: 1.45,
+              }}
+            >
+              <div
+                style={{
+                  position: 'sticky',
+                  top: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '12px 12px 8px',
+                  background: t?.bg?.base || '#fff',
+                }}
+              >
+                <div
+                  id="bill-about-title"
+                  style={{ flex: 1, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.25 }}
+                >
+                  Законопроекты
+                </div>
+                <button type="button" onClick={() => setOn(false)} style={ghost(t)}>
+                  Назад
+                </button>
+              </div>
+              <div style={{ padding: '0 16px 18px' }}>
+                {BILL_ABOUT.map((p) => (
+                  <p key={p.slice(0, 24)} style={{ margin: '0 0 12px' }}>
+                    {p}
+                  </p>
+                ))}
+                <p style={{ margin: '0 0 12px' }}>Статья 40 Регламента Госдумы:</p>
+                <ul style={{ margin: 0, padding: '0 0 0 18px' }}>
+                  {BILL_RULES.map((p) => (
+                    <li key={p.slice(0, 24)} style={{ margin: '0 0 8px' }}>
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
 function chip(on: boolean, t: any): CSSProperties {
   return {
     border: `1px solid ${on ? ACCENT : t?.border?.subtle || '#d2d2d7'}`,
