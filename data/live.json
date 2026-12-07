@@ -1,5 +1,5 @@
 {
-"upd": "07.12.2026 10:30",
+"upd": "07.12.2026 10:51",
 "status": {
 "gd": "ok n=15 pages=1",
 "gov": "ok n=20",
@@ -18,6 +18,13 @@
 "tm": "08:00",
 "t": "Сегодня в Государственной Думе",
 "u": "http://duma.gov.ru/news/64654/"
+},
+{
+"o": "minzdrav",
+"d": "07.12.2026",
+"t": "Михаил Мурашко: Повышение качества жизни пациентов — конечная цель развития медицинской науки",
+"u": "https://minzdrav.gov.ru/news/2026/12/07/33620-mihail-murashko-povyshenie-kachestva-zhizni-patsientov-konechnaya-tsel-razvitiya-meditsinskoy-nauki",
+"tm": ""
 },
 {
 "o": "gd",
