@@ -236,14 +236,17 @@ export function firstMonths(loc: { search: string; hash: string }, now = new Dat
   const spm = sp.match(/^d(\d{2})(\d{2})(\d{4})_v\d+$/);
   const d = q.get('d') || (spm ? `${spm[1]}.${spm[2]}.${spm[3]}` : null);
   const ms: string[] = [];
+  const ym = /^(\d{4})-(\d{2})$/.exec(q.get('ym') || '');
   const cal =
     !!d ||
+    !!ym ||
     ['q', 'w', 't', 'c', 'org'].some((k) => q.has(k)) ||
     ['c', 'd', 'i'].includes(q.get('tab') || '') ||
     sp === 'itogi' ||
     sp === 'news';
   if (!cal) return [];
   if (d && M.DAYS.includes(d)) ms.push(d.slice(3));
+  if (ym && +ym[2] >= 1 && +ym[2] <= 12) ms.push(`${ym[2]}.${ym[1]}`);
   if (M.DAYS.length) ms.push(M.DAYS[M.DAYS.length - 1].slice(3));
   ms.push(`${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`);
   return [...new Set(ms)].filter((k) => M.file[k]);

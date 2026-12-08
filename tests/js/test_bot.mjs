@@ -716,88 +716,102 @@ assert.equal(
     `widget: экранов на реальных данных ${seen.size}, максимум ${maxB} байт, HTML ${u8(html)} байт / zlib ${z}`,
   );
   // 4) /summary и «Сводка» → sendWidget с живыми данными; параметры строго по Bot API 10.4
+  // Образец SUM завязан на 03.12.2026 13:00 МСК. Без подмены часов 07.12 выпадает из «7 дней»,
+  // и запасная сводка перестает содержать «Закон на неделе — 07.12» (так прогон встал 08.12.2026).
   SUMMARY_JSON = SUM;
-  env.WIDGET_ENABLED = '1'; // sendWidget включается флагом; по умолчанию выключен
-  sent.length = 0;
-  await upd(31, '/summary');
-  const sw = sent.find((x) => /\/sendWidget$/.test(x.u));
-  assert.ok(sw, '/summary не вызвал sendWidget');
-  assert.equal(sw.b.chat_id, 31);
-  assert.equal(sw.b.html, WG.WIDGET_HTML);
-  assert.equal(sw.b.allow_queries, true);
-  assert.ok(u8(sw.b.chat_data) <= 1024 && JSON.parse(sw.b.chat_data).h === WG.menuScreen(SUM, Date.now()).h);
-  assert.deepEqual(Object.keys(sw.b).sort(), ['allow_queries', 'chat_data', 'chat_id', 'disable_notification', 'html']);
-  assert.ok(!sent.some((x) => /sendMessage/.test(x.u)), 'при успехе sendWidget текст не шлется');
-  sent.length = 0;
-  await upd(32, 'Сводка');
-  assert.ok(
-    sent.some((x) => /\/sendWidget$/.test(x.u)),
-    '«Сводка» не вызвала sendWidget',
-  );
-  sent.length = 0;
-  await W.default.fetch(
-    new Request('https://bot.example/tg', {
-      method: 'POST',
-      headers: { 'x-telegram-bot-api-secret-token': sec },
-      body: JSON.stringify({ callback_query: { id: 'cb1', data: 'sum:menu', message: { chat: { id: 33 } } } }),
-    }),
-    env,
-  );
-  assert.ok(
-    sent.some((x) => /\/sendWidget$/.test(x.u)),
-    'кнопка «📋 Сводка» не вызвала sendWidget',
-  );
-  // 5) widget_query → answerWidgetQuery с экраном ≤ 1024 байт
-  const wq = (data) =>
-    W.default.fetch(
+  const clock = Date.now;
+  Date.now = () => NOW;
+  try {
+    env.WIDGET_ENABLED = '1'; // sendWidget включается флагом; по умолчанию выключен
+    sent.length = 0;
+    await upd(31, '/summary');
+    const sw = sent.find((x) => /\/sendWidget$/.test(x.u));
+    assert.ok(sw, '/summary не вызвал sendWidget');
+    assert.equal(sw.b.chat_id, 31);
+    assert.equal(sw.b.html, WG.WIDGET_HTML);
+    assert.equal(sw.b.allow_queries, true);
+    assert.ok(u8(sw.b.chat_data) <= 1024 && JSON.parse(sw.b.chat_data).h === WG.menuScreen(SUM, Date.now()).h);
+    assert.deepEqual(Object.keys(sw.b).sort(), [
+      'allow_queries',
+      'chat_data',
+      'chat_id',
+      'disable_notification',
+      'html',
+    ]);
+    assert.ok(!sent.some((x) => /sendMessage/.test(x.u)), 'при успехе sendWidget текст не шлется');
+    sent.length = 0;
+    await upd(32, 'Сводка');
+    assert.ok(
+      sent.some((x) => /\/sendWidget$/.test(x.u)),
+      '«Сводка» не вызвала sendWidget',
+    );
+    sent.length = 0;
+    await W.default.fetch(
       new Request('https://bot.example/tg', {
         method: 'POST',
         headers: { 'x-telegram-bot-api-secret-token': sec },
-        body: JSON.stringify({
-          widget_query: {
-            id: 'wq1',
-            from: { id: 31, is_bot: false },
-            chat: { id: 31, type: 'private' },
-            message_id: 5,
-            data,
-          },
-        }),
+        body: JSON.stringify({ callback_query: { id: 'cb1', data: 'sum:menu', message: { chat: { id: 33 } } } }),
       }),
       env,
     );
-  sent.length = 0;
-  assert.equal((await wq('L:0')).status, 200);
-  const an = sent.find((x) => /\/answerWidgetQuery$/.test(x.u));
-  assert.equal(an.b.widget_query_id, 'wq1');
-  assert.ok(u8(an.b.data) <= 1024 && JSON.parse(an.b.data).h === 'Законы вступают в силу');
-  sent.length = 0;
-  await wq('нет такого');
-  assert.match(
-    JSON.parse(sent.find((x) => /\/answerWidgetQuery$/.test(x.u)).b.data).x,
-    /устарел/,
-    'на неизвестный запрос нет ответа',
-  );
-  // 6) sendWidget отклонён (старый клиент / не личный чат) → лог без токена и текстовая сводка с теми же данными
-  const errs = [];
-  const ce = console.error;
-  console.error = (...a) => errs.push(a.join(' '));
-  failMethods.add('sendWidget');
-  sent.length = 0;
-  await upd(34, '/summary');
-  console.error = ce;
-  failMethods.delete('sendWidget');
-  delete env.WIDGET_ENABLED;
-  const tx = sent.find((x) => /\/sendMessage$/.test(x.u));
-  assert.ok(tx, 'нет запасной текстовой сводки');
-  assert.match(tx.b.text, /Закон на неделе — 07\.12/);
-  assert.match(tx.b.text, /Всего: 2 · принято: 1 · отклонено: 1/);
-  assert.match(tx.b.text, /Минфин — 2 документа/);
-  assert.equal(tx.b.reply_markup.inline_keyboard[0][0].web_app.url, 'https://ruslan7121.github.io/kalendar-zakonov/');
-  assert.ok(!/sendWidget:/.test(tx.b.text), 'в сводке осталась отладочная строка sendWidget');
-  assert.ok(
-    errs.some((e) => /sendWidget failed/.test(e)) && !errs.join('').includes(TOKEN),
-    'ошибка sendWidget не залогирована или в логе токен',
-  );
+    assert.ok(
+      sent.some((x) => /\/sendWidget$/.test(x.u)),
+      'кнопка «📋 Сводка» не вызвала sendWidget',
+    );
+    // 5) widget_query → answerWidgetQuery с экраном ≤ 1024 байт
+    const wq = (data) =>
+      W.default.fetch(
+        new Request('https://bot.example/tg', {
+          method: 'POST',
+          headers: { 'x-telegram-bot-api-secret-token': sec },
+          body: JSON.stringify({
+            widget_query: {
+              id: 'wq1',
+              from: { id: 31, is_bot: false },
+              chat: { id: 31, type: 'private' },
+              message_id: 5,
+              data,
+            },
+          }),
+        }),
+        env,
+      );
+    sent.length = 0;
+    assert.equal((await wq('L:0')).status, 200);
+    const an = sent.find((x) => /\/answerWidgetQuery$/.test(x.u));
+    assert.equal(an.b.widget_query_id, 'wq1');
+    assert.ok(u8(an.b.data) <= 1024 && JSON.parse(an.b.data).h === 'Законы вступают в силу');
+    sent.length = 0;
+    await wq('нет такого');
+    assert.match(
+      JSON.parse(sent.find((x) => /\/answerWidgetQuery$/.test(x.u)).b.data).x,
+      /устарел/,
+      'на неизвестный запрос нет ответа',
+    );
+    // 6) sendWidget отклонён (старый клиент / не личный чат) → лог без токена и текстовая сводка с теми же данными
+    const errs = [];
+    const ce = console.error;
+    console.error = (...a) => errs.push(a.join(' '));
+    failMethods.add('sendWidget');
+    sent.length = 0;
+    await upd(34, '/summary');
+    console.error = ce;
+    failMethods.delete('sendWidget');
+    delete env.WIDGET_ENABLED;
+    const tx = sent.find((x) => /\/sendMessage$/.test(x.u));
+    assert.ok(tx, 'нет запасной текстовой сводки');
+    assert.match(tx.b.text, /Закон на неделе — 07\.12/);
+    assert.match(tx.b.text, /Всего: 2 · принято: 1 · отклонено: 1/);
+    assert.match(tx.b.text, /Минфин — 2 документа/);
+    assert.equal(tx.b.reply_markup.inline_keyboard[0][0].web_app.url, 'https://ruslan7121.github.io/kalendar-zakonov/');
+    assert.ok(!/sendWidget:/.test(tx.b.text), 'в сводке осталась отладочная строка sendWidget');
+    assert.ok(
+      errs.some((e) => /sendWidget failed/.test(e)) && !errs.join('').includes(TOKEN),
+      'ошибка sendWidget не залогирована или в логе токен',
+    );
+  } finally {
+    Date.now = clock;
+  }
   // 7) данные сайта недоступны — честное сообщение, без заглушек и без sendWidget
   SUMMARY_JSON = null;
   sent.length = 0;

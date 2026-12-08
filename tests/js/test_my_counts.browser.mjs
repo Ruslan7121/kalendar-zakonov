@@ -72,13 +72,16 @@ const atNoon = (d) => Date.UTC(+d.slice(6), +d.slice(3, 5) - 1, +d.slice(0, 2), 
 // «сейчас» в браузере и в боте одно и то же; прошлую неделю/день deep-link сайта не открывает (неделя «сейчас» отсчитывается от последней недели с голосованиями),
 // поэтому день и неделя проверяются в последний день с голосованиями и «сегодня» 04.12
 const TODAY = Date.parse('2026-12-04T09:30:00+03:00');
+const lastVote = dates[0];
 const CASES = [
   { now: TODAY, month: '2026-11', per: 'm', name: 'ноябрь (TEST_MONTH), сегодня 04.12' },
   { now: TODAY, month: null, per: 'm', name: 'декабрь, сегодня 04.12' },
-  { now: atNoon(dates[0]), month: null, per: 'd', name: `день ${dates[0]}` },
-  { now: atNoon(dates[0]), month: null, per: 'w', name: `неделя ${dates[0]}` },
-  { now: TODAY, month: null, per: 'w', name: 'неделя, сегодня 04.12' },
+  { now: atNoon(lastVote), month: null, per: 'd', name: `день ${lastVote}` },
+  { now: atNoon(lastVote), month: null, per: 'w', name: `неделя ${lastVote}` },
 ];
+// Сайт по per=w не открывает прошлую неделю: показывает последнюю неделю с голосованиями.
+// Сверка «неделя на 04.12» имеет смысл, только пока это голосование не позже 04.12.
+if (ts(lastVote) <= TODAY) CASES.push({ now: TODAY, month: null, per: 'w', name: 'неделя, сегодня 04.12' });
 
 const SITE = await siteServer();
 const BASE = SITE.BASE;

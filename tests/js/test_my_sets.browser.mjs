@@ -160,7 +160,9 @@ try {
     );
     await ev(p.s, `localStorage.removeItem('kz_my_v1')`);
     await p.close();
-    p = await open('/?tab=i');
+    // 08.12.2026: по умолчанию открыт последний пленарный день. У свежего дня ещё нет метки «Суды и правосудие»,
+    // поэтому сужение наборов проверяем на ноябре — там эти метки есть и месяц не зависит от сегодняшней даты.
+    p = await open('/?tab=i&ym=2026-11');
     await until(p.s, `!!document.querySelector('[data-itile]') && !!document.querySelector('[data-myfab]')`, 60000);
     const n0 = await settle(p, 1500, true);
     chk(n0 > 0, 'нет плиток законопроектов');

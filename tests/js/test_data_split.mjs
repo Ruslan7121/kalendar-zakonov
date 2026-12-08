@@ -212,8 +212,15 @@ console.log(
   assert.equal(r.T.DLD, '22.10.2026', 'ссылка помнит день, даже если файл месяца не пришёл');
   assert.equal(r.T.DLB, null, 'без файла месяца не должно быть номера законопроекта');
   assert.equal(r.T.DLK, null, 'без файла месяца не должна открываться карточка');
-  assert.ok(r.G.has('11.2026'), 'ноябрь должен загрузиться, несмотря на ошибку октября');
-  console.log(`  нет файла октября: GDX.err = «${r.G.err['10.2026']}», октябрьских дней нет, ноябрь загружен`);
+  const lastMk = O.DAYS[O.DAYS.length - 1].slice(3);
+  const curMk = `${String(new Date().getMonth() + 1).padStart(2, '0')}.${new Date().getFullYear()}`;
+  for (const mk of [lastMk, curMk]) {
+    if (mk === '10.2026' || !MS.includes(mk)) continue;
+    assert.ok(r.G.has(mk), `${mk} должен загрузиться, несмотря на ошибку октября`);
+  }
+  console.log(
+    `  нет файла октября: GDX.err = «${r.G.err['10.2026']}», октябрьских дней нет, ${[lastMk, curMk].filter((k, i, a) => a.indexOf(k) === i).join(' и ')} загружен`,
+  );
 }
 
 // 6) сборка
