@@ -27,6 +27,15 @@
   "u": "http://publication.pravo.gov.ru/document/0001202612080001"
  },
  {
+  "id": "pres:http://publication.pravo.gov.ru/document/0001202612080020#08.12.2026",
+  "o": "pres",
+  "d": "08.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 469-рп от 08.12.2026: О специальном решении о совершении сделки с акциями акционерного общества \"НИПИгазпереработка",
+  "u": "http://publication.pravo.gov.ru/document/0001202612080020"
+ },
+ {
   "id": "mvd:http://publication.pravo.gov.ru/document/0001202612080018#08.12.2026",
   "o": "mvd",
   "d": "08.12.2026",
@@ -147,6 +156,51 @@
   "k": "Новость",
   "t": "Информационное сообщение о результатах размещения средств Фонда национального благосостояния",
   "u": "https://minfin.gov.ru/ru/press-center/?id_4=40811-informatsionnoe_soobshchenie_o_rezultatakh_razmeshcheniya_sredstv_fonda_natsionalnogo_blagosostoyaniya"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612080025#08.12.2026",
+  "o": "gov",
+  "d": "08.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3742-р от 08.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612080025"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612080024#08.12.2026",
+  "o": "gov",
+  "d": "08.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3738-р от 08.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612080024"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612080023#08.12.2026",
+  "o": "gov",
+  "d": "08.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3735-р от 08.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612080023"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612080022#08.12.2026",
+  "o": "gov",
+  "d": "08.12.2026",
+  "ty": "решение",
+  "k": "Постановление",
+  "t": "Постановление № 1695 от 08.12.2026: О внесении изменения в постановление Правительства Российской Федерации от 11 сентября 2024 г. № 1231",
+  "u": "http://publication.pravo.gov.ru/document/0001202612080022"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612080021#08.12.2026",
+  "o": "gov",
+  "d": "08.12.2026",
+  "ty": "решение",
+  "k": "Постановление",
+  "t": "Постановление № 1694 от 08.12.2026: О внесении изменения в постановление Правительства Российской Федерации от 8 июня 2011 г. № 451",
+  "u": "http://publication.pravo.gov.ru/document/0001202612080021"
  },
  {
   "id": "promtorg:http://publication.pravo.gov.ru/document/0001202612070025#07.12.2026",
@@ -303,6 +357,16 @@
   "k": "Новость",
   "t": "Антон Силуанов провел рабочие встречи с главами регионов",
   "u": "https://minfin.gov.ru/ru/press-center/?id_4=40810-anton_siluanov_provyol_rabochie_vstrechi_s_glavami_regionov"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612080026#07.12.2026",
+  "o": "gov",
+  "d": "07.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3726-р от 07.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612080026",
+  "x": "Опубликован 08.12.2026"
  },
  {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202612070050#07.12.2026",
