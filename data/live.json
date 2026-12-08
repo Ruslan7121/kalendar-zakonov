@@ -1,5 +1,5 @@
 {
-"upd": "08.12.2026 10:55",
+"upd": "08.12.2026 11:16",
 "status": {
 "gd": "ok n=28 pages=2",
 "gov": "ok n=20",
@@ -12,6 +12,20 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "gd",
+"d": "08.12.2026",
+"tm": "11:08",
+"t": "В ГД состоялась церемония торжественного гашения марки, посвященной 120-летию Государственной Думы",
+"u": "http://duma.gov.ru/news/64681/"
+},
+{
+"o": "minfin",
+"d": "08.12.2026",
+"tm": "10:50",
+"t": "Информационное сообщение о результатах размещения средств Фонда национального благосостояния",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40811-informatsionnoe_soobshchenie_o_rezultatakh_razmeshcheniya_sredstv_fonda_natsionalnogo_blagosostoyaniya"
+},
 {
 "o": "gov",
 "d": "08.12.2026",
