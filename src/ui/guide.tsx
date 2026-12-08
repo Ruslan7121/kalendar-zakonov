@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import type { CSSProperties, ReactNode } from 'react';
 import { BOT_TG, STATS_URL, TG } from './telegram';
 import { packIdeaStart } from '../../bot/idea_pack.mjs';
+import { CARD_FADE, CARD_UP, RMO, nvMix, playCardOut, useBgLock } from './nv';
 
 const ACCENT = '#0A64D6';
 
@@ -651,42 +652,36 @@ const BILL_RULES = [
   'Одна неделя месяца — региональная. Часто это первая неделя. В этот период депутаты встречаются с избирателями в регионах, голосований нет.',
 ];
 
-/* Знак «?» у заголовка «Законопроекты»: коротко, что это и когда Дума голосует (статья 40 Регламента). */
+/* Знак «?» у заголовка «Законопроекты»: коротко, что это и когда Дума голосует (статья 40 Регламента).
+   Окно — как панель «Фильтры»: свечение кромки, выезд снизу, отступ от края экрана (в Telegram низ не обрезается). */
 export function BillQ({ t, m }: { t: any; m?: boolean }) {
   const [on, setOn] = useState(false);
   const dark = t?.bg?.base === '#1C1C1E';
   const accent = t?.text?.accent || (dark ? '#409CFF' : '#0A66D6');
+  const fr = useRef<HTMLDivElement | null>(null);
+  const bd = useRef<HTMLDivElement | null>(null);
+  const busy = useRef(false);
+  const shut = () => {
+    if (busy.current) return;
+    busy.current = true;
+    playCardOut(fr.current, bd.current, !!m, () => {
+      busy.current = false;
+      setOn(false);
+    });
+  };
+  useBgLock(on);
   useEffect(() => {
     if (!on) return;
-    const y = window.scrollY;
-    const html = document.documentElement;
-    const body = document.body;
-    const prev = {
-      overflow: html.style.overflow,
-      position: body.style.position,
-      top: body.style.top,
-      width: body.style.width,
-    };
-    html.style.overflow = 'hidden';
-    body.style.position = 'fixed';
-    body.style.top = `-${y}px`;
-    body.style.width = '100%';
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      setOn(false);
+      shut();
     };
     document.addEventListener('keydown', onKey, true);
-    return () => {
-      document.removeEventListener('keydown', onKey, true);
-      html.style.overflow = prev.overflow;
-      body.style.position = prev.position;
-      body.style.top = prev.top;
-      body.style.width = prev.width;
-      window.scrollTo(0, y);
-    };
+    return () => document.removeEventListener('keydown', onKey, true);
   }, [on]);
+  const glow = `inset 0 0 9px 0 ${nvMix(accent, 45)}, inset 0 0 0 1.5px ${nvMix(accent, 60)}, 0 0 22px 2px ${nvMix(accent, 30)}, 0 24px 60px rgba(0,0,0,.3)`;
   return (
     <>
       <button
@@ -718,62 +713,70 @@ export function BillQ({ t, m }: { t: any; m?: boolean }) {
       </button>
       {on &&
         createPortal(
-          <div
-            data-billabout="1"
-            onClick={() => setOn(false)}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              zIndex: 320,
-              display: 'flex',
-              alignItems: m ? 'flex-end' : 'center',
-              justifyContent: 'center',
-              padding: 12,
-              boxSizing: 'border-box',
-              background: 'rgba(0,0,0,.38)',
-              fontFamily: t?.font?.family || 'inherit',
-            }}
-          >
+          <>
             <div
+              ref={bd}
+              data-billabout="1"
+              onClick={shut}
+              style={{
+                position: 'fixed',
+                inset: 0,
+                zIndex: 320,
+                background: m ? 'rgba(8,12,18,.5)' : 'rgba(8,12,18,.35)',
+                animation: m && !RMO() ? CARD_FADE : undefined,
+              }}
+            />
+            <div
+              ref={fr}
+              className={m ? 'gd-sheet' : 'gd-anim'}
               role="dialog"
               aria-modal="true"
               aria-labelledby="bill-about-title"
-              onClick={(e) => e.stopPropagation()}
               style={{
-                width: 'min(440px, 100%)',
-                maxHeight: 'min(640px, calc(100dvh - 24px))',
-                overflow: 'auto',
+                animation: m && !RMO() ? CARD_UP : undefined,
+                ...(m
+                  ? {
+                      position: 'fixed' as const,
+                      left: 10,
+                      right: 10,
+                      bottom: 'calc(10px + env(safe-area-inset-bottom, 0px))',
+                      maxHeight: 'calc(82vh - 10px)',
+                      borderRadius: 22,
+                    }
+                  : {
+                      position: 'fixed' as const,
+                      top: 0,
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      margin: 'auto',
+                      height: 'fit-content',
+                      width: 'min(440px, calc(100vw - 48px))',
+                      maxHeight: 'calc(100dvh - 80px)',
+                      borderRadius: 20,
+                    }),
+                zIndex: 321,
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
                 background: t?.bg?.base || '#fff',
                 color: t?.text?.primary || '#1d1d1f',
-                border: `1px solid ${t?.border?.subtle || '#e8e8ec'}`,
-                borderRadius: 20,
-                boxShadow: '0 16px 48px rgba(0,0,0,.22)',
+                border: 'none',
+                boxShadow: glow,
+                fontFamily: t?.font?.family || 'inherit',
                 fontSize: 15,
                 lineHeight: 1.45,
               }}
             >
-              <div
-                style={{
-                  position: 'sticky',
-                  top: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  padding: '12px 12px 8px',
-                  background: t?.bg?.base || '#fff',
-                }}
-              >
-                <div
-                  id="bill-about-title"
-                  style={{ flex: 1, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.25 }}
-                >
+              <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, padding: '14px 16px 6px' }}>
+                <div id="bill-about-title" style={{ flex: 1, fontSize: 17, fontWeight: 700, lineHeight: 1.25 }}>
                   Законопроекты
                 </div>
-                <button type="button" onClick={() => setOn(false)} style={ghost(t)}>
+                <button type="button" onClick={shut} style={ghost(t)}>
                   Назад
                 </button>
               </div>
-              <div style={{ padding: '0 16px 18px' }}>
+              <div style={{ overflowY: 'auto', flex: '1 1 auto', minHeight: 0, padding: '4px 16px 20px' }}>
                 {BILL_ABOUT.map((p) => (
                   <p key={p.slice(0, 24)} style={{ margin: '0 0 12px' }}>
                     {p}
@@ -789,13 +792,12 @@ export function BillQ({ t, m }: { t: any; m?: boolean }) {
                 </ul>
               </div>
             </div>
-          </div>,
+          </>,
           document.body,
         )}
     </>
   );
 }
-
 function chip(on: boolean, t: any): CSSProperties {
   return {
     border: `1px solid ${on ? ACCENT : t?.border?.subtle || '#d2d2d7'}`,
