@@ -1,12 +1,12 @@
 {
-"upd": "08.12.2026 01:03",
+"upd": "08.12.2026 06:04",
 "status": {
 "gd": "ok n=28 pages=2",
 "gov": "ok n=20",
 "sf": "ok n=20",
 "cbr": "ok n=14",
 "minfin": "ok n=18",
-"mintrud": "blocked:нет соединения (curl 6)",
+"mintrud": "ok n=12",
 "minjust": "ok n=20",
 "minzdrav": "ok n=10",
 "economy": "blocked:нет соединения (curl 28)"
