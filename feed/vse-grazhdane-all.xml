@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Календарь законов: Все граждане — все голосования</title><link>https://ruslan7121.github.io/kalendar-zakonov/?w=%D0%92%D1%81%D0%B5%20%D0%B3%D1%80%D0%B0%D0%B6%D0%B4%D0%B0%D0%BD%D0%B5</link><description>Все голосования Госдумы по законопроектам с меткой «Все граждане» (Для кого), включая отклоненные, законы, вступающие в силу, и документы органов.</description><language>ru</language><atom:link href="https://ruslan7121.github.io/kalendar-zakonov/feed/vse-grazhdane-all.xml" rel="self" type="application/rss+xml"/>
 <item><title>Совет Федерации: Заседание: 624-е заседание Совета Федерации</title><link>http://council.gov.ru/activity/meetings/</link><guid isPermaLink="false">kalendar-zakonov:sf:http://council.gov.ru/activity/meetings/#09.12.2026</guid><pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate><description>Официальный источник: http://council.gov.ru/activity/meetings/</description></item>
+<item><title>С 15 декабря 2026 вступает в силу: Упразднение Беловского районного суда</title><link>http://kremlin.ru/acts/bank/52699</link><guid isPermaLink="false">kalendar-zakonov:law:cfbc4c1a</guid><pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate><description>Федеральный закон от 15.12.2025 № 459-ФЗ
+С 15 декабря 2026 года упраздняется Беловский районный суд Кемеровской области. Вопросы осуществления правосудия, которые были в его ведении, переходят в юрисдикцию Беловского городского суда Кемеровской области.
+
+Юрисдикция Беловского городского суда распространяется на город областного подчинения Белово и на территорию Беловского района Кемеровской области. Границы — те, которые существуют на день вступления в силу этого федерального закона.
+
+Эти два пункта статьи 1 вступают в силу по истечении одного года после дня официального опубликования закона.
+Кого коснётся: Жители города Белово и Беловского района и участники дел этих судов.
+Официальный источник: http://kremlin.ru/acts/bank/52699</description></item>
 <item><title>С 13 декабря 2026 вступает в силу: Доступ к фондам библиотек</title><link>http://publication.pravo.gov.ru/document/0001202612020029</link><guid isPermaLink="false">kalendar-zakonov:law:e52a7607</guid><pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate><description>Федеральный закон от 02.12.2026 № 392-ФЗ
 Официальное название: «О внесении изменения в статью 7 Федерального закона «О библиотечном деле»».
 
@@ -339,10 +347,4 @@
 
 Взамен приказами МВД от 10 сентября 2026 г. № 716 и № 717 утверждены новые административные регламенты по этим услугам; они вступают в силу одновременно с этим приказом.
 Официальный источник: http://publication.pravo.gov.ru/document/0001202611110008</description></item>
-<item><title>Банк России: Указание: Организованные торги цифровыми валютами и цифровыми правами: изменения в Положение № 437-П</title><link>https://www.cbr.ru/Queries/UniDbQuery/File/90134/8622</link><guid isPermaLink="false">kalendar-zakonov:cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8622#11.11.2026</guid><pubDate>Wed, 11 Nov 2026 12:00:00 GMT</pubDate><description>Требования Положения № 437-П к организованным торгам распространяются на торги цифровыми валютами и цифровыми правами.
-
-По ним организатор торгов рассчитывает цену закрытия, рыночную, текущую и средневзвешенную цену, наибольшую и наименьшую цену и раскрывает количество и объем заключенных договоров, лучшие заявки на покупку и продажу.
-
-Указание вступает в силу через 10 дней после официального опубликования.
-Официальный источник: https://www.cbr.ru/Queries/UniDbQuery/File/90134/8622</description></item>
 </channel></rss>
