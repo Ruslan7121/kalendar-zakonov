@@ -740,7 +740,7 @@ export function BillQ({ t, m }: { t: any; m?: boolean }) {
                       left: 10,
                       right: 10,
                       bottom: 'calc(10px + env(safe-area-inset-bottom, 0px))',
-                      maxHeight: 'calc(82vh - 10px)',
+                      maxHeight: 'calc(100dvh - 20px - env(safe-area-inset-bottom, 0px))',
                       borderRadius: 22,
                     }
                   : {
