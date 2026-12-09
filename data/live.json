@@ -1,12 +1,12 @@
 {
-"upd": "09.12.2026 08:47",
+"upd": "09.12.2026 09:08",
 "status": {
 "gd": "ok n=28 pages=2",
 "gov": "ok n=20",
 "sf": "ok n=20",
 "cbr": "ok n=13",
 "minfin": "ok n=18",
-"mintrud": "blocked:нет соединения (curl 6)",
+"mintrud": "ok n=12",
 "minjust": "ok n=20",
 "minzdrav": "ok n=10",
 "economy": "blocked:нет соединения (curl 28)"
@@ -66,6 +66,13 @@
 "d": "09.12.2026",
 "t": "Всероссийский кадровый форум – 2026",
 "u": "https://mintrud.gov.ru/events/1489",
+"tm": ""
+},
+{
+"o": "mintrud",
+"d": "09.12.2026",
+"t": "Лучших специалистов рабочих профессий России наградили в Кремле",
+"u": "https://mintrud.gov.ru/employment/422",
 "tm": ""
 },
 {
