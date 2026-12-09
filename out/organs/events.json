@@ -9,6 +9,15 @@
   "u": "http://council.gov.ru/activity/meetings/"
  },
  {
+  "id": "mintrud:https://mintrud.gov.ru/employment/422#09.12.2026",
+  "o": "mintrud",
+  "d": "09.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Лучших специалистов рабочих профессий России наградили в Кремле",
+  "u": "https://mintrud.gov.ru/employment/422"
+ },
+ {
   "id": "mintrud:https://mintrud.gov.ru/events/1489#09.12.2026",
   "o": "mintrud",
   "d": "09.12.2026",
