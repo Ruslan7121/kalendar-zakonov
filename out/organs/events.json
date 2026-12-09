@@ -9,6 +9,15 @@
   "u": "http://council.gov.ru/activity/meetings/"
  },
  {
+  "id": "mintrud:https://mintrud.gov.ru/events/1489#09.12.2026",
+  "o": "mintrud",
+  "d": "09.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Всероссийский кадровый форум – 2026",
+  "u": "https://mintrud.gov.ru/events/1489"
+ },
+ {
   "id": "pres:http://publication.pravo.gov.ru/document/0001202612080002#08.12.2026",
   "o": "pres",
   "d": "08.12.2026",
