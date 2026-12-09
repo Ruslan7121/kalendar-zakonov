@@ -8,7 +8,7 @@ X-WR-CALNAME:Ограничение доступа к сведениям
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-281d5ed2@kalendar-zakonov
-DTSTAMP:20261209T072809Z
+DTSTAMP:20261209T102033Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Ограничение доступ

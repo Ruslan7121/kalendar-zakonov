@@ -8,7 +8,7 @@ X-WR-CALNAME:Воинские подразделения тушат по
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-0fda3a0b@kalendar-zakonov
-DTSTAMP:20261209T072809Z
+DTSTAMP:20261209T102033Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Воинские подраздел
