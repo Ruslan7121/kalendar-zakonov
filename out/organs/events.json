@@ -1,5 +1,23 @@
 [
  {
+  "id": "mintrud:https://mintrud.gov.ru/labour/safety/383#10.12.2026",
+  "o": "mintrud",
+  "d": "10.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Подведены итоги конкурса «Лучший по профессии в системе федеральной инспекции труда-2026»",
+  "u": "https://mintrud.gov.ru/labour/safety/383"
+ },
+ {
+  "id": "mintrud:https://mintrud.gov.ru/social/service/419#10.12.2026",
+  "o": "mintrud",
+  "d": "10.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "На Всероссийском кадровом форуме наградили лучших специалистов в сфере занятости",
+  "u": "https://mintrud.gov.ru/social/service/419"
+ },
+ {
   "id": "sf:http://council.gov.ru/activity/meetings/#09.12.2026",
   "o": "sf",
   "d": "09.12.2026",
