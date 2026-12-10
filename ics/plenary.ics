@@ -7,21 +7,22 @@ X-WR-CALNAME:Пленарные заседания Госдумы
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:gd-20261224@kalendar-zakonov
-DTSTAMP:20261210T052843Z
+DTSTAMP:20261210T062106Z
 DTSTART;VALUE=DATE:20261224
 DTEND;VALUE=DATE:20261225
-SUMMARY:Пленарное заседание Госдумы (назна
- чено)
-DESCRIPTION:Источник: Календарь рассмотрения
-  вопросов Государственной Думой в дека
- бре 2026 года (постановление ГД от 26.11.2026 
- № 560-9 ГД\; sozd.duma.gov.ru\, размещен 26.11.2026 16:44)
+SUMMARY:Пленарное заседание Госдумы (отмен
+ ено)
+DESCRIPTION:Источник: Заседание отменено: пос
+ тановление ГД «Об отмене заседаний Гос
+ ударственной Думы 10 и 24 декабря 2026 года
+ » (проект № 52285-9\, принято 08.12.2026\, vote.duma.gov
+ .ru\, голосование 136834)
 URL:https://ruslan7121.github.io/kalendar-zakonov/?d=24.12.2026
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:gd-20261223@kalendar-zakonov
-DTSTAMP:20261210T052843Z
+DTSTAMP:20261210T062106Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:Пленарное заседание Госдумы (назна
@@ -35,7 +36,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:gd-20261222@kalendar-zakonov
-DTSTAMP:20261210T052843Z
+DTSTAMP:20261210T062106Z
 DTSTART;VALUE=DATE:20261222
 DTEND;VALUE=DATE:20261223
 SUMMARY:Пленарное заседание Госдумы (назна
@@ -49,7 +50,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:gd-20261217@kalendar-zakonov
-DTSTAMP:20261210T052843Z
+DTSTAMP:20261210T062106Z
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261218
 SUMMARY:Пленарное заседание Госдумы (назна
@@ -63,7 +64,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:gd-20261216@kalendar-zakonov
-DTSTAMP:20261210T052843Z
+DTSTAMP:20261210T062106Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:Пленарное заседание Госдумы (назна
@@ -78,7 +79,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:gd-20261215@kalendar-zakonov
-DTSTAMP:20261210T052843Z
+DTSTAMP:20261210T062106Z
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261216
 SUMMARY:Пленарное заседание Госдумы (назна
@@ -92,15 +93,16 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:gd-20261210@kalendar-zakonov
-DTSTAMP:20261210T052843Z
+DTSTAMP:20261210T062106Z
 DTSTART;VALUE=DATE:20261210
 DTEND;VALUE=DATE:20261211
-SUMMARY:Пленарное заседание Госдумы (назна
- чено)
-DESCRIPTION:Источник: Календарь рассмотрения
-  вопросов Государственной Думой в дека
- бре 2026 года (постановление ГД от 26.11.2026 
- № 560-9 ГД\; sozd.duma.gov.ru\, размещен 26.11.2026 16:44)
+SUMMARY:Пленарное заседание Госдумы (отмен
+ ено)
+DESCRIPTION:Источник: Заседание отменено: пос
+ тановление ГД «Об отмене заседаний Гос
+ ударственной Думы 10 и 24 декабря 2026 года
+ » (проект № 52285-9\, принято 08.12.2026\, vote.duma.gov
+ .ru\, голосование 136834)
 URL:https://ruslan7121.github.io/kalendar-zakonov/?d=10.12.2026
 TRANSP:TRANSPARENT
 END:VEVENT
