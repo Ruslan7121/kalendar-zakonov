@@ -28,8 +28,18 @@ def org_gap(src, day):
     return out
 
 
-def short_ready(title, question):
-    """SHORT готов, когда в нем 6–12 слов. «Порядок работы» и «Таблица поправок» не удлиняются."""
+SHORT_MAX5_FROM = '08.12.2026'  # с этого дня SHORT — 2–5 слов (правило владельца 10.12.2026); раньше — 2–12 слов
+
+
+def short_limits(day):
+    """Допустимое число слов SHORT для дня: с 08.12.2026 — 2–5, у более ранних дней — 2–12 (старые названия не переписывались)."""
+    if day and C.org_day_key(day) >= C.org_day_key(SHORT_MAX5_FROM):
+        return 2, 5
+    return 2, 12
+
+
+def short_ready(title, question, day=None):
+    """SHORT готов, когда в нем 2–5 слов (дни до 08.12.2026 — до 12). «Порядок работы» и «Таблица поправок» не удлиняются."""
     title = (title or '').strip()
     if not title:
         return False
@@ -38,7 +48,8 @@ def short_ready(title, question):
         return True
     if re.search(r'^таблица поправок', title, re.I) or title == 'Порядок работы':
         return True
-    return 6 <= len(title.split()) <= 12
+    lo, hi = short_limits(day)
+    return lo <= len(title.split()) <= hi
 
 
 def main(day):
@@ -49,7 +60,7 @@ def main(day):
     bl = next((l for l in src.split('\n') if l.startswith(pre)), '')
     bp = json.loads(bl[len(pre) :].rstrip(';')) if bl else {}
     vs = [(v, n, q) for d, v, n, q, r in C.votes(src, day) if re.fullmatch(r'\d+-\d+', n)]
-    no_short = [v for v, n, q in vs if not short_ready(short.get(v), q)]
+    no_short = [v for v, n, q in vs if not short_ready(short.get(v), q, day)]
     bills = sorted({n for v, n, q in vs})
     no_sut = [n for n in bills if not (bp.get(n) or {}).get('sut') or not (bp.get(n) or {}).get('who')]
     og = org_gap(src, day)
@@ -58,7 +69,7 @@ def main(day):
         parts = []
         if vs or no_short or no_sut:
             parts.append(
-                f'голосований без SHORT из 6–12 слов {len(no_short)} из {len(vs)}, законопроектов без «Сути»/«Кого коснётся» {len(no_sut)} из {len(bills)}'
+                f'голосований без SHORT нужной длины (2–5 слов) {len(no_short)} из {len(vs)}, законопроектов без «Сути»/«Кого коснётся» {len(no_sut)} из {len(bills)}'
             )
         parts.append(f'документов органов без «Сути»/«Кого коснётся» {len(og)}')
         msg = f'ТЕКСТЫ НЕ ГОТОВЫ за {day}: ' + ', '.join(parts)
