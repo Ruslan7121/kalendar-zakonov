@@ -801,7 +801,7 @@ for (const [k, tg] of Object.entries(TAGS)) {
     JSON.stringify({ u: new Date().toISOString(), ev: [...EVM.values()].sort((a, b) => b.ts - a.ts).slice(0, 300) }),
   );
 }
-const PST = { held: 'состоялось', confirmed: 'назначено', expected: 'ожидается по распорядку' };
+const PST = { held: 'состоялось', confirmed: 'назначено', expected: 'ожидается по распорядку', cancelled: 'отменено' };
 const plEv = CALP.filter((p) => p && p.d).map((p) => ({
   uid: `gd-${ymd(p.d)}`,
   d: p.d,

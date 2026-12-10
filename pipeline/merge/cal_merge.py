@@ -68,6 +68,8 @@ for d in c['days']:
             if x[0]:
                 odoc.add(x[0])
         st = d['status']
+        if o['s'] == 'cancelled':
+            st = 'cancelled'  # отмена заседания не снимается данными календаря sozd
         if o['s'] == 'held' or (o['s'] == 'confirmed' and st == 'expected'):
             st = o['s']  # не понижать статус
         ps[d['date']] = {
@@ -90,6 +92,47 @@ for k, o in O.items():
 for k in ps:
     if k in VD:
         ps[k]['s'] = 'held'
+# 10.12.2026: sozd отдал под 08.12 повестку двух дней — 107 пунктов, из них 84 законопроекта голосовались только 09.12.
+# Пункт, по которому 08.12 голосования нет, а 09.12 есть, переносится на 09.12 (иначе у 08.12 было бы ~80 ложных «не рассм.»).
+# Не рассмотренные ни в тот, ни в другой день остаются на 08.12 как были. Список пар — только явный.
+MOVED = {'08.12.2026': '09.12.2026'}
+
+
+def move_carried(ps, s):
+    moved = []
+    for sd, dd in MOVED.items():
+        if sd not in ps or dd not in ps:
+            continue
+        vs = {v[2] for v in C.votes(s, sd)}
+        vd = {v[2] for v in C.votes(s, dd)}
+        have = {x[0] for x in ps[dd]['a'] if x[0]}
+        keep = []
+        for x in ps[sd]['a']:
+            if x[0] and x[0] not in vs and x[0] in vd:
+                if x[0] not in have:
+                    ps[dd]['a'].append(x)
+                    have.add(x[0])
+                moved.append((sd, x))
+            else:
+                keep.append(x)
+        ps[sd]['a'] = keep
+    return moved
+
+
+MV = move_carried(ps, s)
+
+# 10.12.2026: заседания 10 и 24 декабря отменены постановлением ГД (проект № 52285-9, голосование 136834 от 08.12.2026,
+# vote.duma.gov.ru; Парламентская газета 08.12.2026: решение Совета Думы от 07.12.2026). Статус «cancelled»: день не
+# считается ни назначенным, ни ожидаемым; календарь sozd статус не возвращает (см. выше), состоявшийся день (held) не трогаем.
+CANCELLED_SRC = (
+    'Заседание отменено: постановление ГД «Об отмене заседаний Государственной Думы 10 и 24 декабря 2026 года» '
+    '(проект № 52285-9, принято 08.12.2026, vote.duma.gov.ru, голосование 136834)'
+)
+CANCELLED = ['10.12.2026', '24.12.2026']
+for k in CANCELLED:
+    if k in ps and k not in VD:
+        ps[k]['s'] = 'cancelled'
+        ps[k]['src'] = CANCELLED_SRC
 g = {x[0]: x for x in old['g']}
 for x in c['gov_meetings']:
     g[x['date']] = [x['date'], x['title'], x['url']]
@@ -103,7 +146,7 @@ cal = {
 # проверка: ничего из старых повесток не потеряно
 for k, o in O.items():
     for x in o['a']:
-        assert x in ps[k]['a'], (k, x)
+        assert x in ps[k]['a'] or (k, x) in MV, (k, x)
 for x in old['g']:
     assert x[0] in g
 new = s[:i] + pre + json.dumps(cal, ensure_ascii=False, separators=(',', ':')) + ';' + s[e:]

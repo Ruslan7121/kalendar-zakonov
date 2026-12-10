@@ -88,7 +88,7 @@ for (const [mk, J] of Object.entries(months)) {
   for (const [i, p] of (J['CAL.p'] || []).entries()) {
     const w = `CAL.p[${mk}#${i}]`;
     if (!okDate(p.d)) E(w, `дата «${p.d}»`);
-    if (!['held', 'confirmed', 'expected'].includes(p.s)) E(w, `статус «${p.s}»`);
+    if (!['held', 'confirmed', 'expected', 'cancelled'].includes(p.s)) E(w, `статус «${p.s}»`);
     if (!Array.isArray(p.a)) E(w, 'нет повестки a[]');
     else
       p.a.forEach((a, j) => {
