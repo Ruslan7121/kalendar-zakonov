@@ -2114,6 +2114,38 @@ assert.ok(
   );
 }
 
+// 10.12.2026: POST /idea отвечает сразу после записи в базу, уведомление владельцу — в фоне (ctx.waitUntil).
+{
+  const origFetch = globalThis.fetch;
+  let release;
+  const gate = new Promise((r) => (release = r));
+  globalThis.fetch = async (u, o) => {
+    if (/api\.telegram\.org/.test(String(u))) await gate;
+    return origFetch(u, o);
+  };
+  const bg = [];
+  const ctx = { waitUntil: (pr) => bg.push(pr) };
+  const t0 = Date.now();
+  const res = await Promise.race([
+    W.default.fetch(
+      new Request('https://bot.example/idea', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: 'Ответ без ожидания Telegram' }),
+      }),
+      env,
+      ctx,
+    ),
+    new Promise((r) => setTimeout(() => r('hang'), 3000)),
+  ]);
+  assert.notEqual(res, 'hang', '/idea ждёт уведомление владельцу в Telegram');
+  assert.equal(res.status, 200);
+  assert.equal(bg.length, 1, 'уведомление не передано в ctx.waitUntil');
+  release();
+  await Promise.all(bg);
+  globalThis.fetch = origFetch;
+}
+
 console.log(
   'OK test_bot: подпись initData, учет по хэшу, счетчики, /stats только владельцу, /start, /setup, подписки и рассылка уведомлений, виджет «Сводка» (sendWidget, widget_query, запасной текст, лимиты), короткая сводка (обложка без «Главного», экраны sum:plenary, sum:organs и sum:my с наборами из D1, WebApp-кнопки, старые кнопки → обложка), тихая отправка, очистка чата по /start, /start my_ сохраняет наборы, переключатель «Законопроекты · Законы» (sum:my:kb / sum:my:kl, режим в D1), утренние уведомления «Мои интересы» с блоками «Законопроекты» и «Законы» (sum:my:ntf, рассылка за вчера, защита от дубля, /testnotify за ноябрь), идеи читателей (/idea, /ideas, листание и удаление), кнопки и команды стирают верхние сообщения',
 );

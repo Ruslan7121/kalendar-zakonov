@@ -868,7 +868,7 @@ export async function sendTestMyNotify(env, chatId, scope = { ym: '2026-11' }, s
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === '/hit') {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -945,7 +945,11 @@ export default {
       }
       const saved = await saveIdea(env.DB, fields);
       if (!saved.ok) return new Response(saved.why, { status: saved.why === 'empty' ? 400 : 429, headers: cors });
-      await notifyIdea(env, saved.row);
+      // 10.12.2026: ответ сайту сразу после записи в базу; уведомление владельцу — в фоне (ctx.waitUntil).
+      // Раньше ответ ждал Telegram, и клиент с коротким таймаутом показывал ложное «Не отправилось».
+      const notified = notifyIdea(env, saved.row).catch(() => {});
+      if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(notified);
+      else await notified;
       return new Response(JSON.stringify({ ok: true }), {
         headers: { ...cors, 'content-type': 'application/json' },
       });

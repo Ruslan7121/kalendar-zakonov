@@ -217,6 +217,9 @@ function About() {
   );
 }
 
+// Сколько ждём ответ POST /idea. Раньше 2,5 с — ложная ошибка «Не отправилось» на iPhone при медленном ответе.
+export const IDEA_TIMEOUT_MS = 20000;
+
 function ideaHref(text: string) {
   const start = packIdeaStart(text);
   return start ? `${BOT_TG}?start=${start}` : `${BOT_TG}?text=${encodeURIComponent(text)}`;
@@ -318,8 +321,10 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
     // С сайта не открываем t.me сами: window.open(..., 'noopener') на iPhone
     // возвращает null и оставляет белый лист Safari, хотя идея уже ушла на сервер.
     setIdeaSt('send');
+    // 10.12.2026: было 2,5 с — на iPhone ответ (preflight + POST + уведомление владельцу в Telegram) часто приходил позже,
+    // запрос обрывался, и форма писала «Не отправилось», хотя идея уже сохранена и дошла до бота.
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 2500);
+    const timer = setTimeout(() => ctrl.abort(), IDEA_TIMEOUT_MS);
     fetch(`${STATS_URL}/idea`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
