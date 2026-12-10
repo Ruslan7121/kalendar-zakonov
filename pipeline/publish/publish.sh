@@ -22,6 +22,7 @@
 set -euo pipefail
 
 KEEP=${PUBLISH_KEEP:-3}                # сколько прежних app.<hash>.js держать в gh-pages
+KEEP_HOURS=${PUBLISH_KEEP_HOURS:-48}      # 10.12.2026: прежние сборки моложе N часов (и их data/*.json) не удалять
 SITE=${PUBLISH_SITE:-https://ruslan7121.github.io/kalendar-zakonov/}
 BRANCH=gh-pages
 REMOTE=origin
@@ -110,13 +111,17 @@ touch .nojekyll
 for d in bill feed ics law v; do [ -d "$d" ] && { git rm -q -r --cached "$d" >/dev/null 2>&1 || true; rm -rf "$d"; }; done
 [ -d "$STAGE/x" ] && cp -r "$STAGE/x/." .
 # прежние хешированные файлы: оставить последние KEEP (кроме текущего), остальные удалить
-OLD=$(git log --format= --name-only --diff-filter=A -- 'app.*.js' | grep -E '^app\.[0-9a-f]{10}\.js$' | grep -vx "$JS" | awk '!s[$0]++' || true)
+# 10.12.2026: и все сборки моложе KEEP_HOURS (48 ч). Сбор органов выкладывает новую сборку каждые 3 часа, а 9.12 их было 8 за день:
+# при KEEP=3 мини-приложение, свернутое в Telegram на полдня, просило удаленные файлы данных (404) — «приложение падает».
+NOW=$(date +%s)
+OLD=$(git log --format='@%ct' --name-only --diff-filter=A -- 'app.*.js' | awk -v js="$JS" '/^@/{t=substr($0,2);next} /^app\.[0-9a-f]{10}\.js$/ && $0!=js && !s[$0]++ {print t, $0}' || true)
 n=0
-for f in $OLD; do
-  [ -e "$f" ] || continue
+while read -r t f; do
+  [ -n "$f" ] && [ -e "$f" ] || continue
   n=$((n+1)); [ $n -le "$KEEP" ] && continue
+  [ $((NOW - t)) -lt $((KEEP_HOURS * 3600)) ] && continue
   git rm -q "$f"
-done
+done <<< "$OLD"
 # data/*.json: оставить те, на которые ссылается текущий или оставленный прежний app.<hash>.js (и мост app.js), остальные удалить
 KEEPDATA=$(for f in app.js app.*.js; do [ -e "$f" ] && grep -oE '(core|m-[0-9]{4}-[0-9]{2}(-v)?)\.[0-9a-f]{10}\.json' "$f"; done | sort -u || true)
 for f in data/*.json; do [ -e "$f" ] || continue; [ "$f" = data/live.json ] && continue; echo "$KEEPDATA" | grep -qx "$(basename "$f")" && continue; git rm -q --cached "$f" 2>/dev/null || true; rm -f "$f"; done
@@ -133,7 +138,7 @@ cat > README.md <<MD
 
 - \`index.html\` ссылается на \`$JS\` — имя по хешу содержимого, поэтому после выкладки браузер не может взять старый JS из кэша.
 - \`version.json\` указывает актуальный \`$JS\` (мини-приложение и бот сверяются с ним, чтобы сбросить кэш Telegram WebView).
-- Предыдущие \`app.<hash>.js\` (последние $KEEP) оставлены для страниц, закэшированных до выкладки (GitHub Pages: \`max-age=600\`).
+- Предыдущие \`app.<hash>.js\` (последние $KEEP и все за $KEEP_HOURS ч) оставлены для страниц, закэшированных до выкладки (GitHub Pages: \`max-age=600\`).
 - \`app.js\` — копия последней сборки только для старых закэшированных \`index.html\`; новый \`index.html\` его не использует.
 - \`data/\` — данные по месяцам (\`core.<hash>.json\`, \`m-ГГГГ-ММ.<hash>.json\`), их читает \`$JS\`; оставлены и файлы, нужные прежним \`app.<hash>.js\`.
 - \`build/\` — исторические копии исходников сборки, не используются.

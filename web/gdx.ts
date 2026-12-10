@@ -42,8 +42,26 @@ const notify = () => {
   }, 0) as unknown as number;
 };
 
+// 10.12.2026: «приложение периодически падает». Имена файлов данных зашиты в app.<hash>.js, а сбор органов выкладывает
+// новую сборку каждые 3 часа; файлы данных старых сборок publish.sh со временем удаляет. Мини-приложение, открытое давно
+// (Telegram держит его свернутым), или старый index.html из кэша просит удаленный файл → 404 → экран ошибки, «Повторить»
+// просит тот же файл. Теперь при 404 сверяемся с version.json и один раз перезагружаемся на свежую сборку (window.__kzUpd
+// из index.html; ссылка и initData сохраняются). Если сборка та же или перезагрузка уже была — показываем ошибку, как раньше.
+export function upd(): Promise<boolean> {
+  const f = typeof window !== 'undefined' && (window as any).__kzUpd;
+  if (typeof f !== 'function') return Promise.resolve(false);
+  try {
+    return Promise.resolve(f()).then(
+      (x: any) => !!x,
+      () => false,
+    );
+  } catch (e) {
+    return Promise.resolve(false);
+  }
+}
 async function getJSON(f: string) {
   const r = await fetch(base() + f, { cache: 'default' });
+  if (r.status === 404 && (await upd())) await new Promise(() => {}); // страница уже перезагружается на свежую сборку
   if (!r.ok) throw new Error(`data/${f}: HTTP ${r.status}`);
   try {
     return await r.json();
@@ -204,6 +222,7 @@ const G: any = {
     });
   },
   retry(ms: string[]) {
+    upd(); // свежая сборка уже вышла — перезагрузка; иначе просто повтор
     ms.forEach((k) => {
       delete err[k];
     });

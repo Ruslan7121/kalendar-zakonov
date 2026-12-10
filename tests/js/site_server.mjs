@@ -25,10 +25,26 @@ export async function siteServer() {
     logLevel: 'error',
   });
   fs.copyFileSync(path.join(ROOT, 'web/index.html'), path.join(dir, 'index.html'));
-  const S = { dir, fail: [], log: [] };
+  const S = { dir, fail: [], log: [], version: null, failJs: false };
   const srv = http.createServer((q, r) => {
     const p = new URL(q.url, 'http://x').pathname;
     S.log.push(p);
+    // 10.12.2026: version.json (S.version) и «удаленная сборка» (S.failJs: app.js отвечает 404) — тест test_stale_build.browser
+    if (p === '/version.json') {
+      if (!S.version) {
+        r.writeHead(404);
+        r.end('not found');
+      } else {
+        r.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+        r.end(JSON.stringify(S.version));
+      }
+      return;
+    }
+    if (S.failJs && /^\/app(\.[0-9a-f]{10})?\.js$/.test(p)) {
+      r.writeHead(404);
+      r.end('not found');
+      return;
+    }
     const f = p.startsWith('/data/')
       ? path.join(dir, 'data', path.basename(p))
       : path.join(dir, p.endsWith('.js') ? 'app.js' : 'index.html');
