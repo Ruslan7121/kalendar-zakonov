@@ -28,18 +28,13 @@ def org_gap(src, day):
     return out
 
 
-SHORT_MAX5_FROM = '08.12.2026'  # с этого дня SHORT — 2–5 слов (правило владельца 10.12.2026); раньше — 2–12 слов
-
-
-def short_limits(day):
-    """Допустимое число слов SHORT для дня: с 08.12.2026 — 2–5, у более ранних дней — 2–12 (старые названия не переписывались)."""
-    if day and C.org_day_key(day) >= C.org_day_key(SHORT_MAX5_FROM):
-        return 2, 5
-    return 2, 12
+# SHORT — развёрнутая фраза, обычно 6–12 слов, образец — 25–26.11.2026 (правило владельца 10.12.2026). Проверка мягкая: не короче 2 слов и не длиннее 12,
+# потому что "обычно" не жесткая граница, а служебные голосования («Порядок работы», таблицы поправок) короче.
+SHORT_MIN, SHORT_MAX = 2, 12
 
 
 def short_ready(title, question, day=None):
-    """SHORT готов, когда в нем 2–5 слов (дни до 08.12.2026 — до 12). «Порядок работы» и «Таблица поправок» не удлиняются."""
+    """SHORT готов, когда это развёрнутая фраза, обычно 6–12 слов, образец — 25–26.11.2026: проверка допускает от 2 до 12 слов. «Порядок работы» и «Таблица поправок» не удлиняются."""
     title = (title or '').strip()
     if not title:
         return False
@@ -48,7 +43,7 @@ def short_ready(title, question, day=None):
         return True
     if re.search(r'^таблица поправок', title, re.I) or title == 'Порядок работы':
         return True
-    lo, hi = short_limits(day)
+    lo, hi = SHORT_MIN, SHORT_MAX
     return lo <= len(title.split()) <= hi
 
 
@@ -69,7 +64,7 @@ def main(day):
         parts = []
         if vs or no_short or no_sut:
             parts.append(
-                f'голосований без SHORT нужной длины (2–5 слов) {len(no_short)} из {len(vs)}, законопроектов без «Сути»/«Кого коснётся» {len(no_sut)} из {len(bills)}'
+                f'голосований без SHORT нужной длины (обычно 6–12 слов, допустимо 2–12) {len(no_short)} из {len(vs)}, законопроектов без «Сути»/«Кого коснётся» {len(no_sut)} из {len(bills)}'
             )
         parts.append(f'документов органов без «Сути»/«Кого коснётся» {len(og)}')
         msg = f'ТЕКСТЫ НЕ ГОТОВЫ за {day}: ' + ', '.join(parts)
