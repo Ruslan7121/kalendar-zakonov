@@ -18,7 +18,7 @@
 если сайт недоступен или отвечает страницей ограничения доступа, источник помечается blocked.
 """
 
-import os, re, sys, json, html, argparse, datetime as dt, subprocess
+import os, re, sys, json, html, time, argparse, datetime as dt, subprocess
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
@@ -178,12 +178,49 @@ def ev(o, d, ty, t, u, k='', x=''):
 BLOCK_MARKERS = ('Доступ временно ограничен', 'Access denied', 'UserGate', '<h1>Forbidden')
 
 
+TRANSIENT = re.compile(r'^(error:HTTP (5\d\d|429|408)|blocked:нет соединения)')
+
+
+def _alt_urls(url):
+    """Запасные адреса той же страницы: council.gov.ru иногда отвечает 500 на одну схему/хост и 200 на другую."""
+    m = re.match(r'(?i)^(https?)://(?:www\.)?(council\.gov\.ru)(/.*)?$', url)
+    if not m:
+        return []
+    path = m.group(3) or '/'
+    alts = [
+        '%s://%s%s' % ('https' if m.group(1).lower() == 'http' else 'http', m.group(2), path),
+        'http://www.%s%s' % (m.group(2), path),
+    ]
+    return [a for a in alts if a != url]
+
+
+def _direct_retry(url, timeout=25):
+    """_direct с повторами: временная ошибка сервера (5xx, 429, обрыв) — до ORGANS_RETRIES повторов с паузой ORGANS_RETRY_PAUSE секунд
+    (по умолчанию 2 и 3), затем запасные адреса _alt_urls. Страница «доступ ограничен» не повторяется: ее обходит прокси."""
+    n = int(os.environ.get('ORGANS_RETRIES', '2'))
+    pause = float(os.environ.get('ORGANS_RETRY_PAUSE', '3'))
+    st, body = _direct(url, timeout)
+    for k in range(n):
+        if not TRANSIENT.match(st):
+            return st, body
+        time.sleep(pause * (k + 1))
+        st, body = _direct(url, timeout)
+    if TRANSIENT.match(st):
+        for alt in _alt_urls(url):
+            st2, body2 = _direct(alt, timeout)
+            if st2 == 'ok':
+                return st2, body2
+    return st, body
+
+
 def get(url, timeout=25):
     """GET. Возвращает (status, text). status: ok | blocked:<причина> | error:<код>.
     18.11.2026: если сайт министерства закрыт для серверов GitHub (503 «доступ ограничен», нет соединения) и задано ORGANS_PROXY=1
-    (workflow organs), страница берется через RU-прокси конвейера (fetch.sh), как sozd и vote.duma.gov.ru."""
-    st, body = _direct(url, timeout)
-    if st.startswith('blocked') and os.environ.get('ORGANS_PROXY') == '1':
+    (workflow organs), страница берется через RU-прокси конвейера (fetch.sh), как sozd и vote.duma.gov.ru.
+    10.12.2026: council.gov.ru с некоторых адресов отвечает пустым 500 — запрос повторяется, пробуются запасные адреса, а если и они
+    не дали страницу, при ORGANS_PROXY=1 она берется через прокси так же, как при блокировке."""
+    st, body = _direct_retry(url, timeout)
+    if (st.startswith('blocked') or TRANSIENT.match(st)) and os.environ.get('ORGANS_PROXY') == '1':
         import tempfile, hashlib
 
         f = os.path.join(tempfile.gettempdir(), 'organs_px_' + hashlib.md5(url.encode()).hexdigest() + '.html')
