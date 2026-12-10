@@ -1,5 +1,5 @@
 {
- "run": "10.12.2026 14:20 МСК",
+ "run": "10.12.2026 16:12 МСК",
  "window": [
   "03.12.2026",
   "10.12.2026"
@@ -74,7 +74,7 @@
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
    "status": "ok",
-   "n": 12
+   "n": 9
   },
   "cbr_events": {
    "url": "https://www.cbr.ru/rss/eventrss",
