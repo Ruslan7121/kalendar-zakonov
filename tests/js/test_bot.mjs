@@ -2125,7 +2125,6 @@ assert.ok(
   };
   const bg = [];
   const ctx = { waitUntil: (pr) => bg.push(pr) };
-  const t0 = Date.now();
   const res = await Promise.race([
     W.default.fetch(
       new Request('https://bot.example/idea', {
