@@ -32,6 +32,22 @@ def org_gap(src, day):
 # потому что "обычно" не жесткая граница, а служебные голосования («Порядок работы», таблицы поправок) короче.
 SHORT_MIN, SHORT_MAX = 2, 12
 
+# «Суть» законопроекта на «Пленарных заседаниях» (правило владельца 10.12.2026): три абзаца, всего 90–150 слов,
+# образец — 25–26.11.2026. Проверяем нижнюю границу (не меньше 3 абзацев и 90 слов) для дней с 09.12.2026; раньше не проверяем.
+SUT_RULE_FROM = '09.12.2026'
+SUT_MIN_PARAS, SUT_MIN_WORDS = 3, 90
+
+
+def sut_ready(entry, day):
+    """«Суть» и «Кого коснётся» есть; с 09.12.2026 — не меньше 3 абзацев и 90 слов в «Сути»."""
+    e = entry or {}
+    sut = [p for p in (e.get('sut') or []) if (p or '').strip()]
+    if not sut or not (e.get('who') or '').strip():
+        return False
+    if day and C.org_day_key(day) >= C.org_day_key(SUT_RULE_FROM):
+        return len(sut) >= SUT_MIN_PARAS and sum(len(p.split()) for p in sut) >= SUT_MIN_WORDS
+    return True
+
 
 def short_ready(title, question, day=None):
     """SHORT готов, когда это развёрнутая фраза, обычно 6–12 слов, образец — 25–26.11.2026: проверка допускает от 2 до 12 слов. «Порядок работы» и «Таблица поправок» не удлиняются."""
@@ -57,14 +73,14 @@ def main(day):
     vs = [(v, n, q) for d, v, n, q, r in C.votes(src, day) if re.fullmatch(r'\d+-\d+', n)]
     no_short = [v for v, n, q in vs if not short_ready(short.get(v), q, day)]
     bills = sorted({n for v, n, q in vs})
-    no_sut = [n for n in bills if not (bp.get(n) or {}).get('sut') or not (bp.get(n) or {}).get('who')]
+    no_sut = [n for n in bills if not sut_ready(bp.get(n), day)]
     og = org_gap(src, day)
     org_block = C.org_hide_from(day)  # суффикс из‑за органов — только с ORG_HIDE_FROM
     if no_short or no_sut or (og and org_block):
         parts = []
         if vs or no_short or no_sut:
             parts.append(
-                f'голосований без SHORT нужной длины (обычно 6–12 слов, допустимо 2–12) {len(no_short)} из {len(vs)}, законопроектов без «Сути»/«Кого коснётся» {len(no_sut)} из {len(bills)}'
+                f'голосований без SHORT нужной длины (обычно 6–12 слов, допустимо 2–12) {len(no_short)} из {len(vs)}, законопроектов без «Сути»/«Кого коснётся» нужного объема {len(no_sut)} из {len(bills)}'
             )
         parts.append(f'документов органов без «Сути»/«Кого коснётся» {len(og)}')
         msg = f'ТЕКСТЫ НЕ ГОТОВЫ за {day}: ' + ', '.join(parts)

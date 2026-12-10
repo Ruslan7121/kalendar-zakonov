@@ -284,7 +284,7 @@ for (const b of ALL) {
     : '';
   const body = `<div class="top"><span class="no">${esc(b.no)}</span>${v.read ? `<span>${esc(v.read)}</span>` : ''}<span class="st ${v.ok ? 'ok' : 'rej'}">${v.ok ? 'принят' : 'отклонен'}</span><span class="meta">последнее голосование ${esc(hd(v.day))}</span></div>
 <h1>${esc(b.title)}</h1>${b.short ? `<p class="full">${esc(b.full)}</p>` : ''}${tags ? `<div class="chips">${tags}</div>` : ''}
-${b.sut.length || b.who ? `<h2>${b.votes.every((x) => !x.ok) ? 'Суть (предлагалось)' : 'Суть'}</h2><div class="box">${b.sut.map((p) => `<p>${esc(p)}</p>`).join('')}${b.who ? `<p><b>${b.votes.every((x) => !x.ok) ? 'Кого коснулось бы' : 'Кого коснётся'}:</b> ${esc(b.who)}</p>` : ''}</div>` : ''}
+${b.sut.length || b.who ? `<h2>${b.votes.every((x) => !x.ok) ? 'Суть (предлагалось)' : 'Суть'}</h2><div class="box">${b.sut.map((p) => `<p>${esc(p)}</p>`).join('')}${b.who ? `<p><b>Кого коснётся:</b> ${esc(b.who)}</p>` : ''}</div>` : ''}
 <h2>Голосования в Госдуме</h2><table><thead><tr><th>Дата</th><th>Стадия</th><th>Итог</th><th>Голоса</th><th></th></tr></thead><tbody>${rows}</tbody></table>
 ${tr ? `<h2>Путь закона</h2><div class="chips">${tr}</div>` : ''}
 ${b.ini || b.com ? `<h2>Кто внёс и ведёт</h2><div class="box">${b.ini ? `<p><b>Инициатор:</b> ${esc(b.ini)}</p>` : ''}${b.com ? `<p><b>Ответственный комитет:</b> ${esc(b.com)}</p>` : ''}</div>` : ''}
