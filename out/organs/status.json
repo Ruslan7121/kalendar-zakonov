@@ -1,10 +1,10 @@
 {
- "run": "10.12.2026 22:34 МСК",
+ "run": "11.12.2026 01:10 МСК",
  "window": [
-  "03.12.2026",
-  "10.12.2026"
+  "04.12.2026",
+  "11.12.2026"
  ],
- "ahead_to": "13.12.2026",
+ "ahead_to": "14.12.2026",
  "sources": {
   "pres_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=president",
