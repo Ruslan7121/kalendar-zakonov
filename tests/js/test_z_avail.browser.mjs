@@ -95,7 +95,7 @@ const until = async (s, x, ms = 20000) => {
 
 const SHOTS = process.env.SHOTS || '';
 const WTAG = 'Семьи с детьми';
-const TOFF = 'Налоги';
+const TOFF = 'Интернет и связь'; // 10.12.2026: было «Налоги», но с 09.12.2026 в данных есть «Семьи с детьми» + «Налоги» (налоговые льготы семьям)
 const TON = 'Пособия и выплаты';
 const fails = [];
 const rep = [];
@@ -145,7 +145,7 @@ try {
       fs.writeFileSync(path.join(SHOTS, name), Buffer.from(data, 'base64'));
     };
 
-    // 1) «Мои интересы»: после выбора «Семьи с детьми» «Налоги» тусклая и не выбирается, «Пособия и выплаты» — живая
+    // 1) «Мои интересы»: после выбора «Семьи с детьми» «Интернет и связь» тусклая и не выбирается, «Пособия и выплаты» — живая
     let p = await open('/');
     await ev(p.s, `localStorage.removeItem('kz_my_v1')`);
     await p.close();
@@ -182,7 +182,7 @@ try {
     }
     await p.close();
 
-    // 2) панель «Фильтры» на «Вступают в силу»: после выбора той же метки «Налоги» тусклая
+    // 2) панель «Фильтры» на «Вступают в силу»: после выбора той же метки «Интернет и связь» тусклая
     p = await open('/');
     chk(await until(p.s, `!!document.querySelector('[data-zbar-open]')`, 20000), 'нет кнопки «Фильтры»');
     await ev(p.s, `document.querySelector('[data-zbar-open]').click()`);
@@ -193,7 +193,11 @@ try {
     const fw = await ev(p.s, clickZv('[data-zgroup="w"]', 'w', WTAG));
     chk(fw === 'ok', `в «Фильтрах» не нажалась «${WTAG}»: ${fw}`);
     await sleep(250);
-    await ev(p.s, `document.querySelector('[data-zall="t"]') && document.querySelector('[data-zall="t"]').click()`);
+    // «все N» — переключатель: жмём, только если редкой метки ещё нет на экране
+    await ev(
+      p.s,
+      `(() => { if (!document.querySelector('[data-zgroup="t"] [data-zk="t"][data-zv="${TOFF}"]')) { const b = document.querySelector('[data-zall="t"]'); if (b) b.click(); } return 1; })()`,
+    );
     chk(
       await until(p.s, `!!document.querySelector('[data-zgroup="t"] [data-zk="t"][data-zv="${TOFF}"]')`, 4000),
       `в «Фильтрах» нет метки «${TOFF}»`,
