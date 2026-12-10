@@ -100,6 +100,7 @@ new[0]['who'] = 'Распорядители бюджета.'
 write('19.11.2026', new)
 assert texts_check.main('19.11.2026') == 0, 'после «Кого коснётся» тексты за 19.11 готовы'
 
+
 def sub(a, b):
     t = open(CV).read()
     open(CV, 'w').write(t.replace(a, b))
