@@ -9,7 +9,10 @@
 
 Источники — только официальные сайты, прямые запросы (как organs.py; с серверов GitHub все они отвечают без прокси):
   Госдума — duma.gov.ru/news/; Правительство — RSS government.ru/all/rss/; Совет Федерации — council.gov.ru/events/news/;
-  Банк России — RSS пресс-релизов; Минфин, Минтруд, Минюст — те же ленты, что в organs.py.
+  Банк России — две официальные ленты: пресс-релизы (cbr.ru/press/PR/, RSS RssPress) и события (cbr.ru/press/event/, RSS eventrss;
+  11.12.2026: страница /press/event/ отдает одну карточку без списка, список публикаций сайт отдает только в этой RSS). Дубли между
+  ними удаляются (один заголовок в один день), основной остается ссылка на пресс-релиз /press/PR/;
+  Минфин, Минтруд, Минюст — те же ленты, что в organs.py.
 Не ответил источник — его новости берутся из прежнего файла (ничего не пропадает), в status отмечается ошибка.
 Публикация: pipeline/publish/publish.sh --live out/live/live.json (меняется только data/live.json в gh-pages).
 """
@@ -31,6 +34,7 @@ SRC = {
     'gov': 'http://government.ru/all/rss/',
     'sf': 'http://council.gov.ru/events/news/',
     'cbr': 'https://www.cbr.ru/rss/RssPress',
+    'cbr_event': 'https://www.cbr.ru/rss/eventrss',  # 11.12.2026: публикации cbr.ru/press/event/ (ссылка ?id=…)
     'minfin': O.SOURCES['minfin_news'],
     'mintrud': O.SOURCES['mintrud_news'],
     'minjust': O.SOURCES['minjust_events'],
@@ -45,6 +49,7 @@ FIX = {
     'gov': 'gov_all_rss.xml',
     'sf': 'council_news.html',
     'cbr': 'cbr_RssPress.xml',
+    'cbr_event': 'cbr_eventrss.xml',
     'mintrud': 'mintrud_news_list.html',
     'minjust': 'minjust_events_list.html',
 }
@@ -163,6 +168,22 @@ def p_cbr(x):
     return rss(x, 'cbr', 'cbr.ru')
 
 
+def p_cbr_event(x):
+    """11.12.2026: публикации cbr.ru/press/event/ — RSS eventrss: заголовок целиком, ссылка …/press/event/?id=N, дата и время pubDate (МСК).
+    Время 00:00:00 значит «времени нет» (сайт отдает только дату) — тогда tm пустое, своего времени не подставляем.
+    Запись без даты или с чужой ссылкой пропускается. Запись относится к источнику «cbr» (Банк России); статус сбора ведется отдельно (cbr_event)."""
+    res = []
+    for it in ET.fromstring(x.encode()).iter('item'):
+        t, u, pd = O.clean(it.findtext('title')), (it.findtext('link') or '').strip(), it.findtext('pubDate')
+        if not t or not pd or not re.match(r'https?://(www\.)?cbr\.ru/press/event/\?id=\d+$', u):
+            continue
+        w = parsedate_to_datetime(pd).astimezone(MSK)
+        res.append(
+            item('cbr', w.date(), t, u, '' if (w.hour, w.minute, w.second) == (0, 0, 0) else w.strftime('%H:%M'))
+        )
+    return res
+
+
 def p_minjust(h):
     return [item('minjust', e['d'], e['t'], e['u']) for e in O.parse_minjust_events(h)]
 
@@ -274,6 +295,7 @@ PARSE = {
     'gov': p_gov,
     'sf': p_sf,
     'cbr': p_cbr,
+    'cbr_event': p_cbr_event,
     'minjust': p_minjust,
     'mintrud': p_mintrud,
 }
@@ -336,11 +358,14 @@ def merge(prev, got, days, today):
         by[x['u']] = y
     # 26.11.2026: одна и та же новость под двумя адресами (Минтруд 20.11: /social/608 и /social/609 с одним заголовком) —
     # оставляем одну: ту, что пришла в этом сборе, иначе с большим адресом (более поздняя публикация)
+    # 11.12.2026: Банк России — одна новость может быть и в пресс-релизах (/press/PR/?file=…), и в событиях (/press/event/?id=…):
+    # заголовок тот же (в пресс-релизе к нему добавлена дата в скобках), день тот же — остается ссылка на пресс-релиз /press/PR/
     fresh = {x['u'] for x in got}
     one = {}
+    rank = lambda y: ('/press/PR/' in y['u'], y['u'] in fresh, y['u'])
     for y in by.values():
-        k = (y['o'], y['d'], re.sub(r'\W+', '', y['t'].lower()))
-        if k not in one or (y['u'] in fresh, y['u']) > (one[k]['u'] in fresh, one[k]['u']):
+        k = (y['o'], y['d'], re.sub(r'\W+', '', re.sub(r'\s*\(\d\d\.\d\d\.\d{4}\)\s*$', '', y['t']).lower()))
+        if k not in one or rank(y) > rank(one[k]):
             one[k] = y
     key = lambda x: (dt.datetime.strptime(x['d'], '%d.%m.%Y').date(), x.get('tm') or '')
     return sorted(one.values(), key=key, reverse=True)
