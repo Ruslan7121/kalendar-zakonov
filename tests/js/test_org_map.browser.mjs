@@ -385,17 +385,20 @@ try {
     }
     {
       const p = await open('/?tab=c');
-      chk(await until(p.s, `!!document.querySelector('[data-omtile]')`, 8000), 'нет плиток для кнопки «Сегодня»');
-      // на другом дне вместо «День» — «Сегодня»; нажатие возвращает на сегодня
+      chk(await until(p.s, `!!document.querySelector('[data-omtile]')`, 8000), 'нет плиток для кнопки «»»');
+      chk(await ev(p.s, `document.querySelector('[data-omjump]').disabled`), 'на крайнем дне «»» не выключена');
+      const lab0 = await ev(p.s, `document.querySelector('[data-omlabel]').innerText`);
       await click(p, '[data-omprev]');
       await sleep(300);
-      chk(await ev(p.s, `!!document.querySelector('[data-omtoday]')`), 'на другом дне нет кнопки «Сегодня»');
-      await click(p, '[data-omtoday]');
+      chk(await ev(p.s, `!document.querySelector('[data-omjump]').disabled`), 'на другом дне «»» выключена');
+      await click(p, '[data-omjump]');
       await sleep(300);
       const t1 = await ev(p.s, `document.querySelector('[data-omlabel]').innerText`);
       chk(
-        (await ev(p.s, `!document.querySelector('[data-omtoday]')`)) && !/суббот|воскресен/i.test(t1),
-        'кнопка «Сегодня» откинула на выходной или не вернула на сегодня: ' + t1,
+        t1 === lab0 &&
+          (await ev(p.s, `document.querySelector('[data-omjump]').disabled`)) &&
+          !/суббот|воскресен/i.test(t1),
+        '«»» не вернуло крайний день с документами: ' + t1,
       );
       await p.close();
     }
@@ -524,32 +527,22 @@ try {
         'на «Пленарных заседаниях» нет кнопок День / Неделя / Месяц / Год',
       );
       await ev(p.s, `window.__lab0 = document.querySelector('[data-imlabel]').innerText`);
+      chk(await ev(p.s, `document.querySelector('[data-imjump]').disabled`), 'на крайнем заседании «»» не выключена');
       await click(p, '[data-imprev]');
       await sleep(400);
       chk(
-        await ev(p.s, `!!document.querySelector('[data-imtoday]')`),
-        'на «Пленарных заседаниях» на другом дне нет кнопки «Сегодня»',
+        await ev(p.s, `!document.querySelector('[data-imjump]').disabled`),
+        'на «Пленарных заседаниях» на другом дне «»» выключена',
       );
-      await click(p, '[data-imtoday]');
+      await click(p, '[data-imjump]');
       await sleep(400);
       chk(
         await ev(
           p.s,
-          `document.querySelector('[data-imlabel]').innerText === window.__lab0 && !document.querySelector('[data-why]')`,
+          `document.querySelector('[data-imlabel]').innerText === window.__lab0 && document.querySelector('[data-imjump]').disabled && !document.querySelector('[data-why]')`,
         ),
-        'кнопка «Сегодня» не вернула на последний день голосований',
+        '«»» не вернуло на последний день голосований',
       );
-      if (await ev(p.s, `!!document.querySelector('[data-imtoday]')`)) {
-        await click(p, '[data-imtoday]');
-        await sleep(400);
-        chk(
-          await until(p.s, `!!document.querySelector('[data-why]')`, 4000),
-          'второе нажатие «Сегодня» не открыло окно',
-        );
-        await click(p, '[data-whyclose]');
-        await sleep(300);
-        chk(await ev(p.s, `!document.querySelector('[data-why]')`), 'окно причины не закрылось');
-      }
       await click(p, '[data-imlabel]');
       await sleep(300);
       chk(
