@@ -4317,8 +4317,11 @@ const omDocs = (): any[] => { if (!OMDC || OMDC.n !== ORG.length) OMDC = { n: OR
 
 const omC0 = (): Date => (OMS.cur ? OMS.cur : omToday());
 /* период карты и панели «Фильтры»: ok(дата) — попадает ли день, need — месяцы для подгрузки, label — подпись «Выбрано: …» */
+/* Дни с документами: уже влитый месяц (ORG) и, пока файл месяца не пришел, оглавление GDX.M.cnt.
+   Иначе первая отрисовка карты берет сегодня и пустую страницу, а через кадр прыгает на крайний день. */
+const omDays = (): string[] => { const s = new Set<string>(omDocs().map((x: any) => x.d as string)); const cnt = GDX && GDX.M && GDX.M.cnt; if (cnt) for (const mk of Object.keys(cnt)) { if (GDX.has(mk)) continue; const o = cnt[mk] && cnt[mk].o; if (!o) continue; for (const ds of Object.values(o) as any[]) if (Array.isArray(ds)) ds.forEach((d: string) => s.add(d)); } return [...s]; };
 /* «»» на карте: сегодня, если в этот день есть документы, иначе последний такой день не позже сегодня */
-const omToday = (): Date => { const t = new Date(); const has = new Set(omDocs().map((x: any) => x.d)); if (has.has(OMF(t))) return t; let best: Date | null = null; for (const k of has) { const d = OMD(k as string); if (d <= t && (!best || d > best)) best = d; } return best || t; };
+const omToday = (): Date => { const t = new Date(); const today = OMF(t); const days = omDays(); if (days.includes(today)) return t; const best = targetDay(today, days); return best ? OMD(best) : t; };
 const omPeriod = (): { ok: (d: Date) => boolean; label: string; need: string[]; days: string[]; mks: string[]; yrs: number[] } => {
   const mode = OMS.mode, c0 = omC0(); const sortD = (a: string[]) => [...a].sort((x, y) => +OMD(x) - +OMD(y)); const sortM = (a: string[]) => [...a].sort((x, y) => (x.slice(3) + x.slice(0, 2)).localeCompare(y.slice(3) + y.slice(0, 2)));
   const days = sortD(OMS.ds.length ? OMS.ds : [OMF(c0)]); const mks = sortM(OMS.ms.length ? OMS.ms : [omMkD(c0)]); const yrs = [...(OMS.ys.length ? OMS.ys : [c0.getFullYear()])].sort((a, b) => a - b);
@@ -4331,7 +4334,7 @@ const omPeriod = (): { ok: (d: Date) => boolean; label: string; need: string[]; 
   return { ok: (d) => yrs.includes(d.getFullYear()), label: yrs.length > 1 ? `${yrs.join(', ')} годы` : `${yrs[0]} год`, need: yrs.flatMap((y) => Array.from({ length: 12 }, (_, i) => `${String(i + 1).padStart(2, '0')}.${y}`)), days, mks, yrs };
 };
 /* 22.11.2026: стрелки «‹ ›» в режиме «День» переходят к ближайшему дню с документами, пропущенные даты не показываются */
-const omStep = (n: number) => { const c0 = omC0(), mode = OMS.mode; let dayTo: Date | null = null; if (mode === 'day') { const cur = orgDayKey(OMF(c0)); const ks = [...new Set(omDocs().map((x: any) => x.d as string))].sort((x, y) => orgDayKey(x).localeCompare(orgDayKey(y))); const t = n > 0 ? ks.find((k) => orgDayKey(k) > cur) : [...ks].reverse().find((k) => orgDayKey(k) < cur); if (!t) return; dayTo = OMD(t); } setOMS({ ds: [], ms: [], ys: [], ws: [], cur: mode === 'day' ? dayTo! : mode === 'week' ? OMA(c0, 7 * n) : mode === 'month' ? new Date(c0.getFullYear(), c0.getMonth() + n, 1) : new Date(c0.getFullYear() + n, 0, 1) }); };
+const omStep = (n: number) => { const c0 = omC0(), mode = OMS.mode; let dayTo: Date | null = null; if (mode === 'day') { const cur = orgDayKey(OMF(c0)); const ks = [...new Set(omDays())].sort((x, y) => orgDayKey(x).localeCompare(orgDayKey(y))); const t = n > 0 ? ks.find((k) => orgDayKey(k) > cur) : [...ks].reverse().find((k) => orgDayKey(k) < cur); if (!t) return; dayTo = OMD(t); } setOMS({ ds: [], ms: [], ys: [], ws: [], cur: mode === 'day' ? dayTo! : mode === 'week' ? OMA(c0, 7 * n) : mode === 'month' ? new Date(c0.getFullYear(), c0.getMonth() + n, 1) : new Date(c0.getFullYear() + n, 0, 1) }); };
 function OrgDocWin({ x, m, onClose }: { x: any; m?: boolean; onClose: () => void }) {
   const t = useGrokTheme(); const oc = orgCol(x.o, DK); const sutP = orgSut(x); const who = orgWho(x); const no = orgNo(x); const kind = omKind(x);
   const h = NVH(); const blk = { ...nvBlk(), padding: m ? '10px 12px' : '12px 14px' } as any; const p15 = { margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary } as const; const host = String(x.u || '').replace(/^https?:\/\//, '').split('/')[0];
