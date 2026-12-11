@@ -39,6 +39,9 @@ BILL_RE = re.compile(r'^\d+-\d+$')
 POST_RE = re.compile(r'^Пост\.\s*\d+-\d+$')
 # Тип недели в CAL.w сейчас только plenary и regional (calendar_static.json). vacation/каникулы — если появятся там же.
 VACATION = {'vacation', 'recess', 'каникулы'}
+MONTHS = 'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split()
+# Абзац про отмену вчерашнего заседания показывается только 11.12.2026 и сам пропадает на следующий день.
+YESTERDAY_NOTE = dt.date(2026, 12, 11)
 
 
 def date_key(d):
@@ -174,13 +177,70 @@ def put_url(why, url, src=None):
     return why
 
 
+def dgen(day):
+    return f'{day.day} {MONTHS[day.month - 1]}'
+
+
+def bill_no(src):
+    m = re.search(r'№\s*(\d+-\d+)', src or '')
+    return m.group(1) if m else ''
+
+
+def cancel_url(src):
+    """Карточка постановления на sozd, если номер известен. Иначе — голосование на vote.duma.gov.ru."""
+    num = bill_no(src)
+    if num:
+        return official_url(f'https://sozd.duma.gov.ru/bill/{num}')
+    vote = re.search(r'голосовани\w*\s+(\d+)', src or '')
+    if vote:
+        return official_url(f'http://vote.duma.gov.ru/vote/{vote.group(1)}')
+    return first_official(src)
+
+
 def cancel_why(entry):
     src = (entry.get('src') or '').strip()
-    num = re.search(r'№\s*(\d+-\d+)', src)
-    text = f'Заседание отменено постановлением ГД № {num.group(1)}' if num else 'Заседание отменено постановлением ГД'
-    vote = re.search(r'голосовани\w*\s+(\d+)', src)
-    url = official_url(f'http://vote.duma.gov.ru/vote/{vote.group(1)}') if vote else first_official(src)
-    return put_url({'text': text}, url, src or None)
+    num = bill_no(src)
+    text = f'Заседание отменено постановлением ГД № {num}' if num else 'Заседание отменено постановлением ГД'
+    return put_url({'text': text}, cancel_url(src), src or None)
+
+
+def yesterday_note(ps, day):
+    """Вчерашнее отмененное заседание — только в окне 11.12.2026. Текст собирается из src этого дня."""
+    if day != YESTERDAY_NOTE:
+        return None
+    y = day - dt.timedelta(days=1)
+    rec = ps.get(y.strftime('%d.%m.%Y'))
+    if not rec or rec.get('s') != 'cancelled':
+        return None
+    src = rec.get('src') or ''
+    num = bill_no(src)
+    title = re.search(r'«([^»]+)»', src)
+    adopted = re.search(r'принято\s+(\d\d\.\d\d\.\d{4})', src)
+    if not (num and title and adopted):
+        return None
+    return {
+        'text': (
+            f'Вчера, {dgen(y)}, заседания не было: его отменили постановлением ГД № {num} '
+            f'«{title.group(1)}», принятым {adopted.group(1)}.'
+        ),
+        'url': f'https://sozd.duma.gov.ru/bill/{num}',
+    }
+
+
+def remember_sozd(ps):
+    """В источник отмененного дня дописывается карточка СОЗД, если номер постановления уже есть в тексте."""
+    for p in ps.values():
+        if p.get('s') != 'cancelled':
+            continue
+        src = p.get('src') or ''
+        num = bill_no(src)
+        if not num:
+            continue
+        url = f'https://sozd.duma.gov.ru/bill/{num}'
+        if f'), {url}' in src:
+            p['src'] = src.replace(f'), {url}', f', {url})')
+        elif url not in src:
+            p['src'] = src[:-1] + f', {url})' if src.endswith(')') else (f'{src}, {url}' if src else url)
 
 
 def reason_why(entry, day, weeks):
@@ -207,16 +267,24 @@ def reason_why(entry, day, weeks):
         return {'text': text}
     if entry and entry.get('s') in ('held', 'confirmed', 'expected'):
         src = (entry.get('src') or '').strip()
+        # «Сегодня голосований нет» в этот день было бы неверно: заседание идет, голоса еще не в данных.
         return put_url(
-            {'text': 'Заседание идёт, данные появятся после ежедневного обновления'},
+            {
+                'k': 'w',
+                'text': (
+                    f'Пленарное заседание {dgen(day)} проходит сегодня.\n'
+                    'Результаты голосований появятся на сайте после 22:00 по Москве.'
+                ),
+            },
             first_official(src),
             src or None,
         )
-    return {'text': 'Пленарное заседание на этот день не назначено'}
+    return {'text': f'Пленарное заседание на {dgen(day)} не назначено'}
 
 
 def apply_why(ps, vote_days, weeks, day):
     """Пишет why на день day. День с голосованиями why не получает. Дня нет в CAL.p — короткая запись s=off."""
+    remember_sozd(ps)
     key = day.strftime('%d.%m.%Y')
     if key in vote_days:
         rec = ps.get(key)
@@ -225,6 +293,9 @@ def apply_why(ps, vote_days, weeks, day):
         return
     entry = ps.get(key)
     why = reason_why(entry, day, weeks)
+    prev = yesterday_note(ps, day)
+    if prev:
+        why['prev'] = prev
     if entry:
         entry['why'] = why
         return
@@ -250,6 +321,7 @@ def main():
                 p['s'] = 'held'
         ps = {p['d']: p for p in old['p']}
         today = moscow_today()
+        remember_sozd(ps)
         apply_why(ps, vd, old.get('w') or [], today)
         old['p'] = [ps[k] for k in sorted(ps, key=date_key)]
         new = s[:i] + pre + json.dumps(old, ensure_ascii=False, separators=(',', ':')) + ';' + s[e:]
@@ -345,13 +417,15 @@ def main():
     # считается ни назначенным, ни ожидаемым; календарь sozd статус не возвращает (см. выше), состоявшийся день (held) не трогаем.
     cancelled_src = (
         'Заседание отменено: постановление ГД «Об отмене заседаний Государственной Думы 10 и 24 декабря 2026 года» '
-        '(проект № 52285-9, принято 08.12.2026, vote.duma.gov.ru, голосование 136834)'
+        '(проект № 52285-9, принято 08.12.2026, vote.duma.gov.ru, голосование 136834, '
+        'https://sozd.duma.gov.ru/bill/52285-9)'
     )
     cancelled = ['10.12.2026', '24.12.2026']
     for k in cancelled:
         if k in ps and k not in vd:
             ps[k]['s'] = 'cancelled'
             ps[k]['src'] = cancelled_src
+    remember_sozd(ps)
     apply_why(ps, vd, c.get('weeks') or [], moscow_today())
     g = {x[0]: x for x in old['g']}
     for x in c['gov_meetings']:

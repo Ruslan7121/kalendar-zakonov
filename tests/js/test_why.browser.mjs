@@ -1,5 +1,5 @@
 // Кнопка «Сегодня» на «Пленарных заседаниях»: первое нажатие — последний день с голосованиями,
-// второе (если сегодня голосований нет) — окно «Почему сегодня нет голосований». Если голосования есть, окно не открывается.
+// второе (если сегодня голосований нет) — окно «Сегодня голосований нет». Если голосования есть, окно не открывается.
 // Без Playwright/WebKit — SKIP (при GD_REQUIRE_WEBKIT=1 — падает). Запуск: node tests/js/test_why.browser.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -83,16 +83,24 @@ try {
     assert.ok(await page.locator('[data-imtoday]').count(), 'на последнем дне без голосований сегодня нет кнопки');
     await page.locator('[data-imtoday]').click();
     assert.ok(await until(page, () => !!document.querySelector('[data-why]')), 'второе нажатие не открыло окно');
-    assert.equal(await page.locator('#why-title').innerText(), 'Почему сегодня нет голосований', 'заголовок окна');
-    assert.equal(await page.locator('[data-whydate]').innerText(), '11.12.2026', 'дата в окне');
+    assert.equal(await page.locator('#why-title').innerText(), 'Сегодня голосований нет', 'заголовок окна');
+    assert.equal(await page.locator('[data-whydate]').count(), 0, 'отдельная строка даты осталась');
     assert.ok(
-      await until(page, () => document.querySelector('[data-whytext]')?.textContent?.includes('не назначено'), 8000),
+      await until(
+        page,
+        () =>
+          document.querySelector('[data-whytext]')?.textContent === 'Пленарное заседание на 11 декабря не назначено' &&
+          document.querySelector('[data-whytext] b')?.textContent === '11 декабря',
+        8000,
+      ),
       'текст причины: ' + (await page.locator('[data-whytext]').innerText()),
     );
     assert.ok(
       await until(
         page,
-        () => document.querySelector('[data-whynext]')?.textContent === 'Следующее заседание: 15.12.2026',
+        () =>
+          document.querySelector('[data-whynext]')?.textContent === 'Следующее заседание: 15 декабря' &&
+          document.querySelector('[data-whynext] b')?.textContent === '15 декабря',
         8000,
       ),
       'следующее заседание: ' +
@@ -100,6 +108,14 @@ try {
           .locator('[data-whynext]')
           .innerText()
           .catch(() => '')),
+    );
+    const prevText =
+      'Вчера, 10 декабря, заседания не было: его отменили постановлением ГД № 52285-9 «Об отмене заседаний Государственной Думы 10 и 24 декабря 2026 года», принятым 08.12.2026.';
+    assert.equal(await page.locator('[data-whyprev]').innerText(), prevText, 'абзац про вчера');
+    assert.equal(
+      await page.locator('[data-whyprevlink]').getAttribute('href'),
+      'https://sozd.duma.gov.ru/bill/52285-9',
+      'ссылка на постановление',
     );
     const box = await page.locator('[data-why]').boundingBox();
     assert.ok(box && box.width <= 390 && box.x >= 0, 'окно шире телефона');
@@ -111,6 +127,46 @@ try {
     await page.keyboard.press('Escape');
     await sleep(200);
     assert.equal(await page.locator('[data-why]').count(), 0, 'Escape не закрыл окно');
+    await page.close();
+  }
+  // 12.12.2026 — абзац про отмену 10 декабря уже не показывается
+  {
+    const page = await openAt('2026-12-12T12:00:00+03:00');
+    if (!(await page.locator('[data-imtoday]').count())) await page.locator('[data-imprev]').click();
+    await page.locator('[data-imtoday]').click();
+    if ((await page.locator('[data-why]').count()) === 0) {
+      await page.locator('[data-imtoday]').click();
+    }
+    assert.ok(await until(page, () => !!document.querySelector('[data-why]')), '12.12: окно не открылось');
+    assert.equal(await page.locator('[data-whyprev]').count(), 0, '12.12: абзац про вчера еще на экране');
+    await page.close();
+  }
+  // 15.12.2026 — заседание назначено, голосований в данных нет: свой заголовок и текст, без «Следующее заседание»
+  {
+    const page = await openAt('2026-12-15T12:00:00+03:00');
+    if (!(await page.locator('[data-imtoday]').count())) await page.locator('[data-imprev]').click();
+    await page.locator('[data-imtoday]').click();
+    if ((await page.locator('[data-why]').count()) === 0) await page.locator('[data-imtoday]').click();
+    assert.ok(
+      await until(
+        page,
+        () => document.querySelector('#why-title')?.textContent === 'Голосования ещё не загружены',
+        8000,
+      ),
+      'заголовок загрузки: ' +
+        (await page
+          .locator('#why-title')
+          .innerText()
+          .catch(() => '')),
+    );
+    assert.equal(await page.locator('[data-whytext]').innerText(), 'Пленарное заседание 15 декабря проходит сегодня.');
+    assert.equal(await page.locator('[data-whytext] b').innerText(), '15 декабря');
+    assert.equal(
+      await page.locator('[data-whywait]').innerText(),
+      'Результаты голосований появятся на сайте после 22:00 по Москве.',
+    );
+    assert.equal(await page.locator('[data-whynext]').count(), 0, 'в этот день не нужна строка следующего заседания');
+    assert.equal(await page.locator('[data-whyclose]').last().innerText(), 'Закрыть');
     await page.close();
   }
   console.log('OK test_why.browser: первое нажатие переходит, второе открывает окно только без голосований сегодня');

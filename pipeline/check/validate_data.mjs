@@ -94,6 +94,11 @@ for (const [mk, J] of Object.entries(months)) {
       if (!isObj(p.why) || !isStr(p.why.text) || !p.why.text.trim()) E(w, 'why.text');
       if (p.why.src !== undefined && !isStr(p.why.src)) E(w, 'why.src');
       if (p.why.url !== undefined && !/^https?:\/\//.test(p.why.url)) E(w, `why.url «${p.why.url}»`);
+      if (p.why.k !== undefined && p.why.k !== 'w') E(w, `why.k «${p.why.k}»`);
+      if (p.why.prev !== undefined) {
+        if (!isObj(p.why.prev) || !isStr(p.why.prev.text) || !p.why.prev.text.trim()) E(w, 'why.prev');
+        if (p.why.prev.url !== undefined && !/^https?:\/\//.test(p.why.prev.url)) E(w, 'why.prev.url');
+      }
     }
     if (!Array.isArray(p.a)) E(w, 'нет повестки a[]');
     else
