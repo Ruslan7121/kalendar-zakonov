@@ -187,9 +187,9 @@ try {
         chk(
           await ev(
             p.s,
-            `(() => { const b = document.querySelector('[data-omprev]'); const c = getComputedStyle(b); return c.borderTopWidth === '0px' && b.offsetWidth === 36; })()`,
+            `(() => { const b = document.querySelector('[data-omprev]'); const c = getComputedStyle(b); return c.borderTopWidth === '0px' && b.offsetWidth === 44; })()`,
           ),
-          'стрелки не такие, как в календаре месяца (без рамки, 36 px)',
+          'стрелки не такие, как в шапке периода (без рамки, 44 px)',
         );
       }
       chk(
