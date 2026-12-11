@@ -128,6 +128,7 @@ function transform(src) {
   decl('TX');
   decl('DAYS', 'GDX.M.DAYS;');
   decl('COUNT', 'GDX.M.COUNT;');
+  decl('BDAYS', 'GDX.M.BDAYS;');
   decl('VT');
   decl('TRACK');
   decl('BUDGET');
@@ -242,7 +243,7 @@ const h10 = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 
 export async function split(file = CANVAS) {
   const src = fs.readFileSync(file, 'utf8');
   const app = transform(src);
-  const T = j(await evalCanvas(file, [...NAMES, 'DAYS', 'COUNT']));
+  const T = j(await evalCanvas(file, [...NAMES, 'DAYS', 'COUNT', 'BDAYS']));
   const months = new Set();
   for (const n of DAYREC) Object.keys(T[n]).forEach((d) => months.add(mkOf(d)));
   for (const [p, f] of Object.entries(ARR)) {
@@ -376,6 +377,7 @@ export async function split(file = CANVAS) {
     hash,
     DAYS: T.DAYS,
     COUNT: T.COUNT,
+    BDAYS: T.BDAYS,
     ko,
     ord,
     cnt,

@@ -13,6 +13,7 @@ type Man = {
   file: Record<string, string>;
   DAYS: string[];
   COUNT: Record<string, number>;
+  BDAYS: string[];
   ko: Record<string, string[]>;
   ord: Record<string, string>;
   cnt: Record<string, any>;
