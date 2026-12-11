@@ -274,6 +274,88 @@ try {
     );
     await page.close();
   }
+  // С главной (месяц еще не влит) первая надпись даты — крайний день, не пустое сегодня.
+  async function firstLabel(tab, sel) {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      locale: 'ru-RU',
+      timezoneId: 'Europe/Moscow',
+      colorScheme: 'light',
+    });
+    await page.clock.install({ time: new Date('2026-12-11T12:00:00+03:00') });
+    await page.goto(SITE.BASE + '/', { waitUntil: 'load' });
+    assert.ok(
+      await page
+        .waitForFunction(
+          (name) =>
+            [...document.querySelectorAll('[role=tab], [data-mnavbar] button, [data-mnav] button')].some(
+              (e) => e.textContent.replace(/\s+/g, '') === name.replace(/\s+/g, ''),
+            ),
+          tab,
+          { timeout: 15000 },
+        )
+        .then(() => true)
+        .catch(() => false),
+      'вкладки не появились',
+    );
+    await page.evaluate((s) => {
+      window.__sel = s;
+      window.__seq = [];
+      const grab = () => {
+        const el = document.querySelector(window.__sel);
+        const t = el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+        const a = window.__seq;
+        if (t && a[a.length - 1] !== t) a.push(t);
+      };
+      window.__grab = grab;
+      new MutationObserver(grab).observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+    }, sel);
+    const clicked = await page.evaluate((name) => {
+      const b = [...document.querySelectorAll('[role=tab], [data-mnavbar] button, [data-mnav] button')]
+        .reverse()
+        .find((e) => e.textContent.replace(/\s+/g, '') === name.replace(/\s+/g, ''));
+      if (!b) return false;
+      b.click();
+      window.__grab();
+      return true;
+    }, tab);
+    assert.equal(clicked, true, 'нет вкладки ' + tab);
+    const appeared = await page
+      .waitForFunction((s) => !!document.querySelector(s), sel, { timeout: 15000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!appeared) {
+      const info = await page.evaluate(
+        (s) => ({
+          sel: s,
+          seq: window.__seq,
+          text: document.body.innerText.slice(0, 400),
+        }),
+        sel,
+      );
+      assert.fail('нет даты после перехода ' + JSON.stringify(info));
+    }
+    await sleep(600);
+    const seq = await page.evaluate(() => window.__seq);
+    await page.close();
+    return seq;
+  }
+  {
+    const seq = await firstLabel('Работа госорганов', '[data-omlabel]');
+    assert.ok(seq.length, 'органы: дата не появилась');
+    assert.equal(seq[0], seq[seq.length - 1], 'органы: дата сменилась после первой отрисовки: ' + seq.join(' → '));
+    assert.ok(!/11 декабря/.test(seq[0]), 'органы открылись на пустом сегодня: ' + seq.join(' → '));
+  }
+  {
+    const seq = await firstLabel('Пленарные заседания', '[data-imlabel]');
+    assert.ok(seq.length, 'пленарка: дата не появилась');
+    assert.equal(seq[0], seq[seq.length - 1], 'пленарка: дата сменилась после первой отрисовки: ' + seq.join(' → '));
+    assert.ok(!/11 декабря/.test(seq[0]), 'пленарка открылась на пустом сегодня: ' + seq.join(' → '));
+  }
   console.log('OK test_why.browser: «»», заметка и окна голосований и органов');
 } finally {
   await browser.close();
