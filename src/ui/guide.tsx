@@ -217,12 +217,39 @@ function About() {
   );
 }
 
-// Сколько ждём ответ POST /idea. Раньше 2,5 с — ложная ошибка «Не отправилось» на iPhone при медленном ответе.
-export const IDEA_TIMEOUT_MS = 20000;
+// Сколько ждём ответ POST /idea. Зависший fetch в Telegram иногда не отклоняет abort,
+// поэтому по истечении срока форма сама уходит из «Отправка…». 4 с в тесте всё ещё успех.
+export const IDEA_TIMEOUT_MS = 8000;
 
-function ideaHref(text: string) {
-  const start = packIdeaStart(text);
-  return start ? `${BOT_TG}?start=${start}` : `${BOT_TG}?text=${encodeURIComponent(text)}`;
+function releasePageLock() {
+  const html = document.documentElement;
+  const body = document.body;
+  const top = body.style.top || '';
+  html.style.overflow = '';
+  body.style.position = '';
+  body.style.top = '';
+  body.style.left = '';
+  body.style.right = '';
+  body.style.width = '';
+  const y = /^-\d+$/.test(top) ? -parseInt(top, 10) : 0;
+  if (y) window.scrollTo(0, y);
+}
+
+// openTelegramLink при position:fixed вешает WebView Telegram, и идея не уходит.
+// Сначала снимаем фиксацию. Короткая идея — /start. Длинная — черновик «Идея: …» в чате бота.
+export function openIdeaInBot(text: string): boolean {
+  if (!TG || typeof TG.openTelegramLink !== 'function') return false;
+  const clean = text.trim();
+  if (!clean) return false;
+  const start = packIdeaStart(clean);
+  const url = start ? `${BOT_TG}?start=${start}` : `${BOT_TG}?text=${encodeURIComponent(`Идея: ${clean}`)}`;
+  releasePageLock();
+  try {
+    TG.openTelegramLink(url);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; onClose: () => void }) {
@@ -230,6 +257,7 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
   const [step, setStep] = useState(0);
   const [idea, setIdea] = useState('');
   const [ideaSt, setIdeaSt] = useState<'' | 'send' | 'ok' | 'err'>('');
+  const ideaAbort = useRef<AbortController | null>(null);
   const onCloseR = useRef(onClose);
   onCloseR.current = onClose;
   const pageR = useRef(page);
@@ -302,29 +330,49 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
       setIdeaSt('');
     }
   };
+  const sendViaBot = () => {
+    const text = idea.trim();
+    if (!text) return;
+    try {
+      ideaAbort.current?.abort();
+    } catch {
+      /* уже отменен */
+    }
+    if (openIdeaInBot(text)) onClose();
+  };
   const sendIdea = () => {
     const text = idea.trim();
     if (!text || ideaSt === 'send') return;
-    const inApp = !!(TG && TG.openTelegramLink);
-    // Короткая идея из Telegram уходит сразу ссылкой боту. POST на workers.dev с телефона часто висит десятки секунд.
-    const start = inApp ? packIdeaStart(text) : '';
-    if (start) {
-      try {
-        TG.openTelegramLink(`${BOT_TG}?start=${start}`);
+    const inApp = !!(TG && typeof TG.openTelegramLink === 'function');
+    // Короткая идея из Telegram не ждет workers.dev: он в РФ часто не открывается, а долгий fetch вешает экран.
+    if (inApp && packIdeaStart(text) && openIdeaInBot(text)) {
+      onClose();
+      return;
+    }
+    setIdeaSt('send');
+    const ctrl = new AbortController();
+    ideaAbort.current = ctrl;
+    let settled = false;
+    let hard = 0;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(hard);
+      if (ok) {
         setIdea('');
         setIdeaSt('ok');
         return;
-      } catch {
-        /* ссылка не открылась — пробуем сервер */
       }
-    }
-    // С сайта не открываем t.me сами: window.open(..., 'noopener') на iPhone
-    // возвращает null и оставляет белый лист Safari, хотя идея уже ушла на сервер.
-    setIdeaSt('send');
-    // 10.12.2026: было 2,5 с — на iPhone ответ (preflight + POST + уведомление владельцу в Telegram) часто приходил позже,
-    // запрос обрывался, и форма писала «Не отправилось», хотя идея уже сохранена и дошла до бота.
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), IDEA_TIMEOUT_MS);
+      setIdeaSt('err');
+    };
+    hard = window.setTimeout(() => {
+      try {
+        ctrl.abort();
+      } catch {
+        /* уже отменен */
+      }
+      finish(false);
+    }, IDEA_TIMEOUT_MS);
     fetch(`${STATS_URL}/idea`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -333,14 +381,14 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
     })
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
-        setIdea('');
-        setIdeaSt('ok');
+        finish(true);
       })
-      .catch(() => setIdeaSt('err'))
-      .finally(() => clearTimeout(timer));
+      .catch(() => finish(false));
   };
 
   const view = !page ? 'home' : page === 'idea' ? (ideaSt === 'ok' ? 'thanks' : 'idea') : page;
+  const accent = t?.text?.accent || ACCENT;
+  const glow = `inset 0 0 9px 0 ${nvMix(accent, 45)}, inset 0 0 0 1.5px ${nvMix(accent, 60)}, 0 0 22px 2px ${nvMix(accent, 30)}, 0 24px 60px rgba(0,0,0,.3)`;
   const shell = (title: string, back: boolean, body: ReactNode) => (
     <div
       key={view}
@@ -356,8 +404,8 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
         borderRadius: 20,
         background: t?.bg?.base || '#fff',
         color: t?.text?.primary || '#1d1d1f',
-        border: `1px solid ${t?.border?.subtle || '#e4e4e7'}`,
-        boxShadow: '0 16px 48px rgba(0,0,0,.22)',
+        border: 'none',
+        boxShadow: glow,
         fontFamily: t?.font?.family || 'inherit',
         fontSize: 15,
         lineHeight: 1.45,
@@ -481,13 +529,25 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
             {ideaSt === 'send' ? 'Отправка…' : 'Отправить'}
           </button>
           {ideaSt === 'err' && (
-            <p style={{ margin: '10px 0 0' }}>
-              Не отправилось. Текст остался в поле —{' '}
-              <a href={ideaHref(idea) || BOT_TG} target="_blank" rel="noopener">
-                откройте бота
-              </a>{' '}
-              и нажмите «Отправить».
-            </p>
+            <p style={{ margin: '10px 0 0' }}>Не отправилось. Текст остался в поле — нажмите «Отправить» еще раз.</p>
+          )}
+          {!!(TG && TG.openTelegramLink) && ideaSt !== 'ok' && (
+            <>
+              <button
+                type="button"
+                data-ideabot="1"
+                disabled={!idea.trim()}
+                onClick={sendViaBot}
+                style={{ ...ideaBtn(), marginTop: 10, opacity: idea.trim() ? 1 : 0.5 }}
+              >
+                Отправить через бота
+              </button>
+              {!!idea.trim() && !packIdeaStart(idea.trim()) && (
+                <p style={{ margin: '8px 0 0', color: t?.text?.secondary || '#6e6e73', fontSize: 13 }}>
+                  Длинный текст откроется в чате бота — нажмите там отправку.
+                </p>
+              )}
+            </>
           )}
         </>
       )}

@@ -2114,6 +2114,26 @@ assert.ok(
   );
 }
 
+// 11.12.2026: длинный текст, который не влез в /start, приходит черновиком «Идея: …»
+{
+  const ideasBefore = sq.prepare('SELECT COUNT(*) AS n FROM ideas').get().n;
+  sent.length = 0;
+  await upd(6161, 'Идея: Добавьте в календарь региональную неделю целиком и пояснение у кнопки');
+  assert.equal(
+    sq.prepare('SELECT COUNT(*) AS n FROM ideas').get().n,
+    ideasBefore + 1,
+    'черновик «Идея:» не сохранился',
+  );
+  const row = sq.prepare('SELECT text, src FROM ideas ORDER BY id DESC LIMIT 1').get();
+  assert.equal(row.text, 'Добавьте в календарь региональную неделю целиком и пояснение у кнопки');
+  assert.equal(row.src, 'tg');
+  const toOwner = sent.find((x) => /sendMessage$/.test(x.u) && x.b.chat_id === 777);
+  const toUser = sent.find((x) => /sendMessage$/.test(x.u) && x.b.chat_id === 6161);
+  assert.ok(toOwner && /региональную неделю/.test(toOwner.b.text), 'черновик не дошел владельцу');
+  assert.match(toUser.b.text, /идея отправлена/);
+  assert.ok(!/Что приняла Госдума/.test(toUser.b.text), 'черновик «Идея:» показал приветствие');
+}
+
 // 10.12.2026: POST /idea отвечает сразу после записи в базу, уведомление владельцу — в фоне (ctx.waitUntil).
 {
   const origFetch = globalThis.fetch;
