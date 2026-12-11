@@ -235,17 +235,24 @@ function releasePageLock() {
   if (y) window.scrollTo(0, y);
 }
 
+// Ссылка на бота работает и с сайта, где нет Telegram.WebApp: workers.dev в РФ часто закрыт.
+// Короткая идея — /start, бот сохраняет сам. Длинная — черновик «Идея: …», в чате нужно нажать отправку.
+export function ideaBotHref(text: string): string {
+  const clean = String(text || '').trim();
+  if (!clean) return BOT_TG;
+  const start = packIdeaStart(clean);
+  return start ? `${BOT_TG}?start=${start}` : `${BOT_TG}?text=${encodeURIComponent(`Идея: ${clean}`)}`;
+}
+
 // openTelegramLink при position:fixed вешает WebView Telegram, и идея не уходит.
-// Сначала снимаем фиксацию. Короткая идея — /start. Длинная — черновик «Идея: …» в чате бота.
+// Сначала снимаем фиксацию.
 export function openIdeaInBot(text: string): boolean {
   if (!TG || typeof TG.openTelegramLink !== 'function') return false;
   const clean = text.trim();
   if (!clean) return false;
-  const start = packIdeaStart(clean);
-  const url = start ? `${BOT_TG}?start=${start}` : `${BOT_TG}?text=${encodeURIComponent(`Идея: ${clean}`)}`;
   releasePageLock();
   try {
-    TG.openTelegramLink(url);
+    TG.openTelegramLink(ideaBotHref(clean));
     return true;
   } catch {
     return false;
@@ -329,16 +336,6 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
       setIdea('');
       setIdeaSt('');
     }
-  };
-  const sendViaBot = () => {
-    const text = idea.trim();
-    if (!text) return;
-    try {
-      ideaAbort.current?.abort();
-    } catch {
-      /* уже отменен */
-    }
-    if (openIdeaInBot(text)) onClose();
   };
   const sendIdea = () => {
     const text = idea.trim();
@@ -502,12 +499,12 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
             data-ideatext="1"
             value={idea}
             maxLength={1000}
-            rows={6}
+            rows={4}
             onChange={(e) => setIdea(e.target.value)}
             style={{
               width: '100%',
               boxSizing: 'border-box',
-              minHeight: 120,
+              minHeight: 88,
               resize: 'vertical',
               border: `1px solid ${t?.border?.subtle || '#d2d2d7'}`,
               borderRadius: 12,
@@ -528,26 +525,49 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
           >
             {ideaSt === 'send' ? 'Отправка…' : 'Отправить'}
           </button>
-          {ideaSt === 'err' && (
-            <p style={{ margin: '10px 0 0' }}>Не отправилось. Текст остался в поле — нажмите «Отправить» еще раз.</p>
+          <a
+            data-ideabot="1"
+            href={idea.trim() ? ideaBotHref(idea) : undefined}
+            onClick={(e) => {
+              const text = idea.trim();
+              if (!text) {
+                e.preventDefault();
+                return;
+              }
+              try {
+                ideaAbort.current?.abort();
+              } catch {
+                /* уже отменен */
+              }
+              if (TG && typeof TG.openTelegramLink === 'function') {
+                e.preventDefault();
+                if (openIdeaInBot(text)) onClose();
+                else window.location.href = ideaBotHref(text);
+                return;
+              }
+              releasePageLock();
+            }}
+            style={{
+              ...ideaBtn(),
+              marginTop: 10,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textDecoration: 'none',
+              boxSizing: 'border-box',
+              opacity: idea.trim() ? 1 : 0.5,
+              pointerEvents: idea.trim() ? 'auto' : 'none',
+            }}
+          >
+            Отправить через бота
+          </a>
+          {!!idea.trim() && !packIdeaStart(idea.trim()) && (
+            <p style={{ margin: '8px 0 0', color: t?.text?.secondary || '#6e6e73', fontSize: 13 }}>
+              Длинный текст откроется в чате бота — нажмите там отправку.
+            </p>
           )}
-          {!!(TG && TG.openTelegramLink) && ideaSt !== 'ok' && (
-            <>
-              <button
-                type="button"
-                data-ideabot="1"
-                disabled={!idea.trim()}
-                onClick={sendViaBot}
-                style={{ ...ideaBtn(), marginTop: 10, opacity: idea.trim() ? 1 : 0.5 }}
-              >
-                Отправить через бота
-              </button>
-              {!!idea.trim() && !packIdeaStart(idea.trim()) && (
-                <p style={{ margin: '8px 0 0', color: t?.text?.secondary || '#6e6e73', fontSize: 13 }}>
-                  Длинный текст откроется в чате бота — нажмите там отправку.
-                </p>
-              )}
-            </>
+          {ideaSt === 'err' && (
+            <p style={{ margin: '10px 0 0' }}>Сервер не ответил. Нажмите «Отправить через бота» — так текст дойдет.</p>
           )}
         </>
       )}
