@@ -1,5 +1,5 @@
 {
- "run": "11.12.2026 16:02 МСК",
+ "run": "11.12.2026 19:05 МСК",
  "window": [
   "04.12.2026",
   "11.12.2026"
@@ -69,12 +69,12 @@
   "foiv_daily": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&periodType=daily",
    "status": "ok",
-   "n": 5
+   "n": 7
   },
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
    "status": "ok",
-   "n": 8
+   "n": 9
   },
   "cbr_events": {
    "url": "https://www.cbr.ru/rss/eventrss",
@@ -93,8 +93,8 @@
   },
   "minfin_news": {
    "url": "https://minfin.gov.ru/ru/press-center/",
-   "status": "ok",
-   "n": 18
+   "status": "blocked:HTTP 503, страница ограничения доступа",
+   "n": 0
   },
   "minjust_events": {
    "url": "https://minjust.gov.ru/ru/events/list/",
@@ -104,7 +104,7 @@
   "minfin_pravo": {
    "url": "http://publication.pravo.gov.ru/documents/foiv283/monthly",
    "status": "ok",
-   "n": 10
+   "n": 11
   },
   "sf_meetings": {
    "url": "http://council.gov.ru/activity/meetings/",
@@ -113,7 +113,7 @@
   },
   "minfin_projects": {
    "url": "https://minfin.gov.ru/ru/document/npa_projects/",
-   "status": "ok (разбор не реализован)"
+   "status": "blocked:HTTP 503, страница ограничения доступа"
   },
   "mintrud_profstandards": {
    "url": "https://regulation.gov.ru/",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 1,
- "total": 1709
+ "new": 6,
+ "total": 1715
 }
