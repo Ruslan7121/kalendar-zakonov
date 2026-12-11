@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """cal_merge.reason_why: причины а–з, почему в день нет голосований. Без сети.
-Второе нажатие «Сегодня» — tests/js/test_why.browser.mjs."""
+Кнопка «»» и заметка «Почему?» — tests/js/test_why.browser.mjs."""
 
 import os, sys, json, shutil, subprocess, tempfile, datetime as dt
 

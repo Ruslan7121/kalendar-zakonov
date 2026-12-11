@@ -1,5 +1,4 @@
-// Кнопка «Сегодня» на «Пленарных заседаниях»: первое нажатие — последний день с голосованиями,
-// второе (если сегодня голосований нет) — окно «Сегодня голосований нет». Если голосования есть, окно не открывается.
+// «»» ведёт на крайний день с данными. «Почему?» открывает окно. На целевом дне кнопка выключена.
 // Без Playwright/WebKit — SKIP (при GD_REQUIRE_WEBKIT=1 — падает). Запуск: node tests/js/test_why.browser.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -55,34 +54,33 @@ async function openAt(iso) {
 }
 
 try {
-  // 09.12.2026 — день с голосованиями: повторное нажатие окна не открывает (кнопки «Сегодня» на этом дне нет)
+  // 09.12.2026 — сегодня есть голосования: открываемся на этом дне, «»» выключена, заметки нет
   {
     const page = await openAt('2026-12-09T12:00:00+03:00');
     assert.equal(await page.locator('[data-why]').count(), 0, 'окно открыто само');
+    assert.equal(await page.locator('[data-imcap]').innerText(), 'сегодня');
+    assert.equal(await page.locator('[data-whynote]').count(), 0, 'в день с голосованиями есть заметка');
+    assert.ok(await page.locator('[data-imjump]').isDisabled(), 'на целевом дне «»» не выключена');
     const lab0 = await page.locator('[data-imlabel]').innerText();
     await page.locator('[data-imprev]').click();
     await sleep(300);
-    assert.ok(await page.locator('[data-imtoday]').count(), 'на другом дне нет «Сегодня»');
-    await page.locator('[data-imtoday]').click();
+    assert.ok(await page.locator('[data-imjump]').isEnabled(), 'на другом дне «»» выключена');
+    await page.locator('[data-imjump]').click();
     await sleep(400);
-    assert.equal(await page.locator('[data-imlabel]').innerText(), lab0, '«Сегодня» не вернуло последний день');
-    assert.equal(await page.locator('[data-imtoday]').count(), 0, 'в день с голосованиями кнопка осталась');
-    assert.equal(await page.locator('[data-why]').count(), 0, 'в день с голосованиями открылось окно');
+    assert.equal(await page.locator('[data-imlabel]').innerText(), lab0, '«»» не вернуло крайний день');
+    assert.ok(await page.locator('[data-imjump]').isDisabled());
+    assert.equal(await page.locator('[data-why]').count(), 0, '«»» открыла окно');
     await page.close();
   }
-  // 11.12.2026 — голосований нет: первое нажатие только переходит, второе открывает окно
+  // 11.12.2026 — голосований нет: открываемся на крайнем заседании, «Почему?» открывает окно
   {
     const page = await openAt('2026-12-11T12:00:00+03:00');
+    assert.equal(await page.locator('[data-imcap]').innerText(), 'крайнее заседание');
+    assert.ok(await page.locator('[data-imjump]').isDisabled());
+    assert.match(await page.locator('[data-whynote]').innerText(), /11\s*декабря,\s*голосований нет/);
     const lab0 = await page.locator('[data-imlabel]').innerText();
-    await page.locator('[data-imprev]').click();
-    await sleep(300);
-    await page.locator('[data-imtoday]').click();
-    await sleep(400);
-    assert.equal(await page.locator('[data-imlabel]').innerText(), lab0, 'первое нажатие не вернуло день');
-    assert.equal(await page.locator('[data-why]').count(), 0, 'первое нажатие открыло окно');
-    assert.ok(await page.locator('[data-imtoday]').count(), 'на последнем дне без голосований сегодня нет кнопки');
-    await page.locator('[data-imtoday]').click();
-    assert.ok(await until(page, () => !!document.querySelector('[data-why]')), 'второе нажатие не открыло окно');
+    await page.locator('[data-whyopen]').click();
+    assert.ok(await until(page, () => !!document.querySelector('[data-why]')), '«Почему?» не открыло окно');
     assert.equal(await page.locator('#why-title').innerText(), 'Сегодня голосований нет', 'заголовок окна');
     assert.equal(await page.locator('[data-whydate]').count(), 0, 'отдельная строка даты осталась');
     assert.ok(
@@ -122,21 +120,21 @@ try {
     await page.locator('[data-whyclose]').last().click();
     await sleep(200);
     assert.equal(await page.locator('[data-why]').count(), 0, '«Закрыть» не закрыло окно');
-    await page.locator('[data-imtoday]').click();
-    assert.ok(await until(page, () => !!document.querySelector('[data-why]')), 'повторное открытие');
+    await page.locator('[data-imprev]').click();
+    await sleep(300);
+    assert.equal(await page.locator('[data-whynote]').count(), 0, 'на другом дне заметка осталась');
+    assert.ok(await page.locator('[data-imjump]').isEnabled());
+    await page.locator('[data-imjump]').click();
+    await sleep(300);
+    assert.equal(await page.locator('[data-imlabel]').innerText(), lab0, '«»» не вернуло крайнее заседание');
+    assert.equal(await page.locator('[data-why]').count(), 0, '«»» открыла окно');
     await page.keyboard.press('Escape');
-    await sleep(200);
-    assert.equal(await page.locator('[data-why]').count(), 0, 'Escape не закрыл окно');
     await page.close();
   }
   // 12.12.2026 — абзац про отмену 10 декабря уже не показывается
   {
     const page = await openAt('2026-12-12T12:00:00+03:00');
-    if (!(await page.locator('[data-imtoday]').count())) await page.locator('[data-imprev]').click();
-    await page.locator('[data-imtoday]').click();
-    if ((await page.locator('[data-why]').count()) === 0) {
-      await page.locator('[data-imtoday]').click();
-    }
+    await page.locator('[data-whyopen]').click();
     assert.ok(await until(page, () => !!document.querySelector('[data-why]')), '12.12: окно не открылось');
     assert.equal(await page.locator('[data-whyprev]').count(), 0, '12.12: абзац про вчера еще на экране');
     await page.close();
@@ -144,9 +142,8 @@ try {
   // 15.12.2026 — заседание назначено, голосований в данных нет: свой заголовок и текст, без «Следующее заседание»
   {
     const page = await openAt('2026-12-15T12:00:00+03:00');
-    if (!(await page.locator('[data-imtoday]').count())) await page.locator('[data-imprev]').click();
-    await page.locator('[data-imtoday]').click();
-    if ((await page.locator('[data-why]').count()) === 0) await page.locator('[data-imtoday]').click();
+    assert.match(await page.locator('[data-whynote]').innerText(), /голосований пока нет/);
+    await page.locator('[data-whyopen]').click();
     assert.ok(
       await until(
         page,
@@ -169,7 +166,61 @@ try {
     assert.equal(await page.locator('[data-whyclose]').last().innerText(), 'Закрыть');
     await page.close();
   }
-  console.log('OK test_why.browser: первое нажатие переходит, второе открывает окно только без голосований сегодня');
+  async function openOrg(iso) {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      locale: 'ru-RU',
+      timezoneId: 'Europe/Moscow',
+      colorScheme: 'light',
+    });
+    await page.clock.install({ time: new Date(iso) });
+    await page.goto(SITE.BASE + '/?tab=c', { waitUntil: 'load' });
+    assert.ok(await until(page, () => !!document.querySelector('[data-ommode]'), 15000), 'нет периода органов');
+    await sleep(500);
+    return page;
+  }
+  // 11.12.2026 пятница — документов нет, это рабочий день
+  {
+    const page = await openOrg('2026-12-11T12:00:00+03:00');
+    assert.equal(await page.locator('[data-omcap]').innerText(), 'крайний день с документами');
+    assert.ok(await page.locator('[data-omjump]').isDisabled());
+    assert.match(await page.locator('[data-whynote]').innerText(), /11\s*декабря,\s*документов нет/);
+    await page.locator('[data-whyopen]').click();
+    assert.ok(
+      await until(page, () => document.querySelector('#why-title')?.textContent === 'Сегодня документов ещё нет'),
+    );
+    assert.equal(await page.locator('[data-whytext]').innerText(), 'Документов госорганов за 11 декабря нет');
+    assert.equal(await page.locator('[data-whytext] b').innerText(), '11 декабря');
+    await page.close();
+  }
+  // 12.12.2026 суббота — выходной, жирная дата — крайний день с документами
+  {
+    const page = await openOrg('2026-12-12T12:00:00+03:00');
+    await page.locator('[data-whyopen]').click();
+    assert.ok(await until(page, () => document.querySelector('#why-title')?.textContent === 'Сегодня выходной день'));
+    assert.equal(await page.locator('[data-whytext]').innerText(), 'Последние документы: 10 декабря');
+    assert.equal(await page.locator('[data-whytext] b').innerText(), '10 декабря');
+    await page.close();
+  }
+  // явная дата в ссылке не подменяется крайним днём
+  {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      locale: 'ru-RU',
+      timezoneId: 'Europe/Moscow',
+      colorScheme: 'light',
+    });
+    await page.clock.install({ time: new Date('2026-12-11T12:00:00+03:00') });
+    await page.goto(SITE.BASE + '/?tab=i&d=08.12.2026&filter=all', { waitUntil: 'load' });
+    assert.ok(
+      await until(page, () => /8 декабря/.test(document.querySelector('[data-imlabel]')?.textContent || ''), 15000),
+      'ссылка ?d= открыла не тот день',
+    );
+    assert.ok(await page.locator('[data-imjump]').isEnabled(), 'на дне из ссылки «»» выключена');
+    assert.equal(await page.locator('[data-whynote]').count(), 0, 'заметка видна не на сегодня и не на крайнем дне');
+    await page.close();
+  }
+  console.log('OK test_why.browser: «»», заметка и окна голосований и органов');
 } finally {
   await browser.close();
   SITE.close();

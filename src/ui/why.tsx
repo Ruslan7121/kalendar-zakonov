@@ -35,6 +35,53 @@ export function dGen(d: string): string {
   return `${+d.slice(0, 2)} ${MON[+d.slice(3, 5) - 1] || ''}`;
 }
 
+export function nbDate(d: string): string {
+  return dGen(d).replace(' ', '\u00A0');
+}
+
+export function WhyNote({ t, lead, rest, onWhy }: { t: any; lead: string; rest: string; onWhy: () => void }) {
+  return (
+    <div
+      data-whynote="1"
+      style={{
+        flex: '0 0 auto',
+        width: 'max-content',
+        maxWidth: 208,
+        boxSizing: 'border-box',
+        fontSize: 12,
+        lineHeight: 1.4,
+        color: t?.text?.secondary || '#6e6e73',
+        border: `1px solid ${t?.border?.default || '#d2d2d7'}`,
+        background: t?.bg?.base || '#fff',
+        borderRadius: 10,
+        padding: '5px 9px',
+      }}
+    >
+      <span style={{ display: 'block', whiteSpace: 'nowrap' }}>{lead}</span>
+      <span style={{ display: 'block', whiteSpace: 'nowrap' }}>
+        {rest}{' '}
+        <button
+          type="button"
+          data-whyopen="1"
+          onClick={onWhy}
+          style={{
+            border: 'none',
+            background: 'transparent',
+            padding: 0,
+            color: t?.text?.accent || ACCENT,
+            font: 'inherit',
+            fontWeight: 600,
+            cursor: 'pointer',
+            textDecoration: 'none',
+          }}
+        >
+          Почему?
+        </button>
+      </span>
+    </div>
+  );
+}
+
 function WithDates({ text, url, linkColor }: { text: string; url?: string; linkColor?: string }) {
   const marks: { i: number; n: number; kind: 'd' | 'u' }[] = [...text.matchAll(DATE_RE)].map((m) => ({
     i: m.index || 0,
@@ -78,6 +125,9 @@ export function WhyToday({
   why,
   next,
   wait,
+  kind,
+  off,
+  latest,
   onClose,
 }: {
   t: any;
@@ -85,6 +135,9 @@ export function WhyToday({
   why: WhyInfo | null;
   next: string | null;
   wait?: boolean;
+  kind?: 'v' | 'o';
+  off?: boolean;
+  latest?: string;
   onClose: () => void;
 }) {
   useEscape(true, onClose);
@@ -126,16 +179,28 @@ export function WhyToday({
       window.scrollTo(0, y);
     };
   }, []);
-  const waiting = !!(wait || (why && why.k === 'w'));
-  const text = waiting
-    ? why && why.k === 'w' && why.text
-      ? why.text
-      : waitBody(day)
-    : (why && why.text) || `Пленарное заседание на ${dGen(day)} не назначено`;
-  const src = waiting ? '' : (why && why.src) || '';
-  const url = waiting ? '' : (why && why.url) || '';
-  const prev = !waiting && day === '11.12.2026' && why && why.prev && why.prev.text ? why.prev : null;
-  const nextLabel = !waiting && next ? dGen(next) : '';
+  const org = kind === 'o';
+  const waiting = !org && !!(wait || (why && why.k === 'w'));
+  const text = org
+    ? off
+      ? `Последние документы: ${dGen(latest || day)}`
+      : `Документов госорганов за ${dGen(day)} нет`
+    : waiting
+      ? why && why.k === 'w' && why.text
+        ? why.text
+        : waitBody(day)
+      : (why && why.text) || `Пленарное заседание на ${dGen(day)} не назначено`;
+  const src = org || waiting ? '' : (why && why.src) || '';
+  const url = org || waiting ? '' : (why && why.url) || '';
+  const prev = !org && !waiting && day === '11.12.2026' && why && why.prev && why.prev.text ? why.prev : null;
+  const nextLabel = !org && !waiting && next ? dGen(next) : '';
+  const title = org
+    ? off
+      ? 'Сегодня выходной день'
+      : 'Сегодня документов ещё нет'
+    : waiting
+      ? 'Голосования ещё не загружены'
+      : 'Сегодня голосований нет';
   const ghost: CSSProperties = {
     border: 'none',
     background: 'transparent',
@@ -201,7 +266,7 @@ export function WhyToday({
                 minWidth: 0,
               }}
             >
-              {waiting ? 'Голосования ещё не загружены' : 'Сегодня голосований нет'}
+              {title}
             </div>
             <button type="button" data-whyclose="1" onClick={onClose} style={ghost}>
               Закрыть
