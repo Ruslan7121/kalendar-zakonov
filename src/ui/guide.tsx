@@ -217,8 +217,25 @@ function About() {
   );
 }
 
-// Сколько ждём ответ POST /idea. Раньше 2,5 с — ложная ошибка «Не отправилось» на iPhone при медленном ответе.
-export const IDEA_TIMEOUT_MS = 20000;
+// Сколько ждём ответ POST /idea, прежде чем самим показать ошибку.
+// Раньше 2,5 с — ложная «Не отправилось», пока ответ ещё шёл. Потом 20 с через AbortController:
+// на iPhone Safari обрыв не отклоняет fetch, если соединение с workers.dev зависло (в РФ так часто),
+// промис не завершается, и кнопка навсегда остаётся «Отправка…». Таймер меняет состояние сам, не дожидаясь промиса.
+export const IDEA_TIMEOUT_MS = 15000;
+
+// На 127.0.0.1 тест сокращает ожидание через window.__ideaTimeoutMs. На сайте всегда IDEA_TIMEOUT_MS.
+function ideaWaitMs(): number {
+  try {
+    const host = location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      const n = Number((window as any).__ideaTimeoutMs);
+      if (n >= 200 && n <= 30000) return n;
+    }
+  } catch {
+    /* оставляем обычный срок */
+  }
+  return IDEA_TIMEOUT_MS;
+}
 
 function ideaHref(text: string) {
   const start = packIdeaStart(text);
@@ -230,6 +247,11 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
   const [step, setStep] = useState(0);
   const [idea, setIdea] = useState('');
   const [ideaSt, setIdeaSt] = useState<'' | 'send' | 'ok' | 'err'>('');
+  const ideaTry = useRef(0);
+  const ideaBusy = useRef(false);
+  const ideaTimer = useRef<any>(null);
+  const ideaAbort = useRef<AbortController | null>(null);
+  const ideaAlive = useRef(true);
   const onCloseR = useRef(onClose);
   onCloseR.current = onClose;
   const pageR = useRef(page);
@@ -243,6 +265,7 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
   };
 
   useEffect(() => {
+    ideaAlive.current = true;
     const y = window.scrollY;
     const html = document.documentElement;
     const body = document.body;
@@ -281,6 +304,9 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
     };
     document.addEventListener('keydown', onKey, true);
     return () => {
+      ideaAlive.current = false;
+      if (ideaTimer.current) clearTimeout(ideaTimer.current);
+      ideaAbort.current?.abort();
       document.removeEventListener('wheel', block);
       document.removeEventListener('touchmove', block);
       document.removeEventListener('keydown', onKey, true);
@@ -304,7 +330,7 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
   };
   const sendIdea = () => {
     const text = idea.trim();
-    if (!text || ideaSt === 'send') return;
+    if (!text || ideaBusy.current) return;
     const inApp = !!(TG && TG.openTelegramLink);
     // Короткая идея из Telegram уходит сразу ссылкой боту. POST на workers.dev с телефона часто висит десятки секунд.
     const start = inApp ? packIdeaStart(text) : '';
@@ -320,11 +346,32 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
     }
     // С сайта не открываем t.me сами: window.open(..., 'noopener') на iPhone
     // возвращает null и оставляет белый лист Safari, хотя идея уже ушла на сервер.
+    const tryId = ++ideaTry.current;
+    if (ideaTimer.current) clearTimeout(ideaTimer.current);
+    ideaAbort.current?.abort();
+    ideaBusy.current = true;
     setIdeaSt('send');
-    // 10.12.2026: было 2,5 с — на iPhone ответ (preflight + POST + уведомление владельцу в Telegram) часто приходил позже,
-    // запрос обрывался, и форма писала «Не отправилось», хотя идея уже сохранена и дошла до бота.
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), IDEA_TIMEOUT_MS);
+    ideaAbort.current = ctrl;
+    // Успех после ошибки всё ещё показываем: ответ мог дойти позже таймера.
+    // Ошибка после успеха и ответ чужой попытки — нет.
+    let phase: 'wait' | 'err' | 'ok' = 'wait';
+    const finish = (st: 'ok' | 'err') => {
+      if (!ideaAlive.current || ideaTry.current !== tryId || phase === 'ok') return;
+      if (st === 'err' && phase === 'err') return;
+      phase = st;
+      if (ideaTimer.current) clearTimeout(ideaTimer.current);
+      ideaTimer.current = null;
+      ideaBusy.current = false;
+      if (st === 'ok') {
+        setIdea('');
+        setIdeaSt('ok');
+      } else setIdeaSt('err');
+    };
+    ideaTimer.current = setTimeout(() => {
+      ctrl.abort();
+      finish('err');
+    }, ideaWaitMs());
     fetch(`${STATS_URL}/idea`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -333,11 +380,9 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
     })
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
-        setIdea('');
-        setIdeaSt('ok');
+        finish('ok');
       })
-      .catch(() => setIdeaSt('err'))
-      .finally(() => clearTimeout(timer));
+      .catch(() => finish('err'));
   };
 
   const view = !page ? 'home' : page === 'idea' ? (ideaSt === 'ok' ? 'thanks' : 'idea') : page;
@@ -444,7 +489,9 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
   const ideaForm = (
     <div data-gbody="1" data-ideaform="1" style={scrollBox}>
       {ideaSt === 'ok' ? (
-        <p style={{ margin: 0 }}>Отправлено. Спасибо.</p>
+        <p data-ideaok="1" style={{ margin: 0 }}>
+          Отправлено. Спасибо.
+        </p>
       ) : (
         <>
           <p style={{ margin: '0 0 10px', color: t?.text?.secondary || '#6e6e73' }}>
@@ -478,15 +525,21 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
             onClick={sendIdea}
             style={{ ...ideaBtn(), marginTop: 10, opacity: !idea.trim() || ideaSt === 'send' ? 0.5 : 1 }}
           >
-            {ideaSt === 'send' ? 'Отправка…' : 'Отправить'}
+            {ideaSt === 'send' ? 'Отправка…' : ideaSt === 'err' ? 'Повторить' : 'Отправить'}
           </button>
           {ideaSt === 'err' && (
-            <p style={{ margin: '10px 0 0' }}>
-              Не отправилось. Текст остался в поле —{' '}
-              <a href={ideaHref(idea) || BOT_TG} target="_blank" rel="noopener">
-                откройте бота
-              </a>{' '}
-              и нажмите «Отправить».
+            <p data-ideaerr="1" style={{ margin: '10px 0 0' }}>
+              {packIdeaStart(idea) ? (
+                <>
+                  Не отправилось. Нажмите «Повторить» или{' '}
+                  <a href={ideaHref(idea)} target="_blank" rel="noopener">
+                    отправьте через бота
+                  </a>
+                  .
+                </>
+              ) : (
+                'Не отправилось. Нажмите «Повторить».'
+              )}
             </p>
           )}
         </>
