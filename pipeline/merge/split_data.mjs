@@ -347,7 +347,11 @@ export async function split(file = CANVAS) {
       });
       return [
         m,
-        { p: T.CAL.p.filter((x) => mkOf(x.d) === m).length, g: T.CAL.g.filter((x) => mkOf(x[0]) === m).length, o },
+        {
+          p: T.CAL.p.filter((x) => x.s !== 'off' && mkOf(x.d) === m).length,
+          g: T.CAL.g.filter((x) => mkOf(x[0]) === m).length,
+          o,
+        },
       ];
     }),
   );

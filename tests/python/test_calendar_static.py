@@ -22,7 +22,8 @@ i = s.index('const CAL: any = ') + len('const CAL: any = ')
 cal = json.loads(s[i : s.index('\n', i)].rstrip(';'))
 st = U.load_static('/nonexistent/calendar_static.json')
 assert [[w['from'], w['to'], w['type']] for w in st['weeks']] == cal['w']
-assert [p['date'] for p in st['plenary_days']] == [p['d'] for p in cal['p']]
+plen = [p for p in cal['p'] if p.get('s') != 'off']
+assert [p['date'] for p in st['plenary_days']] == [p['d'] for p in plen]
 assert all(p['status'] in ('expected', 'confirmed', 'held', 'cancelled') and p['source'] for p in st['plenary_days'])
 print(
     f'OK test_calendar_static: распорядок из CAL — {len(st["weeks"])} недель, {len(st["plenary_days"])} пленарных дней'

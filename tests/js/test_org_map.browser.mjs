@@ -523,6 +523,7 @@ try {
         ),
         'на «Пленарных заседаниях» нет кнопок День / Неделя / Месяц / Год',
       );
+      await ev(p.s, `window.__lab0 = document.querySelector('[data-imlabel]').innerText`);
       await click(p, '[data-imprev]');
       await sleep(400);
       chk(
@@ -532,9 +533,23 @@ try {
       await click(p, '[data-imtoday]');
       await sleep(400);
       chk(
-        await ev(p.s, `!document.querySelector('[data-imtoday]')`),
+        await ev(
+          p.s,
+          `document.querySelector('[data-imlabel]').innerText === window.__lab0 && !document.querySelector('[data-why]')`,
+        ),
         'кнопка «Сегодня» не вернула на последний день голосований',
       );
+      if (await ev(p.s, `!!document.querySelector('[data-imtoday]')`)) {
+        await click(p, '[data-imtoday]');
+        await sleep(400);
+        chk(
+          await until(p.s, `!!document.querySelector('[data-why]')`, 4000),
+          'второе нажатие «Сегодня» не открыло окно',
+        );
+        await click(p, '[data-whyclose]');
+        await sleep(300);
+        chk(await ev(p.s, `!document.querySelector('[data-why]')`), 'окно причины не закрылось');
+      }
       await click(p, '[data-imlabel]');
       await sleep(300);
       chk(

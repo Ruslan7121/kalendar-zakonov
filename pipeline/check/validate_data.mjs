@@ -88,7 +88,13 @@ for (const [mk, J] of Object.entries(months)) {
   for (const [i, p] of (J['CAL.p'] || []).entries()) {
     const w = `CAL.p[${mk}#${i}]`;
     if (!okDate(p.d)) E(w, `дата «${p.d}»`);
-    if (!['held', 'confirmed', 'expected', 'cancelled'].includes(p.s)) E(w, `статус «${p.s}»`);
+    if (!['held', 'confirmed', 'expected', 'cancelled', 'off'].includes(p.s)) E(w, `статус «${p.s}»`);
+    if (p.s === 'off' && (p.a || []).some((a) => a && a.length)) E(w, 'off: в дне без заседания есть повестка');
+    if (p.why !== undefined) {
+      if (!isObj(p.why) || !isStr(p.why.text) || !p.why.text.trim()) E(w, 'why.text');
+      if (p.why.src !== undefined && !isStr(p.why.src)) E(w, 'why.src');
+      if (p.why.url !== undefined && !/^https?:\/\//.test(p.why.url)) E(w, `why.url «${p.why.url}»`);
+    }
     if (!Array.isArray(p.a)) E(w, 'нет повестки a[]');
     else
       p.a.forEach((a, j) => {

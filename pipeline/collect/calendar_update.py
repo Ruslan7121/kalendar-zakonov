@@ -196,10 +196,15 @@ def load_static(path=STATIC):
     s = C.read_canvas()
     i = s.index('const CAL: any = ') + len('const CAL: any = ')
     cal = json.loads(s[i : s.index('\n', i)].rstrip(';'))
-    print(f'calendar_update: нет {path} — распорядок взят из CAL ({len(cal["p"])} пленарных дней)', file=sys.stderr)
+    npl = sum(1 for x in cal['p'] if x.get('s') != 'off')
+    print(f'calendar_update: нет {path} — распорядок взят из CAL ({npl} пленарных дней)', file=sys.stderr)
     return {
         'weeks': [{'from': a, 'to': b, 'type': t} for a, b, t in cal['w']],
-        'plenary_days': [{'date': x['d'], 'status': x['s'], 'time': x.get('t'), 'source': x['src']} for x in cal['p']],
+        'plenary_days': [
+            {'date': x['d'], 'status': x['s'], 'time': x.get('t'), 'source': x.get('src') or ''}
+            for x in cal['p']
+            if x.get('s') != 'off'
+        ],
     }
 
 
