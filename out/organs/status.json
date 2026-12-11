@@ -1,7 +1,7 @@
 {
- "run": "11.12.2026 10:04 МСК",
+ "run": "11.12.2026 12:26 МСК",
  "window": [
-  "04.12.2026",
+  "08.12.2026",
   "11.12.2026"
  ],
  "ahead_to": "14.12.2026",
@@ -14,7 +14,7 @@
   "gov_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=government",
    "status": "ok",
-   "n": 200
+   "n": 100
   },
   "economy_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&SignatoryAuthorityId=59ad7c35-7d14-424e-b305-f964615734bd",
@@ -74,7 +74,7 @@
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
    "status": "ok",
-   "n": 8
+   "n": 7
   },
   "cbr_events": {
    "url": "https://www.cbr.ru/rss/eventrss",
