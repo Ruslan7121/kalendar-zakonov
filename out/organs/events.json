@@ -1,5 +1,41 @@
 [
  {
+  "id": "mintrud:https://mintrud.gov.ru/employment/424#11.12.2026",
+  "o": "mintrud",
+  "d": "11.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "ИИ на рынке труда, лучшие социальные практики и трансформация трудового законодательства: в Москве завершился Всероссийский кадровый форум",
+  "u": "https://mintrud.gov.ru/employment/424"
+ },
+ {
+  "id": "minfin:https://minfin.gov.ru/ru/press-center/?id_4=40820-predvaritelnaya_otsenka_ispolneniya_federalnogo_byudzheta_za_yanvar-noyabr_2026_goda#11.12.2026",
+  "o": "minfin",
+  "d": "11.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Предварительная оценка исполнения федерального бюджета за январь-ноябрь 2026 года",
+  "u": "https://minfin.gov.ru/ru/press-center/?id_4=40820-predvaritelnaya_otsenka_ispolneniya_federalnogo_byudzheta_za_yanvar-noyabr_2026_goda"
+ },
+ {
+  "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8652#11.12.2026",
+  "o": "cbr",
+  "d": "11.12.2026",
+  "ty": "решение",
+  "k": "Указание",
+  "t": "Указание № 7510-У от 03.11.2026",
+  "u": "https://www.cbr.ru/Queries/UniDbQuery/File/90134/8652"
+ },
+ {
+  "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8651#11.12.2026",
+  "o": "cbr",
+  "d": "11.12.2026",
+  "ty": "решение",
+  "k": "Указание",
+  "t": "Указание № 7500-У от 22.10.2026",
+  "u": "https://www.cbr.ru/Queries/UniDbQuery/File/90134/8651"
+ },
+ {
   "id": "mintrud:https://mintrud.gov.ru/labour/safety/383#10.12.2026",
   "o": "mintrud",
   "d": "10.12.2026",
