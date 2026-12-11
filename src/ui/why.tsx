@@ -51,7 +51,7 @@ export function WhyNote({ t, lead, rest, onWhy }: { t: any; lead: string; rest: 
         fontSize: 12,
         lineHeight: 1.4,
         color: t?.text?.secondary || '#6e6e73',
-        border: `1px solid ${t?.border?.default || '#d2d2d7'}`,
+        border: `1px solid ${t?.text?.accent || '#0A66D6'}`,
         background: t?.bg?.base || '#fff',
         borderRadius: 10,
         padding: '5px 9px',
