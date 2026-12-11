@@ -63,6 +63,10 @@ try {
   chk(y0 > 100, 'страница не прокрутилась до открытия');
   await p.locator('[data-guidebtn]').first().click();
   chk(await until(p, () => !!document.querySelector('[data-ghome]')), 'нет выбора страницы');
+  chk(
+    await p.evaluate(() => (getComputedStyle(document.querySelector('[data-guide]')).boxShadow || '').includes(',')),
+    'справка без синей кромки',
+  );
   const home = await p.evaluate(() => {
     const close = document.querySelector('[data-act="close"]');
     const cr = close ? close.getBoundingClientRect() : null;

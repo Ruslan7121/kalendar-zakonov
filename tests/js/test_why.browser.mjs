@@ -81,15 +81,24 @@ try {
     assert.ok(await page.locator('[data-imjump]').isDisabled());
     assert.match(await page.locator('[data-whynote]').innerText(), /11\s*декабря,\s*голосований нет/);
     assert.equal(
-      await page.locator('[data-whynote]').evaluate((el) => getComputedStyle(el).borderTopColor),
-      await page.locator('[data-guidebtn]').evaluate((el) => getComputedStyle(el).borderTopColor),
-      'рамка заметки не того синего, что круглая «?»',
+      await page.locator('[data-whynote]').evaluate((el) => getComputedStyle(el).borderTopWidth),
+      '0px',
+      'у заметки осталась рамка',
     );
-    assert.equal(await page.locator('[data-whynote]').evaluate((el) => getComputedStyle(el).borderTopWidth), '1px');
+    const hBills = await page.locator('[data-vhead]').evaluate((el) => el.getBoundingClientRect().height);
     const hCap = await rowH(page, 'im');
     const lab0 = await page.locator('[data-imlabel]').innerText();
     await page.locator('[data-whyopen]').click();
     assert.ok(await until(page, () => !!document.querySelector('[data-why]')), '«Почему?» не открыло окно');
+    assert.equal(
+      await page.locator('[data-why]').evaluate((el) => getComputedStyle(el).borderTopWidth),
+      '0px',
+      'у окна «Почему?» осталась серая рамка',
+    );
+    assert.ok(
+      (await page.locator('[data-why]').evaluate((el) => getComputedStyle(el).boxShadow)).includes(','),
+      'окно «Почему?» без светящейся кромки',
+    );
     assert.equal(await page.locator('#why-title').innerText(), 'Сегодня голосований нет', 'заголовок окна');
     assert.equal(await page.locator('[data-whydate]').count(), 0, 'отдельная строка даты осталась');
     assert.ok(
@@ -132,6 +141,8 @@ try {
     await page.locator('[data-imprev]').click();
     await sleep(300);
     assert.equal(await page.locator('[data-whynote]').count(), 0, 'на другом дне заметка осталась');
+    const hBills2 = await page.locator('[data-vhead]').evaluate((el) => el.getBoundingClientRect().height);
+    assert.ok(Math.abs(hBills - hBills2) < 0.5, `высота строки «Законопроекты» ${hBills} и ${hBills2}`);
     assert.equal(await capVis(page, 'im'), 'hidden', 'пустая подпись даты не занимает место');
     const hPlain = await rowH(page, 'im');
     assert.ok(Math.abs(hCap - hPlain) < 0.5, `высота строки даты ${hCap} и ${hPlain}`);
@@ -198,9 +209,9 @@ try {
     assert.ok(await page.locator('[data-omjump]').isDisabled());
     assert.match(await page.locator('[data-whynote]').innerText(), /11\s*декабря,\s*документов нет/);
     assert.equal(
-      await page.locator('[data-whynote]').evaluate((el) => getComputedStyle(el).borderTopColor),
-      await page.locator('[data-guidebtn]').evaluate((el) => getComputedStyle(el).borderTopColor),
-      'рамка заметки органов не того синего, что круглая «?»',
+      await page.locator('[data-whynote]').evaluate((el) => getComputedStyle(el).borderTopWidth),
+      '0px',
+      'у заметки органов осталась рамка',
     );
     const hOrg = await rowH(page, 'om');
     await page.locator('[data-omprev]').click();
@@ -268,9 +279,9 @@ try {
       await sleep(200);
     }
     assert.equal(
-      await page.locator('[data-whynote]').evaluate((el) => getComputedStyle(el).borderTopColor),
-      await page.locator('[data-guidebtn]').evaluate((el) => getComputedStyle(el).borderTopColor),
-      'в темной теме рамка заметки не синяя',
+      await page.locator('[data-whynote]').evaluate((el) => getComputedStyle(el).borderTopWidth),
+      '0px',
+      'в темной теме у заметки осталась рамка',
     );
     await page.close();
   }

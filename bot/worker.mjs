@@ -1040,9 +1040,29 @@ export default {
         if (priv) await clearChat(env, msg.chat.id);
         await sendSummary(env, msg.chat.id);
       } else if (plain) {
-        // Обычный текст в личке — не идея: стираем его и показываем главную.
-        await clearChat(env, msg.chat.id);
-        await sendWelcome(env, msg.chat.id);
+        // 11.12.2026: длинная идея не влезает в /start. Приложение кладет ее в поле чата как «Идея: …».
+        // Обычный текст без этой пометки по-прежнему не идея: стираем и показываем главную.
+        const drafted = text.startsWith('Идея:') ? text.slice(5).trim() : '';
+        if (drafted) {
+          await clearChat(env, msg.chat.id);
+          const saved = await saveIdea(env.DB, {
+            text: drafted,
+            uid: Number(msg.from.id) || null,
+            username: cleanIdeaUser(msg.from),
+            name: cleanIdeaName(msg.from),
+            src: 'tg',
+          });
+          if (saved.ok) await notifyIdea(env, saved.row);
+          await sendTracked(env, {
+            chat_id: msg.chat.id,
+            text: saved.ok
+              ? 'Спасибо, идея отправлена.'
+              : 'Не получилось сохранить. Отправьте идею ещё раз из приложения.',
+          });
+        } else {
+          await clearChat(env, msg.chat.id);
+          await sendWelcome(env, msg.chat.id);
+        }
       }
       return new Response('ok');
     }
