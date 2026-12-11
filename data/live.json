@@ -1,5 +1,5 @@
 {
-"upd": "11.12.2026 18:39",
+"upd": "11.12.2026 19:03",
 "status": {
 "gd": "ok n=23 pages=2",
 "gov": "ok n=20",
@@ -26,6 +26,13 @@
 "tm": "18:00",
 "t": "Запущен бесплатный онлайн-курс «Подготовка компании к IPO: от стратегии до листинга»",
 "u": "https://minfin.gov.ru/ru/press-center/?id_4=40821-zapushchen_besplatnyi_onlain-kurs_podgotovka_kompanii_k_ipo_ot_strategii_do_listinga"
+},
+{
+"o": "minfin",
+"d": "11.12.2026",
+"tm": "17:48",
+"t": "Кабмин выделил более 1,5 млрд рублей на поддержку экспортеров",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40822-kabmin_vydelil_bolee_15_mlrd_rublei_na_podderzhku_eksporterov"
 },
 {
 "o": "gov",
@@ -203,6 +210,13 @@
 "u": "http://government.ru/news/60731/"
 },
 {
+"o": "minfin",
+"d": "11.12.2026",
+"tm": "12:46",
+"t": "На строительство и ремонт дорог в регионах выделили 12,5 млрд рублей",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40823-na_stroitelstvo_i_remont_dorog_v_regionakh_vydelili_125_mlrd_rublei"
+},
+{
 "o": "gd",
 "d": "11.12.2026",
 "tm": "12:19",
@@ -313,6 +327,13 @@
 "t": "Минтруд предложил усовершенствовать порядок взаимодействия учреждений МСЭ и ВВК при рассмотрении вопроса о причине инвалидности",
 "u": "https://mintrud.gov.ru/social/invalid-defence/474",
 "tm": ""
+},
+{
+"o": "gov",
+"d": "10.12.2026",
+"tm": "20:30",
+"t": "Комментарий Алексея Оверчука по итогам заседания Евразийского межправительственного совета",
+"u": "http://government.ru/news/60744/"
 },
 {
 "o": "gd",
