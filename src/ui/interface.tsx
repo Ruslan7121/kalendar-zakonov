@@ -1,0 +1,104 @@
+import React, { useLayoutEffect, useRef } from 'react';
+
+export function CalendarMark() {
+  return (
+    <svg data-kzmark="" width="29" height="29" viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+        <linearGradient id="kz-paper" x2="0" y2="1">
+          <stop stopColor="white" />
+          <stop offset="1" stopColor="#edf3ff" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="5" width="36" height="34" rx="8" fill="#9cb6df" />
+      <rect x="2" y="3" width="36" height="33" rx="8" fill="url(#kz-paper)" stroke="#cedcf2" />
+      <path d="M3 12h34" stroke="#ccdaf0" />
+      <path d="M12 3v5M28 3v5" stroke="#1477e7" strokeWidth="4" strokeLinecap="round" />
+      <text x="20" y="30" textAnchor="middle" fill="#116de2" fontFamily="Georgia,serif" fontSize="23" fontWeight="bold">
+        §
+      </text>
+    </svg>
+  );
+}
+
+// Use actual tab widths, including the narrower news tab.
+export function placeSelection(el: HTMLDivElement | null) {
+  const active = el?.querySelector<HTMLElement>('[aria-selected=true]');
+  if (!active) return;
+  el.style.setProperty('--x', active.offsetLeft + 'px');
+  el.style.setProperty('--w', active.offsetWidth + 'px');
+}
+export function topFeedback(e: React.MouseEvent) {
+  if (e.currentTarget.hasAttribute('data-gdbar') && (e.target as Element).closest('[data-periodhead]')) return;
+  const b = (e.target as Element).closest('button');
+  if (!b || !e.currentTarget.contains(b) || !e.isTrusted || !e.detail) return;
+  try {
+    const tg = (window as any).Telegram?.WebApp;
+    if (tg?.HapticFeedback && tg.isVersionAtLeast?.('6.1')) tg.HapticFeedback.impactOccurred('light');
+    else navigator.vibrate?.(8);
+  } catch {
+    /* Device may disable vibration. */
+  }
+}
+
+function boundary() {
+  return document.querySelector('[data-gdbar]')?.getBoundingClientRect().bottom || 0;
+}
+function readingLine() {
+  const top = boundary() + 50;
+  return top + Math.max(0, innerHeight - top - (document.querySelector('[data-mnav]')?.clientHeight || 0)) * 0.25;
+}
+export function moveToLawMonth(month: string, animate = true) {
+  const target = document.querySelector('[data-swipe] [data-lmon="' + month + '"]');
+  if (target)
+    window.scrollBy({
+      top: target.getBoundingClientRect().top - readingLine(),
+      behavior: animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant',
+    });
+}
+export function useChronology(enabled: boolean, select: (key: string) => void, initial: string) {
+  const first = useRef(initial);
+  useLayoutEffect(() => {
+    if (!enabled) return;
+    const root = document.querySelector('[data-swipe] [data-ltl]');
+    if (!root) return;
+    const markers = Array.from(root.querySelectorAll<HTMLElement>('[data-lmon]'));
+    const today = root.querySelector('[data-ltoday]');
+    let last = '',
+      frame = 0;
+    function update() {
+      frame = 0;
+      const y = readingLine() + 1;
+      let lo = 0,
+        hi = markers.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (markers[mid].getBoundingClientRect().top <= y) lo = mid + 1;
+        else hi = mid;
+      }
+      const key = markers[Math.max(0, lo - 1)]?.dataset.lmon;
+      if (key && last !== key) {
+        last = key;
+        select(key);
+      }
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    {
+      if (first.current) moveToLawMonth(first.current, false);
+      else if (today) window.scrollBy({ top: today.getBoundingClientRect().top - readingLine(), behavior: 'instant' });
+      first.current = '';
+      update();
+    }
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [enabled, select]);
+}
+
+export const releaseStyle = (dark: boolean, base: string, accent: string) =>
+  `:root{--kz-glass:${dark ? 'rgba(0,0,0,.87)' : 'rgba(255,255,255,.88)'};--kz-shadow:${dark ? 0.38 : 0.11};--kz-base:${base};--kz-subtle:${dark ? '#555' : '#ced4dc'};--kz-accent:${accent};--kz-edge:${dark ? '#ffffff38' : '#20355336'};}`;
