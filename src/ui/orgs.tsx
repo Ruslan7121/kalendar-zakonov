@@ -1,6 +1,8 @@
 // Работа госорганов: карта органов, документы, период (PeriodHead), новости, пустые состояния.
 // Вынесено из src/canvas.tsx (рефакторинг 22.11.2026): код не зависит от данных сайта.
 import { useState, useLayoutEffect } from 'grok/canvas';
+import { orgSut } from './documents.mjs';
+export { orgSut, orgWho, orgDayKey, orgIsDoc, orgHasTexts, orgNoText } from './documents.mjs';
 import { nvMix } from './nv';
 import { FSub } from './sv';
 
@@ -134,17 +136,6 @@ export const ORGTY: [string, string][] = [
   ['решение', 'Решения и документы'],
   ['разъяснение', 'Разъяснения и рекомендации'],
 ];
-/* 19.11.2026: абзацы «Сути» документа органа: массив или строка с пустой строкой между абзацами */
-export const orgSut = (x: any): string[] =>
-  (Array.isArray(x.sut) ? x.sut : typeof x.sut === 'string' ? x.sut.split(/\n\s*\n|\n/) : [])
-    .map((q: any) => String(q).trim())
-    .filter(Boolean);
-export const orgWho = (x: any) =>
-  (typeof x.who === 'string' ? x.who : Array.isArray(x.who) ? x.who.join('\n') : '').trim();
-export const orgDayKey = (d: string) => (d || '').slice(6, 10) + (d || '').slice(3, 5) + (d || '').slice(0, 2);
-export const orgIsDoc = (x: any) => x.ty !== 'новость' && x.ty !== 'заседание';
-export const orgHasTexts = (x: any) => orgSut(x).length > 0 && !!orgWho(x);
-export const orgNoText = (x: any) => orgIsDoc(x) && !!x.nt && !orgHasTexts(x);
 export const orgNo = (x: any) => {
   const r = /№\s*([^\s,;:]+)/.exec(x.no || x.st || x.t || '');
   return r ? '№ ' + r[1] : '';

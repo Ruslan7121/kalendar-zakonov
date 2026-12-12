@@ -19,6 +19,8 @@
 //   --check                   — data/ не писать, только сравнить с тем, что получилось бы (код 1, если data/ устарела);
 //                               web/gen/ пишется и при --check (он не в git, его читают сборка и тесты).
 // Запуск: node pipeline/merge/split_data.mjs [--dist web/dist] [--check]
+import { orgPub, orgNoText, onDocumentMap } from '../../src/ui/documents.mjs';
+import { referenceMatcher } from './references.mjs';
 import { build } from 'esbuild';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -306,13 +308,14 @@ export async function split(file = CANVAS) {
         .map((f) => fs.readFileSync(path.join(uiDir, f), 'utf8'))
         .join('\n')
     : '';
-  const coreText = app + uiText + JSON.stringify([core.LAWS, core.CAL]);
-  const mText = Object.fromEntries(MS.map((m) => [m, JSON.stringify(M[m])]));
+  const findReferences = referenceMatcher(BILLREC.flatMap((name) => Object.keys(T[name])));
+  const coreRefs = findReferences(app + uiText + JSON.stringify([core.LAWS, core.CAL]));
+  const monthRefs = Object.fromEntries(MS.map((m) => [m, findReferences(JSON.stringify(M[m]))]));
   for (const n of BILLREC) {
     core[n] = {};
     for (const m of MS) M[m][n] = {};
     for (const [k, v] of Object.entries(T[n])) {
-      const ms = coreText.includes(k) ? [] : MS.filter((m) => mText[m].includes(k));
+      const ms = coreRefs.has(k) ? [] : MS.filter((m) => monthRefs[m].has(k));
       if (!ms.length) core[n][k] = v;
       else
         ms.forEach((m) => {
@@ -324,34 +327,24 @@ export async function split(file = CANVAS) {
     for (const n of Object.keys(M[m]))
       if (Array.isArray(M[m][n]) ? !M[m][n].length : !Object.keys(M[m][n]).length) delete M[m][n];
   // счётчики месяца для переключателя месяцев, пока сам месяц не загружен (та же формула, что calCnt в canvas).
-  // Правило 15: скрытие документов без текстов — только с ORG_HIDE_FROM (та же константа в src/canvas.tsx и pipeline/lib/common.py).
-  // В счётчик дня органа входят видимые плитки (в т. ч. дни до границы без текстов) и строка «без текста» (поле nt).
-  const ORG_HIDE_FROM = '19.11.2026';
-  const orgDayKey = (d) => (d || '').slice(6, 10) + (d || '').slice(3, 5) + (d || '').slice(0, 2);
-  const orgSut = (x) =>
-    (Array.isArray(x.sut) ? x.sut : typeof x.sut === 'string' ? x.sut.split(/\n\s*\n|\n/) : [])
-      .map((q) => String(q).trim())
-      .filter(Boolean);
-  const orgWho = (x) => (typeof x.who === 'string' ? x.who : Array.isArray(x.who) ? x.who.join('\n') : '').trim();
-  const orgShow = (x) =>
-    x.ty === 'новость' ||
-    x.ty === 'заседание' ||
-    !!(orgSut(x).length && orgWho(x)) ||
-    !!x.nt ||
-    orgDayKey(x.d) < orgDayKey(ORG_HIDE_FROM);
+  // Счётчик календаря учитывает и строки без текста. Стрелкам карты нужны только видимые документы.
   const cnt = Object.fromEntries(
     MS.map((m) => {
       const o = {};
-      T.ORG.filter((x) => mkOf(x.d) === m && orgShow(x)).forEach((x) => {
-        o[x.o] = o[x.o] || [];
-        if (!o[x.o].includes(x.d)) o[x.o].push(x.d);
-      });
+      const documents = M[m].ORG || [];
+      documents
+        .filter((x) => orgPub(x) || orgNoText(x))
+        .forEach((x) => {
+          o[x.o] = o[x.o] || [];
+          if (!o[x.o].includes(x.d)) o[x.o].push(x.d);
+        });
       return [
         m,
         {
           p: T.CAL.p.filter((x) => x.s !== 'off' && mkOf(x.d) === m).length,
           g: T.CAL.g.filter((x) => mkOf(x[0]) === m).length,
           o,
+          documentDays: [...new Set(documents.filter(onDocumentMap).map((x) => x.d))],
         },
       ];
     }),

@@ -63,11 +63,24 @@ export function upd(): Promise<boolean> {
   }
 }
 async function getJSON(f: string) {
-  const r = await fetch(base() + f, { cache: 'default' });
+  const r = await fetch(base() + f, {
+    cache: 'default',
+    signal: typeof AbortSignal !== 'undefined' ? AbortSignal.timeout?.(30000) : undefined,
+  });
   if (r.status === 404 && (await upd())) await new Promise(() => {}); // страница уже перезагружается на свежую сборку
   if (!r.ok) throw new Error(`data/${f}: HTTP ${r.status}`);
   try {
-    return await r.json();
+    const value = await r.json();
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('ожидался объект');
+    if (f !== M.file.core) {
+      // До слияния проверяем все блоки, чтобы не оставить полузагруженный месяц.
+      if (!Object.keys(value).length) throw new Error('пустой месяц');
+      for (const key of M.split.arr) if (key in value && !Array.isArray(value[key])) throw new Error(key);
+      for (const key of [...M.split.day, ...M.split.bill])
+        if (key in value && (!value[key] || typeof value[key] !== 'object' || Array.isArray(value[key])))
+          throw new Error(key);
+    }
+    return value;
   } catch (e) {
     throw new Error(`data/${f}: файл повреждён (${(e as Error).message})`);
   }
@@ -117,26 +130,24 @@ function load(mk: string): Promise<void> {
   if (!file) return Promise.resolve();
   if (!busy[mk])
     busy[mk] = getJSON(file)
-      .then(
-        (J) => {
-          const real = realMk(mk);
-          // Полный месяц уже влит — лёгкий файл не затирает ORG пустым массивом.
-          if (mk.startsWith('v:') && loaded.has(real)) {
-            loaded.add(mk);
-            return;
-          }
-          merge(real, J);
-          // Лёгкая версия не восстанавливает документы после сбоя полного месяца.
-          delete err[mk];
-          delete err['v:' + real];
+      .then((J) => {
+        const real = realMk(mk);
+        // Полный месяц уже влит — лёгкий файл не затирает ORG пустым массивом.
+        if (mk.startsWith('v:') && loaded.has(real)) {
           loaded.add(mk);
-        },
-        (e) => {
-          if (loaded.has(realMk(mk))) return;
-          err[mk] = (e && e.message) || String(e);
-          console.error('gdx', mk, e);
-        },
-      )
+          return;
+        }
+        merge(real, J);
+        // Лёгкая версия не восстанавливает документы после сбоя полного месяца.
+        delete err[mk];
+        delete err['v:' + real];
+        loaded.add(mk);
+      })
+      .catch((e) => {
+        if (loaded.has(realMk(mk))) return;
+        err[mk] = (e && e.message) || String(e);
+        console.error('gdx', mk, e);
+      })
       .finally(() => {
         delete busy[mk];
         notify();

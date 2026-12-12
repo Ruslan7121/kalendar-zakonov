@@ -1,3 +1,5 @@
+import { ORG_HIDE_FROM, orgHideFrom, orgPub } from './ui/documents.mjs';
+import { indexDocuments, documentPeriod, adjacentDay } from './ui/document-period';
 import React from "react";
 import { Page, Text, Segmented, Input, Status as Status0, LinkCards, useGrokTheme as useGT0, useState, useMemo, useRef, useEffect, useLayoutEffect, createPortal, flushSync } from 'grok/canvas';
 import type { ChangeEvent, CSSProperties, ReactNode, KeyboardEvent as KbEvent } from 'grok/canvas';
@@ -4276,10 +4278,6 @@ function OrgNews({ o, items, m, cur, setCur }: { o: string; items: any[]; m?: bo
 const NVH = () => ({ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' as const, color: (DK ? '#409CFF' : 'rgb(10,100,214)'), marginBottom: 6 }) as const;
 const NVLK = (t: any) => ({ display: 'inline-flex', alignItems: 'center', gap: 4, height: 28, padding: '0 11px', borderRadius: 14, border: 'none', background: DK ? '#2F3642' : '#DFE6F0', fontFamily: t.font.family, fontSize: 13, color: t.text.accent, textDecoration: 'none', whiteSpace: 'nowrap', cursor: 'pointer' }) as any;
 const OH = () => ({ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' as const, color: (DK ? '#409CFF' : 'rgb(10,100,214)'), marginBottom: 4 }) as const;
-/* 19.11.2026 (правило 15): плитки документов без «Сути» и «Кого коснётся» скрываются только с ORG_HIDE_FROM; более ранние дни видны как раньше (пустые блоки «Суть»/«Кого коснётся» не показываются). Заседания и новости — как раньше. Документ без официального текста (поле nt) — строкой «Также опубликовано без текста» в блоке «Документ и даты» дня. Та же дата — pipeline/lib/common.py. */
-const ORG_HIDE_FROM = '19.11.2026';
-const orgHideFrom = (d: string) => orgDayKey(d) >= orgDayKey(ORG_HIDE_FROM);
-const orgPub = (x: any) => !orgIsDoc(x) || orgHasTexts(x) || (!orgNoText(x) && !orgHideFrom(x.d));
 function OrgItem({ x, m, noOrg }: { x: any; m?: boolean; noOrg?: boolean }) { /* 19.11.2026: noOrg — плитка под капсулой органа: орган не повторяется справа от плашки вида (в окне документа — остаётся) */
   const t = useGrokTheme(); const [op, setOp] = useState(false);
   const dl: string[][] = x.dl || []; const no = orgNo(x); const kind = x.sfi ? '' : x.kind || x.k || x.ty; const sutP = orgSut(x); const sutO = sutP.length > 0; /* 19.11.2026: «Суть» — только по тексту документа (абзацы через пустую строку); служебная строка о регистрации и опубликовании (x.x) — в блок «Документ и даты» */
@@ -4315,29 +4313,22 @@ function OrgItem({ x, m, noOrg }: { x: any; m?: boolean; noOrg?: boolean }) { /*
 }
  /* короткие названия считаются один раз на документ: регулярные выражения не гоняются при каждом открытии ленты */
  /* ds/ms/ys — несколько выбранных дней (ДД.ММ.ГГГГ), месяцев (ММ.ГГГГ) и лет, как в «Итогах голосований»; пусто — один период от cur */ /* mode/cur — период карты и панели «Фильтры» (общий) */
-let OMDC: { n: number; v: any[] } | null = null; /* список документов пересчитывается только когда в ORG добавились записи (подгрузили месяц) */
-const omDocs = (): any[] => { if (!OMDC || OMDC.n !== ORG.length) OMDC = { n: ORG.length, v: ORG.filter((x: any) => orgPub(x) && orgIsDoc(x) && x.ty !== 'заседание') }; return OMDC.v; };
-
-const omC0 = (): Date => (OMS.cur ? OMS.cur : omToday());
-/* период карты и панели «Фильтры»: ok(дата) — попадает ли день, need — месяцы для подгрузки, label — подпись «Выбрано: …» */
-/* Дни с документами: уже влитый месяц (ORG) и, пока файл месяца не пришел, оглавление GDX.M.cnt.
-   Иначе первая отрисовка карты берет сегодня и пустую страницу, а через кадр прыгает на крайний день. */
-const omDays = (): string[] => { const s = new Set<string>(omDocs().map((x: any) => x.d as string)); const cnt = GDX && GDX.M && GDX.M.cnt; if (cnt) for (const mk of Object.keys(cnt)) { if (GDX.has(mk)) continue; const o = cnt[mk] && cnt[mk].o; if (!o) continue; for (const ds of Object.values(o) as any[]) if (Array.isArray(ds)) ds.forEach((d: string) => s.add(d)); } return [...s]; };
-/* «»» на карте: сегодня, если в этот день есть документы, иначе последний такой день не позже сегодня */
-const omToday = (): Date => { const t = new Date(); const today = OMF(t); const days = omDays(); if (days.includes(today)) return t; const best = targetDay(today, days); return best ? OMD(best) : t; };
-const omPeriod = (): { ok: (d: Date) => boolean; label: string; need: string[]; days: string[]; mks: string[]; yrs: number[] } => {
-  const mode = OMS.mode, c0 = omC0(); const sortD = (a: string[]) => [...a].sort((x, y) => +OMD(x) - +OMD(y)); const sortM = (a: string[]) => [...a].sort((x, y) => (x.slice(3) + x.slice(0, 2)).localeCompare(y.slice(3) + y.slice(0, 2)));
-  const days = sortD(OMS.ds.length ? OMS.ds : [OMF(c0)]); const mks = sortM(OMS.ms.length ? OMS.ms : [omMkD(c0)]); const yrs = [...(OMS.ys.length ? OMS.ys : [c0.getFullYear()])].sort((a, b) => a - b);
-  if (mode === 'day') return { ok: (d) => days.includes(OMF(d)), label: [...new Set(days.map((k) => k.slice(3)))].map((mk) => days.filter((k) => k.slice(3) === mk).map((k) => +k.slice(0, 2)).join(', ') + ' ' + OMMN[+mk.slice(0, 2) - 1]).join('; '), need: [...new Set(days.map((k) => k.slice(3)))], days, mks, yrs };
-  if (mode === 'week') { const ws = sortD(OMS.ws.length ? OMS.ws : [OMF(OMMON(c0))]); const rs = ws.map((w) => { const a = OMD(w); return [a, OMA(a, 6)] as [Date, Date]; });
-    const one = (a: Date, b: Date) => a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${OMMN[b.getMonth()]}` : `${a.getDate()} ${OMMN[a.getMonth()].slice(0, 3)} – ${b.getDate()} ${OMMN[b.getMonth()].slice(0, 3)}`;
-    const adj = rs.every((r, i) => i === 0 || +r[0] - +rs[i - 1][0] === 7 * 864e5);
-    return { ok: (d) => rs.some(([a, b]) => d >= a && d <= b), label: rs.length === 1 ? one(rs[0][0], rs[0][1]) : `${OMPL(rs.length, ['неделя', 'недели', 'недель'])}${adj ? ': ' + one(rs[0][0], rs[rs.length - 1][1]) : ''}`, need: [...new Set(rs.flatMap(([a, b]) => [omMkD(a), omMkD(b)]))], days, mks, yrs }; }
-  if (mode === 'month') return { ok: (d) => mks.includes(omMkD(d)), label: [...new Set(mks.map((k) => k.slice(3)))].map((y) => mks.filter((k) => k.slice(3) === y).map((k, i) => (i ? OMMI[+k.slice(0, 2) - 1].toLowerCase() : OMMI[+k.slice(0, 2) - 1])).join(', ') + ' ' + y).join('; '), need: mks, days, mks, yrs };
-  return { ok: (d) => yrs.includes(d.getFullYear()), label: yrs.length > 1 ? `${yrs.join(', ')} годы` : `${yrs[0]} год`, need: yrs.flatMap((y) => Array.from({ length: 12 }, (_, i) => `${String(i + 1).padStart(2, '0')}.${y}`)), days, mks, yrs };
+let documentIndex: ReturnType<typeof indexDocuments> | null = null;
+const omIndex = () => documentIndex ??= indexDocuments(ORG, GDX?.M.cnt, (month) => GDX.has(month));
+const omToday = (): Date => {
+  const today = new Date();
+  const best = targetDay(OMF(today), omIndex().dates);
+  return best ? OMD(best) : today;
 };
-/* 22.11.2026: стрелки «‹ ›» в режиме «День» переходят к ближайшему дню с документами, пропущенные даты не показываются */
-const omStep = (n: number) => { const c0 = omC0(), mode = OMS.mode; let dayTo: Date | null = null; if (mode === 'day') { const cur = orgDayKey(OMF(c0)); const ks = [...new Set(omDays())].sort((x, y) => orgDayKey(x).localeCompare(orgDayKey(y))); const t = n > 0 ? ks.find((k) => orgDayKey(k) > cur) : [...ks].reverse().find((k) => orgDayKey(k) < cur); if (!t) return; dayTo = OMD(t); } setOMS({ ds: [], ms: [], ys: [], ws: [], cur: mode === 'day' ? dayTo! : mode === 'week' ? OMA(c0, 7 * n) : mode === 'month' ? new Date(c0.getFullYear(), c0.getMonth() + n, 1) : new Date(c0.getFullYear() + n, 0, 1) }); };
+const omPeriod = () => documentPeriod(OMS.cur || omToday());
+const omStep = (step: number) => {
+  const date = OMS.cur || omToday();
+  const next = OMS.mode === 'day' ? adjacentDay(omIndex().dates, date, step)
+    : OMS.mode === 'week' ? OMA(date, 7 * step)
+    : OMS.mode === 'month' ? new Date(date.getFullYear(), date.getMonth() + step, 1)
+    : new Date(date.getFullYear() + step, 0, 1);
+  if (next) setOMS({ ds: [], ms: [], ys: [], ws: [], cur: next });
+};
 function OrgDocWin({ x, m, onClose }: { x: any; m?: boolean; onClose: () => void }) {
   const t = useGrokTheme(); const oc = orgCol(x.o, DK); const sutP = orgSut(x); const who = orgWho(x); const no = orgNo(x); const kind = omKind(x);
   const h = NVH(); const blk = { ...nvBlk(), padding: m ? '10px 12px' : '12px 14px' } as any; const p15 = { margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary } as const; const host = String(x.u || '').replace(/^https?:\/\//, '').split('/')[0];
@@ -4398,10 +4389,10 @@ function OrgMap({ m }: { m: boolean }) {
   const fall = oms.feed && COF.length > 0 && COF.length < COK.length; /* лента выбранных органов за все дни (после «Показать N карточек») */
   const mode = oms.mode; const setMode = (k: OMM) => setOMS({ mode: k, ds: [], ms: [], ys: [], ws: [] }); const cur = oms.cur; const setCur = (d: Date) => setOMS({ cur: d, ds: [], ms: [], ys: [], ws: [] });
   const [org, setOrg] = useState<string | null>(IORG ? IORG.o : null); const [kind, setKind] = useState('Все');  const [doc, setDoc] = useState<any>(null);
-  const all = omDocs(); const has = new Set(all.map((x: any) => x.d));
+  const { all, byDay: has, select } = omIndex();
   const today = new Date(); const c0 = cur || omToday(); const [oWhy, setOWhy] = useState(false);
   const per = omPeriod(); const wt = gdNeed(per.need); /* месяцы периода подгружаются; пока их нет — плашка «Загружаю…» */
-  const inR = all.filter((x: any) => { return per.ok(OMD(x.d)) && cof(x.o); }); /* фильтр органов действует и на карту */
+  const inR = select(per).filter((x) => cof(x.o)); /* фильтр органов действует и на карту */
   const step = omStep; const label = per.label;
   const by: Record<string, any[]> = {}; inR.forEach((x: any) => { (by[x.o] = by[x.o] || []).push(x); });
   const os = Object.keys(by).sort((a, b) => by[b].length - by[a].length || (ORGN[a] || a).localeCompare(ORGN[b] || b));
@@ -4459,8 +4450,8 @@ function OrgMap({ m }: { m: boolean }) {
     return i === 0 ? <button key={o} type="button" data-omtile={o} onClick={() => openOrg(o)} style={{ ...nvTile(c), gridColumn: `span ${cols}`, display: 'flex', alignItems: 'center', gap: 12, padding: '12px', textAlign: 'left', font: 'inherit', color: ink }}><OrgMark o={o} c={c} /><span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 16, fontWeight: 700 }}>{ORGN[o] || o}</span><span style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}><span style={{ fontSize: 30, fontWeight: 700, lineHeight: 1 }}>{l.length}</span><span style={{ fontSize: 13, color: ter, lineHeight: 1.3 }}>{kd}</span></span></span></button>
       : <button key={o} type="button" data-omtile={o} onClick={() => openOrg(o)} style={{ ...nvTile(c), display: 'flex', flexDirection: 'column', minHeight: 132, padding: '12px', textAlign: 'left', font: 'inherit', color: ink }}><OrgMark o={o} c={c} /><span style={{ fontSize: 15, fontWeight: 700, marginTop: 8, lineHeight: 1.2 }}>{ORGN[o] || o}</span><span style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 'auto', paddingTop: 6, flexWrap: 'wrap' }}><span style={{ fontSize: 30, fontWeight: 700, lineHeight: 1 }}>{l.length}</span><span style={{ fontSize: 13, color: ter, lineHeight: 1.3 }}>{kd}</span></span></button>; });
   const gdC = orgCol('gd', DK);
-  const nearD: Date | null = (() => { let b: Date | null = null; [...new Set(all.filter((x: any) => cof(x.o)).map((x: any) => x.d as string))].forEach((k) => { const d = OMD(k); if (!per.ok(d) && (!b || Math.abs(+d - +c0) < Math.abs(+b - +c0))) b = d; }); return b; })();
-  const emptyMap = (() => { const any = all.some((x: any) => per.ok(OMD(x.d))); const dl = (d: Date) => `${d.getDate()} ${OMMN[d.getMonth()]}`;
+  const nearD: Date | null = os.length ? null : (() => { let b: Date | null = null; [...new Set(all.filter((x: any) => cof(x.o)).map((x: any) => x.d as string))].forEach((k) => { const d = OMD(k); if (!per.ok(d) && (!b || Math.abs(+d - +c0) < Math.abs(+b - +c0))) b = d; }); return b; })();
+  const emptyMap = os.length ? null : (() => { const any = select(per).length > 0; const dl = (d: Date) => `${d.getDate()} ${OMMN[d.getMonth()]}`;
     if (any && COF.length < COK.length) return <EmptyState k="map" icon="find" title="По выбранным органам ничего нет" text="За этот период документы есть у других органов." btn="Показать все органы" onBtn={() => setCOF(COK)} />;
     if (mode === 'day' && per.days.length === 1) { const wk = (c0.getDay() + 6) % 7; const tt = wk === 5 ? 'В субботу документов нет' : wk === 6 ? 'В воскресенье документов нет' : 'В этот день документов нет'; return <EmptyState k="map" icon="cal" title={tt} text={nearD ? `Ведомства выпускают документы по будням. Ближайший день с данными: ${WDF[nearD.getDay()]}, ${dl(nearD)}.` : 'Данных за этот день пока нет.'} btn={nearD ? `Открыть ${dl(nearD)}` : undefined} onBtn={() => nearD && setCur(nearD)} />; }
     return <EmptyState k="map" icon="cal" title="За этот период документов нет" text="Выберите другой период или вернитесь к последнему дню с данными." btn="К последнему дню" onBtn={() => setOMS({ mode: 'day', ds: [], ms: [], ys: [], ws: [], cur: omToday() })} />; })();
@@ -5046,7 +5037,7 @@ function ZBar({ m, inline, chipsOnly, laws }: { m: boolean; inline?: boolean; ch
   /* п. 11: счетчик метки = сколько строк списка дня Госдумы во всем календаре (законопроекты и постановления, с учетом поиска и фильтра органов
      и выбранных меток двух других групп) несут эту метку. Пока загружены не все месяцы, числа не показываются. */
   const omP = omm ? omPeriod() : null; const omW = omm && op ? gdNeed(omP!.need) : null; /* на карте органов в панели нужны только месяцы выбранного периода, не все */
-  const omIn = omm ? omDocs().filter((x: any) => omP!.ok(OMD(x.d))) : [];
+  const omIn = omm ? omIndex().select(omP!) : [];
   const ld = laws ? true : omm ? !omW : op ? (gdNeed(null), zLoaded()) : false; const R = laws ? (op ? lawRows() : null) : op && ld && !omm ? zRows() : null;
   const zc = (k: string, i: number, v: string) => (R ? R.filter((r) => !!r.g && r.g[i].includes(v) && zOkG(r.g, k)).length : null);
   if (chipsOnly && m && !sel.length && (laws || !zN() || !zLoaded())) return null; /* 16.11.2026: пустая строка не добавляет лишний отступ под поиском */
@@ -5602,7 +5593,7 @@ function ToTop({ t, cal, my }: { t: any; cal?: boolean; my?: boolean }) {
     </span></button>;
 }
 /* Кэши по всем дням (agShort, plainBill, fullT) пересчитываются после подгрузки месяца. */
-if (GDX) GDX.onMerge = () => { SHB = null; PLB = null; ftDone = false; PEND = calcPend(); findGen++; touchOrgIndex(); };
+if (GDX) GDX.onMerge = () => { documentIndex = null; SHB = null; PLB = null; ftDone = false; PEND = calcPend(); findGen++; touchOrgIndex(); };
 function CalendarApp() {
   const gk: any = useGT0();
   const [tho, setTho] = useState<string | null>(THO0);

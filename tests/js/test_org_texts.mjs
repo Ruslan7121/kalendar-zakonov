@@ -1,5 +1,5 @@
 // Правило 15: плитки документов органов без «Сути» и «Кого коснётся» скрываются только с ORG_HIDE_FROM
-// (src/canvas.tsx / pipeline/lib/common.py). Более ранние дни видны и входят в cnt месяца.
+// (src/ui/documents.mjs / pipeline/lib/common.py). Более ранние дни видны и входят в cnt месяца.
 // Запуск: node tests/js/test_org_texts.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -65,6 +65,8 @@ for (const x of orgs) {
   ((by[mk] ??= {})[x.o] ??= new Set()).add(x.d);
 }
 for (const [mk, os] of Object.entries(idx.cnt || {})) {
+  const dates = [...new Set(shown.filter((x) => x.d.slice(3) === mk).map((x) => x.d))].sort();
+  assert.deepEqual([...os.documentDays].sort(), dates, 'стрелки должны вести только к видимым документам ' + mk);
   for (const [o, days] of Object.entries(os.o || {})) {
     const want = [...(by[mk]?.[o] || [])].sort();
     const got = [...days].sort();

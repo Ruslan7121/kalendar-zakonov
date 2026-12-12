@@ -913,18 +913,23 @@ try {
       await p.close();
       p = await open('/?tab=c');
       await until(p.s, `!!document.querySelector('[data-omprev]') && !!document.querySelector('[data-omtile]')`, 12000);
-      let empty2 = 0;
+      // На границе месяца ждём новую дату и её плитки, а не фиксированное время.
+      const label = "document.querySelector('[data-omlabel]')?.innerText";
       for (let k = 0; k < 25; k++) {
-        const has = await ev(p.s, `!!document.querySelector('[data-omtile]')`);
-        if (!has) empty2++;
+        const before = await ev(p.s, label);
         const ok = await ev(
           p.s,
           `(() => { const b = document.querySelector('[data-omprev]'); if (!b || b.disabled) return false; b.click(); return true; })()`,
         );
         if (!ok) break;
-        await sleep(250);
+        const ready = await until(
+          p.s,
+          `(${label}) && (${label}) !== ${JSON.stringify(before)} && !!document.querySelector('[data-omtile]')`,
+          8000,
+        );
+        chk(ready, `«Работа госорганов»: нет документов после перехода назад с ${before} на ${await ev(p.s, label)}`);
+        if (!ready) break;
       }
-      chk(empty2 === 0, `«Работа госорганов»: стрелка «назад» показала ${empty2} дн. без документов`);
       await p.close();
     }
     {

@@ -197,6 +197,14 @@ try {
       colorScheme: 'light',
     });
     await page.clock.install({ time: new Date(iso) });
+    // Фиксируем состояние архива на 10 декабря только в ответе тестового сервера.
+    // После ежедневного сбора 11 и 12 декабря уже могут содержать документы.
+    await page.route('**/data/m-2026-12.*.json', async (route) => {
+      const response = await route.fetch();
+      const month = await response.json();
+      month.ORG = month.ORG.filter((item) => Number(item.d.slice(0, 2)) <= 10);
+      await route.fulfill({ response, json: month });
+    });
     await page.goto(SITE.BASE + '/?tab=c', { waitUntil: 'load' });
     assert.ok(await until(page, () => !!document.querySelector('[data-ommode]'), 15000), 'нет периода органов');
     await sleep(500);
@@ -293,7 +301,7 @@ try {
       timezoneId: 'Europe/Moscow',
       colorScheme: 'light',
     });
-    await page.clock.install({ time: new Date('2026-12-11T12:00:00+03:00') });
+    await page.clock.install({ time: new Date('2026-12-06T12:00:00+03:00') });
     await page.goto(SITE.BASE + '/', { waitUntil: 'load' });
     assert.ok(
       await page
@@ -359,13 +367,13 @@ try {
     const seq = await firstLabel('Работа госорганов', '[data-omlabel]');
     assert.ok(seq.length, 'органы: дата не появилась');
     assert.equal(seq[0], seq[seq.length - 1], 'органы: дата сменилась после первой отрисовки: ' + seq.join(' → '));
-    assert.ok(!/11 декабря/.test(seq[0]), 'органы открылись на пустом сегодня: ' + seq.join(' → '));
+    assert.ok(/^5 декабря/.test(seq[0]), 'органы открылись на пустом сегодня: ' + seq.join(' → '));
   }
   {
     const seq = await firstLabel('Пленарные заседания', '[data-imlabel]');
     assert.ok(seq.length, 'пленарка: дата не появилась');
     assert.equal(seq[0], seq[seq.length - 1], 'пленарка: дата сменилась после первой отрисовки: ' + seq.join(' → '));
-    assert.ok(!/11 декабря/.test(seq[0]), 'пленарка открылась на пустом сегодня: ' + seq.join(' → '));
+    assert.ok(!/^6 декабря/.test(seq[0]), 'пленарка открылась на пустом сегодня: ' + seq.join(' → '));
   }
   console.log('OK test_why.browser: «»», заметка и окна голосований и органов');
 } finally {

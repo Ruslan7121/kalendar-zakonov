@@ -37,6 +37,17 @@ try {
   assert.ok(G.has('v:10.2026'));
   assert.match(G.err['10.2026'], /404/, 'лёгкий файл не восстановил документы');
 
+  const goodFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ DATA: { '01.11.2026': 'испорчено' }, ORG: {} }) });
+  await need(G, ['11.2026']);
+  assert.match(G.err['11.2026'], /ORG/);
+  assert.ok(!G.has('11.2026'));
+  assert.equal(G.S.DATA['01.11.2026'], undefined);
+  globalThis.fetch = goodFetch;
+  G.retry(['11.2026']);
+  await need(G, ['11.2026']);
+  assert.ok(G.has('11.2026'));
+  assert.equal(G.err['11.2026'], undefined);
   let calls = 0;
   const first = { u: 'a', o: 'gd', t: 'Заголовок', d: '01.01.2025' };
   let payload = { items: [first] };
@@ -63,11 +74,15 @@ try {
   payload = { items: [first, { ...first, u: 'b' }] };
   await poll();
   assert.deepEqual([...G.live.fresh], ['b']);
+  payload = { items: [{ ...first, tm: 123 }] };
+  await poll();
+  assert.equal(G.live.items.length, 2);
   payload = {};
   await poll();
   assert.equal(G.live.items.length, 2);
-  payload = { items: [first] };
+  payload = { items: [first, first] };
   await poll();
+  assert.equal(G.live.items.length, 1);
   assert.equal(G.live.fresh.size, 0);
 } finally {
   globalThis.fetch = originalFetch;
