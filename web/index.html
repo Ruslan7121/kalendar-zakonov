@@ -8,8 +8,8 @@ html,button,a,[role=button],[role=tab],summary,label{-webkit-tap-highlight-color
 .gd-chip:active{transform:none!important}
 }
 /* Keep the incoming page on the same layer after sliding. The days view has a viewport-fixed calendar. */
-[data-swpeek],[data-mobile-pages]>[data-swipe]:not(:has([data-cpane="days"])){will-change:transform;transform:translate3d(0,0,0)}
-[data-mobile-pages]>[data-swipe],[data-swpeek]{background-color:var(--kz-page)}
+[data-swpeek],[data-mobile-pages] [data-swipe]:not(:has([data-cpane="days"])){will-change:transform;transform:translate3d(0,0,0)}
+[data-mobile-pages] [data-swipe],[data-swpeek]{background-color:var(--kz-page)}
 [data-mnav] button:active,[data-slide] button:active{transform:none!important}
 [data-swclip] [data-date-change]{display:inline-block}
 [data-periodhead]:has(button[aria-label="Назад"]:active) [data-date-change]{transform:translateX(-2px)}

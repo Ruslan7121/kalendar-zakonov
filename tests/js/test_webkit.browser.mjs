@@ -125,18 +125,26 @@ try {
       styles.shadows.every((x) => x === 'none'),
       'Тени нижних кнопок в тёмной теме',
     );
-    for (const key of ['i', 'c', 'd', 'l']) {
+    for (const key of ['i', 'l', 'c', 'i', 'd', 'l']) {
       const result = await p.evaluate(
         (k) =>
           new Promise((resolve) => {
             const start = performance.now();
-            let incoming,
+            const list = k === 'l' || k === 'i';
+            const star = document.querySelector('[data-myfab]');
+            let height,
+              incoming,
               stable = true,
               frames = 0;
             function sample() {
               const next = document.querySelector('[data-swpeek]');
               const active = document.querySelector('[data-swipe]');
-              if (next) incoming = next;
+              if (next) {
+                incoming = next;
+                height = next.offsetHeight;
+              }
+              if (list && star && document.querySelector('[data-myfab]') !== star) stable = false;
+              if (list && incoming && !next && Math.abs(active.offsetHeight - height) > 1) stable = false;
               const pane = next || active;
               if (!pane || !pane.childElementCount || getComputedStyle(pane).opacity !== '1') stable = false;
               if (incoming && getComputedStyle(incoming).willChange !== 'transform') stable = false;
@@ -155,7 +163,7 @@ try {
       chk(result, 'При переходе меняется слой или содержимое вкладки ' + key);
     }
     await p.close();
-    rep.push('4 перехода без повторного создания страницы, фон месяца и тени');
+    rep.push('6 переходов без пересоздания страницы и скачка высоты списков, фон месяца и тени');
   }
 
   // 1–2. загрузка и горизонтальная прокрутка на всех вкладках

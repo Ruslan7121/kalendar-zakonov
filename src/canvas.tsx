@@ -1356,7 +1356,6 @@ function Laws({m,lq='',peek}:{m:boolean;lq?:string;peek?:boolean}){
   const mp = mk.split('.'); const mpr = MPR[+mp[0] - 1] ? `${MPR[+mp[0] - 1]} ${mp[1]}` : lmname(mk); const nI = items.length;
   /* 12.11.2026: переключатель месяца — в самом разделе, как в карточке календаря («‹ Ноябрь 2026 ›»), а не в верхней строке */
   return <div style={{ marginTop: 0, ['--gd-lt' as any]: m ? '0px' : 'var(--gd-top, 0px)' }}>
-    <MyFab m={m} peek={peek} />
     {/* 15.11.2026: на телефоне поиск и «Фильтры» законов — в закрепленной верхней строке (CalendarApp, data-msearch) */}
     {(qn || zn > 0 || myA) && <div data-lfound="1" style={{ fontSize: 13.5, color: t.text.secondary, margin: m ? '0 2px 10px' : '14px 2px 10px' }}>{items.length ? `Найдено: ${items.length} · ${rng ? `вступают в силу ${rng.f.slice(0, 5)}–${rng.t.slice(0, 5)}` : 'по всем месяцам'}` : 'Ничего не найдено'}{rng && <> · <button type="button" data-lrng="1" onClick={() => setRng(null)} style={{ border: 'none', background: 'transparent', padding: 0, color: t.text.accent, fontFamily: t.font.family, fontSize: 13.5, cursor: 'pointer' }}>Все даты</button></>}</div>}
     {actOn && <div data-lact="1" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: m ? '2px 0 6px' : '14px 0 10px' }}><span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700, color: t.text.primary }}>Вступили в силу и ближайшие 7 дней <span style={{ color: t.text.tertiary, fontVariantNumeric: 'tabular-nums' }}>· {items.length}</span></span><button type="button" data-lall="1" onClick={() => setAct(false)} style={{ height: 30, padding: '0 12px', borderRadius: 15, border: `1px solid ${t.text.accent}`, background: 'transparent', color: t.text.accent, fontFamily: t.font.family, fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>Все по месяцам</button></div>}
@@ -1555,7 +1554,6 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
     return <div data-itogi="1" style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 14 }}>
       {/* 15.11.2026: раскладка не прыгает при выборе фильтров — строки постоянной высоты: период (месяцы и годы в той же строке) и «Сбросить» на месте; ниже всегда строка «Выбрано» */}
       <div data-itop="1" style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}><div style={{ width: 380, flex: 'none' }}>{phHead}</div><div style={{ flex: 1, minWidth: 0, paddingTop: 10 }}>{perInfo}</div><span style={{ flex: 'none', visibility: resetB ? 'visible' : 'hidden', paddingTop: 8 }}>{resetB || <button type="button" tabIndex={-1} aria-hidden style={{ minHeight: 32, padding: '0 10px', border: 'none', background: 'transparent', fontSize: 14 }}>Сбросить</button>}</span></div>
-      <MyFab m={m} peek={peek} />
       {iWait && iWait.err ? <GdWait st={iWait} t={t} /> : null}
       <div data-iselrow="1" style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 34, overflow: 'hidden', flexWrap: 'nowrap' }}>{nSel ? <><span style={{ fontSize: 12.5, color: t.text.tertiary, flex: 'none' }}>Выбрано:</span><div style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', minWidth: 0 } as any}>{zs.flatMap((a, i) => a.map((v) => <ZChip key={i + v} t={t} on l={v} x onClick={() => tog(i, v)} />))}</div></> : <span style={{ fontSize: 13, color: t.text.tertiary }}>Метки не выбраны — показаны все законопроекты периода. Выберите метки в столбиках справа.</span>}</div>
       {L.length ? <><div style={{ display: 'grid', gridTemplateColumns: '440px minmax(0, 1fr)', gap: 20, alignItems: 'stretch' }}>
@@ -1569,7 +1567,6 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
   return <div data-itogi="1" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 0 }}>
     {peek ? null : slot ? createPortal(<div data-iprow="1" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: '1 1 0', minWidth: 0 }}><MSBox v={iq} set={setIq} k="iq" /></div><MFBtn k="ifopen" n={nSel} open={fo} onClick={() => setFo(true)} /></div>, slot) : null}
     {phHead}
-    <MyFab m={m} peek={peek} />
     {(nSel > 0 || resetB) && <div data-isel="1" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>{zs.flatMap((a, i) => a.map((v) => <ZChip key={i + v} t={t} on l={v} x onClick={() => tog(i, v)} />))}{resetB}</div>}
     {/* 22.11.2026: строка «19 ноября · законопроектов: 7» убрана (владелец); остается только пометка о догрузке данных */}
     {showWait && !iWait?.err && <div style={{ fontSize: 13, color: t.text.tertiary, margin: '0 2px' }}>Данные догружаются…</div>}
@@ -1971,10 +1968,10 @@ function MySheet({ m, onClose }: { m: boolean; onClose: () => void }) {
 /* 21.11.2026 (вариант A макета): «Мои интересы» — круглая звёздочка справа внизу на страницах «Вступают в силу» и «Пленарные заседания».
    03.12.2026: окно звёздочки — тумблер «Все» и тумблер у каждого сохранённого набора, внизу «Настроить / добавить» (без наборов звёздочка сразу открывает настройку).
    Счётчик — число включённых наборов (если ни один не включён — число сохранённых). */
-function MyFab({ m, peek }: { m: boolean; peek?: boolean }) {
-  const t = useGrokTheme(); const my = useMY(); const dk = t.kind === 'dark'; const [pop, setPop] = useState(false); const [sh, setSh] = useState(() => { if (peek || !MYQ || MYQU) return false; MYQU = true; return true; }); /* 21.11.2026: положение — как у кнопки «Наверх» (CSS, а не замер панели): в Telegram безопасная зона снизу задаётся своей переменной, замер ставил звёздочку на панель вкладок */ const safe = 'max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px))'; const bt0 = m ? `calc(78px + ${safe})` : '24px'; const bt1 = m ? `calc(144px + ${safe})` : '90px';
+function MyFab({ m }: { m: boolean }) {
+  const t = useGrokTheme(); const my = useMY(); const dk = t.kind === 'dark'; const [pop, setPop] = useState(false); const [sh, setSh] = useState(() => { if (!MYQ || MYQU) return false; MYQU = true; return true; }); /* 21.11.2026: положение — как у кнопки «Наверх» (CSS, а не замер панели): в Telegram безопасная зона снизу задаётся своей переменной, замер ставил звёздочку на панель вкладок */ const safe = 'max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px))'; const bt0 = m ? `calc(78px + ${safe})` : '24px'; const bt1 = m ? `calc(144px + ${safe})` : '90px';
   useEscape(!!(pop), () => setPop(false));
-  if (peek || typeof document === 'undefined') return null;
+  if (typeof document === 'undefined') return null;
   const non = my.sets.filter((x) => x.on).length; const act = non > 0; const allOn = my.sets.length > 0 && non === my.sets.length; const cnt = act ? non : my.sets.length;
   return createPortal(<>
     {pop && <div aria-hidden onClick={() => setPop(false)} style={{ position: 'fixed', inset: 0, zIndex: 48 }} />}
@@ -2689,7 +2686,9 @@ function CalendarApp() {
     if(peek?.k!=='l'||!today||!pane||!pane.querySelector('[data-lmonth]'))return;
     const top=pane.getBoundingClientRect().top;
     const available=innerHeight-top-(document.querySelector('[data-mnav]')?.clientHeight||0);
-    pane.scrollTop=today.getBoundingClientRect().top-top-50-(available-50)*.25;
+    const viewport=pane.parentElement;
+    if(!viewport)return;
+    viewport.scrollTop=today.getBoundingClientRect().top-top-50-(available-50)*.25;
   },[peek]);
   const finR = useRef(finish); finR.current = finish; const setXR = useRef(setX); setXR.current = setX; const ptR = useRef(peekTop); ptR.current = peekTop;
   useEffect(() => { if (!m) return; let sx = 0, sy = 0, ok = false, drag = false, lx = 0, lt = 0, vx = 0, dir = 0, nk: string | null = null;
@@ -2712,6 +2711,22 @@ function CalendarApp() {
     return () => { window.removeEventListener('touchstart', ts); window.removeEventListener('touchmove', tm); window.removeEventListener('touchend', te); window.removeEventListener('touchcancel', tc); }; }, [m]);
   /* 01.12.2026: «?» открывает справку по живой странице текущей вкладки (src/ui/guide.tsx) */
   const [gdOpen, setGdOpen] = useState(false);
+  // Clip the long lists outside the moving layer. Keep the same full-size
+  // element and its painted cards when the window takes over scrolling.
+  const renderPane = (key: string, preview: typeof peek = null) => {
+    const list = m && (key === 'l' || key === 'i');
+    const viewport = preview ? {
+      position: 'absolute' as const, left: 0, right: 0, top: preview.top,
+      height: '100dvh', overflow: 'hidden', pointerEvents: 'none' as const,
+    } : undefined;
+    const page = <div key={key} data-swipe={preview ? undefined : '1'} data-swpeek={preview ? '1' : undefined}
+      ref={preview ? pkR : swR} aria-hidden={preview ? true : undefined}
+      style={{ display: m ? 'flow-root' : 'contents', ...(!list && viewport),
+        transform: preview ? `translate3d(${preview.dir * 100}%,0,0)` : undefined }}>
+      {paneFor(key, !!preview)}
+    </div>;
+    return list ? <div key={key} data-list-viewport="" style={viewport}>{page}</div> : page;
+  };
   const thBtn = <button data-theme-switch="" aria-label={DK ? 'Светлая тема' : 'Темная тема'} title={DK ? 'Светлая тема' : 'Темная тема'} onClick={() => themeChange(() => flushSync(() => { const n = DK ? 'light' : 'dark'; const sys = TG ? (TG.colorScheme === 'dark' ? 'dark' : 'light') : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; if (n === sys) { setTho(TG ? sys : null); try { sessionStorage.removeItem('gd_theme'); } catch (e) {} } else { setTho(n); try { sessionStorage.setItem('gd_theme', n); } catch (e) {} } }))} style={{ flexShrink: 0, boxSizing: 'border-box', width: m ? 36 : 44, height: m ? 36 : 44, padding: 0, borderRadius: 9999, border: `1px solid ${t.border.default}`, background: t.bg.subtle, color: t.text.primary, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>{DK ? <svg key="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg> : <svg key="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>}</button>;
   return (
     <Page title="Календарь законов" width="wide">
@@ -2739,7 +2754,10 @@ function CalendarApp() {
         {(mode === 'c' || mode === 'l') && <div data-msearch="1" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: '1 1 0', minWidth: 0 }}>{mode === 'l' ? lbox : cbox}</div>{mode === 'l' ? <ZBar m={m} inline laws /> : <ZBar m={m} inline />}</div>}
         {mode === 'c' && <ZBar m={m} chipsOnly />}{mode === 'l' && <ZBar m={m} chipsOnly laws />}</div>}
       </div>
-      {gdOpen && <Guide t={t} m={m} tab={mode} onClose={() => setGdOpen(false)} />}{gdSt && <GdWait st={gdSt} t={t} />}<div data-swclip="1" data-mobile-pages={m ? "1" : undefined} ref={clipR} style={{ display: gdSt ? 'none' : m ? 'block' : 'contents', position: 'relative', overflowX: 'clip', touchAction: m ? 'pan-y' : undefined, flex: m ? 1 : undefined, minHeight: m ? 0 : undefined } as any}><div key={mode} data-swipe="1" ref={swR} style={{ display: m ? 'flow-root' : 'contents' } /* 16.11.2026: отступ первого элемента страницы не выходит наружу — страницы начинаются на одной высоте, календарь не подпрыгивает */}>{paneFor(mode)}</div>{m && peek && <div key={peek.k} data-swpeek="1" ref={pkR} aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: peek.top, height:'100dvh',overflow:'hidden', transform: `translate3d(${peek.dir * 100}%,0,0)`, pointerEvents: 'none' }}>{paneFor(peek.k, true)}</div>}</div>
+      {gdOpen && <Guide t={t} m={m} tab={mode} onClose={() => setGdOpen(false)} />}{gdSt && <GdWait st={gdSt} t={t} />}<div data-swclip="1" data-mobile-pages={m ? "1" : undefined} ref={clipR} style={{ display: gdSt ? 'none' : m ? 'block' : 'contents', position: 'relative', overflowX: 'clip', touchAction: m ? 'pan-y' : undefined, flex: m ? 1 : undefined, minHeight: m ? 0 : undefined } as any}>
+        {renderPane(mode)}
+        {m && peek && renderPane(peek.k, peek)}
+      </div>
       {/* 03.12.2026: «Источники» свёрнуты в одну строку; ссылки bill/ и feed/ скрыты из подвала (сами страницы на месте). На короткой странице подвал прижат к низу и целиком виден над нижней панелью. */}
       <div data-srcfoot="1" style={{ flex: 'none', marginTop: 'auto', padding: '12px 0 8px', fontSize: 14, color: t.text.secondary, lineHeight: 1.45, visibility: m && peek ? 'hidden' : undefined }}>
         <details data-srcs="1" style={{ fontFamily: t.font.family }}>
@@ -2750,6 +2768,7 @@ function CalendarApp() {
       {false && <p data-subs="1" style={{ fontSize: 14, color: t.text.secondary, lineHeight: 1.5, marginTop: -6, visibility: m && peek ? 'hidden' : undefined }}><a href={`${SITE}/bill/`} style={{ color: t.text.accent }}>Все законопроекты</a> · <a href={`${SITE}/feed/`} style={{ color: t.text.accent }}>Подписки: RSS и календарь .ics</a></p>}
       {m && <div data-mnavsp="1" />}
       </div>
+      {(mode === 'l' || mode === 'i') && <MyFab m={m} />}
       {m && <ToTop t={t} my={mode === 'l' || mode === 'i'} cal={mode === 'c' && (cview === 'days' || !!(cq || '').trim())} />}{m && <CalFab t={t} on={mode === 'c' && !peek && (cview === 'days' || !!(cq || '').trim())} />}
     </Page>
   );
