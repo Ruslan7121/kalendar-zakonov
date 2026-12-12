@@ -1,3 +1,5 @@
+import { createVoteIndex, selectedVote, type Vote } from './ui/votes';
+import { renderVoteCards } from './ui/vote-cards';
 import { DATA, SUM, FULL, GOVA, SFN, SHORT, TX, VT, TRACK, INFO, BP, CAL, ORG, ORGNEWS, DEP_RAW, DEP8, PLAIN, PROC, LAWS, RES_T, ZTAG, BUDGET, SFM, DAYS, COUNT, BDAYS, ZW, ZT, ZC, ORGN, AUTOZ } from './data';
 import { isResDoc } from './data-merge';
 import { ORG_HIDE_FROM, orgHideFrom, orgPub } from './ui/documents.mjs';
@@ -7,9 +9,9 @@ import { Page, Text, Segmented, Input, Status as Status0, LinkCards, useGrokThem
 import type { ChangeEvent, CSSProperties, ReactNode, KeyboardEvent as KbEvent } from 'grok/canvas';
 import { LIGHT, DARK, SYS_L, SYS_D, INK_L, INK_D, SYS, INK, Exp, DKCSS } from './ui/theme';
 import { TG, TG_APP, STATS_URL, NOTIF_UI, tgShare, tgLinkVote, ON_SITE, SITE, myStartPack, BOT_TG } from './ui/telegram';
-import { THO0, F, DEF, FNAME, gdMk } from './ui/loader';
-import { Fr, Vote, nums, NV_STG, nvMix, nvPill, RMO, OBOX, OBODY, CARD_UP, CARD_FADE, playCardOut, useBgLock } from './ui/nv';
-import { MON, pendTxt, MONN, dayLabel, FMT, CATS, T300, CATS_S, WORD, pZa, pos, isOff, billNo, normRead, QS, PIN, shareLink, SHARE_PV, qrMatrix, DEP, DEP7, INI_ADD, iniInfo, FT, ftScan, FFULL, rejMot, voteQ, REJ_CATS, REJ_CATS_S, READW, readWord, setOMS, useOMS, TRL, tagSlug, SRCS, pd, fd, calCk, AGSH, VSEL, VSUB, setVsel, useVsel, voteLbl, RD, RSTAT, URLF, stuckFrame, pinCorners, PinSpacer, GEN0, GEN1, GEN2, calGenie } from './ui/misc';
+import { THO0, F, FNAME, gdMk } from './ui/loader';
+import { NV_STG, nvMix, nvPill, RMO, OBOX, OBODY, CARD_UP, CARD_FADE, playCardOut, useBgLock } from './ui/nv';
+import { MON, pendTxt, MONN, dayLabel, FMT, CATS, T300, CATS_S, WORD, pZa, pos, isOff, billNo, normRead, QS, PIN, shareLink, SHARE_PV, DEP, DEP7, INI_ADD, iniInfo, FT, ftScan, FFULL, rejMot, voteQ, REJ_CATS, REJ_CATS_S, READW, readWord, setOMS, useOMS, TRL, tagSlug, SRCS, pd, fd, calCk, AGSH, VSEL, VSUB, setVsel, useVsel, voteLbl, RD, RSTAT, URLF, stuckFrame, pinCorners, PinSpacer, GEN0, GEN1, GEN2, calGenie } from './ui/misc';
 import { ORGI, ORGNM, OMZ, OrgMark, WDN, NEWSU, newsOnly, NSRC, NItem, ORGTY, orgSut, orgWho, orgDayKey, orgIsDoc, orgHasTexts, orgNoText, orgNo, OMD, OMF, OMA, OMMON, OMWD, OMMN, OMMI, OMPL, OMKN, OMKP, omKind, omKP, OMNOM, omCut, omLegal, OMTC, omTitle, omTitle0, OMM, OMS, OML, omMkD, omRng, OMPER, WDF, EMI, WD7, PHItem, KPL, orgKinds, FRO, mqOk, useHSlot, COLS, RES_SKIP, BUDP, ORGK, ORGKG, ORGG, ORGGS, ORGGO, ORGC, ORGGC, grpCol, orgCol, CARDS, WDS, WDL } from './ui/orgs';
 import { TRK, readStage, splitTag, Rep, MH, FSub, parseFull, svTop, scrollPar, svScroller, svPin, svBack, useFloat } from './ui/sv';
 import { LCUR, lawId, lawSearch, isAct, lawLinks, lawShare, lmname, MPR, plz } from './ui/laws';
@@ -87,18 +89,9 @@ function GdWait({ st, t }: { st: { err: string | null; mk: string[] }; t: any })
   return <div role={st.err ? 'alert' : 'status'} data-gd-load={st.err ? 'err' : 'wait'} style={{ margin: '16px 0', padding: '14px 16px', borderRadius: 12, border: `1px solid ${st.err ? (DK ? 'rgba(255,105,97,0.45)' : '#F0ABAB') : t.border.subtle}`, background: st.err ? (DK ? 'rgba(255,69,58,0.12)' : '#FDECEC') : t.bg.subtle, color: t.text.primary, fontSize: 15, lineHeight: 1.45 }}>
     {st.err ? <><b>Не удалось загрузить данные: {ml}.</b><div style={{ color: t.text.secondary, fontSize: 14, marginTop: 4 }}>{st.err}. Календарь за этот период не показан, чтобы не выдавать пустые дни за настоящие.</div><button type="button" onClick={() => GDX.retry(st.mk)} style={{ marginTop: 10, minHeight: 40, padding: '0 16px', borderRadius: 10, border: `1px solid ${t.border.default}`, background: t.bg.base, color: t.text.accent, fontFamily: t.font.family, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>Повторить</button></> : <>Загружаю данные: {ml}…</>}
   </div>; }
-function parse(raw: string): Vote[] {
-  if (!raw) return [];
-  return raw.split('\n').map((l) => {
-    const p = l.split('|');
-    let fr: Record<string, Fr> | null = null;
-    if (p[6]) {
-      fr = {};
-      p[6].split(';').forEach((c, i) => { const [a, s] = c.split(':'); fr![F[i]] = { v: nums(a), size: s ? Number(s) : DEF[F[i]] }; });
-    }
-    return { id: p[0], doc: p[1], q: SHORT[p[0]] || p[2], full: p[2], reading: p[3], ok: p[4] === '1', total: nums(p[5]), fr };
-  });
-}
+const voteIndex = createVoteIndex(SHORT);
+const parse = voteIndex.parse;
+const voteById = (day: string, id: string) => voteIndex.byId(DATA[day], id);
 /* 14.11.2026 (11Б): будни после последнего собранного дня (последний ключ DATA) и до вчера включительно, не дальше 14 дней — данные за них ещё не пришли.
    В календаре такие дни раньше были обведены пунктиром с подписью «сбор» (с 17.11.2026 без рамки), под календарём — одна строка. Ежедневный прогон дособирает пропуски за 7 дней. */
 /* 15.11.2026: день из NV (официально «голосований не было»; в сборке NV влит в SUM с nv: 1) — собран: не «еще собирается», и отсчет идет от него */
@@ -349,151 +342,12 @@ function cardText(v: Vote, day: string) {
     next = [`Для принятия нужно не менее ${need} голосов «за», получено ${v.total[0]}.`, [gs.za.length ? `Поддержали ${gs.za.length > 1 ? 'фракции' : 'фракция'} ${jn(gs.za)}` : '', gs.pr.length ? `против ${gs.pr.length > 1 ? 'голосовали фракции' : 'голосовала фракция'} ${jn(gs.pr)}` : '', gs.ng.length ? `большинство депутатов ${gs.ng.length > 1 ? 'фракций' : 'фракции'} ${jn(gs.ng)} не голосовали` : ''].filter(Boolean).join('; ').replace(/^./, (c) => c.toUpperCase()) + '.'].filter((x) => x !== '.');
   }
   const bs = bpx.bs && bpx.bs.length ? bpx.bs : null;
-  return { sut, who, next, bs };
+  return { title, sut, who, next, bs };
 }
-function drawCards(v: Vote, day: string): HTMLCanvasElement[] {
-  const W = 1080, H = 1920, L = 80, TOP = 290, RFULL = 1000, RLOW = 915, RY = 1200;
-  const FF = 'Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, "DejaVu Sans", sans-serif';
-  const BL = 'rgb(10,100,214)', GRB = 'rgb(236,238,242)', TXC = 'rgb(20,20,24)', MU = 'rgb(110,112,120)';
-  const COLS4 = ['#34C759', '#FF3B30', '#FF9F0A', '#9A9AA1'];
-  const pl = PLAIN[v.id] || {};
-  const inf = INFO[billNo(v.doc) || ''] || {};
-  const title = fullT(billNo(v.doc), pl.title, inf.t, v.full); const rjm = rejMot(v);
-  const rw = readWord(v.reading);
-  const bn = billNo(v.doc);
-  const dt = new Date(+day.slice(6, 10), +day.slice(3, 5) - 1, +day.slice(0, 2));
-  const ds = `${dt.getDate()} ${MON[dt.getMonth()]} ${dt.getFullYear()}`, wd = WDN[dt.getDay()];
-  const rlim = (y: number) => (y < RY ? RFULL : RLOW);
-  const nw = T300.has(day);
-  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d')!; x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H); x.textBaseline = 'top'; return [c, x] as const; };
-  const rr = (x: CanvasRenderingContext2D, a: number, b: number, c: number, d: number, r: number, col: string) => { x.fillStyle = col; x.beginPath(); (x as any).roundRect ? (x as any).roundRect(a, b, c - a, d - b, r) : x.rect(a, b, c - a, d - b); x.fill(); };
-  const fnt = (x: CanvasRenderingContext2D, s: number, w = 400) => { x.font = `${w} ${s}px ${FF}`; };
-  const tx = (x: CanvasRenderingContext2D, s: string, a: number, b: number, sz: number, w: number, col: string) => { fnt(x, sz, w); x.fillStyle = col; x.fillText(s, a, b); return x.measureText(s).width; };
-  const ct = (x: CanvasRenderingContext2D, s: string, cx: number, b: number, sz: number, w: number, col: string) => { fnt(x, sz, w); x.fillStyle = col; x.fillText(s, cx - x.measureText(s).width / 2, b); };
-  const capMid = (x: CanvasRenderingContext2D, top: number, sz: number, w: number) => { fnt(x, sz, w); const m = x.measureText('Н'); return top + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2; };
-  const ctMid = (x: CanvasRenderingContext2D, s: string, cx: number, cy: number, sz: number, w: number, col: string) => {
-    fnt(x, sz, w);
-    x.textAlign = 'left';
-    x.textBaseline = 'alphabetic';
-    const m = x.measureText(s);
-    const asc = m.actualBoundingBoxAscent || sz * 0.8;
-    const desc = m.actualBoundingBoxDescent || sz * 0.2;
-    const gw = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || m.width);
-    // true ink-box centre at (cx, cy)
-    x.fillStyle = col;
-    x.fillText(s, cx - gw / 2 + (m.actualBoundingBoxLeft || 0), cy + (asc - desc) / 2);
-    x.textAlign = 'start';
-    x.textBaseline = 'top';
-  };
-  const frCounts = (x: CanvasRenderingContext2D, vv: number[], cx: number, cy: number, r: number) => { const parts = vv.map(String); fnt(x, 22, 800); const gap = 8; const ws = parts.map((s) => x.measureText(s).width); let xx = cx - (ws.reduce((a, b) => a + b, 0) + gap * (parts.length - 1)) / 2; const y = cy + r + 16; parts.forEach((s, j) => { x.fillStyle = COLS4[j]; x.globalAlpha = 1; x.fillText(s, xx, y); xx += ws[j] + gap; }); };
-  const pill = (x: CanvasRenderingContext2D, s: string, bx: number, cy: number, h: number, sz: number, padX: number, minW: number, bg: string, col: string) => { fnt(x, sz, 800); const m = x.measureText(s), mc = x.measureText('Н'); const gw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; const pw = Math.max(minW, Math.round(gw + padX * 2)); rr(x, bx, cy - h / 2, bx + pw, cy + h / 2, h / 2, bg); x.fillStyle = col; x.fillText(s, bx + pw / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, cy + (mc.actualBoundingBoxAscent - mc.actualBoundingBoxDescent) / 2); return pw; };
-  const wrap = (x: CanvasRenderingContext2D, s: string, mw: number) => { const out: string[] = []; let line = ''; for (const w of s.split(' ')) { const t = (line + ' ' + w).trim(); if (x.measureText(t).width <= mw) line = t; else { if (line) out.push(line); line = w; } } out.push(line); return out; };
-  const header = (x: CanvasRenderingContext2D) => {
-    // title+date LEFT; two QR codes RIGHT, side-by-side, labels under, vertically centered
-    rr(x, L, TOP, RFULL, TOP + 230, 30, GRB);
-    tx(x, 'РАБОТА ГОСДУМЫ', L + 34, TOP + 30, 40, 800, TXC); tx(x, 'И ПРАВИТЕЛЬСТВА', L + 34, TOP + 78, 40, 800, TXC);
-    const dw = tx(x, ds + ' ', L + 34, TOP + 150, 38, 800, TXC); tx(x, wd, L + 34 + dw, TOP + 150, 38, 400, MU);
-    const qrs: [string, string][] = [...(bn ? [['Законопроект', `https://sozd.duma.gov.ru/bill/${bn}`] as [string, string]] : []), ['Голосование', `http://vote.duma.gov.ru/vote/${v.id}`]];
-    { const box = 166, qr = 140, gap = 24; const block = qrs.length * box + (qrs.length - 1) * gap;
-      const right = L + Math.round((RFULL - L) * 0.52); const x0 = right + Math.round((RFULL - 20 - right - block) / 2);
-      qrs.forEach(([lab, u], k) => {
-        const qx = x0 + k * (box + gap); const pad = (box - qr) / 2;
-        rr(x, qx, TOP + 22, qx + box, TOP + 188, 16, '#FFFFFF');
-        const M = qrMatrix(u); const n = M.length + 2, s = qr / n; x.fillStyle = BL;
-        const ox = qx + pad, oy = TOP + 22 + pad;
-        M.forEach((row, r) => row.forEach((on, c) => { if (on) x.fillRect(Math.floor(ox + (c + 1) * s), Math.floor(oy + (r + 1) * s), Math.ceil(s), Math.ceil(s)); }));
-        ct(x, lab, qx + box / 2, TOP + 196, 21, 800, BL);
-      }); }
-    return TOP + 270;
-  };
-  const pillC = v.ok ? ['rgb(220,245,226)', 'rgb(30,140,60)'] : ['rgb(253,228,228)', 'rgb(200,30,30)'];
-  const pillT = v.ok ? 'ПРИНЯТ' : 'ОТКЛОНЕН';
-  const donut = (x: CanvasRenderingContext2D, cx: number, cy: number, r: number, w: number, vals: number[]) => { const tot = vals.reduce((a, b) => a + b, 0); x.lineWidth = w; const rm = r - w / 2; if (!tot) { x.strokeStyle = COLS4[3]; x.beginPath(); x.arc(cx, cy, rm, 0, Math.PI * 2); x.stroke(); return; } let a = -Math.PI / 2; vals.forEach((n, i) => { if (!n) return; const e = a + (n / tot) * Math.PI * 2; x.strokeStyle = COLS4[i]; x.beginPath(); x.arc(cx, cy, rm, a, e); x.stroke(); a = e; }); };
-  // card 1
-  const [c1, x1] = mk(); let y = header(x1);
-  fnt(x1, 50, 800); const tl = wrap(x1, v.q, RFULL - L - 280);
-  tl.forEach((l, i) => { tx(x1, l, L, y, 50, 800, TXC); if (i === tl.length - 1) { fnt(x1, 50, 800); const bx = L + x1.measureText(l).width + 28; pill(x1, pillT, bx, capMid(x1, y, 50, 800), 62, 34, 32, 250, pillC[0], pillC[1]); } y += 64; });
-  y += 20;
-  fnt(x1, 30, 400); let fl = wrap(x1, title, RFULL - L); if (fl.length > 6) { fl = fl.slice(0, 6); fl[5] = fl[5].replace(/[\s,.;:]*\S*$/, '') + '…'; }   fl.forEach((l) => { tx(x1, l, L, y, 30, 400, MU); y += 40; });
-  y += 18; tx(x1, [bn ? `№ ${bn}` : '', rw].filter(Boolean).join(' · '), L, y + 11, 26, 500, MU); y += 90;
-  if (nw) {
-    const SC = SYS_L;
-    const bx0 = L, bx1 = RFULL, by0 = y - 10; rr(x1, bx0, by0, bx1, by0 + (v.fr ? 760 : 380), 28, 'rgb(246,247,249)');
-    let yy0 = by0 + 30; tx(x1, 'ИТОГИ И ПО ФРАКЦИЯМ', bx0 + 34, yy0, 26, 800, BL); yy0 += 50;
-    { let lx = bx0 + 34; (rjm ? REJ_CATS_S : CATS_S).forEach((n, i) => { x1.fillStyle = COLS4[i]; x1.beginPath(); x1.arc(lx + 10, yy0 + 15, 10, 0, Math.PI * 2); x1.fill(); const w = tx(x1, n, lx + 28, yy0, 28, 400, MU); lx += 28 + w + 34; }); }
-    yy0 += 60;
-    { const cx = bx0 + 34 + 130, cy = yy0 + 130; donut(x1, cx, cy, 130, 38, v.total); ct(x1, String(v.total[0]), cx, cy - 52, 68, 800, TXC); ct(x1, rjm ? 'за откл.' : 'за', cx, cy + 24, 38, 700, MU);
-      const lx = bx0 + 360, rx = bx1 - 40;
-      (rjm ? REJ_CATS_S : CATS_S).forEach((n, i) => { const yy = yy0 + 22 + i * 62; x1.fillStyle = COLS4[i]; x1.beginPath(); x1.arc(lx + 11, yy + 21, 11, 0, Math.PI * 2); x1.fill(); tx(x1, n, lx + 40, yy, 36, 400, MU); const s = String(v.total[i]); fnt(x1, 40, 800); tx(x1, s, rx - x1.measureText(s).width, yy - 2, 40, 800, COLS4[i]); }); }
-    yy0 += 290;
-    if (v.fr) {
-      x1.fillStyle = GRB; x1.fillRect(bx0 + 34, yy0, bx1 - bx0 - 68, 2); yy0 += 30;
-      const step = (bx1 - bx0 - 40) / 6;
-      F.forEach((n, i) => { const f = v.fr![n]; const cx = bx0 + 20 + step * i + step / 2; const vv = f.v; const sz = f.size || vv.reduce((q, w) => q + w, 0) || 1;
-        ct(x1, n, cx, yy0, 30, 800, TXC); ct(x1, `(${f.size})`, cx, yy0 + 38, 22, 400, MU);
-        const cy = yy0 + 150; donut(x1, cx, cy, 66, 16, vv); let k = 0; vv.forEach((q, j) => { if (q > vv[k]) k = j; });
-        ctMid(x1, `${Math.round((100 * vv[k]) / sz)}%`, cx, cy, 32, 800, TXC);
-        frCounts(x1, vv, cx, cy, 66);
-      });
-    }
-    y = by0 + (v.fr ? 760 : 380) + 40;
-  } else {
-  { const cx = L + 130, cy = y + 130; donut(x1, cx, cy, 125, 40, v.total); ct(x1, String(v.total[0]), cx, cy - 46, 66, 800, TXC); ct(x1, rjm ? 'за откл.' : 'за', cx, cy + 30, 26, 400, MU);
-    const lx = L + 320, rx = RFULL - 20;
-    (rjm ? REJ_CATS : CATS).forEach((n, i) => { const yy = y + 20 + i * 62; x1.fillStyle = COLS4[i]; x1.beginPath(); x1.arc(lx + 11, yy + 23, 11, 0, Math.PI * 2); x1.fill(); tx(x1, n, lx + 40, yy, 34, 400, TXC); const s = String(v.total[i]); fnt(x1, 38, 800); tx(x1, s, rx - x1.measureText(s).width, yy - 2, 38, 800, COLS4[i]); }); }
-  y += 290;
-  if (v.fr) {
-    x1.fillStyle = GRB; x1.fillRect(L, y - 1, RLOW - L, 2); y += 24;
-    tx(x1, 'ПО ФРАКЦИЯМ', L, y, 24, 800, MU); y += 50;
-    const step = (RLOW - 5 - L) / 6;
-    F.forEach((n, i) => { const f = v.fr![n]; const cx = L + step * i + step / 2; const vv = f.v; const sz = f.size || vv.reduce((a, b) => a + b, 0) || 1;
-      ct(x1, n, cx, y, 28, 800, TXC); ct(x1, `(${f.size})`, cx, y + 36, 20, 400, MU);
-      const cy = y + 140; donut(x1, cx, cy, 66, 16, vv); let k = 0; vv.forEach((q, j) => { if (q > vv[k]) k = j; });
-      ctMid(x1, `${Math.round((100 * vv[k]) / sz)}%`, cx, cy, 32, 800, TXC);
-      frCounts(x1, vv, cx, cy, 66);
-    });
-    y += 290;
-  }
-  }
-  y += 50; tx(x1, 'Календарь законов', L, y, 24, 700, BL);
-  // card 2
-  const [c2, x2] = mk(); y = header(x2);
-  fnt(x2, 50, 800); wrap(x2, v.q, RFULL - L).slice(0, 2).forEach((l) => { tx(x2, l, L, y, 50, 800, TXC); y += 62; }); y += 10;
-  const pc2 = y + 23; const pw2 = pill(x2, pillT, L, pc2, 46, 26, 24, 200, pillC[0], pillC[1]);
-  fnt(x2, 28, 500); { const mm = x2.measureText('Н'); tx(x2, [`${v.total[0]} за из 450`, rw].filter(Boolean).join(' · '), L + pw2 + 20, pc2 - (mm.actualBoundingBoxDescent - mm.actualBoundingBoxAscent) / 2, 28, 500, MU); } y += 80;
-  const tot = v.total[0];
-  const ctx = cardText(v, day);
-  const secs: [string, string[]][] = [
-    ...(ctx.sut ? [['СУТЬ', ctx.sut] as [string, string[]]] : []),
-    ...(ctx.who ? [[v.ok ? 'КОГО КОСНЕТСЯ' : 'КОГО КОСНУЛОСЬ БЫ', [ctx.who]] as [string, string[]]] : []),
-    ...(ctx.next.length ? [[v.ok ? 'ЧТО ДАЛЬШЕ' : 'ПОЧЕМУ ОТКЛОНИЛИ', ctx.next] as [string, string[]]] : []),
-  ];
-  // t302: whole blocks only; a block that does not fit moves to the next image
-  const out = [c1, c2]; let cx: CanvasRenderingContext2D = x2;
-  const LIM = 1740; const yo2 = (q: string) => q.replace(/ё/g, 'е').replace(/Ё/g, 'Е');
-  const page = (sec: string) => { const [c, x] = mk(); out.push(c); cx = x; y = header(x); fnt(x, 44, 800); wrap(x, v.q, RFULL - L).slice(0, 2).forEach((l) => { tx(x, l, L, y, 44, 800, TXC); y += 56; }); y += 6; const pc = y + 23; const pw = pill(x, pillT, L, pc, 46, 26, 24, 200, pillC[0], pillC[1]); fnt(x, 28, 500); { const mm = x.measureText('Н'); tx(x, [bn ? `№ ${bn}` : '', rw].filter(Boolean).join(' · '), L + pw + 20, pc - (mm.actualBoundingBoxDescent - mm.actualBoundingBoxAscent) / 2, 28, 500, MU); } y += 80; if (sec) { tx(x, sec + ' (ПРОДОЛЖЕНИЕ)', L, y, 27, 800, BL); y += 48; } };
-  const W2 = RLOW - L;
-  for (const [hd, ps] of secs) {
-    ps.forEach((p, pi) => { fnt(cx, 37, 400); const ls = wrap(cx, p, W2); const hh = (pi === 0 ? 48 : 0) + ls.length * 50 + 10; if (y + hh > LIM && y > 700) page(pi === 0 ? '' : hd); if (pi === 0) { tx(cx, hd, L, y, 27, 800, BL); y += 48; } for (const ln of ls) { if (y + 50 > LIM) break; tx(cx, ln, L, y, 37, 400, TXC); y += 50; } y += 10; });
-    y += 22;
-  }
-  if (ctx.bs) {
-    const HD = 'ЧТО СЕЙЧАС И ЧТО ПРЕДЛАГАЛОСЬ ИЗМЕНИТЬ';
-    page(''); tx(cx, HD, L, y, 27, 800, BL); y += 54;
-    ctx.bs.forEach(([was, now], k) => {
-      fnt(cx, 34, 400); const rows: [string, string][] = [...wrap(cx, yo2(was), RFULL - L - 40).map((l) => ['Что сейчас:', l] as [string, string]), ...wrap(cx, yo2(now), RFULL - L - 40).map((l) => ['Что предлагалось изменить:', l] as [string, string])];
-      const need = 38 * 2 + rows.length * 46 + 40;
-      if (k > 0 && y + need > LIM) { page(HD); }
-      else if (k > 0) { cx.fillStyle = GRB; cx.fillRect(L, y - 14, RFULL - L, 2); y += 10; }
-      let last = '';
-      for (const [lab, l] of rows) { if (y + 46 > LIM) break; if (lab !== last) { tx(cx, lab, L, y, 26, 800, MU); y += 38; last = lab; } tx(cx, l, L + 20, y, 34, 400, TXC); y += 46; }
-      y += 30;
-    });
-  }
-  out.forEach((c, i) => { if (i < 2) return; const x = c.getContext('2d')!; tx(x, 'Календарь законов', L, 1790, 24, 700, BL); });
-  return out;
+function drawCards(v: Vote, day: string) {
+  return renderVoteCards(v, day, cardText(v, day));
 }
-if (typeof window !== 'undefined') (window as any).gdVotePng = (d: string, id: string) => { const v = parse(DATA[d]).find((z) => z.id === id); return v ? drawCards(v, d).map((c) => c.toDataURL('image/png')) : null; };
+if (typeof window !== 'undefined') (window as any).gdVotePng = (d: string, id: string) => { const v = voteById(d, id); return v ? drawCards(v, d).map((c) => c.toDataURL('image/png')) : null; };
 /* 15.11.2026: под картинками больше нет «Скопировать ссылку на голосование» и адреса — ссылку дает «Поделиться» (на компьютере первой в столбике кнопок, на телефоне внизу карточки). Ранее, 12.11.2026 (правило 11, мобильная версия): на телефоне нет «Скопировать ссылку на голосование» и сырого адреса — ссылку передаёт «Поделиться карточкой» внизу карточки ([data-share-bottom]); на широкой версии всё как прежде (кнопка в ряду ссылок, копирование в «Сохранить карточку»). */
 function ShareVote({ v, day, m }: { v: Vote; day: string; m?: boolean }) {
   const t = useGrokTheme();
@@ -1578,7 +1432,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
   const byNo: Record<string, any> = {};
   const plenP: any[] = (() => { const h = (GDX && GDX.S && GDX.S.HOT && GDX.S.HOT.p) || []; if (!h.length) return CAL.p; const seen = new Set((CAL.p as any[]).map((p: any) => p.d)); return (CAL.p as any[]).concat(h.filter((p: any) => !seen.has(p.d))); })();
   for (const p of plenP) { const dd = pd(p.d); if (!sAll) { if (dd < pp[2] || dd > pp[3]) continue; if (per === 'w' && !wkOk(dd)) continue; if (per === 'd' && !dS.includes(p.d)) continue; if (per === 'm' && !mkS.includes(p.d.slice(3))) continue; if (per === 'y' && !yS.includes(+p.d.slice(6))) continue; }
-    for (const x of p.a || []) { if (!billNo(x[0])) continue; const bv = billVote(x[0], p.d); if (!bv) continue; const v = parse(dayRaw(bv[0])).find((z) => z.id === bv[1]); if (!v) continue;
+    for (const x of p.a || []) { if (!billNo(x[0])) continue; const bv = billVote(x[0], p.d); if (!bv) continue; const v = voteIndex.byId(dayRaw(bv[0]), bv[1]); if (!v) continue;
       byNo[x[0]] = { x, d: p.d, bv, v, g: ZTAG[x[0]] || [[], [], []], ty: billType(x[0], p.d, x[2] || '', x[4] || x[1] || '') }; } }
   const L0 = Object.values(byNo).filter((b: any) => !myAny() || nSel > 0 || zN() > 0 || myOk(b.g)); const L = iq.trim() ? L0.filter((b: any) => mqOk(iq, `${b.x[0]} ${b.x[1]} ${b.x[4] || ''} ${agShort(b.x[0], b.x[1])}`)) : L0; const okG = (b: any, skip: number) => [0, 1, 2].every((i) => i === skip || !zs[i].length || zs[i].some((v) => (b.g[i] || []).includes(v)));
   const cnt: Record<string, number> = {}; L.filter((b: any) => okG(b, g)).forEach((b: any) => (b.g[g] || []).forEach((v: string) => { cnt[v] = (cnt[v] || 0) + 1; })); zs[g].forEach((v) => { cnt[v] = cnt[v] || 0; });
@@ -1721,20 +1575,74 @@ const newsOrg = (o: string, day: string): any[] => (o === 'sf' ? SFN[day] || [] 
 
 function calCks(): string[] { const n = new Date(); const st = new Set<string>([0, 1].map((k) => calCk(new Date(n.getFullYear(), n.getMonth() + k, 1)))); [...CAL.p.map((x: any) => x.d), ...CAL.g.map((x: any) => x[0]), ...ORG.map((x: any) => x.d), ...CAL.w.flatMap((x: any) => [x[0], x[1]]), ...(GDX ? GDX.M.months.map((k: string) => '01.' + k) : [])].forEach((d: string) => { if (d) st.add(calCk(pd(d))); }); return [...st].sort((a, b) => (a.slice(3) + a.slice(0, 2)).localeCompare(b.slice(3) + b.slice(0, 2))); }
 const calCnt = (k: string) => GDX && GDX.M.cnt[k] && !GDX.has(k) ? (() => { const c = GDX.M.cnt[k]; return (cof('gd') ? c.p : 0) + (cof('gov') ? c.g : 0) + new Set(Object.keys(c.o).filter(cof).flatMap((o) => c.o[o])).size; })() : (cof('gd') ? CAL.p.filter((x: any) => x.s !== 'off' && calCk(pd(x.d)) === k).length : 0) + (cof('gov') ? CAL.g.filter((x: any) => calCk(pd(x[0])) === k).length : 0) + new Set(ORG.filter((x: any) => (orgPub(x) || orgNoText(x)) && cof(x.o) && calCk(pd(x.d)) === k).map((x: any) => x.d)).size;
-let SHB: Record<string, string> | null = null;
-function dayRaw(d: string): string { if (DATA[d]) return DATA[d]; const h = GDX && GDX.S && GDX.S.HOT && GDX.S.HOT.DATA; return (h && h[d]) || ''; }
-function agShort(bn: string, raw: string, day?: string): string { if (!billNo(bn)) return raw; /* 19.11.2026: в карточке дня — короткое название голосования этого же дня; если тексты дня еще не написаны, полное название из СОЗД, а не SHORT другого дня (так на 18.11 показывалось название из октября) */ if (day && dayRaw(day)) { const ls = dayRaw(day).split('\n').map((l) => l.split('|')).filter((z) => z[1] === bn); if (ls.length) { const o = ls.find((z) => SHORT[z[0]] && !/таб\./.test(z[3] || '')) || ls.find((z) => SHORT[z[0]]); if (o) return SHORT[o[0]]; const b = billNo(bn)!; return fullT(b, (INFO[b] || {}).t) || raw; } } /* 14.11.2026: у пункта без номера законопроекта нет своего короткого названия (раньше подставлялось «Порядок работы» от процедурного голосования) */ if (!SHB) { SHB = {}; for (const d of Object.keys(DATA)) for (const l of DATA[d].split('\n')) { const p = l.split('|'); if (p[1] && SHORT[p[0]] && !SHB[p[1]] && !/таб\./.test(p[3] || '')) SHB[p[1]] = SHORT[p[0]]; /* 17.11.2026: название законопроекта не берется от голосования по таблице поправок */ } } return SHB[bn] || AGSH[bn] || raw; }
+let shortTitles: Map<string, string> | null = null;
+function dayRaw(day: string): string {
+  return DATA[day] || GDX?.S?.HOT?.DATA?.[day] || '';
+}
+
+function agShort(bn: string, raw: string, day?: string): string {
+  const bill = billNo(bn);
+  if (!bill) return raw;
+  // Для заседания приоритет у названия этого дня, даже если в другой день уже готово короткое.
+  const votes = day ? voteIndex.byBill(dayRaw(day), bn) : [];
+  if (votes.length) {
+    const named = votes.find((v) => SHORT[v.id] && !/таб\./.test(v.reading)) || votes.find((v) => SHORT[v.id]);
+    return named ? SHORT[named.id] : fullT(bill, INFO[bill]?.t) || raw;
+  }
+  // Для пунктов без голосования нужен только заголовок. Доли фракций за весь архив не загружаем.
+  if (!shortTitles) {
+    shortTitles = new Map();
+    for (const text of Object.values(DATA)) {
+      for (const line of text.split('\n')) {
+        const [id, doc, , reading] = line.split('|', 4);
+        if (doc && SHORT[id] && !shortTitles.has(doc) && !/таб\./.test(reading)) shortTitles.set(doc, SHORT[id]);
+      }
+    }
+  }
+  return shortTitles.get(bn) || AGSH[bn] || raw;
+}
 /* 19.11.2026: полное официальное название пункта целиком — без многоточия vote.duma.gov.ru, если в INFO (СОЗД) или повестке есть полное */
 const agFull = (x: any): string => { const f = (x && x[4]) || ''; const b = x ? billNo(x[0]) : null; return b ? fullT(b, f, (INFO[b] || {}).t) || f : f; };
  
-function dayBillLines(bn: string, d: string): string[][] { return dayRaw(d).split('\n').map((x) => x.split('|')).filter((z) => z[1] === bn); }
-function billVote(bn: string, pref?: string): [string, string] | null { if (!billNo(bn)) return null; const f = (d: string) => { const ls = dayBillLines(bn, d); if (!ls.length) return null; const pin = VSEL[d + '|' + bn] || (PIN && DLD === d ? PIN : ''); const l = (pin && ls.find((z) => z[0] === pin)) || [...ls].reverse().find((z) => !/таб\./.test(z[3] || '')) || ls[ls.length - 1]; return [d, l[0]] as [string, string]; }; if (pref) return f(pref); for (const d of [...DAYS].reverse()) { const r = f(d); if (r) return r; } return null; }
+function billVote(bn: string, pref?: string): [string, string] | null {
+  if (!billNo(bn)) return null;
+  const lookup = (day: string): [string, string] | null => {
+    const pin = VSEL[day + '|' + bn] || (DLD === day ? PIN : '');
+    const vote = selectedVote(voteIndex.byBill(dayRaw(day), bn), pin);
+    return vote ? [day, vote.id] : null;
+  };
+  if (pref) return lookup(pref);
+  for (let i = DAYS.length - 1; i >= 0; i--) {
+    const result = lookup(DAYS[i]);
+    if (result) return result;
+  }
+  return null;
+}
 function VoteSw({ bn, d, m }: { bn: string; d: string; m?: boolean }) {
-  const t = useGrokTheme(); useVsel(); const vs = parse(DATA[d] || '').filter((z) => z.doc === bn && !/таб\./.test(z.reading || '')); /* 20.11.2026 (владелец): в переключателе только чтения (1-е, 2-е, 3-е), без голосований по таблицам поправок */ if (vs.length < 2) return null; const cur = billVote(bn, d); const sel = cur ? cur[1] : '';
+  const t = useGrokTheme(); useVsel(); const vs = voteIndex.byBill(DATA[d], bn).filter((z) => !/таб\./.test(z.reading || '')); /* 20.11.2026 (владелец): в переключателе только чтения (1-е, 2-е, 3-е), без голосований по таблицам поправок */ if (vs.length < 2) return null; const cur = billVote(bn, d); const sel = cur ? cur[1] : '';
   return <div data-vsw={d + '|' + bn} onClick={(e: any) => e.stopPropagation()} style={{ padding: m ? '8px 14px 10px' : '10px 18px 12px' }}><div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: t.text.tertiary, marginBottom: 6 }}>Голосования за день: {vs.length}</div>
     <div role="tablist" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{vs.map((z) => { const on = z.id === sel; return <button key={z.id} type="button" role="tab" aria-selected={on} data-vid={z.id} onClick={(e: any) => { e.stopPropagation(); setVsel(d, bn, z.id); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 30, padding: '0 10px', borderRadius: 9999, border: `1px solid ${on ? t.text.accent : t.border.default}`, background: on ? t.fill.accentSubtle : t.bg.base, color: on ? t.text.accent : t.text.secondary, fontFamily: t.font.family, fontSize: 13, fontWeight: on ? 600 : 500, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' } as any}><span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 9999, flexShrink: 0, background: z.ok ? INK[0] : INK[1] }} />{voteLbl(z.reading)}{VT[z.id] ? <span style={{ color: t.text.tertiary, fontWeight: 400 }}>{VT[z.id].slice(0, 5)}</span> : null}</button>; })}</div></div>;
 }
-function billType(bn: string, d: string, ag: string, full: string): string { const ls = (DATA[d] || '').split('\n').map((l) => l.split('|')).filter((z) => z[1] === bn); { const sv = billVote(bn, d); const z = sv ? ls.find((y) => y[0] === sv[1]) : null; const r = z ? RD[normRead(z[3] || '')] : ''; if (r && r !== 'ратификация') { RSTAT[bn + d] = 1; return r; } } for (const z of ls) { const r = RD[normRead(z[3] || '')]; if (r) { RSTAT[bn + d] = 1; return r; } } { const tr = TRACK[bn] || {}; const k = tr.r3 === d ? '3-е' : tr.r2 === d ? '2-е' : tr.r1 === d ? '1-е' : ''; if (k) { RSTAT[bn + d] = 4; return RD[k]; } } if (RD[ag] && RD[ag] !== 'ратификация') { RSTAT[bn + d] = 2; return RD[ag]; } if (/^О ратификации/.test(full || '')) { RSTAT[bn + d] = 3; return ''; } RSTAT[bn + d] = 0; return ''; }
+function billType(bn: string, day: string, agenda: string, full: string): string {
+  const record = (source: number, label = '') => {
+    RSTAT[bn + day] = source;
+    return label;
+  };
+  const votes = voteIndex.byBill(DATA[day], bn);
+  const selected = billVote(bn, day);
+  const vote = selected && votes.find((v) => v.id === selected[1]);
+  const reading = vote && RD[normRead(vote.reading || '')];
+  if (reading && reading !== 'ратификация') return record(1, reading);
+  for (const candidate of votes) {
+    const label = RD[normRead(candidate.reading || '')];
+    if (label) return record(1, label);
+  }
+  const track = TRACK[bn] || {};
+  const stage = track.r3 === day ? '3-е' : track.r2 === day ? '2-е' : track.r1 === day ? '1-е' : '';
+  if (stage) return record(4, RD[stage]);
+  if (RD[agenda] && RD[agenda] !== 'ратификация') return record(2, RD[agenda]);
+  return record(/^О ратификации/.test(full || '') ? 3 : 0);
+}
 if (typeof window !== 'undefined') (window as any).gdRStat = RSTAT;
 /* 12.11.2026: фильтры законопроектов — кнопка «Фильтры», группы «Для кого» / «Тема» / «Что меняется», чипы на карточках. Постоянное правило: при обновлениях не снимать. */
 const ZG: [string, string, string[]][] = [['w', 'Для кого', ZW], ['t', 'Тема', ZT], ['c', 'Что меняется', ZC]];
@@ -2077,7 +1985,7 @@ function Calendar({ m, openDay: openDay0, openVote, cm, setCm, day, cq }: { cq?:
   const qn = normQ((cq || '').trim()); useZS(); useCOF(); const fon = zN() > 0;
   /* 16.11.2026: в «Фильтрах» выбраны не все органы — под календарем все их заседания, приказы и указания по всем месяцам, дни раскрыты (без нажатия на день) */
   const osub = COF.length > 0 && COF.length < COK.length && !qn && !fon; if (osub) gdNeed(null);
-  const lv = (bn: string, d: string) => { const bv = billVote(bn, d); return bv ? parse(DATA[bv[0]]).find((z) => z.id === bv[1]) || null : null; };
+  const lv = (bn: string, d: string) => { const bv = billVote(bn, d); return bv ? voteById(bv[0], bv[1]) || null : null; };
   const mq = (x: any) => !qn || billFound(x, qn);
   const rq = (g: any) => !qn || resFound(g, qn);
   const oq = (x: any) => !qn || orgFound(x, qn); const gHead = (e: any) => !!qn && qHit(e.g[1] || '', qn);
@@ -2255,7 +2163,7 @@ function Calendar({ m, openDay: openDay0, openVote, cm, setCm, day, cq }: { cq?:
               <Exp on={on && (!tr || (p.a || []).length > 0 || rs.length > 0)}>{() => <div style={{ borderTop: tr ? 'none' : `1px solid ${t.border.subtle}` }}>
                 {dAcc + dRej + dNr > 0 && !qn && !fon && <div data-fb="1" ref={(el: any) => { const c = el && el.closest('[id^="ev-"]'); if (c) c.style.setProperty('--gd-fb', el.offsetHeight + 'px'); }} style={{ position: 'sticky', top: 'calc(var(--gd-top, 0px) + var(--gd-dh, 45px) - 1px)', zIndex: 4, background: t.bg.base, padding: m ? '8px 4px 6px' : '10px 8px 8px' }}><div style={{ display: 'flex', gap: m ? 6 : 8, alignItems: 'stretch' }}><div role="tablist" style={{ flex: '1 1 0', minWidth: 0, display: 'flex', margin: 0, padding: 3, gap: 2, height: m ? 40 : 44, boxSizing: 'border-box', borderRadius: 10, background: t.bg.subtle, border: `1px solid ${t.border.subtle}` }}>{([['acc', dAcc, 'принято', INK[0]], ['rej', dRej, 'отклонено', dRej ? INK[1] : t.text.primary], ...(dNr > 0 ? [['nr', dNr, 'не рассм.', t.text.secondary]] : [])] as const).map(([k, n, l, c]) => <button key={k} data-df={k} role="tab" aria-selected={df === k} onClick={() => setDf(df === k ? 'all' : (k as any))} style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', minHeight: m ? 34 : 36, padding: m ? '0 4px' : '0 8px', border: 'none', borderRadius: 8, cursor: 'pointer', fontFamily: t.font.family, fontSize: m ? 13.5 : 15, fontWeight: df === k ? t.weight.semibold : t.weight.regular, background: df === k ? t.bg.base : 'transparent', boxShadow: df === k ? `0 1px 3px ${t.border.default}` : 'none', color: t.text.primary }}><><b style={{ color: c }}>{n}</b> {l}</></button>)}</div></div></div>}
                 {!a.length && df !== 'all' && <div style={{ padding: '10px 14px', fontSize: 14, color: t.text.secondary }}>{df === 'acc' ? 'Принятых законопроектов в повестке нет' : df === 'nr' ? 'Нерассмотренных законопроектов в повестке нет' : 'Отклоненных законопроектов в повестке нет'}</div>}
-                <div data-tiles="1" style={{ display: a.length ? 'grid' : 'none', gridTemplateColumns: m ? 'repeat(2, minmax(0, 1fr))' : 'repeat(auto-fill, minmax(190px, 1fr))', gap: m ? 12 : 14, padding: m ? '12px 8px' : '14px' }}>{a.map((x: any) => { const io0 = ivo === p.d + x[0]; const io = false as boolean; /* новый вид: карточка открывается окном (NvModal), а не внутри списка */ const tapRow = () => { const sl = window.getSelection && window.getSelection(); if (sl && String(sl).length) return; setIvo(io0 ? null : p.d + x[0]); }; const tags = ZTAG[x[0]] ? <ZTags k={x[0]} /> : null; const hv = io0 ? billVote(x[0], p.d) : null; const v = hv ? parse(DATA[hv[0]]).find((z) => z.id === hv[1]) : null; return (<div key={x[0] + x[1]} data-ivt={p.d + x[0]} style={{ minWidth: 0 }}>
+                <div data-tiles="1" style={{ display: a.length ? 'grid' : 'none', gridTemplateColumns: m ? 'repeat(2, minmax(0, 1fr))' : 'repeat(auto-fill, minmax(190px, 1fr))', gap: m ? 12 : 14, padding: m ? '12px 8px' : '14px' }}>{a.map((x: any) => { const io0 = ivo === p.d + x[0]; const io = false as boolean; /* новый вид: карточка открывается окном (NvModal), а не внутри списка */ const tapRow = () => { const sl = window.getSelection && window.getSelection(); if (sl && String(sl).length) return; setIvo(io0 ? null : p.d + x[0]); }; const tags = ZTAG[x[0]] ? <ZTags k={x[0]} /> : null; const hv = io0 ? billVote(x[0], p.d) : null; const v = hv ? voteById(hv[0], hv[1]) : null; return (<div key={x[0] + x[1]} data-ivt={p.d + x[0]} style={{ minWidth: 0 }}>
                   {io && <div data-ivs="1" role="button" tabIndex={0} aria-label="Свернуть карточку" onKeyDown={(k: any) => { if (k.target === k.currentTarget && (k.key === 'Enter' || k.key === ' ')) { k.preventDefault(); setIvo(null); } }} onClick={() => setIvo(null)} title="Свернуть" style={{ cursor: 'pointer', WebkitTapHighlightColor: 'transparent', position: 'sticky', top: 'calc(var(--gd-top, 0px) + var(--gd-dh, 45px) + var(--gd-fb, 0px) + 5px)', zIndex: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '8px 12px', minWidth: 0, background: `linear-gradient(${t.fill.accentSubtle}, ${t.fill.accentSubtle}), ${t.bg.base}`, borderBottom: `1px solid ${t.border.subtle}`, boxShadow: '0 4px 6px -4px rgba(0,0,0,.25)', fontSize: 14 }}>{stuckFrame(t.bg.base, t.text.accent, 12, 1.5, 1.5, t.text.accent, m ? 6 : 10)}
                     <span style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0, height: 24, boxSizing: 'border-box', padding: '0 8px', borderRadius: 9999, border: `1px solid ${t.border.subtle}`, background: t.bg.subtle, color: t.text.accent, fontFamily: t.font.mono, fontSize: 12.5, whiteSpace: 'nowrap' }}>{x[0]}</span>
                     {billNo(x[0]) && <span onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} style={{ flexShrink: 0, display: 'inline-flex' }}><FavStar bill={billNo(x[0])!} /></span>}
@@ -2264,8 +2172,8 @@ function Calendar({ m, openDay: openDay0, openVote, cm, setCm, day, cq }: { cq?:
                     <span style={{ flex: m ? '1 1 0' : '1 1 12rem', minWidth: m ? '60%' : 0, overflowWrap: 'anywhere', fontWeight: t.weight.semibold, color: t.text.primary } as any}>{hlq(agShort(x[0], x[1], p.d), qn)}</span><span aria-hidden="true" style={{ marginLeft: 'auto', flexShrink: 0, alignSelf: 'center', fontSize: 12, color: t.text.accent }}>▴</span>
                   </div>}
                   {io && (x[4] || ZTAG[x[0]]) && <div onClick={tapRow} style={{ padding: '8px 12px 10px', fontSize: 14, borderBottom: `1px solid ${t.border.subtle}`, overflowWrap: 'anywhere', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' } as any}>{x[4] && <span style={{ color: t.text.tertiary }}>— {hlq(agFull(x), qn)}</span>}{tags}</div>}
-                  {!io && (() => { const bv = billVote(x[0], p.d); const vv = bv ? parse(DATA[bv[0]]).find((z) => z.id === bv[1]) : null; const ty = billType(x[0], p.d, x[2] || '', x[4] || x[1] || ''); const sc = vv ? (vv.ok ? INK[0] : INK[1]) : t.text.tertiary; const nov = noV === p.d + x[0] ? <span style={{ fontSize: 12, padding: '1px 6px', borderRadius: 6, background: t.bg.subtle, color: t.text.secondary, whiteSpace: 'nowrap' }}>Голосования еще не было</span> : null; const chev = <span className="gd-bc" aria-hidden="true" style={{ flexShrink: 0, alignSelf: 'center', fontSize: 20, lineHeight: 1, color: t.text.tertiary, transition: 'color .15s' }}>›</span>; const num = (st: any) => <button className="gd-chip" onClick={(e) => { e.stopPropagation(); tapRow(); }} style={{ border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', fontFamily: t.font.mono, fontSize: 13, color: bv ? t.text.accent : t.text.tertiary, whiteSpace: 'nowrap', ...st }}>{x[0]}</button>; const name = <span style={{ fontWeight: t.weight.semibold, color: t.text.primary }}>{hlq(agShort(x[0], x[1], p.d), qn)}</span>; const row = { display: 'flex', alignItems: 'flex-start', gap: m ? 10 : 14, padding: m ? '12px 12px' : '10px 14px', borderBottom: `1px solid ${t.border.subtle}`, fontSize: 14, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' } as any; const cw = m ? 108 : 116; const cb = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, width: cw, height: 24, boxSizing: 'border-box', padding: '0 6px', borderRadius: 9999, fontSize: 12, fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as any; const left = <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4, flexShrink: 0, width: cw }}><span style={{ ...cb, fontFamily: t.font.mono, fontSize: 12.5, fontWeight: 400, border: `1px solid ${t.border.subtle}`, background: t.bg.subtle, color: bv ? t.text.accent : t.text.tertiary }}>{x[0]}</span>{ty && <span style={{ ...cb, background: t.bg.subtle, color: t.text.secondary, border: `1px solid ${t.border.subtle}` }}>{ty}</span>}{vv && <span style={{ ...cb, border: `1px solid ${DK ? (vv.ok ? 'rgba(48,209,88,0.45)' : 'rgba(255,105,97,0.45)') : (vv.ok ? '#9FD6AE' : '#F0ABAB')}`, background: DK ? (vv.ok ? 'rgba(48,209,88,0.18)' : 'rgba(255,69,58,0.2)') : (vv.ok ? '#E3F4E8' : '#FDE8E8'), color: DK ? (vv.ok ? '#30D158' : '#FF6961') : (vv.ok ? '#1B7A3A' : '#C42B2B') }}>{vv.ok ? 'принят' : 'отклонен'}</span>}{nov && <span style={{ fontSize: 12, color: t.text.tertiary, lineHeight: 1.3, whiteSpace: 'normal' }}>Голосования еще не было</span>}</span>; const fav = billNo(x[0]) ? <span onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} style={{ flexShrink: 0, alignSelf: 'flex-start', marginTop: 0, display: 'inline-flex' }}><FavStar bill={billNo(x[0])!} /></span> : null; void row; void left; void chev; void num; void name; void sc; const za = vv ? (vv.total[0] || 0) : 0; const rc = vv ? (vv.ok ? INK[0] : INK[1]) : ''; const held = dAcc + dRej > 0; void nov; void fav; return (<BillTile attr={{ 'data-tile': '1', 'data-res': vv ? (vv.ok ? 'ok' : 'rej') : undefined }} rc={rc || undefined} za={vv ? za : null} ty={ty || undefined} nr={!vv && held} onClick={tapRow} title={agFull(x)} name={hlq(agShort(x[0], x[1], p.d), qn)} meta={vv ? `за: ${FRO.filter((f) => { const z = vv.fr && vv.fr[f]; return z && z.v[0] > z.size / 2; }).join(', ') || '—'}` : held ? 'голосования не было' : undefined} />);})()}
-                  {(() => { const body = (mm: boolean = m) => <>{v ? <><VoteSw bn={x[0]} d={hv![0]} m={mm} /><Panel v={v!} m={mm} day={hv![0]} inl /></> : <PreVote b={billNo(x[0]) || x[0]} rd={x[2] || undefined} day={p.d} m={mm} />}<button onClick={() => setIvo(null)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: 44, border: 'none', borderRadius: '0 0 10.5px 10.5px', background: t.fill.accentSubtle, color: t.text.accent, fontFamily: t.font.family, fontSize: 14, fontWeight: t.weight.semibold, cursor: 'pointer' }}>Свернуть ▴</button></>; void body; const hv2 = billVote(x[0], p.d); const v2 = hv2 ? parse(DATA[hv2[0]]).find((z) => z.id === hv2[1]) : null; const ty2 = billType(x[0], p.d, x[2] || '', x[4] || x[1] || ''); const rc2 = v2 ? (v2.ok ? INK[0] : INK[1]) : t.text.accent; return <>{io0 && <NvModal onClose={() => setIvo(null)} c={rc2} m={m} k={x[0]}><div data-iv="1" data-ivk={p.d + x[0]}><div data-ivs="1" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: m ? '10px 48px 8px 14px' : '16px 56px 10px 18px' }}>{v2 ? <NvRing n={String(v2.total[0] || 0)} p={(v2.total[0] || 0) / 4.5} c={rc2} size={56} /> : <NvBadge t="—" c={t.text.tertiary} size={56} />}<div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}><span style={{ fontFamily: t.font.mono, fontSize: 13, color: t.text.accent }}>{x[0]}</span>{billNo(x[0]) && <FavStar bill={billNo(x[0])!} />}{ty2 && <span style={nvPill(nvStg(ty2))}>{ty2}</span>}</div><span style={{ fontSize: m ? 17 : 19, fontWeight: 700, lineHeight: 1.25, color: t.text.primary, overflowWrap: 'anywhere' }}>{agShort(x[0], x[1], p.d)}</span></div></div>{(x[4] || ZTAG[x[0]]) && <div style={{ padding: m ? '0 14px 8px' : '0 18px 10px', fontSize: 14, overflowWrap: 'anywhere' } as any}>{x[4] && <span style={{ color: t.text.secondary }}>{agFull(x)}</span>}{tags}</div>}{v2 ? <><VoteSw bn={x[0]} d={hv2![0]} m={m} /><Panel v={v2} m={m} day={hv2![0]} inl /></> : <PreVote b={billNo(x[0]) || x[0]} rd={x[2] || undefined} day={p.d} m={m} nr={dAcc + dRej > 0} />}</div></NvModal>}{false && io0 && sp && paneEl ? createPortal(<div data-panecard={x[0]}><div style={{ position: 'sticky', top: 0, zIndex: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '10px 14px', background: `linear-gradient(${t.fill.accentSubtle}, ${t.fill.accentSubtle}), ${t.bg.base}`, borderBottom: `1px solid ${t.border.subtle}` }}><span style={{ fontFamily: t.font.mono, fontSize: 13, color: t.text.accent }}>{x[0]}</span>{billNo(x[0]) && <FavStar bill={billNo(x[0])!} />}{tchip(billType(x[0], p.d, x[2] || '', x[4] || x[1] || ''))}{v && <Status b tone={v.ok ? 'success' : 'danger'}>{v.ok ? 'принят' : 'отклонен'}</Status>}<span style={{ flex: '1 1 100%', order: 9, fontSize: 17, fontWeight: t.weight.semibold, color: t.text.primary, lineHeight: 1.3 }}>{agShort(x[0], x[1], p.d)}</span><button aria-label="Закрыть карточку" title="Закрыть" onClick={() => setIvo(null)} style={{ marginLeft: 'auto', width: 32, height: 32, borderRadius: 9999, border: `1px solid ${t.border.default}`, background: t.bg.base, color: t.text.secondary, fontSize: 18, lineHeight: 1, cursor: 'pointer' }}>×</button></div>{(x[4] || ZTAG[x[0]]) && <div style={{ padding: '8px 14px 10px', fontSize: 14, borderBottom: `1px solid ${t.border.subtle}`, overflowWrap: 'anywhere' }}>{x[4] && <span style={{ color: t.text.tertiary }}>{agFull(x)}</span>}{tags}</div>}{body()}</div>, paneEl) : null}</>; })()}
+                  {!io && (() => { const bv = billVote(x[0], p.d); const vv = bv ? voteById(bv[0], bv[1]) : null; const ty = billType(x[0], p.d, x[2] || '', x[4] || x[1] || ''); const sc = vv ? (vv.ok ? INK[0] : INK[1]) : t.text.tertiary; const nov = noV === p.d + x[0] ? <span style={{ fontSize: 12, padding: '1px 6px', borderRadius: 6, background: t.bg.subtle, color: t.text.secondary, whiteSpace: 'nowrap' }}>Голосования еще не было</span> : null; const chev = <span className="gd-bc" aria-hidden="true" style={{ flexShrink: 0, alignSelf: 'center', fontSize: 20, lineHeight: 1, color: t.text.tertiary, transition: 'color .15s' }}>›</span>; const num = (st: any) => <button className="gd-chip" onClick={(e) => { e.stopPropagation(); tapRow(); }} style={{ border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', fontFamily: t.font.mono, fontSize: 13, color: bv ? t.text.accent : t.text.tertiary, whiteSpace: 'nowrap', ...st }}>{x[0]}</button>; const name = <span style={{ fontWeight: t.weight.semibold, color: t.text.primary }}>{hlq(agShort(x[0], x[1], p.d), qn)}</span>; const row = { display: 'flex', alignItems: 'flex-start', gap: m ? 10 : 14, padding: m ? '12px 12px' : '10px 14px', borderBottom: `1px solid ${t.border.subtle}`, fontSize: 14, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' } as any; const cw = m ? 108 : 116; const cb = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, width: cw, height: 24, boxSizing: 'border-box', padding: '0 6px', borderRadius: 9999, fontSize: 12, fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as any; const left = <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4, flexShrink: 0, width: cw }}><span style={{ ...cb, fontFamily: t.font.mono, fontSize: 12.5, fontWeight: 400, border: `1px solid ${t.border.subtle}`, background: t.bg.subtle, color: bv ? t.text.accent : t.text.tertiary }}>{x[0]}</span>{ty && <span style={{ ...cb, background: t.bg.subtle, color: t.text.secondary, border: `1px solid ${t.border.subtle}` }}>{ty}</span>}{vv && <span style={{ ...cb, border: `1px solid ${DK ? (vv.ok ? 'rgba(48,209,88,0.45)' : 'rgba(255,105,97,0.45)') : (vv.ok ? '#9FD6AE' : '#F0ABAB')}`, background: DK ? (vv.ok ? 'rgba(48,209,88,0.18)' : 'rgba(255,69,58,0.2)') : (vv.ok ? '#E3F4E8' : '#FDE8E8'), color: DK ? (vv.ok ? '#30D158' : '#FF6961') : (vv.ok ? '#1B7A3A' : '#C42B2B') }}>{vv.ok ? 'принят' : 'отклонен'}</span>}{nov && <span style={{ fontSize: 12, color: t.text.tertiary, lineHeight: 1.3, whiteSpace: 'normal' }}>Голосования еще не было</span>}</span>; const fav = billNo(x[0]) ? <span onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} style={{ flexShrink: 0, alignSelf: 'flex-start', marginTop: 0, display: 'inline-flex' }}><FavStar bill={billNo(x[0])!} /></span> : null; void row; void left; void chev; void num; void name; void sc; const za = vv ? (vv.total[0] || 0) : 0; const rc = vv ? (vv.ok ? INK[0] : INK[1]) : ''; const held = dAcc + dRej > 0; void nov; void fav; return (<BillTile attr={{ 'data-tile': '1', 'data-res': vv ? (vv.ok ? 'ok' : 'rej') : undefined }} rc={rc || undefined} za={vv ? za : null} ty={ty || undefined} nr={!vv && held} onClick={tapRow} title={agFull(x)} name={hlq(agShort(x[0], x[1], p.d), qn)} meta={vv ? `за: ${FRO.filter((f) => { const z = vv.fr && vv.fr[f]; return z && z.v[0] > z.size / 2; }).join(', ') || '—'}` : held ? 'голосования не было' : undefined} />);})()}
+                  {(() => { const body = (mm: boolean = m) => <>{v ? <><VoteSw bn={x[0]} d={hv![0]} m={mm} /><Panel v={v!} m={mm} day={hv![0]} inl /></> : <PreVote b={billNo(x[0]) || x[0]} rd={x[2] || undefined} day={p.d} m={mm} />}<button onClick={() => setIvo(null)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: 44, border: 'none', borderRadius: '0 0 10.5px 10.5px', background: t.fill.accentSubtle, color: t.text.accent, fontFamily: t.font.family, fontSize: 14, fontWeight: t.weight.semibold, cursor: 'pointer' }}>Свернуть ▴</button></>; void body; const hv2 = billVote(x[0], p.d); const v2 = hv2 ? voteById(hv2[0], hv2[1]) : null; const ty2 = billType(x[0], p.d, x[2] || '', x[4] || x[1] || ''); const rc2 = v2 ? (v2.ok ? INK[0] : INK[1]) : t.text.accent; return <>{io0 && <NvModal onClose={() => setIvo(null)} c={rc2} m={m} k={x[0]}><div data-iv="1" data-ivk={p.d + x[0]}><div data-ivs="1" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: m ? '10px 48px 8px 14px' : '16px 56px 10px 18px' }}>{v2 ? <NvRing n={String(v2.total[0] || 0)} p={(v2.total[0] || 0) / 4.5} c={rc2} size={56} /> : <NvBadge t="—" c={t.text.tertiary} size={56} />}<div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}><span style={{ fontFamily: t.font.mono, fontSize: 13, color: t.text.accent }}>{x[0]}</span>{billNo(x[0]) && <FavStar bill={billNo(x[0])!} />}{ty2 && <span style={nvPill(nvStg(ty2))}>{ty2}</span>}</div><span style={{ fontSize: m ? 17 : 19, fontWeight: 700, lineHeight: 1.25, color: t.text.primary, overflowWrap: 'anywhere' }}>{agShort(x[0], x[1], p.d)}</span></div></div>{(x[4] || ZTAG[x[0]]) && <div style={{ padding: m ? '0 14px 8px' : '0 18px 10px', fontSize: 14, overflowWrap: 'anywhere' } as any}>{x[4] && <span style={{ color: t.text.secondary }}>{agFull(x)}</span>}{tags}</div>}{v2 ? <><VoteSw bn={x[0]} d={hv2![0]} m={m} /><Panel v={v2} m={m} day={hv2![0]} inl /></> : <PreVote b={billNo(x[0]) || x[0]} rd={x[2] || undefined} day={p.d} m={m} nr={dAcc + dRej > 0} />}</div></NvModal>}{false && io0 && sp && paneEl ? createPortal(<div data-panecard={x[0]}><div style={{ position: 'sticky', top: 0, zIndex: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '10px 14px', background: `linear-gradient(${t.fill.accentSubtle}, ${t.fill.accentSubtle}), ${t.bg.base}`, borderBottom: `1px solid ${t.border.subtle}` }}><span style={{ fontFamily: t.font.mono, fontSize: 13, color: t.text.accent }}>{x[0]}</span>{billNo(x[0]) && <FavStar bill={billNo(x[0])!} />}{tchip(billType(x[0], p.d, x[2] || '', x[4] || x[1] || ''))}{v && <Status b tone={v.ok ? 'success' : 'danger'}>{v.ok ? 'принят' : 'отклонен'}</Status>}<span style={{ flex: '1 1 100%', order: 9, fontSize: 17, fontWeight: t.weight.semibold, color: t.text.primary, lineHeight: 1.3 }}>{agShort(x[0], x[1], p.d)}</span><button aria-label="Закрыть карточку" title="Закрыть" onClick={() => setIvo(null)} style={{ marginLeft: 'auto', width: 32, height: 32, borderRadius: 9999, border: `1px solid ${t.border.default}`, background: t.bg.base, color: t.text.secondary, fontSize: 18, lineHeight: 1, cursor: 'pointer' }}>×</button></div>{(x[4] || ZTAG[x[0]]) && <div style={{ padding: '8px 14px 10px', fontSize: 14, borderBottom: `1px solid ${t.border.subtle}`, overflowWrap: 'anywhere' }}>{x[4] && <span style={{ color: t.text.tertiary }}>{agFull(x)}</span>}{tags}</div>}{body()}</div>, paneEl) : null}</>; })()}
                 </div>); })}</div>
                 {!qn && !fon && <ProcBlk p={p} m={m} />}
                 {rs.length > 0 && <ResList p={p} rs={rs} m={m} ivo={ivo} setIvo={setIvo} qn={qn} />}
@@ -2411,7 +2319,7 @@ function ToTop({ t, cal, my }: { t: any; cal?: boolean; my?: boolean }) {
     </span></button>;
 }
 /* Кэши по всем дням (agShort, plainBill, fullT) пересчитываются после подгрузки месяца. */
-if (GDX) GDX.onMerge = () => { documentIndex = null; SHB = null; PLB = null; ftDone = false; PEND = calcPend(); findGen++; touchOrgIndex(); };
+if (GDX) GDX.onMerge = () => { voteIndex.clear(); documentIndex = null; shortTitles = null; PLB = null; ftDone = false; PEND = calcPend(); findGen++; touchOrgIndex(); };
 function CalendarApp() {
   const gk: any = useGT0();
   const [tho, setTho] = useState<string | null>(THO0);
@@ -2522,7 +2430,7 @@ function CalendarApp() {
   const listHits = qq ? hits : favHits;
   const nHits = listHits.reduce((a, h) => a + h.v.length, 0) + (qq ? 0 : favLaws.length);
   const showHits = !!qq || FAV_ONLY;
-  const openHit = (d: string, id: string) => { if (FAV_ONLY && !qq) { setOpen(open === id ? null : id); return; } const hv = parse(DATA[d]).find((x) => x.id === id); if (filter !== 'all' && (!hv || (filter === 'acc') !== hv.ok)) setFilter('all'); setQ(''); setFavOnly(false); setMode('d'); go(d, true); setView('v'); setOpen(id); if (m) { const ae = document.activeElement as HTMLElement | null; if (ae && ae.blur) ae.blur(); const vv = (window as any).visualViewport; let done = false, tries = 0; const q = () => document.querySelector(`[data-vid="${id}"]`) as HTMLElement | null; const go2 = () => { if (done) return; done = true; if (vv) vv.removeEventListener('resize', onR); const run = () => { const el = q(); if (!el) { if (++tries < 20) setTimeout(run, 60); return; } anchorTo(q, svTop()); }; run(); }; let rt: any = 0; const onR = () => { clearTimeout(rt); rt = setTimeout(go2, 120); }; if (vv) vv.addEventListener('resize', onR); setTimeout(go2, 320); return; } let tries = 0; const seek = () => { const el = document.querySelector(`[data-vid="${id}"]`) as HTMLElement | null; if (el) { el.scrollIntoView({ block: 'start' }); revealCard(id); } else if (++tries < 20) setTimeout(seek, 60); }; setTimeout(seek, 60); };
+  const openHit = (d: string, id: string) => { if (FAV_ONLY && !qq) { setOpen(open === id ? null : id); return; } const hv = voteById(d, id); if (filter !== 'all' && (!hv || (filter === 'acc') !== hv.ok)) setFilter('all'); setQ(''); setFavOnly(false); setMode('d'); go(d, true); setView('v'); setOpen(id); if (m) { const ae = document.activeElement as HTMLElement | null; if (ae && ae.blur) ae.blur(); const vv = (window as any).visualViewport; let done = false, tries = 0; const q = () => document.querySelector(`[data-vid="${id}"]`) as HTMLElement | null; const go2 = () => { if (done) return; done = true; if (vv) vv.removeEventListener('resize', onR); const run = () => { const el = q(); if (!el) { if (++tries < 20) setTimeout(run, 60); return; } anchorTo(q, svTop()); }; run(); }; let rt: any = 0; const onR = () => { clearTimeout(rt); rt = setTimeout(go2, 120); }; if (vv) vv.addEventListener('resize', onR); setTimeout(go2, 320); return; } let tries = 0; const seek = () => { const el = document.querySelector(`[data-vid="${id}"]`) as HTMLElement | null; if (el) { el.scrollIntoView({ block: 'start' }); revealCard(id); } else if (++tries < 20) setTimeout(seek, 60); }; setTimeout(seek, 60); };
   const toggle = (id: string, idx: number) => {
     const el = box.current; const q = () => document.querySelector(`[data-vid="${id}"]`) as HTMLElement | null;
     const pin = () => { if (m || !el) return svTop(); const hd = el.querySelector('[data-colhead]') as HTMLElement | null; return Math.max(el.getBoundingClientRect().top, svTop()) + (hd ? hd.getBoundingClientRect().height : 0); };

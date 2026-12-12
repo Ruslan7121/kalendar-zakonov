@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'grok/canvas';
 import { SITE, TG } from './telegram';
 import { F } from './loader';
-import { Vote } from './nv';
+import type { Vote } from './votes';
 import { OML, OMS } from './orgs';
 import { svTop } from './sv';
 
