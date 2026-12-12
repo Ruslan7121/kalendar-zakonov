@@ -168,6 +168,38 @@ try {
     new Set(Object.values(H).map((h) => h && h.h)).size === 1,
     `шапка разной высоты на вкладках ${JSON.stringify(Object.fromEntries(Object.entries(H).map(([k, h]) => [k, h && h.h])))}`,
   );
+  // Measure the intermediate frames as well as the final state.
+  await open('l', '[data-ltoday]');
+  const positions = await ev(`(() => {
+    const bar=document.querySelector('[data-lmonth]');
+    const next=bar.querySelector('[aria-label="Следующий месяц"]');
+    const x=next.getBoundingClientRect().left;
+    bar.querySelector('button:not(:disabled)').click();
+    return x;
+  })()`);
+  await sleep(1200);
+  chk(
+    await ev(
+      `Math.abs(document.querySelector('[data-lmonth] [aria-label="Следующий месяц"]').getBoundingClientRect().left-${positions})<1`,
+    ),
+    'стрелка месяца смещается',
+  );
+  await ev(CLICK('[data-mnav] [role=tab]:nth-child(2)'));
+  await sleep(900);
+  await ev(`(() => {
+    window.__todayFrames=[];
+    const stop=performance.now()+1100;
+    function sample(){
+      const row=document.querySelector('[data-swpeek] [data-ltoday], [data-swipe] [data-ltoday]');
+      if(row)window.__todayFrames.push(row.getBoundingClientRect().top);
+      if(performance.now()<stop)requestAnimationFrame(sample);
+    }
+    document.querySelector('[data-mnavic="l"]').closest('button').click();
+    requestAnimationFrame(sample);
+  })()`);
+  await sleep(1300);
+  const ys = await ev('window.__todayFrames');
+  chk(ys.length > 1 && Math.max(...ys) - Math.min(...ys) < 2, 'при возврате на вкладку прыгает «Сегодня»');
   /* нажатие «Календарь» на «Вступают в силу»: выезжающая сетка и вставшая на место — на одной высоте (раньше прыжок на 2 px вверх) */
   await open('l', '[data-lq]');
   await ev(

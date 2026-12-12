@@ -111,3 +111,13 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
 
 export const releaseStyle = (dark: boolean, base: string, accent: string) =>
   `:root{--kz-glass:${dark ? 'rgba(0,0,0,.87)' : 'rgba(255,255,255,.88)'};--kz-shadow:${dark ? 0.38 : 0.11};--kz-base:${base};--kz-subtle:${dark ? '#555' : '#ced4dc'};--kz-accent:${accent};--kz-edge:${dark ? '#ffffff38' : '#20355336'};}`;
+
+// Crossfade two rendered states once instead of interpolating every visible card.
+export function themeChange(change: () => void) {
+  const doc = document as Document & { startViewTransition?: (fn: () => void) => unknown };
+  if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    change();
+    return;
+  }
+  doc.startViewTransition(change);
+}

@@ -1,4 +1,4 @@
-import { CalendarMark, placeSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
+import { themeChange, CalendarMark, placeSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
 import { groupFeed, DocumentFeed } from './ui/document-feed';
 import { createVoteIndex, selectedVote, type Vote } from './ui/votes';
 import { renderVoteCards } from './ui/vote-cards';
@@ -1315,7 +1315,22 @@ const lwTop = () => { const bs = Array.from(document.querySelectorAll('[data-lcn
 let LACT = !!(QS && QS.get('tab') === 'l' && QS.get('view') === 'active');
 /* 04.12.2026: ?tab=l&lf=ДД.ММ.ГГГГ&lt=ДД.ММ.ГГГГ&fw=… (кнопка набора в боте на экране «Законы») — законы набора, которые вступают в силу в этот период (как считает бот); «Все даты» снимает ограничение */
 const LRNG: { f: string; t: string } | null = (() => { if (!QS || QS.get('tab') !== 'l') return null; const f = QS.get('lf') || '', e = QS.get('lt') || ''; const re = /^\d\d\.\d\d\.\d{4}$/; return re.test(f) && re.test(e) ? { f, t: e } : null; })();
-function Laws({ m, mk, setMk, lq = '', setLq = () => {}, peek }: { m: boolean; mk: string; setMk?: (k: string) => void; lq?: string; setLq?: (s: string) => void; peek?: boolean }) {
+// Keep month tracking local so scrolling never rebuilds the document list.
+function LawMonth({peek,initial}:{peek?:boolean;initial:string}) {
+  const t=useGrokTheme();
+  const [mk,select]=useState(initial);
+  useChronology(!peek, select, LAWQ?.mk || (QS?.get('lm') && LMK0) || '');
+  const li = LKEYS.indexOf(mk); const lpv = li > 0 ? LKEYS[li - 1] : null; const lnx = li >= 0 && li < LKEYS.length - 1 ? LKEYS[li + 1] : null; const lcur = LKEYS.includes(LCUR) ? LCUR : null;
+  const lnb = (dis: boolean) => ({ width: 44, height: 44, padding: 0, border: 'none', borderRadius: 12, background: 'transparent', color: t.text.secondary, fontSize: 30, lineHeight: 1, cursor: dis ? 'default' : 'pointer', opacity: dis ? 0.3 : 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } as any);
+  return <div onClickCapture={topFeedback} data-lmonth="1">
+    <button aria-label="Предыдущий месяц" disabled={!lpv} onClick={() => lpv && moveToLawMonth(lpv)} style={lnb(!lpv)}>‹</button>
+    <span data-month-name="">{lmname(mk)}</span>
+    <button aria-label="Следующий месяц" disabled={!lnx} onClick={() => lnx && moveToLawMonth(lnx)} style={lnb(!lnx)}>›</button>
+    {lcur && mk!==lcur && <button data-current-month="" onClick={()=>moveToLawMonth(lcur)}>Текущий месяц</button>}
+  </div>;
+}
+function Laws({m,lq='',peek}:{m:boolean;lq?:string;peek?:boolean}){
+  const mk=LMK0;
   const t = useGrokTheme(); useZS(); useMY(); const myA = myAny() && !zN() /* 04.12.2026: явные метки «Фильтров» (в том числе из ссылки набора бота) главнее включённых наборов «Моих интересов»: иначе набор из бота пересекался с другими включёнными наборами */; const zn = zN(); const [rng, setRng] = useState(LRNG); /* 15.11.2026: поиск и «Фильтры» — в верхней строке, как в календаре (App хранит строку поиска) */
   const now = new Date();
   const [op, setOp0] = useState<string | null>(LAWQ && LAWQ.mk === mk ? `${mk}#${LAWQ.i}` : QS && QS.get('lo') ? `${mk}#${QS.get('lo')}` : null);
@@ -1324,13 +1339,12 @@ function Laws({ m, mk, setMk, lq = '', setLq = () => {}, peek }: { m: boolean; m
   const [lst, setLst] = useState<string | null>(op);
   /* 15.11.2026: поиск по «Вступают в силу» — по названию, «Сути», «Кого коснется» и реквизитам, по всем месяцам сразу */
   const qn = normQ(lq.trim()); useEffect(() => { if (qn) setOp0(null); }, [qn]); const qw = qn ? qn.split(/\s+/).filter(Boolean) : [];
-  const [act, setAct0] = useState(LACT); const setAct = (v: boolean) => { LACT = v; setAct0(v); }; const actOn = act && !!setMk && !qn && !zn && !myA; const lim7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
+  const [act, setAct0] = useState(LACT); const setAct = (v: boolean) => { LACT = v; setAct0(v); }; const actOn = act && !qn && !zn && !myA; const lim7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
   const archive: any[] = useMemo(() => LKEYS.flatMap((k) => (LAWS.months[k] || []).map((x: any, i: number) => ({ ...x, _i: i, mk: k }))), []);
   const items = qn || zn || myA ? archive.filter((x: any) => { if (zn && !zOkG(x.tg)) return false; if (myA && !myOk(x.tg)) return false; if (rng && (+pd(x.d) < +pd(rng.f) || +pd(x.d) > +pd(rng.t))) return false; return lawFound(x, qn); })
     : actOn ? archive.filter((x) => +pd(x.d) <= +lim7) : archive;
   const normal = !qn && !zn && !myA && !actOn;
   useLayoutEffect(() => {if(!normal && !peek) window.scrollTo(0,0)},[normal,peek,qn,zn,myA]);
-  useChronology(normal && !!setMk && !peek, setMk, LAWQ?.mk || (QS?.get('lm') && LMK0) || '');
   const hl = (s0: string) => { if (!qw.length || !s0) return s0; const low = normQ(s0); const out: any[] = []; let i = 0; while (i < s0.length) { let best = -1, len = 0; for (const w of qw) { const j = low.indexOf(w, i); if (j >= 0 && (best < 0 || j < best)) { best = j; len = w.length; } } if (best < 0) { out.push(s0.slice(i)); break; } if (best > i) out.push(s0.slice(i, best)); out.push(<mark key={best} style={{ background: nvMix(t.text.accent, 28), color: 'inherit', borderRadius: 3, padding: '0 1px' }}>{s0.slice(best, best + len)}</mark>); i = best + len; } return out; };
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const byD: Record<string, any[]> = {}; items.forEach((x) => { (byD[x.d] = byD[x.d] || []).push({ ...x, i: x._i }); });
@@ -1342,14 +1356,12 @@ function Laws({ m, mk, setMk, lq = '', setLq = () => {}, peek }: { m: boolean; m
   const tag = (p: boolean) => <span style={{ padding: '2px 9px', borderRadius: 999, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', background: p ? (DK ? 'rgba(48,209,88,0.2)' : 'rgba(52,199,89,0.16)') : t.fill.accentSubtle, color: p ? INK[0] : t.text.accent }}>{p ? 'вступил в силу' : 'вступит в силу'}</span>;
   const mp = mk.split('.'); const mpr = MPR[+mp[0] - 1] ? `${MPR[+mp[0] - 1]} ${mp[1]}` : lmname(mk); const nI = items.length;
   /* 12.11.2026: переключатель месяца — в самом разделе, как в карточке календаря («‹ Ноябрь 2026 ›»), а не в верхней строке */
-  const li = LKEYS.indexOf(mk); const lpv = li > 0 ? LKEYS[li - 1] : null; const lnx = li >= 0 && li < LKEYS.length - 1 ? LKEYS[li + 1] : null; const lcur = LKEYS.includes(LCUR) ? LCUR : null;
-  const lnb = (dis: boolean) => ({ width: 44, height: 44, padding: 0, border: 'none', borderRadius: 12, background: 'transparent', color: t.text.secondary, fontSize: 30, lineHeight: 1, cursor: dis ? 'default' : 'pointer', opacity: dis ? 0.3 : 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } as any);
   return <div style={{ marginTop: 0, ['--gd-lt' as any]: m ? '0px' : 'var(--gd-top, 0px)' }}>
     <MyFab m={m} peek={peek} />
     {/* 15.11.2026: на телефоне поиск и «Фильтры» законов — в закрепленной верхней строке (CalendarApp, data-msearch) */}
     {(qn || zn > 0 || myA) && <div data-lfound="1" style={{ fontSize: 13.5, color: t.text.secondary, margin: m ? '0 2px 10px' : '14px 2px 10px' }}>{items.length ? `Найдено: ${items.length} · ${rng ? `вступают в силу ${rng.f.slice(0, 5)}–${rng.t.slice(0, 5)}` : 'по всем месяцам'}` : 'Ничего не найдено'}{rng && <> · <button type="button" data-lrng="1" onClick={() => setRng(null)} style={{ border: 'none', background: 'transparent', padding: 0, color: t.text.accent, fontFamily: t.font.family, fontSize: 13.5, cursor: 'pointer' }}>Все даты</button></>}</div>}
     {actOn && <div data-lact="1" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: m ? '2px 0 6px' : '14px 0 10px' }}><span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700, color: t.text.primary }}>Вступили в силу и ближайшие 7 дней <span style={{ color: t.text.tertiary, fontVariantNumeric: 'tabular-nums' }}>· {items.length}</span></span><button type="button" data-lall="1" onClick={() => setAct(false)} style={{ height: 30, padding: '0 12px', borderRadius: 15, border: `1px solid ${t.text.accent}`, background: 'transparent', color: t.text.accent, fontFamily: t.font.family, fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>Все по месяцам</button></div>}
-    {setMk && !qn && !zn && !myA && !actOn && <div onClickCapture={topFeedback} data-lmonth="1" style={{ display: 'flex', alignItems: 'center', gap: 4, margin: m ? '2px 0 4px' : '14px 0 10px' }}><button aria-label="Предыдущий месяц" disabled={!lpv} onClick={() => lpv && moveToLawMonth(lpv)} style={lnb(!lpv)}>‹</button><span style={{ flex: 1, textAlign: 'center', fontSize: 15, fontWeight: 700, color: t.text.primary, whiteSpace: 'nowrap' }}><span key={mk} data-date-change="">{lmname(mk)}</span></span><button aria-label="Следующий месяц" disabled={!lnx} onClick={() => lnx && moveToLawMonth(lnx)} style={lnb(!lnx)}>›</button>{lcur && mk !== lcur && <button onClick={() => moveToLawMonth(lcur)} style={{ height: 28, padding: '0 12px', borderRadius: 14, border: `1px solid ${t.text.accent}`, background: 'transparent', color: t.text.accent, fontFamily: t.font.family, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Текущий месяц</button>}</div>}
+    {normal && <LawMonth initial={mk} peek={peek} />}
 
     {!items.length && !qn && !zn && !myA && <div style={{ ...card(t), padding: '16px 18px', color: t.text.secondary }}>Данных пока нет</div>}{!items.length && myA && !qn && !zn && <EmptyState k="laws" icon="find" title="По вашим наборам законов нет" text="Включите другие наборы или выключите «Мои интересы»." btn="Выключить наборы" onBtn={() => myAllOn(false)} />}
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -2380,7 +2392,7 @@ function CalendarApp() {
   useLayoutEffect(() => { if (mode === 'c') orgIndex(); }, [mode, dv]);
   /* 21.11.2026: «Работа госорганов» — карта органов (по умолчанию) или «По дням»; ссылки ?d=, ?v=, ?view=days открывают «По дням» */
   const [cview, setCview] = useState<'map' | 'days'>(() => (IORG ? 'map' : (QS && (QS.get('view') === 'days' || QS.get('d') || QS.get('v') || QS.get('w') || QS.get('t') || QS.get('c')) || DLK ? 'days' : 'map')));
-  const [lmk, setLmk] = useState(LMK0); const [lq, setLq] = useState('');
+  const [lq, setLq] = useState('');
   const [cmk, setCmk] = useState(() => calCk(DLK ? new Date(+DLD!.slice(6), +DLD!.slice(3, 5) - 1, +DLD!.slice(0, 2)) : new Date()));
   /* 22.11.2026: поиск не переходит с вкладки на вкладку: при смене раздела строка поиска очищается везде */
   /* 22.11.2026: нижняя панель, «Наверх», звёздочка и кнопка календаря скрыты, пока набирается текст или «съехала» видимая область экрана (src/ui/viewport.ts) */
@@ -2392,25 +2404,13 @@ function CalendarApp() {
   const [hid, setHid] = useState(true); /* 16.11.2026: свой заголовок сразу, общий h1 скрыт стилем ниже — при открытии ничего не подпрыгивает */
   useMemo(() => setTimeout(() => { const h = Array.from(document.querySelectorAll('h1')).find((e) => (e.textContent || '').trim() === 'Календарь законов') as HTMLElement | undefined; if (!h) { setHid(false); return; } h.style.display = 'none'; setHid(true); }, 0), [m]);
   const ro2 = useRef<any>(null);
-  /* П4 (12.11.2026): верхняя панель (вкладки, поиск, фильтры) уходит вверх при прокрутке пальцем/колесом вниз и возвращается при
-     прокрутке вверх; пока она скрыта, --gd-top = 0 и шапки заседания и карточки закрепляются у самого верха. Программная прокрутка
-     (ссылка «Поделиться», переход к карточке) панель не прячет. */
-  const [bhid, setBhid] = useState(false); const bhidR = useRef(false); const barH = useRef(0);
-  const modeR = useRef<string>('c'); modeR.current = mode; useEffect(() => { setTop(); }, [mode]);
-  const setTop = () => document.documentElement.style.setProperty('--gd-top', (bhidR.current && modeR.current === 'c' ? 0 : barH.current) + 'px');
-  useEffect(() => { let ly = window.scrollY, ut = 0; const u = () => { ut = Date.now(); };
-    const f = () => { const y = window.scrollY, dy = y - ly; ly = y; const user = Date.now() - ut < 400; let nx = bhidR.current;
-      nx = false; void user; void dy; /* 12.11.2026: по решению владельца верхняя строка всегда видна — не прячется при прокрутке */
-      if (nx !== bhidR.current) { bhidR.current = nx; setBhid(nx); setTop(); } };
-    const ks = (k: KeyboardEvent) => { if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Space| |End|Home)$/.test(k.key)) u(); };
-    window.addEventListener('wheel', u, { passive: true }); window.addEventListener('touchmove', u, { passive: true }); window.addEventListener('keydown', ks); window.addEventListener('scroll', f, { passive: true });
-    return () => { window.removeEventListener('wheel', u); window.removeEventListener('touchmove', u); window.removeEventListener('keydown', ks); window.removeEventListener('scroll', f); }; }, []);
+  const modeR = useRef<string>('c'); modeR.current = mode;
+  const setTop = (h:number) => document.documentElement.style.setProperty('--gd-top', h+'px');
   const bar = (el: HTMLDivElement | null) => {
     if (!el || ro2.current || typeof ResizeObserver === 'undefined') return;
-    ro2.current = new ResizeObserver(() => { const h = Math.round(el.offsetHeight); barH.current = h; setTopH((p) => (p === h ? p : h)); setTop(); });
+    ro2.current = new ResizeObserver(() => { const h = Math.round(el.offsetHeight); setTopH((p) => (p === h ? p : h)); setTop(h); });
     ro2.current.observe(el);
   };
-  const ph = useRef<HTMLDivElement>(null);
   /* 16.11.2026: верхний отступ страницы на телефоне; шапка поднимается на него, чтобы при прокрутке не уезжать вверх */
   /* верхний отступ main на телефоне (web/index.html / Page); 0, потому что календарь обнуляет padding-top у main */ const [poM, setPo] = useState(0); const po = m ? poM : 0; useLayoutEffect(() => { const b = barEl.current; const mn = b && b.closest('main'); if (!m || !mn) return; const v = parseFloat(getComputedStyle(mn).paddingTop) || 0; setPo((o) => (o === v ? o : v)); });
   /* 16.11.2026: клавиатура прячется, когда список листают пальцем вверх или вниз */
@@ -2419,19 +2419,6 @@ function CalendarApp() {
     window.addEventListener('touchstart', ts, { passive: true }); window.addEventListener('touchmove', tm, { passive: true });
     return () => { window.removeEventListener('touchstart', ts); window.removeEventListener('touchmove', tm); }; }, [m]);
   const barEl = useRef<HTMLDivElement | null>(null);
-  const [fx, setFx] = useState<null | { l: number; w: number }>(null);
-  useEffect(() => {
-    let broken = false;
-    const on = () => {
-      const p = ph.current; if (!p || broken) return;
-      const r = p.getBoundingClientRect();
-      if (r.top < 0) setFx((o) => (o && o.l === r.left && o.w === r.width ? o : { l: r.left, w: r.width }));
-      else setFx((o) => (o ? null : o));
-      requestAnimationFrame(() => { const b = barEl.current; if (b && b.style.position === 'fixed' && Math.abs(b.getBoundingClientRect().top) > 2) { broken = true; setFx(null); } });
-    };
-    window.addEventListener('scroll', on, true); window.addEventListener('resize', on); on();
-    return () => { window.removeEventListener('scroll', on, true); window.removeEventListener('resize', on); };
-  }, []);
   const votes = useMemo(() => { const a = parse(DATA[day]); const i = PIN ? a.findIndex((z) => z.id === PIN) : -1; return i > 0 ? [a[i], ...a.slice(0, i), ...a.slice(i + 1)] : a; }, [day, dv]);
   const list = useMemo(() => votes.filter((v) =>
     (filter === 'all' || (filter === 'acc') === v.ok) &&
@@ -2495,8 +2482,14 @@ function CalendarApp() {
     return () => { window.removeEventListener('scroll', on, true); window.removeEventListener('resize', on); if (raf) cancelAnimationFrame(raf); ph.remove(); pr.remove(); };
   }, [open, day, filter, view, m]);
   const pick = (k: 'all' | 'acc' | 'rej') => { setFilter(k); setOpen(null); requestAnimationFrame(() => { const el = box.current; if (!el) return; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - topH - 8), behavior: 'smooth' }); }); };
-  const [sc, setSc] = useState(false);
-  useEffect(() => { const f = () => setSc(window.scrollY > 4); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
+  useLayoutEffect(() => {
+    const el=barEl.current;
+    if(!el)return;
+    setTop(el.offsetHeight);
+    const shadow=()=>{const on=String(window.scrollY>4); if(el.dataset.shadow!==on)el.dataset.shadow=on;};
+    shadow();window.addEventListener('scroll',shadow,{passive:true});
+    return ()=>window.removeEventListener('scroll',shadow);
+  },[m,mode]);
   const setF = (k: any) => { setFilter(k); setOpen(null); };
   const plv = (n: number) => { const a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? 'голосование' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'голосования' : 'голосований'}`; };
   const badge = (n: number, full?: boolean) => n ? <span title={plv(n)} aria-label={plv(n)} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 22, padding: '1px 8px', borderRadius: 999, fontSize: 12, fontWeight: t.weight.semibold, lineHeight: '18px', whiteSpace: 'nowrap', background: t.fill.accentSubtle, color: t.text.accent, fontVariantNumeric: 'tabular-nums' }}>{full ? plv(n) : n}</span> : null;
@@ -2555,8 +2548,8 @@ function CalendarApp() {
   const goTab = (k: any) => { if (k === 'l') { CSNAP = null; setCmk(calCk(new Date())); } setMode(k); setView('v'); window.scrollTo(0, 0); };
   /* 15.11.2026: листание вкладок на телефоне как страниц: шапка (вкладки, поиск, «Фильтры») неподвижна; под пальцем едет текущая
      страница, рядом сразу видна соседняя (paneFor), без затухания. Отпустили дальше порога или быстрым жестом — страницы доезжают,
-     иначе возвращаются. Пока жест горизонтальный, вертикальная прокрутка не идет. Нажатие на вкладку — то же листание. */
-  const paneFor = (k: string, pk = false) => (k === 'l' ? <Laws m={m} mk={lmk} setMk={setLmk} lq={lq} setLq={setLq} peek={pk} /> : k === 'i' ? <Itogi m={m} peek={pk} /> : k === 'c' ? <CPane m={m} cq={cq} v={cview} setV={setCview} days={<Calendar cq={cq} m={m} day={day} openVote={openHit} cm={cmk} setCm={setCmk} openDay={(d) => { setMode('d'); go(d, true); window.scrollTo(0, 0); }} />} /> : <>{false && <>
+     иначе возвращаются. Пока жест горизонтальный, вертикальная прокрутка не идет. */
+  const paneFor = (k: string, pk = false) => (k === 'l' ? <Laws m={m} lq={lq} peek={pk} /> : k === 'i' ? <Itogi m={m} peek={pk} /> : k === 'c' ? <CPane m={m} cq={cq} v={cview} setV={setCview} days={<Calendar cq={cq} m={m} day={day} openVote={openHit} cm={cmk} setCm={setCmk} openDay={(d) => { setMode('d'); go(d, true); window.scrollTo(0, 0); }} />} /> : <>{false && <>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 16px', alignItems: 'stretch', marginBottom: !m && !votes.length ? 12 : 0 }}>
         {true ? false && <div style={{ flex: '1 1 100%', fontSize: 14, color: t.text.secondary, padding: '0 2px', fontVariantNumeric: 'tabular-nums' }}>{votes.length ? <><b style={{ color: t.text.primary }}>{votes.length}</b> {plv(votes.length).replace(/^\d+ /, '')} · <b style={{ color: INK[0] }}>{nAcc}</b> принято · <b style={{ color: votes.length - nAcc ? INK[1] : t.text.primary }}>{votes.length - nAcc}</b> отклонено</> : 'Пленарного заседания не было'}</div> :
         <div style={{ ...card(t), padding: m ? '12px 14px' : '14px 18px', color: t.text.primary, lineHeight: 1.45, flex: m ? '1 1 100%' : '0 1 auto' }}>
@@ -2647,22 +2640,31 @@ function CalendarApp() {
   const [peek, setPeek] = useState<null | { k: string; dir: number; top: number }>(null); const peekR = useRef(peek); peekR.current = peek;
   const ORD = TABS.map((x) => x[0]) as string[];
   const peekTop = () => { const c = clipR.current; const b = document.querySelector('[data-gdbar]') as HTMLElement | null; if (!c) return 0; const ct = c.getBoundingClientRect().top; const bb = b ? b.getBoundingClientRect().bottom : 0; return Math.max(0, bb - ct); };
-  const setX = (x: number, dir: number, tr: string) => { const a = swR.current, p = pkR.current; const W = window.innerWidth;
+  const setX = (x: number, dir: number, tr: string) => { const a = swR.current, p = pkR.current; const W = a?.offsetWidth || window.innerWidth;
     if (a) { a.style.transition = tr; a.style.transform = x ? `translateX(${x}px)` : ''; } if (p) { p.style.transition = tr; p.style.transform = `translateX(${dir * W + x}px)`; } };
-  const finish = (k: string | null, dir: number, x0: number) => { const W = window.innerWidth; const ms = Math.round(Math.max(160, Math.min(320, 320 * (1 - Math.abs(x0) / W))));
+  const finish = (k: string | null, dir: number, x0: number) => { const W = swR.current?.offsetWidth || window.innerWidth; const ms = Math.round(Math.max(160, Math.min(320, 320 * (1 - Math.abs(x0) / W))));
     const tr = `transform ${ms}ms cubic-bezier(.25,.8,.25,1)`;
-    /* 16.11.2026: новая страница фиксируется синхронно (flushSync) до сброса сдвига — старая не мелькает на месте; на время смены у вставших на место
-       элементов нет анимации проявления (data-swnew) — страница не моргает */
-    const tok = swTok.current; const swap = () => { if (tok !== swTok.current) return; swBusy.current = false; const c = clipR.current; if (k && c) { c.setAttribute('data-swnew', '1'); setTimeout(() => c.removeAttribute('data-swnew'), 600); } flushSync(() => { if (k) goTab(k); setPeek(null); setHl(null); }); setX(0, dir, 'none'); };
+    const tok=swTok.current;
+    const swap=()=>{if(tok!==swTok.current)return;flushSync(()=>{if(k)goTab(k);setPeek(null);setHl(null)});setX(0,dir,'none')};
     if (RMO()) { swap(); return; }
     if (k) setHl(k); setX(k ? -dir * W : 0, dir, tr);
     setTimeout(swap, ms + 20); };
-  /* 22.11.2026: быстрые нажатия на вкладки не накладывают страницы: новый переход отменяет прежний, а если прежний ещё идёт — страница меняется сразу */
-  const swTok = useRef(0); const swBusy = useRef(false);
-  const goTabA = (k: any) => { const a = ORD.indexOf(modeR.current), b = ORD.indexOf(k); const tk = ++swTok.current; if (swBusy.current) { swBusy.current = false; flushSync(() => { setPeek(null); setHl(null); goTab(k); }); setX(0, 0, 'none'); return; }
-    if (!m || a < 0 || b < 0 || a === b || RMO()) { goTab(k); return; }
-    const dir = b > a ? 1 : -1; swBusy.current = true; setTimeout(() => { if (tk === swTok.current) swBusy.current = false; }, 700); setPeek({ k, dir, top: peekTop() }); requestAnimationFrame(() => requestAnimationFrame(() => { if (tk !== swTok.current) return; setX(0, dir, 'none'); requestAnimationFrame(() => { if (tk !== swTok.current) return; finish(k, dir, 0); }); })); };
-  const goTabR = useRef(goTab); goTabR.current = goTab; const finR = useRef(finish); finR.current = finish; const setXR = useRef(setX); setXR.current = setX; const ptR = useRef(peekTop); ptR.current = peekTop;
+  // Taps commit once. Only a drag needs a live preview of the adjacent page.
+  const swTok=useRef(0);
+  const goTabA=(k:string)=>{
+    ++swTok.current;
+    setX(0,0,'none'); setPeek(null); setHl(null);
+    if(k!==modeR.current) goTab(k);
+  };
+  useLayoutEffect(()=>{
+    const pane=pkR.current;
+    const today=pane?.querySelector('[data-ltoday]');
+    if(peek?.k!=='l'||!today||!pane||!pane.querySelector('[data-lmonth]'))return;
+    const top=pane.getBoundingClientRect().top;
+    const available=innerHeight-top-(document.querySelector('[data-mnav]')?.clientHeight||0);
+    pane.scrollTop=today.getBoundingClientRect().top-top-50-(available-50)*.25;
+  },[peek]);
+  const finR = useRef(finish); finR.current = finish; const setXR = useRef(setX); setXR.current = setX; const ptR = useRef(peekTop); ptR.current = peekTop;
   useEffect(() => { if (!m) return; let sx = 0, sy = 0, ok = false, drag = false, lx = 0, lt = 0, vx = 0, dir = 0, nk: string | null = null;
     const hs = (el: any) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (/(auto|scroll)/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 2) return true; } return false; };
     const nb = (dx: number) => { const i = ORD.indexOf(modeR.current); return ORD[i + (dx < 0 ? 1 : -1)] || null; };
@@ -2683,15 +2685,14 @@ function CalendarApp() {
     return () => { window.removeEventListener('touchstart', ts); window.removeEventListener('touchmove', tm); window.removeEventListener('touchend', te); window.removeEventListener('touchcancel', tc); }; }, [m]);
   /* 01.12.2026: «?» открывает справку по живой странице текущей вкладки (src/ui/guide.tsx) */
   const [gdOpen, setGdOpen] = useState(false);
-  const thBtn = <button data-theme-switch="" aria-label={DK ? 'Светлая тема' : 'Темная тема'} title={DK ? 'Светлая тема' : 'Темная тема'} onClick={() => { const n = DK ? 'light' : 'dark'; const sys = TG ? (TG.colorScheme === 'dark' ? 'dark' : 'light') : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; if (n === sys) { setTho(TG ? sys : null); try { sessionStorage.removeItem('gd_theme'); } catch (e) {} } else { setTho(n); try { sessionStorage.setItem('gd_theme', n); } catch (e) {} } }} style={{ flexShrink: 0, boxSizing: 'border-box', width: m ? 36 : 44, height: m ? 36 : 44, padding: 0, borderRadius: 9999, border: `1px solid ${t.border.default}`, background: t.bg.subtle, color: t.text.primary, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>{DK ? <svg key="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg> : <svg key="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>}</button>;
+  const thBtn = <button data-theme-switch="" aria-label={DK ? 'Светлая тема' : 'Темная тема'} title={DK ? 'Светлая тема' : 'Темная тема'} onClick={() => themeChange(() => flushSync(() => { const n = DK ? 'light' : 'dark'; const sys = TG ? (TG.colorScheme === 'dark' ? 'dark' : 'light') : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; if (n === sys) { setTho(TG ? sys : null); try { sessionStorage.removeItem('gd_theme'); } catch (e) {} } else { setTho(n); try { sessionStorage.setItem('gd_theme', n); } catch (e) {} } }))} style={{ flexShrink: 0, boxSizing: 'border-box', width: m ? 36 : 44, height: m ? 36 : 44, padding: 0, borderRadius: 9999, border: `1px solid ${t.border.default}`, background: t.bg.subtle, color: t.text.primary, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>{DK ? <svg key="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg> : <svg key="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>}</button>;
   return (
     <Page title="Календарь законов" width="wide">
-      <style>{css(t) + releaseStyle(DK,t.bg.base,t.text.accent) + `main{padding-top:0!important;padding-bottom:0!important}main>h1{display:none!important}[data-srcs] summary::-webkit-details-marker{display:none}[data-srcs] summary::marker{content:none}[data-srcarr]::after{content:'▾'}[data-srcs][open] [data-srcarr]::after{content:'▴'}[data-swnew] *,[data-swpeek] *{animation:none!important}#root,#root>div{background:${DK ? '#000000' : '#FFFFFF'}!important;color:${DK ? '#F5F5F7' : '#1D1D1F'}!important}#root>div{min-height:100vh}` + ADAPT() + (DK ? DKCSS : '')}</style>
+      <style>{css(t) + releaseStyle(DK,t.bg.base,t.text.accent) + `main{padding-top:0!important;padding-bottom:0!important}main>h1{display:none!important}[data-srcs] summary::-webkit-details-marker{display:none}[data-srcs] summary::marker{content:none}[data-srcarr]::after{content:'▾'}[data-srcs][open] [data-srcarr]::after{content:'▴'}[data-swpeek] *{animation:none!important}#root,#root>div{background:${DK ? '#000000' : '#FFFFFF'}!important;color:${DK ? '#F5F5F7' : '#1D1D1F'}!important}#root>div{min-height:100vh}` + ADAPT() + (DK ? DKCSS : '')}</style>
       <div ref={measure} style={{ width: '100%', height: 0 }} />
       <div style={{ zoom: String(Z), color: t.text.primary, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', minHeight: m ? '100svh' : '100vh', paddingBottom: m ? 'calc(80px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))' : 0 }}>
       {/* 16.11.2026: на телефоне название и кнопка темы — в закрепленной шапке вместе с вкладками (data-mtop) */}
-      <div ref={ph} style={{ width: '100%', height: fx ? topH / Z + (m ? -po : mode === 'l' ? 0 : 14) : 0 }} />
-      <div data-gdbar="1" data-shadow={String(sc)} onClickCapture={topFeedback} ref={(el) => { barEl.current = el; bar(el); }} style={{ ...(m ? { position: 'sticky', top: 0, zIndex: 20, margin: 0, marginTop: fx ? 0 : -po, padding: `calc(${4 + po}px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 0 5px` /* 16.11.2026: в Telegram на весь экран — ниже его кнопок; шапка начинается у самого верха — при прокрутке не сдвигается; отступы между строками одинаковые (8) */, background: DK ? '#000000' : t.bg.base } : { position: 'sticky', top: 0, zIndex: 20, margin: 0, padding: '9px 0 8px', background: DK ? '#000000' : t.bg.base, boxShadow: sc ? '0 6px 8px -8px rgba(0,0,0,0.25)' : 'none', transition: 'box-shadow .15s' }), ...(fx ? { position: 'fixed', top: 0, left: fx.l / Z, width: fx.w / Z, margin: 0, boxSizing: 'border-box' } : {}), transition: 'transform .2s ease, box-shadow .15s', ...(bhid && mode === 'c' ? { transform: 'translateY(-110%)', pointerEvents: 'none' } : {}) } as any} data-gdbar-hidden={bhid && mode === 'c' ? '1' : undefined}>
+      <div data-gdbar="1" onClickCapture={topFeedback} ref={(el) => { barEl.current = el; bar(el); }} style={{ ...(m ? { position: 'sticky', top: 0, zIndex: 20, margin: 0, marginTop: -po, padding: `calc(${4 + po}px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 0 5px` /* 16.11.2026: в Telegram на весь экран — ниже его кнопок; шапка начинается у самого верха — при прокрутке не сдвигается; отступы между строками одинаковые (8) */, background: DK ? '#000000' : t.bg.base } : { position: 'sticky', top: 0, zIndex: 20, margin: 0, padding: '9px 0 8px', background: DK ? '#000000' : t.bg.base }), transition:'box-shadow .16s' } as any}>
       {/* 12.11.2026: компоновка по макету владельца — на компьютере одна строка: название, вкладки, поиск, «Фильтры», тема; месяц — в колонке календаря */}
       {!m && <div data-gdtop="1" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}><div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'nowrap' /* 16.11.2026: в одну строку — поиск сужается, «Фильтры» и кнопка темы не переносятся */ }}>
         {hid && <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 'none', marginRight: 6 }}><CalendarMark /><div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2, color: t.text.primary, whiteSpace: 'nowrap' }}>Календарь законов</div></div>}
@@ -2711,7 +2712,7 @@ function CalendarApp() {
         {(mode === 'c' || mode === 'l') && <div data-msearch="1" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: '1 1 0', minWidth: 0 }}>{mode === 'l' ? lbox : cbox}</div>{mode === 'l' ? <ZBar m={m} inline laws /> : <ZBar m={m} inline />}</div>}
         {mode === 'c' && <ZBar m={m} chipsOnly />}{mode === 'l' && <ZBar m={m} chipsOnly laws />}</div>}
       </div>
-      {gdOpen && <Guide t={t} m={m} tab={mode} onClose={() => setGdOpen(false)} />}{gdSt && <GdWait st={gdSt} t={t} />}<div data-swclip="1" ref={clipR} style={{ display: gdSt ? 'none' : m ? 'block' : 'contents', position: 'relative', overflowX: 'clip', touchAction: m ? 'pan-y' : undefined, flex: m ? 1 : undefined, minHeight: m ? 0 : undefined } as any}><div data-swipe="1" ref={swR} style={{ display: m ? 'flow-root' : 'contents' } /* 16.11.2026: отступ первого элемента страницы не выходит наружу — страницы начинаются на одной высоте, календарь не подпрыгивает */}>{paneFor(mode)}</div>{m && peek && <div data-swpeek="1" ref={pkR} aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: peek.top, transform: `translateX(${peek.dir * 100}%)`, pointerEvents: 'none' }}>{paneFor(peek.k, true)}</div>}</div>
+      {gdOpen && <Guide t={t} m={m} tab={mode} onClose={() => setGdOpen(false)} />}{gdSt && <GdWait st={gdSt} t={t} />}<div data-swclip="1" ref={clipR} style={{ display: gdSt ? 'none' : m ? 'block' : 'contents', position: 'relative', overflowX: 'clip', touchAction: m ? 'pan-y' : undefined, flex: m ? 1 : undefined, minHeight: m ? 0 : undefined } as any}><div data-swipe="1" ref={swR} style={{ display: m ? 'flow-root' : 'contents' } /* 16.11.2026: отступ первого элемента страницы не выходит наружу — страницы начинаются на одной высоте, календарь не подпрыгивает */}>{paneFor(mode)}</div>{m && peek && <div data-swpeek="1" ref={pkR} aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: peek.top, height:'100dvh',overflow:'hidden', transform: `translateX(${peek.dir * 100}%)`, pointerEvents: 'none' }}>{paneFor(peek.k, true)}</div>}</div>
       {/* 03.12.2026: «Источники» свёрнуты в одну строку; ссылки bill/ и feed/ скрыты из подвала (сами страницы на месте). На короткой странице подвал прижат к низу и целиком виден над нижней панелью. */}
       <div data-srcfoot="1" style={{ flex: 'none', marginTop: 'auto', padding: '12px 0 8px', fontSize: 14, color: t.text.secondary, lineHeight: 1.45, visibility: m && peek ? 'hidden' : undefined }}>
         <details data-srcs="1" style={{ fontFamily: t.font.family }}>
