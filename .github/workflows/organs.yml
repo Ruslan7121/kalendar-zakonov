@@ -19,8 +19,11 @@ on:
         default: ''
 permissions:
   contents: write
+# 12.12.2026: своя очередь вместо общей daily-run. В очереди GitHub ждет только один запуск: новый ожидающий daily
+# (повторы 22:47/23:47 и др.) отменял ожидающий organs, и сбор пропадал (запуск 13:02 МСК 12.12 отменен без единого шага).
+# Параллельный push с daily разбирает pipeline/publish/commit.sh (fetch + merge, производные data/ пересобираются).
 concurrency:
-  group: daily-run
+  group: organs-run
   cancel-in-progress: false
 jobs:
   run:
