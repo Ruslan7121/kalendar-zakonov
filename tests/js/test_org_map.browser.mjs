@@ -187,9 +187,15 @@ try {
         chk(
           await ev(
             p.s,
-            `(() => { const b = document.querySelector('[data-omprev]'); const c = getComputedStyle(b); return c.borderTopWidth === '0px' && b.offsetWidth === 44; })()`,
+            `(() => { return ['[data-omprev]', '[data-omnext]'].every(sel => {
+              const b = document.querySelector(sel);
+              if (!b) return false;
+              const c = getComputedStyle(b);
+              return c.borderTopWidth === '1px' && c.borderTopStyle === 'solid' && c.borderTopLeftRadius === '12px' &&
+                b.offsetWidth === 44 && b.offsetHeight === 44;
+            }); })()`,
           ),
-          'стрелки не такие, как в шапке периода (без рамки, 44 px)',
+          'стрелки периода должны иметь контур 1 px, скругление 12 px и размер 44 × 44 px',
         );
       }
       chk(
