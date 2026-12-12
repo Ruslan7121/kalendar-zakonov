@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { preloadScript } from '../../web/preload.mjs';
+import { buildData, loadSite, need } from './load_site.mjs';
+
+const script = preloadScript({
+  DAYS: ['02.01.2025'],
+  file: { core: 'core', '01.2025': 'full', 'v:01.2025': 'lite' },
+});
+function requests(search, hash = '') {
+  const urls = [];
+  runInNewContext(script, {
+    location: { search, hash },
+    URLSearchParams,
+    document: { createElement: () => ({}), head: { appendChild: (link) => urls.push(link.href) } },
+  });
+  return urls;
+}
+assert.deepEqual(requests(''), ['data/core']);
+assert.deepEqual(requests('?tab=i'), ['data/core', 'data/lite']);
+assert.deepEqual(requests('', '#tgWebAppStartParam=itogi'), ['data/core', 'data/lite']);
+assert.deepEqual(requests('?tab=i&org=gov'), ['data/core', 'data/full']);
+assert.deepEqual(requests('?tab=c', '#tab=i'), ['data/core', 'data/full']);
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gd-loader-'));
+const originalFetch = globalThis.fetch;
+try {
+  const dataDir = buildData(dir);
+  const { G } = await loadSite({ dataDir, names: [], fail: ['10.2026'] });
+  window.requestIdleCallback = () => {}; // исключаем фоновую загрузку соседнего месяца
+  await need(G, ['10.2026']);
+  assert.match(G.err['10.2026'], /404/);
+  await need(G, ['v:10.2026']);
+  assert.ok(G.has('v:10.2026'));
+  assert.match(G.err['10.2026'], /404/, 'лёгкий файл не восстановил документы');
+
+  let calls = 0;
+  const first = { u: 'a', o: 'gd', t: 'Заголовок', d: '01.01.2025' };
+  let payload = { items: [first] };
+  globalThis.fetch = async () => {
+    calls++;
+    return { ok: true, json: async () => payload };
+  };
+  await Promise.all([G.pollLive(), G.pollLive()]);
+  assert.equal(calls, 1);
+  await new Promise((resolve) => setTimeout(resolve, 0)); // первая отрисовка
+  assert.equal(G.live.fresh.size, 0);
+  let updates = 0;
+  G.sub(() => updates++);
+  const poll = async () => {
+    await G.pollLive();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  };
+  await poll();
+  assert.equal(updates, 0);
+  payload = { items: [{ ...first, t: 'Уточнение' }] };
+  await poll();
+  assert.equal(updates, 1);
+  assert.equal(G.live.fresh.size, 0);
+  payload = { items: [first, { ...first, u: 'b' }] };
+  await poll();
+  assert.deepEqual([...G.live.fresh], ['b']);
+  payload = {};
+  await poll();
+  assert.equal(G.live.items.length, 2);
+  payload = { items: [first] };
+  await poll();
+  assert.equal(G.live.fresh.size, 0);
+} finally {
+  globalThis.fetch = originalFetch;
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+console.log('OK test_loader');

@@ -6,6 +6,8 @@
 // Объекты GDX.S.* — те самые константы DATA, CAL, ORG, … кода сайта: месяц вливается в них на месте, в порядке ключей и
 // элементов canvas (оглавление ko/ord), после чего подписчики (useGDV) перерисовывают экран. Не загрузился месяц —
 // GDX.err[месяц], экран показывает ошибку и «Повторить», а не пустой календарь.
+import { initialMonths } from './initial-months';
+import { createLiveNews } from './live';
 import M0 from './gen/manifest.json';
 
 type Man = {
@@ -99,8 +101,7 @@ function merge(mk: string, J: any) {
       a.push(src[i]);
     }
   }
-  delete err[mk];
-  delete err['v:' + mk];
+
   try {
     G.onMerge && G.onMerge();
   } catch (e) {
@@ -125,9 +126,13 @@ function load(mk: string): Promise<void> {
             return;
           }
           merge(real, J);
+          // Лёгкая версия не восстанавливает документы после сбоя полного месяца.
+          delete err[mk];
+          delete err['v:' + real];
           loaded.add(mk);
         },
         (e) => {
+          if (loaded.has(realMk(mk))) return;
           err[mk] = (e && e.message) || String(e);
           console.error('gdx', mk, e);
         },
@@ -153,51 +158,7 @@ function prefetch(ms: string[]) {
   const ric = (window as any).requestIdleCallback;
   ric ? ric(go, { timeout: 1500 }) : setTimeout(go, 300);
 }
-// 16.11.2026: оперативные новости — data/live.json (пишет pipeline/collect/news_live.py по расписанию workflow news, публикует publish.sh --live).
-// Имя постоянное, кэш CDN обходится параметром ?t=. Первый ответ — то, что уже было на момент открытия; всё, что пришло позже,
-// попадает в fresh: экран показывает плашку «N новых» и не вставляет их под палец, пока пользователь не нажмет ее.
-const live: { items: any[]; upd: string; fresh: Set<string>; base: boolean } = {
-  items: [],
-  upd: '',
-  fresh: new Set(),
-  base: false,
-};
-async function pollLive() {
-  try {
-    const r = await fetch(base() + 'live.json?t=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) return;
-    const J = await r.json();
-    const items = Array.isArray(J && J.items) ? J.items.filter((x: any) => x && x.u && x.t && x.o && x.d) : [];
-    const had = new Set(live.items.map((x) => x.u));
-    let ch = items.length !== live.items.length;
-    for (const x of items)
-      if (!had.has(x.u)) {
-        ch = true;
-        if (live.base) live.fresh.add(x.u);
-      }
-    live.items = items;
-    live.upd = (J && J.upd) || '';
-    live.base = true;
-    if (ch) notify();
-  } catch (e) {
-    /* нет файла или сети — новости остаются как были */
-  }
-}
-function startLive() {
-  if (typeof document === 'undefined' || typeof document.addEventListener !== 'function' || typeof fetch !== 'function')
-    return; // без браузера (тесты на Node) — не опрашиваем
-  pollLive();
-  let t = 0 as unknown as number;
-  const arm = () => {
-    clearInterval(t);
-    if (document.visibilityState === 'visible') t = setInterval(pollLive, 120000) as unknown as number;
-  };
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') pollLive();
-    arm();
-  });
-  arm();
-}
+const { live, pollLive, startLive } = createLiveNews(base, notify);
 const G: any = {
   S,
   M,
@@ -239,51 +200,8 @@ const G: any = {
   loaded: () => [...loaded],
 };
 
-// Месяцы первой отрисовки — те же правила, что у canvas: QS = ?query + #hash; день из ?d= (если он есть в DAYS),
-// иначе последний день; календарь — месяц дня из ссылки ?d=&v=, иначе текущий месяц (по часам браузера, как calCk(new Date())).
 export function firstMonths(loc: { search: string; hash: string }, now = new Date()): string[] {
-  const q = new URLSearchParams(loc.search);
-  try {
-    new URLSearchParams((loc.hash || '').replace(/^#/, '')).forEach((v, k) => {
-      if (!q.has(k)) q.set(k, v);
-    });
-  } catch (e) {
-    /* как в canvas */
-  }
-  /* 16.11.2026: без ссылки сайт открывается на «Вступают в силу» (данные — в core), месяцы календаря грузятся уже после первой отрисовки.
-     До отрисовки месяц нужен только ссылкам в календарь: ?d=, поиск/фильтры (q, w, t, c, org), ?tab=c|d|i, startapp Telegram d…_v… / itogi / news. */
-  const sp = q.get('tgWebAppStartParam') || '';
-  const spm = sp.match(/^d(\d{2})(\d{2})(\d{4})_v\d+$/);
-  const d = q.get('d') || (spm ? `${spm[1]}.${spm[2]}.${spm[3]}` : null);
-  const ms: string[] = [];
-  const ym = /^(\d{4})-(\d{2})$/.exec(q.get('ym') || '');
-  const cal =
-    !!d ||
-    !!ym ||
-    ['q', 'w', 't', 'c', 'org'].some((k) => q.has(k)) ||
-    ['c', 'd', 'i'].includes(q.get('tab') || '') ||
-    sp === 'itogi' ||
-    sp === 'news';
-  if (!cal) return [];
-  if (d && M.DAYS.includes(d)) ms.push(d.slice(3));
-  if (ym && +ym[2] >= 1 && +ym[2] <= 12) ms.push(`${ym[2]}.${ym[1]}`);
-  if (M.DAYS.length) ms.push(M.DAYS[M.DAYS.length - 1].slice(3));
-  ms.push(`${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`);
-  return [...new Set(ms)].filter((k) => M.file[k]);
-}
-function wantsLite(loc: { search: string; hash: string }): boolean {
-  const q = new URLSearchParams(loc.search);
-  try {
-    new URLSearchParams((loc.hash || '').replace(/^#/, '')).forEach((v, k) => {
-      if (!q.has(k)) q.set(k, v);
-    });
-  } catch (e) {
-    /* как в canvas */
-  }
-  const tab = q.get('tab') || '';
-  const sp = q.get('tgWebAppStartParam') || '';
-  if (tab === 'c' || tab === 'd' || ['q', 'w', 't', 'c', 'org'].some((k) => q.has(k))) return false;
-  return tab === 'i' || sp === 'itogi';
+  return initialMonths(M, loc, now).map(realMk);
 }
 export async function boot(): Promise<void> {
   const core = await getJSON(M.file.core); // без общего файла сайт не работает — ошибку покажет main.tsx
@@ -302,8 +220,7 @@ export async function boot(): Promise<void> {
     if (core.HOT.VT) Object.assign(S.VT, core.HOT.VT);
   }
   (globalThis as any).__GDX = G;
-  const raw = firstMonths(window.location);
-  const ms = wantsLite(window.location) ? raw.map((k) => (M.file['v:' + k] ? 'v:' + k : k)) : raw;
+  const ms = initialMonths(M, window.location);
   await Promise.all(ms.map(load)); // ошибка месяца не роняет страницу: экран покажет её и «Повторить»
   if (tick) {
     clearTimeout(tick);

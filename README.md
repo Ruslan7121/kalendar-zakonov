@@ -5,7 +5,16 @@
 👉 **<https://ruslan7121.github.io/kalendar-zakonov/>** — работает на телефоне и компьютере, без регистрации, в светлой и тёмной теме.
 📱 **В Telegram:** [@kalendar_zakonov_bot](https://t.me/kalendar_zakonov_bot) — тот же сайт как мини-приложение.
 
-![Главный экран на компьютере: календарь месяца, список дней, раскрытое заседание Госдумы с карточками законопроектов](docs/img/desktop-calendar.jpg)
+![Вступают в силу на компьютере](docs/img/current/desktop-laws.png)
+
+Снимки опубликованной версии от 12 декабря 2026 года
+
+| Раздел | Телефон | Компьютер |
+|---|---|---|
+| Вступают в силу | [Лента](docs/img/current/phone-laws.png) | [Лента](docs/img/current/desktop-laws.png) |
+| Пленарные заседания | [Голосования](docs/img/current/phone-sessions.png) | [Голосования](docs/img/current/desktop-sessions.png) |
+| Работа госорганов | [Карта органов](docs/img/current/phone-agencies.png) | [Карта органов](docs/img/current/desktop-agencies.png) |
+| Новости | [Лента](docs/img/current/phone-news.png) | [Лента](docs/img/current/desktop-news.png) |
 
 ## Что это
 
@@ -43,7 +52,7 @@
 |---|---|
 | `src/canvas.tsx` | интерфейс (React) и данные сайта в одном файле; `src/ui/` — вынесенные из него модули интерфейса |
 | `data/` | данные сайта: `core.json`, `months/ГГГГ-ММ.json` (целиком), `months/ГГГГ-ММ-v.json` (без документов органов), `index.json` (производные от `src/canvas.tsx`) |
-| `web/` | сборка сайта: `main.tsx`, загрузчик данных `gdx.ts`, статические страницы, RSS и `.ics` (`extras.mjs`) |
+| `web/` | сборка сайта: `main.tsx`, загрузчик данных `gdx.ts`, выбор месяцев `initial-months.ts`, предварительная загрузка `preload.mjs`, обновление новостей `live.ts`, статические страницы, RSS и `.ics` (`extras.mjs`) |
 | `pipeline/` | `collect/` сбор, `merge/` слияние и сборка данных, `check/` проверки, `publish/` коммит и публикация, `lib/` общая библиотека, `tools/` помощники; `run_daily.sh` — ежедневный прогон |
 | `extracts/` | выжимки пояснительных записок и официальные тексты документов органов |
 | `tests/` | `python/`, `js/` (включая браузерные), `fixtures/`, `run_all.sh` |
