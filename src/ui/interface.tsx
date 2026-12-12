@@ -47,11 +47,20 @@ function readingLine() {
   const top = boundary() + 50;
   return top + Math.max(0, innerHeight - top - (document.querySelector('[data-mnav]')?.clientHeight || 0)) * 0.25;
 }
+// Keep short months reachable even when several separators fit above the reading line.
+// Each end of the feed gradually shifts the line to the corresponding viewport edge.
+function monthPosition(marker: Element) {
+  const top = boundary() + 50;
+  const offset = marker.getBoundingClientRect().top + window.scrollY - top;
+  const end = document.documentElement.scrollHeight - innerHeight;
+  const bottom = innerHeight - top - (document.querySelector('[data-mnav]')?.clientHeight || 0);
+  return Math.max(offset / 2, Math.min(offset - (readingLine() - top), (end + offset - bottom) / 2));
+}
 export function moveToLawMonth(month: string, animate = true) {
   const target = document.querySelector('[data-swipe] [data-lmon="' + month + '"]');
   if (target)
-    window.scrollBy({
-      top: target.getBoundingClientRect().top - readingLine(),
+    window.scrollTo({
+      top: monthPosition(target),
       behavior: animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant',
     });
 }
@@ -67,12 +76,12 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
       frame = 0;
     function update() {
       frame = 0;
-      const y = readingLine() + 1;
+      const y = window.scrollY + 1;
       let lo = 0,
         hi = markers.length;
       while (lo < hi) {
         const mid = (lo + hi) >> 1;
-        if (markers[mid].getBoundingClientRect().top <= y) lo = mid + 1;
+        if (monthPosition(markers[mid]) <= y) lo = mid + 1;
         else hi = mid;
       }
       const key = markers[Math.max(0, lo - 1)]?.dataset.lmon;
