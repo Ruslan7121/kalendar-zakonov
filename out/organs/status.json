@@ -1,10 +1,10 @@
 {
- "run": "12.12.2026 22:54 МСК",
+ "run": "13.12.2026 01:50 МСК",
  "window": [
-  "05.12.2026",
-  "12.12.2026"
+  "06.12.2026",
+  "13.12.2026"
  ],
- "ahead_to": "15.12.2026",
+ "ahead_to": "16.12.2026",
  "sources": {
   "pres_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=president",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 23,
+ "new": 0,
  "total": 1762
 }
