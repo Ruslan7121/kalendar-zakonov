@@ -17,7 +17,9 @@ if git diff --cached --quiet; then echo "commit_raw: нет сырых данн�
 git commit -q -m "$MSG"
 git stash -q --include-untracked || true
 for try in 1 2 3; do
-  git pull -q --rebase origin main && git push -q origin main && { echo "commit_raw: закоммичено и отправлено: $MSG"; exit 0; }
+  # 12.12.2026: параллельный push daily/news менял out/organs/status.json — rebase падал конфликтом, собранное пропадало.
+  # При конфликте берем свежесобранную версию этого прогона (-X theirs при rebase = наш коммит); остальное сливается как обычно.
+  git pull -q --rebase -X theirs origin main && git push -q origin main && { echo "commit_raw: закоммичено и отправлено: $MSG"; exit 0; }
   git rebase --abort 2>/dev/null; sleep 5
 done
 echo "commit_raw: push не прошел" >&2; exit 1
