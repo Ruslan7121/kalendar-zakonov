@@ -396,15 +396,6 @@ export const orgKinds = (ek: any[]) => {
   return ord.map((l) => (c[l] > 1 ? KPL[l] || l : l.replace('совета директоров', 'Совета директоров'))).join(' · ');
 };
 export const FRO = ['ЕР', 'КПРФ', 'ЛДПР', 'НЛ', 'СРЗП', 'Вне'];
-export const mqOk = (q: string, hay: string) => {
-  const h = hay.toLowerCase().replace(/ё/g, 'е');
-  return q
-    .toLowerCase()
-    .replace(/ё/g, 'е')
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((w) => h.includes(w));
-};
 /* 16.11.2026: useLayoutEffect — строка встает в шапку до первой отрисовки, без мигания */
 export function useHSlot(on: boolean) {
   const [el, setEl] = useState<HTMLElement | null>(null);

@@ -502,7 +502,14 @@ try {
       );
       {
         const want = Number((cta.match(/\d+/) || [0])[0]);
-        const got = await ev(p.s, `document.querySelectorAll('[data-omdoc]').length`);
+        const count = `document.querySelectorAll('[data-omdoc]').length`;
+        let got = await ev(p.s, count);
+        chk(got === Math.min(want, 24), 'неверный размер первой порции: ' + got);
+        while (got > 0 && got < want) {
+          await ev(p.s, `[...document.querySelectorAll('[data-omdoc]')].at(-1).scrollIntoView()`);
+          if (!(await until(p.s, `${count} > ${got}`, 3000))) break;
+          got = await ev(p.s, count);
+        }
         chk(got === want, `число карточек в ленте (${got}) не равно числу на кнопке (${want})`);
       }
       await click(p, '[data-omback]');
