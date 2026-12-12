@@ -45,7 +45,15 @@ const uiFiles = fs.existsSync(path.join(ROOT, 'src/ui'))
       .sort()
       .map((f) => 'src/ui/' + f)
   : []; // 22.11.2026: код интерфейса частично вынесен в src/ui/
-const files = ['src/canvas.tsx', ...uiFiles, 'web/main.tsx', 'web/grok-canvas.tsx', 'web/index.html'];
+const files = [
+  'src/canvas.tsx',
+  'src/data.ts',
+  'src/data-merge.ts',
+  ...uiFiles,
+  'web/main.tsx',
+  'web/grok-canvas.tsx',
+  'web/index.html',
+];
 if (fs.existsSync(path.join(ROOT, 'web/dist/app.js'))) files.push('web/dist/app.js');
 for (const f of files) {
   const s = fs.readFileSync(path.join(ROOT, f), 'utf8');

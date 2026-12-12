@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Ежедневный прогон программной части. Первый шаг — votes_day.py (голосования дня с vote.duma.gov.ru в DATA).
-# Канон: GD_ROOT = git-клон kalendar-zakonov (по умолчанию каталог над pipeline/), CANVAS = $GD_ROOT/src/canvas.tsx.
+# Канон: GD_ROOT = git-клон kalendar-zakonov (по умолчанию каталог над pipeline/), CANVAS = $GD_ROOT/src/data.ts.
 # Вспомогательный каталог вне клона: GD_DUMA (по умолчанию /workspace/duma) — списки RU-прокси и кэши.
 # Бот после прогона: пишет тексты по out/TODO.md, коммитит в main (commit.sh) и публикует сайт
 # на GitHub Pages (ветка gh-pages) — см. docs/BOT_PROMPT.md, docs/PIPELINE.md. Страницу Cursor не трогать, Netlify не использовать.
 set -u
 cd "$(dirname "$0")"
 export GD_ROOT="${GD_ROOT:-$(cd .. && pwd)}"
-export CANVAS="${CANVAS:-$GD_ROOT/src/canvas.tsx}"
+export CANVAS="${CANVAS:-$GD_ROOT/src/data.ts}"
 [ -f "$CANVAS" ] || { echo "run_daily: нет canvas $CANVAS (GD_ROOT=$GD_ROOT)" >&2; exit 2; }
 # П6 (12.11.2026): один прогон за раз — второй запуск не пишет canvas параллельно с первым
 mkdir -p "$GD_ROOT/out/cache"; exec 9>"$GD_ROOT/out/cache/run_daily.lock"
@@ -80,8 +80,6 @@ echo "[список задач]"
 python3 check/todo.py
 # 19.11.2026 (правило 13): тексты дня пишет бот; прогон только сообщает, готовы ли они (код 1 — «тексты не готовы»)
 python3 check/texts_check.py "$DAY" || true
-echo "[копия для чтения кода: src/canvas.code-only.tsx]"
-python3 merge/strip_code_only.py || echo "strip_code_only: ошибка" >&2
 echo "[данные сайта по месяцам: data/core.json, data/months/*.json, data/index.json]"
 # 12.11.2026 (п. 10): сайт берёт данные не из JS, а из data/*.json — после любых правок canvas их пересобирает split_data.mjs.
 node merge/split_data.mjs || echo "split_data: ОШИБКА — data/*.json не обновлены, публиковать нельзя (docs/PIPELINE.md)" >&2

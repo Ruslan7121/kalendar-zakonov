@@ -12,7 +12,7 @@
   python3 votes_day.py 11.11.2026                  # один день: days/11.11.2026.json + DATA + VT
   python3 votes_day.py 10.11.2026 11.11.2026       # диапазон from..to (каждый день отдельно)
   python3 votes_day.py 11.11.2026 --dry-run        # только загрузить, разобрать и сравнить с DATA; canvas не трогать
-  python3 votes_day.py 11.11.2026 --canvas путь.tsx # другой файл canvas (по умолчанию $CANVAS = $GD_ROOT/src/canvas.tsx)
+  python3 votes_day.py 11.11.2026 --canvas путь.tsx # другой файл canvas (по умолчанию $CANVAS = $GD_ROOT/src/data.ts)
 
 Правила записи в DATA (аддитивно и идемпотентно):
   * строка с уже существующим id голосования не меняется (расхождения цифр — только в отчёт out/logs/votes_day_<день>.json);

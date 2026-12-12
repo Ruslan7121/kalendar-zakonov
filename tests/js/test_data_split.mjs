@@ -1,6 +1,6 @@
 // Пункт 10 (12.11.2026): данные сайта вынесены из JS в data/*.json и грузятся по месяцам (pipeline/merge/split_data.mjs, web/gdx.ts).
 // Проверяется без сети и браузера (fetch подменён чтением файлов):
-//  1) data/ в git совпадает с тем, что генератор получает из src/canvas.tsx (конвейер не оставил данные только в canvas);
+//  1) data/ в git совпадает с тем, что генератор получает из src/data.ts (конвейер не оставил данные только в canvas);
 //  2) после подгрузки всех месяцев код сайта видит те же DATA, CAL, ORG, SUM, FULL, … что и canvas (по содержимому;
 //     у объектов по дням — и по порядку ключей), а также DAYS/COUNT;
 //  3) каждый месяц отдельно (только core + этот месяц): все законопроекты и постановления DATA этого месяца видны в
@@ -225,7 +225,8 @@ console.log(
 
 // 6) сборка
 const out = path.join(tmp, 'app.js');
-await build({
+const result = await build({
+  metafile: true,
   entryPoints: [path.join(ROOT, 'web/main.tsx')],
   bundle: true,
   minify: true,
@@ -238,6 +239,9 @@ await build({
   logLevel: 'warning',
   absWorkingDir: ROOT,
 });
+const inputs = Object.keys(result.metafile.inputs).map((f) => f.split(path.sep).join('/'));
+assert.ok(inputs.includes('web/gen/data.ts'), 'Браузер должен получать данные через загрузчик месяцев');
+assert.ok(!inputs.includes('src/data.ts'), 'Исходный архив не должен попадать в браузерную сборку');
 const js = fs.readFileSync(out, 'utf8');
 const sz = fs.statSync(out).size;
 const pick = (s) => s.split('\n').find((l) => l.length > 40) || s; // характерные строки данных

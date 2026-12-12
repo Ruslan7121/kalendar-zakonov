@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// П6 (12.11.2026): проверка схемы данных сайта data/*.json (их пишет split_data.mjs из src/canvas.tsx).
+// П6 (12.11.2026): проверка схемы данных сайта data/*.json (их пишет split_data.mjs из src/data.ts).
 // Ошибка формата — выход 1 и список в out/logs/validate_data.txt; run_daily.sh сообщает «публиковать нельзя»,
 // publish.sh останавливается, тест tests/js/test_schema.mjs падает. Только проверка: ничего не исправляет.
 // Запуск: node pipeline/check/validate_data.mjs [каталог data] (по умолчанию data/ клона)

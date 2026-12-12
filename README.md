@@ -36,7 +36,7 @@
 ## Как это устроено
 
 ```
-официальные сайты ──► pipeline/ (Python) ──► src/canvas.tsx ──► data/*.json ──► web/build.sh ──► gh-pages ──► сайт
+официальные сайты ──► pipeline/ (Python) ──► src/data.ts ──► data/*.json ──► web/build.sh ──► gh-pages ──► сайт
                          ▲                     ▲ тексты ИИ-агента                  │
         расписание (GitHub Actions)             bill/, law/, day/, feed/, ics/ ◄───┘ web/extras.mjs
 ```
@@ -50,11 +50,13 @@
 
 | Путь | Что там |
 |---|---|
-| `src/canvas.tsx` | интерфейс (React) и данные сайта в одном файле; `src/ui/` — вынесенные из него модули интерфейса |
+| `src/canvas.tsx`, `src/ui/` | интерфейс календаря на React |
+| `src/data.ts` | исходный архив, который обновляют скрипты |
+| `src/data-merge.ts` | объединение повесток и подготовка записей архива |
 | `src/ui/documents.mjs` | Правила показа документов для интерфейса и сборки |
 | `src/ui/document-period.ts` | Индекс документов по дням и выбор периода |
 | `src/ui/sources.mjs` | Официальные источники и постоянные адреса карточек законов |
-| `data/` | данные сайта: `core.json`, `months/ГГГГ-ММ.json` (целиком), `months/ГГГГ-ММ-v.json` (без документов органов), `index.json` (производные от `src/canvas.tsx`) |
+| `data/` | данные сайта: `core.json`, `months/ГГГГ-ММ.json` (целиком), `months/ГГГГ-ММ-v.json` (без документов органов), `index.json` (производные от `src/data.ts`) |
 | `web/` | сборка сайта: `main.tsx`, загрузчик данных `gdx.ts`, выбор месяцев `initial-months.ts`, предварительная загрузка `preload.mjs`, обновление новостей `live.ts`, статические страницы, RSS и `.ics` (`extras.mjs`) |
 | `pipeline/` | `collect/` сбор, `merge/` слияние и сборка данных, `check/` проверки, `publish/` коммит и публикация, `lib/` общая библиотека, `tools/` помощники; `run_daily.sh` — ежедневный прогон |
 | `extracts/` | выжимки пояснительных записок и официальные тексты документов органов |
@@ -105,7 +107,7 @@ npm run check:style
 | [docs/FEATURES.md](docs/FEATURES.md) | возможности сайта, поиск и фильтры, подписки, ссылки с условиями |
 | [docs/BOT_PROMPT.md](docs/BOT_PROMPT.md) | подробные правила текстов и интерфейса |
 | [docs/ACCESS.md](docs/ACCESS.md) | доступ к официальным сайтам |
-| [docs/REFACTORING.md](docs/REFACTORING.md) | устройство `src/canvas.tsx` и план отделения данных |
+| [docs/REFACTORING.md](docs/REFACTORING.md) | история разделения интерфейса и данных |
 | [docs/STATUS.md](docs/STATUS.md) | что не заполнено (создаётся скриптом) |
 | [docs/UI_STABILITY.md](docs/UI_STABILITY.md) | как интерфейс не «прыгает»: клавиатура, слои, тесты |
 | [docs/TOKENS.md](docs/TOKENS.md) | экономия токенов ИИ-агента |

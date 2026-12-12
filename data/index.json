@@ -1,6 +1,6 @@
 {
  "v": 1,
- "src": "src/canvas.tsx",
+ "src": "src/data.ts",
  "months": [
   "05.2026",
   "06.2026",

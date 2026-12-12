@@ -25,8 +25,11 @@ def apply(laws, fix):
                 card['sut'] = keep
 
 
-src = open(os.path.join(ROOT, 'src/canvas.tsx'), encoding='utf-8').read()
-assert 'patch.sut.trim().length < keep.trim().length' in src, 'защита от короткой заглушки не найдена'
+src = open(os.path.join(ROOT, 'src/data.ts'), encoding='utf-8').read()
+assert (
+    'patch.sut.trim().length < keep.trim().length'
+    in open(os.path.join(ROOT, 'src/data-merge.ts'), encoding='utf-8').read()
+), 'защита от короткой заглушки не найдена'
 L = block(src, 'LAWS')
 F = block(src, 'LAWS_FIX')
 apply(L, F)

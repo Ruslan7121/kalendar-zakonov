@@ -1,24 +1,8 @@
 #!/usr/bin/env node
-// 12.11.2026 (пункт 10): данные сайта — из src/canvas.tsx в JSON с подгрузкой по месяцам.
-//
-// Канон данных по-прежнему src/canvas.tsx (его пишет конвейер: votes_day, cal_merge, track, organs, bp_merge, …;
-// он же — самодостаточная форма страницы). Этот генератор запускается после каждой правки canvas
-// (pipeline/publish/commit.sh, run_daily.sh, web/build.sh) и ничего не выдумывает: он выполняет тот же код загрузки, что и страница
-// (объединение CAL.p ∪ DATA, ORGX, LAWS_FIX, …), и раскладывает получившиеся значения:
-//   data/core.json            — общее: законы месяца (LAWS), ZTAG, PLAIN, PROC, RES_T, депутаты, бюджет, CAL.u/w/n и
-//                               записи о законопроектах/голосованиях, на которые ссылается код или общие данные;
-//   data/months/ГГГГ-ММ.json  — месяц целиком: DATA, SUM, FULL, GOVA, SFN, CAL.p, CAL.g, ORG, ORGNEWS,
-//                               SHORT/TX/VT/TRACK/INFO/BP. Этот файл берёт «Работа госорганов».
-//   data/months/ГГГГ-ММ-v.json — тот же месяц без ORG. Его берут «Пленарные заседания» и «Новости»:
-//                               ноябрь без документов органов, страница не ждёт файл ~2,7 МБ.
-//   data/index.json           — оглавление: месяцы, файлы и их хеши, DAYS/COUNT, порядок ключей и элементов массивов
-//                               (после подгрузки любых месяцев объекты совпадают с canvas по содержимому и порядку).
-//   web/gen/app.tsx           — код сайта = src/canvas.tsx, где эти константы взяты из загрузчика web/gdx.ts (GDX.S.*),
-//                               а шаги, уже выполненные здесь, убраны; web/gen/manifest.json — оглавление с именами файлов.
-//   --dist DIR                — ещё и копии DIR/data/<имя>.<хеш>.json для GitHub Pages (так делает web/build.sh).
-//   --check                   — data/ не писать, только сравнить с тем, что получилось бы (код 1, если data/ устарела);
-//                               web/gen/ пишется и при --check (он не в git, его читают сборка и тесты).
-// Запуск: node pipeline/merge/split_data.mjs [--dist web/dist] [--check]
+// Сборка календаря из src/data.ts. Узлы интерфейса читают одни и те же
+// именованные экспорты в тестах и в браузере. В браузере их предоставляет
+// web/gen/data.ts через загрузчик месяцев, без включения архива в app.js.
+// --check сверяет data/ с источником. --dist DIR пишет файлы для публикации.
 import { orgPub, orgNoText, onDocumentMap } from '../../src/ui/documents.mjs';
 import { referenceMatcher } from './references.mjs';
 import { build } from 'esbuild';
@@ -29,8 +13,8 @@ import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const CANVAS = path.resolve(process.env.CANVAS || path.join(ROOT, 'src', 'canvas.tsx'));
-// data/ — рядом с каноном: <клон>/src/canvas.tsx → <клон>/data (как $GD_ROOT/data у run_daily.sh); web/gen — в этом клоне
+const CANVAS = path.resolve(process.env.CANVAS || path.join(ROOT, 'src', 'data.ts'));
+// data/ — рядом с каноном: <клон>/src/data.ts → <клон>/data (как $GD_ROOT/data у run_daily.sh); web/gen — в этом клоне
 const DATA_DIR = path.join(path.dirname(path.dirname(CANVAS)), 'data');
 
 // ---------- что выносится ----------
@@ -40,190 +24,47 @@ const ARR = { 'CAL.p': (x) => x.d, 'CAL.g': (x) => x[0], ORG: (x) => x.d, ORGNEW
 const CORE = ['DEP_RAW', 'DEP8', 'PLAIN', 'PROC', 'LAWS', 'RES_T', 'ZTAG', 'BUDGET', 'SFM'];
 export const NAMES = [...DAYREC, ...BILLREC, 'CAL', 'ORG', 'ORGNEWS', ...CORE];
 
-// ---------- разбор исходника: конец верхнеуровневого оператора (строки, шаблоны с ${}, комментарии, скобки) ----------
-function endOf(s, i) {
-  let d = 0;
-  const skipStr = (q) => {
-    i++;
-    while (i < s.length) {
-      const c = s[i];
-      if (c === '\\') {
-        i += 2;
-        continue;
-      }
-      if (c === q) return;
-      if (q === '`' && c === '$' && s[i + 1] === '{') {
-        i += 2;
-        let dd = 1;
-        while (i < s.length && dd) {
-          const cc = s[i];
-          if (cc === "'" || cc === '"' || cc === '`') {
-            skipStr(cc);
-            i++;
-            continue;
-          }
-          if (cc === '{') dd++;
-          else if (cc === '}') dd--;
-          if (dd) i++;
-        }
-        i++;
-        continue;
-      }
-      i++;
-    }
-  };
-  while (i < s.length) {
-    const c = s[i];
-    if (c === "'" || c === '"' || c === '`') skipStr(c);
-    else if (c === '/' && s[i + 1] === '/') {
-      while (i < s.length && s[i] !== '\n') i++;
-    } else if (c === '/' && s[i + 1] === '*') {
-      i = s.indexOf('*/', i + 2) + 1;
-    } else if (c === '(' || c === '[' || c === '{') d++;
-    else if (c === ')' || c === ']' || c === '}') d--;
-    else if (c === ';' && d === 0) return i;
-    i++;
-  }
-  throw new Error('split_data: не найден конец оператора с позиции ' + i);
-}
-// Правки исходника для web/gen/app.tsx. Каждая правка обязана найтись ровно столько раз, сколько указано, —
-// если конвейер или правка кода изменили форму canvas, сборка падает, а не выпускает сайт с неполными данными.
-function transform(src) {
-  const ed = [];
-  const find = (re, what, n = 1) => {
-    const g = new RegExp(re.source, 'gm');
-    const ms = [...src.matchAll(g)];
-    if (ms.length !== n && !(n === -1 && ms.length))
-      throw new Error(
-        `split_data: «${what}» найдено ${ms.length} раз (нужно ${n === -1 ? '≥1' : n}) — форма src/canvas.tsx изменилась, обновите pipeline/merge/split_data.mjs`,
-      );
-    return ms;
-  };
-  const stmt = (m) => {
-    const a = m.index;
-    const e = endOf(src, a + m[0].length);
-    return [a, e + 1];
-  };
-  // const NAME…= <данные>;  →  const NAME…= GDX.S.NAME;
-  const decl = (name, rep) => {
-    const [m] = find(new RegExp(String.raw`^(?:/\* ${name}:start \*/)?const ${name}\b[^=\n]*= `), 'const ' + name);
-    const [a, e] = stmt(m);
-    ed.push([a + m[0].length, e, rep ?? `GDX.S.${name};`]);
-  };
-  const drop = (re, what, n = 1) => {
-    for (const m of find(re, what, n)) {
-      const a = m.index,
-        e = endOf(src, a) + 1;
-      ed.push([a, e + (src[e] === '\n' ? 1 : 0), '']);
-    }
-  };
-  decl('DATA');
-  drop(/^DATA\['\d\d\.\d\d\.\d{4}'\] = /, "DATA['день'] = …", -1);
-  decl('SUM');
-  drop(/^const NV\b/, 'const NV');
-  drop(/^Object\.assign\(SUM, NV\)/, 'Object.assign(SUM, NV)');
-  drop(/^const SHORT_RAW\b/, 'const SHORT_RAW');
-  decl('SHORT');
-  decl('FULL');
-  drop(/^FULL\['\d\d\.\d\d\.\d{4}'\] = /, "FULL['день'] = …", -1);
-  drop(/^const TX_RAW\b/, 'const TX_RAW');
-  decl('TX');
-  decl('DAYS', 'GDX.M.DAYS;');
-  decl('COUNT', 'GDX.M.COUNT;');
-  decl('BDAYS', 'GDX.M.BDAYS;');
-  decl('VT');
-  decl('TRACK');
-  decl('BUDGET');
-  decl('DEP_RAW');
-  decl('DEP8');
-  drop(/^const INFO_RAW\b/, 'const INFO_RAW');
-  decl('PLAIN');
-  decl('BP');
-  decl('PROC');
-  decl('INFO');
-  drop(/^\/\* INIC:start \*\/const INIC\b/, 'const INIC');
-  drop(/^Object\.keys\(INIC\)\.forEach/, 'INIC → INFO'); // 13.11.2026: инициатор/комитет с sozd уже влиты в INFO
-  decl('LAWS');
-  drop(/^const LAWS_FIX\b/, 'const LAWS_FIX');
-  drop(/^for \(const k in LAWS_FIX\)/, 'LAWS_FIX → LAWS');
-  decl('CAL');
-  decl('RES_T');
-  drop(/^\(\(\) => \{ const byD: Record<string, any> = Object\.fromEntries\(CAL\.p\.map/, 'объединение CAL.p ∪ DATA');
-  decl('GOVA');
-  decl('ORG');
-  drop(/^\/\* ORGX:start \*\/const ORGX\b/, 'const ORGX');
-  drop(/^ORG\.forEach\(\(x: any\) => \{ const e = ORGX\[/, 'ORGX → ORG');
-  {
-    const [m] = find(/^const ORGNEWS: any\[\] = /, 'const ORGNEWS');
-    const [a, e] = stmt(m);
-    ed.push([a + m[0].length, e, 'GDX.S.ORGNEWS;']);
-    const [m2] = find(
-      /^const ORGNEWS: any\[\] = ORG\.filter\(\(x: any\) => x\.ty === 'новость'\); for \(let i = ORG\.length - 1; i >= 0; i--\) if \(ORG\[i\]\.ty === 'новость'\) ORG\.splice\(i, 1\);/,
-      'ORGNEWS из ORG',
-    );
-    const a2 = e + 1,
-      e2 = endOf(src, a2);
-    ed.push([a2, e2 + 1, '']);
-    void m2;
-  }
-  decl('SFM');
-  drop(/^const SFI\b/, 'const SFI');
-  drop(/^for \(let i = ORG\.length - 1; i >= 0; i--\) if \(ORG\[i\]\.o === 'sf' && SFM\[/, 'SFI: замена заседаний СФ');
-  drop(/^ORG\.push\(\.\.\.SFI\)/, 'ORG.push(...SFI)');
-  decl('SFN');
-  decl('ZTAG');
-  ed.sort((x, y) => x[0] - y[0]);
-  for (let k = 1; k < ed.length; k++)
-    if (ed[k][0] < ed[k - 1][1])
-      throw new Error(
-        'split_data: правки пересекаются: ' +
-          JSON.stringify([
-            src.slice(ed[k - 1][0], ed[k - 1][0] + 60),
-            ed[k - 1][1],
-            src.slice(ed[k][0], ed[k][0] + 60),
-            ed[k][0],
-          ]),
-      );
-  let out = '';
-  let p = 0;
-  for (const [a, e, r] of ed) {
-    out += src.slice(p, a) + r;
-    p = e;
-  }
-  out += src.slice(p);
-  if (!/^const GDX: any = /m.test(out))
-    throw new Error('split_data: в src/canvas.tsx нет const GDX (загрузчик данных)');
-  // модули интерфейса (src/ui/*) подключаются из src/canvas.tsx относительным путем; web/gen/app.tsx лежит в другой папке
-  out = out.replace(/from '\.\/ui\//g, "from '../../src/ui/");
-  return (
-    '// СГЕНЕРИРОВАНО pipeline/merge/split_data.mjs из src/canvas.tsx — не править вручную (данные: data/*.json).\n' +
-    out
-  );
-}
+const INDEX = ['DAYS', 'COUNT', 'BDAYS'];
+const LABELS = ['ZW', 'ZT', 'ZC', 'ORGN'];
 
-// ---------- значения: выполнить настоящий код canvas в Node ----------
-export async function evalCanvas(file, names, extraSrc = '') {
-  const src = fs.readFileSync(file, 'utf8') + extraSrc + `\nexport const __T = { ${names.join(', ')} };\n`;
-  const r = await build({
-    stdin: { contents: src, loader: 'tsx', resolveDir: path.dirname(file), sourcefile: path.basename(file) },
-    bundle: true,
-    write: false,
-    format: 'esm',
-    platform: 'node',
-    jsx: 'automatic',
-    charset: 'utf8',
-    alias: { 'grok/canvas': path.join(ROOT, 'web', 'grok-canvas.tsx') },
-    define: { 'process.env.NODE_ENV': '"production"' },
-    logLevel: 'error',
-  });
+// Модуль данных не зависит от React, DOM или Telegram.
+async function readArchive(file) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gd-split-'));
-  const out = path.join(dir, 'c.mjs');
-  fs.writeFileSync(out, r.outputFiles[0].text);
+  const out = path.join(dir, 'archive.mjs');
   try {
-    return (await import(pathToFileURL(out).href)).__T;
+    await build({
+      entryPoints: [file],
+      bundle: true,
+      outfile: out,
+      platform: 'node',
+      format: 'esm',
+      charset: 'utf8',
+      logLevel: 'error',
+    });
+    const archive = await import(pathToFileURL(out).href);
+    for (const key of [...NAMES, ...INDEX, ...LABELS, 'AUTOZ']) {
+      if (archive[key] === undefined) throw new Error('Нет данных ' + key + ' в ' + file);
+    }
+    return archive;
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+}
+
+function browserData(archive) {
+  const rules = archive.AUTOZ.map(
+    ([group, label, pattern]) => `[${group},${JSON.stringify(label)},${pattern.toString()}]`,
+  );
+  return (
+    [
+      '// Сгенерировано split_data.mjs. Загрузчик уже выполнил boot().',
+      'const loader = (globalThis as any).__GDX;',
+      `export const { ${NAMES.join(', ')} } = loader.S;`,
+      `export const { ${INDEX.join(', ')} } = loader.M;`,
+      ...LABELS.map((key) => `export const ${key} = ${JSON.stringify(archive[key])};`),
+      `export const AUTOZ = [${rules.join(',')}];`,
+    ].join('\n') + '\n'
+  );
 }
 
 const mkOf = (d) => {
@@ -243,9 +84,13 @@ const dump = (o) =>
 const h10 = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
 
 export async function split(file = CANVAS) {
-  const src = fs.readFileSync(file, 'utf8');
-  const app = transform(src);
-  const T = j(await evalCanvas(file, [...NAMES, 'DAYS', 'COUNT', 'BDAYS']));
+  const archive = await readArchive(file);
+  const bindings = browserData(archive);
+  const app = fs
+    .readFileSync(path.join(ROOT, 'src', 'canvas.tsx'), 'utf8')
+    .replaceAll("from './ui/", "from '../../src/ui/")
+    .replaceAll("from './data-merge'", "from '../../src/data-merge'");
+  const T = j(Object.fromEntries([...NAMES, ...INDEX].map((key) => [key, archive[key]])));
   const months = new Set();
   for (const n of DAYREC) Object.keys(T[n]).forEach((d) => months.add(mkOf(d)));
   for (const [p, f] of Object.entries(ARR)) {
@@ -309,7 +154,7 @@ export async function split(file = CANVAS) {
         .join('\n')
     : '';
   const findReferences = referenceMatcher(BILLREC.flatMap((name) => Object.keys(T[name])));
-  const coreRefs = findReferences(app + uiText + JSON.stringify([core.LAWS, core.CAL]));
+  const coreRefs = findReferences(app + bindings + uiText + JSON.stringify([core.LAWS, core.CAL]));
   const monthRefs = Object.fromEntries(MS.map((m) => [m, findReferences(JSON.stringify(M[m]))]));
   for (const n of BILLREC) {
     core[n] = {};
@@ -360,7 +205,7 @@ export async function split(file = CANVAS) {
   const hash = Object.fromEntries(Object.entries(files).map(([k, s]) => [k, h10(s)]));
   const idx = {
     v: 1,
-    src: 'src/canvas.tsx',
+    src: 'src/data.ts',
     months: MS,
     file: Object.fromEntries([
       ['core', 'core.json'],
@@ -376,14 +221,14 @@ export async function split(file = CANVAS) {
     cnt,
     split: { day: DAYREC, bill: BILLREC, arr: Object.keys(ARR), core: CORE },
   };
-  return { app, idx, files, T };
+  return { app, bindings, idx, files, T };
 }
 
 async function main() {
   const a = process.argv.slice(2);
   const dist = a.includes('--dist') ? a[a.indexOf('--dist') + 1] : null;
   const check = a.includes('--check');
-  const { app, idx, files } = await split();
+  const { app, bindings, idx, files } = await split();
   const DD = DATA_DIR;
   const want = { 'index.json': JSON.stringify(idx, null, 1) + '\n' };
   for (const [k, s] of Object.entries(files)) want[idx.file[k]] = s;
@@ -397,6 +242,7 @@ async function main() {
         ? `m-${mkFile(k.slice(2))}-v.${idx.hash[k]}.json`
         : `m-${mkFile(k)}.${idx.hash[k]}.json`;
   const man = { ...idx, file: Object.fromEntries(Object.keys(files).map((k) => [k, pub(k)])) };
+  fs.writeFileSync(path.join(G, 'data.ts'), bindings);
   fs.writeFileSync(path.join(G, 'app.tsx'), app);
   fs.writeFileSync(path.join(G, 'manifest.json'), JSON.stringify(man));
   if (check) {
@@ -417,7 +263,7 @@ async function main() {
       : [];
     if (bad.length || extra.length) {
       console.error(
-        `split_data --check: data/ не совпадает с src/canvas.tsx: ${[...bad, ...extra.map((f) => f + ' (лишний)')].join(', ')} — запустите node pipeline/merge/split_data.mjs`,
+        `split_data --check: data/ не совпадает с src/data.ts: ${[...bad, ...extra.map((f) => f + ' (лишний)')].join(', ')} — запустите node pipeline/merge/split_data.mjs`,
       );
       process.exit(1);
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""22.11.2026: компактные запросы к канону и данным — чтобы не печатать в диалог строки по 100 КБ (src/canvas.tsx — это
+"""22.11.2026: компактные запросы к канону и данным — чтобы не печатать в диалог строки по 100 КБ (src/data.ts — это
 несколько огромных строк с данными). Каждая команда выводит коротко; длинные поля обрезаются.
 
   python3 pipeline/tools/peek.py map                     карта кода: функции и константы верхнего уровня с номерами строк
@@ -17,7 +17,8 @@ import os, re, sys, json, glob, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'lib'))
-CANVAS = os.path.join(ROOT, 'src', 'canvas.tsx')
+UI = os.path.join(ROOT, 'src', 'canvas.tsx')
+CANVAS = os.path.join(ROOT, 'src', 'data.ts')
 sq = lambda s, n=220: (
     re.sub(r'\s+', ' ', str(s)).strip()[:n] + ('…' if len(re.sub(r'\s+', ' ', str(s)).strip()) > n else '')
 )
@@ -39,7 +40,7 @@ def line_json(prefix):
 
 def cmd_map(_):
     out = []
-    for i, ln in enumerate(open(CANVAS, encoding='utf-8'), 1):
+    for i, ln in enumerate(open(UI, encoding='utf-8'), 1):
         m = re.match(r'(?:export )?(?:async )?function (\w+)', ln) or re.match(
             r'(?:export )?const ([A-Z][A-Za-z0-9_]*)\b', ln
         )
@@ -50,7 +51,7 @@ def cmd_map(_):
 
 def cmd_find(a):
     pat = re.compile(a[0])
-    f = os.path.join(ROOT, a[1]) if len(a) > 1 and not a[1].isdigit() else CANVAS
+    f = os.path.join(ROOT, a[1]) if len(a) > 1 and not a[1].isdigit() else UI
     n = int(a[-1]) if a[-1].isdigit() and len(a) > 1 else 20
     k = 0
     for i, ln in enumerate(open(f, encoding='utf-8'), 1):

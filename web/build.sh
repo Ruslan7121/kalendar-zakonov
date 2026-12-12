@@ -1,6 +1,6 @@
 #!/bin/bash
 # Сборка сайта (то, что лежит в ветке gh-pages):
-#   1) pipeline/merge/split_data.mjs: src/canvas.tsx → data/*.json (в git), web/gen/app.tsx + web/gen/manifest.json (код без данных),
+#   1) pipeline/merge/split_data.mjs: src/data.ts → data/*.json (в git), web/gen/app.tsx + web/gen/manifest.json (код без данных),
 #      web/dist/data/*.<хеш>.json (данные по месяцам для сайта);
 #   2) esbuild web/main.tsx (загрузчик web/gdx.ts + web/gen/app.tsx) → web/dist/app.js; web/index.html → web/dist/index.html.
 set -e
