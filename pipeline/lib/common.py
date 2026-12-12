@@ -1,11 +1,10 @@
-"""Общие функции конвейера: загрузка страниц, работа с блоками canvas.tsx."""
+"""Общие функции конвейера: загрузка страниц, работа с блоками data.ts."""
 
 import os, re, json, subprocess, html, datetime as dt
 
 # Канон путей (одна точка для всех скриптов конвейера, см. docs/PIPELINE.md):
 #   GD_ROOT — git-клон github.com/Ruslan7121/kalendar-zakonov (по умолчанию — каталог над pipeline/);
-#   CANVAS  — исходник сайта $GD_ROOT/src/canvas.tsx (его собирает web/build.sh → gh-pages);
-#             src/canvas.code-only.tsx — копия для чтения кода (в git не идет), ее пересобирает strip_code_only.py;
+#   CANVAS  — исходные данные $GD_ROOT/src/data.ts (его собирает web/build.sh → gh-pages);
 #   GD_DUMA — внешний вспомогательный каталог вне клона (списки RU-прокси lists/, кэши sozd bills/, cal_cache/,
 #             calendar_static.json, days/*.json голосований); по умолчанию /workspace/duma.
 # Устаревший /workspace/out/canvas.tsx больше не используется по умолчанию.
@@ -15,7 +14,7 @@ ROOT = os.path.abspath(
 )  # HERE = pipeline/lib → корень репозитория на два уровня выше
 DUMA = os.environ.get('GD_DUMA') or '/workspace/duma'
 OUT = os.path.join(ROOT, 'out')
-CANVAS = os.environ.get('CANVAS') or os.path.join(ROOT, 'src', 'canvas.tsx')
+CANVAS = os.environ.get('CANVAS') or os.path.join(ROOT, 'src', 'data.ts')
 EXTR = os.path.join(ROOT, 'extracts')
 LOGS = os.path.join(OUT, 'logs')
 for d in (EXTR, LOGS):
@@ -115,6 +114,8 @@ def _keys(src):
 def write_canvas(src, path=None):
     """Проверить и атомарно записать canvas; прежняя версия — в out/cache/canvas.prev.tsx (откат: скопировать обратно)."""
     path = path or CANVAS
+    if os.path.realpath(path).endswith(os.path.join(os.sep, 'src', 'canvas.tsx')):
+        raise ValueError('src/canvas.tsx содержит интерфейс. Для обновления данных укажите src/data.ts')
     check_canvas(src)
     if os.path.exists(path):
         old = open(path, encoding='utf-8').read()
@@ -131,7 +132,7 @@ def write_canvas(src, path=None):
 
 # 19.11.2026 (правило 15): документы органов (указы, постановления, распоряжения, приказы, указания, письма ЦБ и т. д.).
 # Заседания и новости плитки «Суть»/«Кого коснётся» не требуют.
-# Скрытие плиток без обоих текстов — только для дней с ORG_HIDE_FROM; та же константа в src/canvas.tsx и pipeline/merge/split_data.mjs.
+# Скрытие плиток без обоих текстов — только для дней с ORG_HIDE_FROM; та же константа в src/ui/documents.mjs.
 ORG_SKIP_TY = ('новость', 'заседание')
 ORG_HIDE_FROM = '19.11.2026'
 

@@ -1,8 +1,11 @@
 #!/usr/bin/env node
-// П6 (12.11.2026): проверка схемы данных сайта data/*.json (их пишет split_data.mjs из src/canvas.tsx).
+// П6 (12.11.2026): проверка схемы данных сайта data/*.json (их пишет split_data.mjs из src/data.ts).
 // Ошибка формата — выход 1 и список в out/logs/validate_data.txt; run_daily.sh сообщает «публиковать нельзя»,
 // publish.sh останавливается, тест tests/js/test_schema.mjs падает. Только проверка: ничего не исправляет.
 // Запуск: node pipeline/check/validate_data.mjs [каталог data] (по умолчанию data/ клона)
+import { createHash } from 'node:crypto';
+import { isOff } from '../../src/ui/sources.mjs';
+import { onDocumentMap } from '../../src/ui/documents.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,9 +25,13 @@ const okDate = (s) => {
 };
 const isStr = (x) => typeof x === 'string';
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
-const rd = (f) => {
+const rd = (f, key) => {
   try {
-    return JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
+    const text = fs.readFileSync(path.join(DIR, f), 'utf8');
+    const data = JSON.parse(text);
+    if (key && createHash('sha256').update(text).digest('hex').slice(0, 10) !== IDX.hash?.[key])
+      E(f, 'контрольная сумма не совпадает с оглавлением');
+    return data;
   } catch (e) {
     E(f, `не читается как JSON (${e.message})`);
     return null;
@@ -32,7 +39,7 @@ const rd = (f) => {
 };
 
 const IDX = rd('index.json');
-const CORE = rd('core.json');
+const CORE = rd('core.json', 'core');
 if (!IDX || !CORE) finish();
 if (!Array.isArray(IDX.months) || !IDX.months.length) E('index.json', 'нет списка месяцев');
 const months = {};
@@ -43,7 +50,14 @@ for (const mk of IDX.months || []) {
     E('index.json', `нет файла месяца ${mk}`);
     continue;
   }
-  const J = rd(f);
+  const J = rd(f, mk);
+  const liteKey = 'v:' + mk;
+  if (J && IDX.file[liteKey]) {
+    const lite = rd(IDX.file[liteKey], liteKey);
+    const { ORG: _org, ...expected } = J;
+    if (lite && JSON.stringify(lite) !== JSON.stringify(expected))
+      E(mk, 'облегчённый месяц отличается от полной версии');
+  }
   if (J) months[mk] = J;
 }
 
@@ -108,6 +122,8 @@ for (const [mk, J] of Object.entries(months)) {
         else if (a[3] && !/^https?:\/\//.test(a[3])) E(w, `пункт ${j}: ссылка «${a[3]}»`);
       });
   }
+  const seen = new Set();
+  const available = new Set();
   for (const [i, o] of (J.ORG || []).entries()) {
     const w = `ORG[${mk}#${i}]`;
     if (
@@ -131,14 +147,27 @@ for (const [mk, J] of Object.entries(months)) {
     )
       /* 16.11.2026: + указы Президента и акты Правительства (organs.py, API pravo) */ E(w, `орган «${o.o}»`);
     if (!okDate(o.d)) E(w, `дата «${o.d}»`);
+    else if (o.d.slice(3) !== mk) E(w, 'документ в чужом месяце');
+    else if (onDocumentMap(o)) available.add(o.d);
+    const identity = JSON.stringify([o.d, o.o, o.ty, o.u, o.t]);
+    if (seen.has(identity)) E(w, 'дубль документа');
+    seen.add(identity);
     if (!isStr(o.t) || !o.t.trim()) E(w, 'нет заголовка t');
-    if (!/^https?:\/\//.test(o.u || '')) E(w, `ссылка «${o.u}»`);
+    if (!isOff(o.u)) E(w, `ссылка «${o.u}»`);
     // 19.11.2026: «Суть» документа органа — строка (абзацы через пустую строку) или массив абзацев; служебная строка о регистрации/опубликовании — не «Суть»
     if (o.sut !== undefined && !(isStr(o.sut) || (Array.isArray(o.sut) && o.sut.every(isStr)))) E(w, 'sut — не строки');
     if (isStr(o.sut) && /^(Зарегистрирован|Опубликован)\S*\s/.test(o.sut.trim()))
       E(w, 'sut — служебная строка о регистрации/опубликовании, а не «Суть»');
     if (o.tf !== undefined && !isStr(o.tf)) E(w, 'tf — не строка');
   }
+  const listed = IDX.cnt?.[mk]?.documentDays;
+  if (
+    !Array.isArray(listed) ||
+    listed.length !== available.size ||
+    new Set(listed).size !== available.size ||
+    listed.some((d) => !available.has(d))
+  )
+    E(mk, 'неверные даты карты органов');
 }
 
 // карточки законопроектов: BP, INFO (месяцы и core), PLAIN, ZTAG, TRACK
@@ -179,6 +208,8 @@ for (const [mk, a] of Object.entries((CORE.LAWS && CORE.LAWS.months) || {}))
   (a || []).forEach((x, i) => {
     const w = `LAWS[${mk}#${i}]`;
     if (!okDate(x.d)) E(w, `дата «${x.d}»`);
+    else if (x.d.slice(3) !== mk) E(w, 'дата закона не соответствует месяцу');
+    if (!Array.isArray(x.src) || !x.src.some((source) => isOff(source?.u))) E(w, 'нет официального источника закона');
     if (!isStr(x.title) || !x.title.trim()) E(w, 'нет title');
     if (!isStr(x.law) || !x.law.trim()) E(w, 'нет law');
   });

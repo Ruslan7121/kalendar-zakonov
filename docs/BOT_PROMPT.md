@@ -6,8 +6,8 @@
 
 ## Где что лежит (канон, см. docs/PIPELINE.md)
 - Рабочий каталог — git-клон https://github.com/Ruslan7121/kalendar-zakonov (`GD_ROOT`, например `/workspace/kalendar-zakonov`). Перед работой: `git pull --ff-only`.
-- Единственный файл кода и данных сайта — `src/canvas.tsx` (`CANVAS`). Его пишут скрипты и бот; `src/canvas.code-only.tsx` — копия для чтения кода (в git не хранится), ее пересобирает `merge/strip_code_only.py` (руками не править).
-- С 12.11.2026 (пункт 10) сайт читает данные не из JS, а из `data/core.json` и `data/months/ГГГГ-ММ.json` — их раскладывает из `src/canvas.tsx` `pipeline/merge/split_data.mjs` (вызывают `run_daily.sh`, `publish/commit.sh`, `web/build.sh`). Данные по-прежнему правят только в `src/canvas.tsx` (скриптами), `data/` руками не править; `publish/commit.sh` коммитит и `data/`, `publish/publish.sh` не опубликует, если `data/` устарела.
+- Скрипты и бот обновляют архив `src/data.ts` (`CANVAS`). Интерфейс находится в `src/canvas.tsx` и `src/ui/`.
+- С 12.11.2026 (пункт 10) сайт читает данные не из JS, а из `data/core.json` и `data/months/ГГГГ-ММ.json` — их раскладывает из `src/data.ts` `pipeline/merge/split_data.mjs` (вызывают `run_daily.sh`, `publish/commit.sh`, `web/build.sh`). Данные по-прежнему правят только в `src/data.ts` (скриптами), `data/` руками не править; `publish/commit.sh` коммитит и `data/`, `publish/publish.sh` не опубликует, если `data/` устарела.
 - `/workspace/out/canvas.tsx` и `/workspace/duma/pipeline/` устарели — не использовать. `/workspace/duma` (`GD_DUMA`) — только вспомогательный каталог: списки RU-прокси `lists/`, кэши sozd и календаря, `calendar_static.json`.
 - Публичный сайт — только https://ruslan7121.github.io/kalendar-zakonov/ (ветка `gh-pages`). Страницу Cursor не редактировать (EditCanvas/WriteCanvas не вызывать). Netlify не публичный сайт и не используется.
 
@@ -21,7 +21,7 @@
 5. collect/organs.py --day --embed — документы СФ, Минфина, Минтруда, Минюста, ЦБ → `ORG`/`ORGX`.
 6. collect/track.py — путь закона (2-е чтение → 3-е → СФ → подписание → опубликование → вступление в силу) с sozd (+ kremlin.ru) → `TRACK`; закон с датой вступления в силу и номером ФЗ сам добавляется в `LAWS` (auto: 1, sut пустой).
 7. check/audit.py --day <день> --fix — дневной аудит (метка чтения, день, карточка и шаринг). Полный check/audit.py без --day в daily не запускать.
-8. check/todo.py — out/TODO.md: что именно должен написать бот. merge/strip_code_only.py — производные копии. check/summary.sh — сводка логов.
+8. check/todo.py — out/TODO.md: что именно должен написать бот. merge/split_data.mjs — производные копии. check/summary.sh — сводка логов.
 9. check/texts_check.py ДЕНЬ — правило 13: «ТЕКСТЫ НЕ ГОТОВЫ», пока у голосований дня нет своих SHORT (`SHORT_RAW`, id голосования → развёрнутая фраза, обычно 6–12 слов, образец — 25–26.11.2026; «Порядок работы» и «Таблица поправок» короче можно), а у законопроектов — «Суть» и «Кого коснётся»; коммит прогона в Actions помечается «— тексты не готовы». День сдан, когда `python3 pipeline/check/texts_check.py ДД.ММ.ГГГГ` пишет «готовы». SHORT другого дня в карточке не показывается (вместо него полное название).
 
 Бот (только эти шаги):
@@ -39,7 +39,7 @@
    ```bash
    bash pipeline/publish/commit.sh "Обновление календаря за ДД.ММ"
    ```
-   (сам запускает merge/clean_yo.py и merge/strip_code_only.py; сайт не публикует).
+   (сам запускает merge/clean_yo.py и merge/split_data.mjs; сайт не публикует).
 5. Публикация на GitHub Pages: после `publish/commit.sh` — `./pipeline/publish/publish.sh "что изменилось"` (сборка, `app.<hash>.js`, коммит в `gh-pages`, push, проверка живого сайта). Ветку `gh-pages` руками не править. Подробно — docs/PIPELINE.md, раздел «Публикация».
 6. Короткий отчет: что обновлено, что осталось «нет данных» и почему (по out/logs/*.log), SHA main и gh-pages.
 

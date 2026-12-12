@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Автоочистка «ё» → «е» в готовых текстах бота.
-Обрабатывает out/days/*.json и блоки BP/PROC/ORG в canvas.tsx.
+Обрабатывает out/days/*.json и блоки BP/PROC/ORG в data.ts.
 Запуск: python3 clean_yo.py"""
 
 import os, json, glob, sys

@@ -7,7 +7,7 @@ import os, sys, json, shutil, tempfile, subprocess
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 tmp = tempfile.mkdtemp()
 cv = os.path.join(tmp, 'canvas.tsx')
-shutil.copy(os.path.join(R, 'src', 'canvas.tsx'), cv)
+shutil.copy(os.path.join(R, 'src', 'data.ts'), cv)
 pre = 'const BP: Record<string, { sut?: string[]; who?: string; bs?: [string, string][] }> = '
 
 

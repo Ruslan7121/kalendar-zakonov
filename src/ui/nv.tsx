@@ -3,18 +3,6 @@
 
 import { useEffect } from 'grok/canvas';
 
-export type Fr = { v: number[]; size: number };
-export type Vote = {
-  id: string;
-  doc: string;
-  q: string;
-  full: string;
-  reading: string;
-  ok: boolean;
-  total: number[];
-  fr: Record<string, Fr> | null;
-};
-export const nums = (s: string) => s.split('/').map(Number);
 /* ===== Новый вид (14.11.2026, по сводному макету владельца) =====
    Плитка без рамки, приподнятая тенью; итог — свечение внутрь от краёв (зелёное — принят, красное — отклонен, у органов — цвет органа);
    стадия — рамка своим цветом; карточка открывается отдельным окном со светящейся кромкой. */

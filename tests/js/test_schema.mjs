@@ -63,6 +63,42 @@ assert.match(
   bad('JSON', (d) => fs.writeFileSync(nov(d), '{"DATA": ')),
   /JSON/,
 );
-console.log(
-  'OK test_schema: data/ проходит проверку; дубль, неверный итог, несуществующая дата и битый JSON отклоняются',
+
+function changeFile(dir, file, mutate) {
+  const target = path.join(dir, file);
+  const data = JSON.parse(fs.readFileSync(target, 'utf8'));
+  mutate(data);
+  fs.writeFileSync(target, JSON.stringify(data));
+}
+assert.match(
+  bad('дубль документа', (d) => edit(d, (j) => j.ORG.push(j.ORG[0]))),
+  /дубль документа/,
 );
+assert.match(
+  bad('чужой месяц', (d) =>
+    edit(d, (j) => {
+      j.ORG[0].d = '01.12.2026';
+    }),
+  ),
+  /чужом месяце/,
+);
+assert.match(
+  bad('источник закона', (d) =>
+    changeFile(d, 'core.json', (j) => {
+      Object.values(j.LAWS.months).flat()[0].src = [{ u: 'https://example.com/' }];
+    }),
+  ),
+  /официального источника закона/,
+);
+assert.match(
+  bad('пропуск в оглавлении', (d) => changeFile(d, 'index.json', (j) => j.cnt['11.2026'].documentDays.pop())),
+  /даты карты/,
+);
+const changed = bad('облегчённый файл', (d) =>
+  changeFile(d, 'months/2026-11-v.json', (j) => {
+    delete j.DATA;
+  }),
+);
+assert.match(changed, /контрольная сумма/);
+assert.match(changed, /облегчённый месяц/);
+console.log('OK test_schema: даты, источники, дубли, оглавление, полные и облегчённые файлы');

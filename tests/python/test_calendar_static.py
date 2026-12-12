@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""calendar_update.load_static: без $GD_DUMA/calendar_static.json распорядок берется из CAL в src/canvas.tsx (15.11.2026:
+"""calendar_update.load_static: без $GD_DUMA/calendar_static.json распорядок берется из CAL в src/data.ts (15.11.2026:
 кэш Actions из запусков laws/organs без этого файла ломал обновление календаря в ежедневном прогоне)."""
 
 import os, sys, json, tempfile
@@ -14,7 +14,7 @@ sys.path[:0] = [
 import common as C, calendar_update as U
 
 C.CANVAS = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'canvas.tsx'
+    os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'data.ts'
 )  # run_all.sh может подменять GD_ROOT
 
 s = C.read_canvas()

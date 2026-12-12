@@ -1,6 +1,6 @@
 #!/bin/bash
 # commit_raw.sh "сообщение" [ДЕНЬ] — 19.11.2026: если тесты или проверка схемы упали, собранное за прогон не теряется.
-# В main уходят только сырые данные сбора — без src/canvas.tsx и data/ (сайт не публикуется, там может быть ошибка):
+# В main уходят только сырые данные сбора — без src/data.ts и data/ (сайт не публикуется, там может быть ошибка):
 #   out/organs/events.json, out/organs/status.json, extracts/organs/*.json, extracts/bills/*.json, out/days/,
 #   out/raw/days/ДД.ММ.ГГГГ.json — ответ vote.duma.gov.ru за день (копия $GD_DUMA/days, из нее votes_day.py/vote_times.py
 #   повторно соберут DATA и VT без сети). Обычный коммит; перед push — git pull --rebase. Без --force/--amend/--no-verify.

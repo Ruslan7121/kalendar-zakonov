@@ -10,6 +10,7 @@
 //   ics/plenary.ics         — календарь (.ics): пленарные заседания Госдумы — сегодняшние и будущие (с 15.11.2026); если будущих нет — последнее (27.11.2026).
 //   sitemap.xml, robots.txt
 // Только данные из data/*.json; если поля нет — оно не выводится. Запуск: node web/extras.mjs [каталог] (по умолчанию web/dist).
+import { isOff, isAct, lawSearch, lawId } from '../src/ui/sources.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -506,33 +507,6 @@ const ics = (name, evs) =>
     ]),
     'END:VCALENDAR',
   ].join('\r\n') + '\r\n';
-// постоянный номер закона — тот же расчёт, что lawId в src/canvas.tsx (FNV-1a от даты, реквизитов и названия)
-const lawId = (x) => {
-  if (x.lid) return String(x.lid);
-  /* 17.11.2026: как в canvas — заголовок можно менять без смены адреса */ let h = 0x811c9dc5;
-  for (const ch of `${x.d}|${x.law || ''}|${x.title || ''}`) {
-    h ^= ch.codePointAt(0);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h.toString(16).padStart(8, '0');
-};
-// только официальные источники (правило проекта): *.gov.ru, kremlin.ru, government.ru, cbr.ru — тот же список, что isOff в canvas.tsx
-const isOff = (u) => {
-  const h = String(u || '')
-    .replace(/^https?:\/\//i, '')
-    .split(/[/?#]/)[0]
-    .toLowerCase()
-    .replace(/^www\./, '');
-  return (
-    /\.gov\.ru$/.test(h) || h === 'kremlin.ru' || h === 'government.ru' || h === 'cbr.ru' || h === 'xn--b1aew.xn--p1ai'
-  );
-};
-// ссылка события — официальный источник закона (kremlin.ru, pravo.gov.ru, duma.gov.ru…), если его нет — поиск закона по номеру на kremlin.ru
-const lawSearch = (x) => {
-  const n = /№\s*(\d+-ФЗ)/.exec(x.law || '');
-  return n ? 'http://kremlin.ru/acts/bank/search?query=' + encodeURIComponent('№ ' + n[1]) : '';
-};
-const isAct = (u) => /kremlin\.ru\/acts\/bank\/\d+|publication\.pravo\.gov\.ru\/document\/\d+/.test(u || '');
 const lawSrc = (x) =>
   ((x.src || []).find((l) => l && isAct(l.u)) || (x.src || []).find((l) => l && isOff(l.u)) || {}).u ||
   lawSearch(x) ||
@@ -637,7 +611,7 @@ const lawItem = (x) => {
   };
 };
 // 15.11.2026: документы и новости органов (СФ, Правительство, министерства, ЦБ) в лентах меток — с теми же метками, что на сайте:
-// правила AUTOZ (слова в официальном названии и описании) берутся из src/canvas.tsx как есть, без копии. Только официальные ссылки.
+// правила AUTOZ (слова в официальном названии и описании) берутся из src/data.ts как есть, без копии. Только официальные ссылки.
 const CANV = fs.readFileSync(path.join(ROOT, 'src', 'canvas.tsx'), 'utf8');
 const AUTOZ = (() => {
   const a = CANV.indexOf('const AUTOZ: [number, string, RegExp][] = [');

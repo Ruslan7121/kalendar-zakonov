@@ -181,3 +181,39 @@ export function FPill({
     </button>
   );
 }
+
+// Счётчик группы учитывает выбор в двух остальных группах.
+// Считаем один раз до сортировки и рисования кнопок.
+export function countTags(rows: { g?: ZTrip }[], selection: ZSel) {
+  const keys = ['w', 't', 'c'];
+  const counts: Record<string, Map<string, number>> = { w: new Map(), t: new Map(), c: new Map() };
+  const active = keys.filter((k) => selection[k]?.length);
+  let total = 0;
+  for (const { g } of rows) {
+    let failed: string | undefined;
+    let multiple = false;
+    for (const key of active) {
+      const values = g?.[keys.indexOf(key)];
+      if (values && selection[key].some((value) => values.includes(value))) continue;
+      if (failed) {
+        multiple = true;
+        break;
+      }
+      failed = key;
+    }
+    if (multiple) continue;
+    if (!failed) total++;
+    if (!g) continue;
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      if (failed && failed !== key) continue;
+      const bucket = counts[key];
+      const tags = g[i] || [];
+      for (let j = 0; j < tags.length; j++) {
+        const tag = tags[j];
+        if (tags.indexOf(tag) === j) bucket.set(tag, (bucket.get(tag) || 0) + 1);
+      }
+    }
+  }
+  return { total, get: (key: string, value: string) => counts[key].get(value) || 0 };
+}

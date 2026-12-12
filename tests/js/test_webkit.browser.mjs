@@ -223,7 +223,9 @@ try {
     );
     const kbH = Math.round(full.height * 0.45);
     await p.setViewportSize({ width: full.width, height: full.height - kbH }); // как будто поднялась клавиатура
-    await sleep(500);
+    // В WebKit изменение viewport и событие resize приходят раздельно.
+    // Дожидаемся обработки события, затем проверяем точное положение панели.
+    await until(p, () => parseInt(document.documentElement.style.getPropertyValue('--gd-kbo')) > 0);
     const under = () =>
       p.evaluate(() => {
         const b = document.querySelector('[data-mnavbar]').getBoundingClientRect();

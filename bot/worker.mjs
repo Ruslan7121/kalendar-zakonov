@@ -555,8 +555,6 @@ async function sendWidgetSummary(env, chatId, now, sum) {
         .bind('last_widget_err', `${new Date(now).toISOString()} ${err}`)
         .run();
   } catch {}
-  const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const owner = String(chatId) === String(env.OWNER_ID);
   await tg(env, 'sendMessage', {
     chat_id: chatId,
     text: summaryText(sum, now),

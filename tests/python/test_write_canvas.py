@@ -33,6 +33,15 @@ try:
         raise SystemExit('FAIL: canvas без CAL записан')
     except ValueError:
         pass
+    ui = os.path.join(root, 'src', 'canvas.tsx')
+    os.makedirs(os.path.dirname(ui))
+    open(ui, 'w').write('export default function App() {}')
+    try:
+        C.write_canvas(good, ui)
+        raise SystemExit('FAIL: архив записан поверх интерфейса')
+    except ValueError as e:
+        assert 'src/data.ts' in str(e)
+    assert open(ui).read() == 'export default function App() {}'
     print('OK test_write_canvas: проверка блоков, атомарная запись, резервная копия')
 finally:
     shutil.rmtree(root, ignore_errors=True)

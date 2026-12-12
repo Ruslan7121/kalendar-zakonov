@@ -74,7 +74,7 @@ jobs:
           python3 pipeline/collect/organs.py --from "$FROM" --to "$TO" "${XARGS[@]}" --embed 2>&1 | tee organs.log
           # 19.11.2026: официальные тексты новых документов → extracts/organs/ (по ним ИИ пишет «Суть»; без текста — пометка в out/TODO.md)
           timeout 12m python3 pipeline/collect/organ_texts.py --from "$FROM" 2>&1 | tail -n 30 | tee -a organs.log || echo 'organ_texts: не завершен, продолжим в следующий запуск'
-          python3 pipeline/merge/strip_code_only.py && node pipeline/merge/split_data.mjs
+          node pipeline/merge/split_data.mjs
       - name: Проверка схемы данных
         run: node pipeline/check/validate_data.mjs
       - name: Проверка типов и тесты

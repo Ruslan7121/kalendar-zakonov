@@ -1,6 +1,6 @@
 #!/bin/bash
 # Публикация сайта на GitHub Pages (ветка gh-pages) одной командой:
-#   сборка src/canvas.tsx (web/build.sh) → app.<hash>.js + index.html со ссылкой на него
+#   сборка src/canvas.tsx и src/data.ts (web/build.sh) → app.<hash>.js + index.html со ссылкой на него
 #   + data/core.<hash>.json и data/m-ГГГГ-ММ.<hash>.json (данные по месяцам, пункт 10; имена — в оглавлении внутри app.<hash>.js)
 #   → обычный коммит в gh-pages (через временный worktree) → git push без --force
 #   → проверка живой страницы.
@@ -75,7 +75,7 @@ fi
 node pipeline/check/validate_data.mjs >/dev/null || die "данные не прошли проверку схемы (out/logs/validate_data.txt)"
 bash web/build.sh >/dev/null
 [ -s web/dist/app.js ] && [ -s web/dist/index.html ] || die "сборка не дала web/dist/app.js и index.html"
-[ -z "$(git status --porcelain -- data/)" ] || die "data/*.json не совпадают с src/canvas.tsx (сборка их пересобрала) — сначала pipeline/publish/commit.sh, затем git push"
+[ -z "$(git status --porcelain -- data/)" ] || die "data/*.json не совпадают с src/data.ts (сборка их пересобрала) — сначала pipeline/publish/commit.sh, затем git push"
 DATA_FILES=$(node -p "Object.values(require('./web/gen/manifest.json').file).join(' ')")
 for f in $DATA_FILES; do [ -s "web/dist/data/$f" ] || die "сборка не дала web/dist/data/$f"; done
 grep -q '<script src="app.js"></script>' web/dist/index.html || die "в web/index.html не найден <script src=\"app.js\"> — шаблон изменился"
