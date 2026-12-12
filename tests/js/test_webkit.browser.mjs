@@ -99,6 +99,65 @@ try {
   };
   const focused = (p, sel) => p.evaluate((s) => document.activeElement === document.querySelector(s), sel);
 
+  // The active button must not paint a second tile over the animated selection.
+  {
+    const p = await open('/?tab=l');
+    await p.waitForSelector('[data-lmonth]');
+    const styles = await p.evaluate(() => {
+      const css = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo);
+      const tab = '[data-mnav] [aria-selected=true]';
+      return {
+        month: css('[data-lmonth]').backgroundColor,
+        page: getComputedStyle(document.body).backgroundColor,
+        tab: css(tab).backgroundColor,
+        shadows: [
+          css(tab).boxShadow,
+          css('[data-mnav] [data-slide]', '::before').boxShadow,
+          css('[data-myfab]').boxShadow,
+          css('[data-totop]>span').boxShadow,
+          css('[data-calfab]').boxShadow,
+        ],
+      };
+    });
+    chk(styles.month === styles.page, 'Фон месяца отличается от фона страницы');
+    chk(styles.tab === 'rgba(0, 0, 0, 0)' || styles.tab === 'transparent', 'Двойная подложка вкладки');
+    chk(
+      styles.shadows.every((x) => x === 'none'),
+      'Тени нижних кнопок в тёмной теме',
+    );
+    for (const key of ['i', 'c', 'd', 'l']) {
+      const result = await p.evaluate(
+        (k) =>
+          new Promise((resolve) => {
+            const start = performance.now();
+            let incoming,
+              stable = true,
+              frames = 0;
+            function sample() {
+              const next = document.querySelector('[data-swpeek]');
+              const active = document.querySelector('[data-swipe]');
+              if (next) incoming = next;
+              const pane = next || active;
+              if (!pane || !pane.childElementCount || getComputedStyle(pane).opacity !== '1') stable = false;
+              if (incoming && getComputedStyle(incoming).willChange !== 'transform') stable = false;
+              if (incoming && !next && ++frames >= 4) return resolve(stable && incoming === active);
+              if (performance.now() - start > 4000) return resolve(false);
+              requestAnimationFrame(sample);
+            }
+            document
+              .querySelector('[data-mnavic="' + k + '"]')
+              .closest('button')
+              .click();
+            requestAnimationFrame(sample);
+          }),
+        key,
+      );
+      chk(result, 'При переходе меняется слой или содержимое вкладки ' + key);
+    }
+    await p.close();
+    rep.push('4 перехода без повторного создания страницы, фон месяца и тени');
+  }
+
   // 1–2. загрузка и горизонтальная прокрутка на всех вкладках
   for (const [t, sel] of [
     ['l', '[data-lq]'],
