@@ -675,7 +675,7 @@ export function BillQ({ t, m }: { t: any; m?: boolean }) {
       setOn(false);
     });
   };
-  useBgLock(on);
+  useBgLock(on, true);
   useEffect(() => {
     if (!on) return;
     const onKey = (e: KeyboardEvent) => {

@@ -188,8 +188,15 @@ try {
   await sleep(900);
   await ev(`(() => {
     window.__todayFrames=[];
+    window.__incoming=null;
+    window.__positions=new Set();
     const stop=performance.now()+1100;
     function sample(){
+      const next=document.querySelector('[data-swpeek]');
+      if(next){
+        window.__incoming=next;
+        window.__positions.add(Math.round(next.getBoundingClientRect().left));
+      }
       const row=document.querySelector('[data-swpeek] [data-ltoday], [data-swipe] [data-ltoday]');
       if(row)window.__todayFrames.push(row.getBoundingClientRect().top);
       if(performance.now()<stop)requestAnimationFrame(sample);
@@ -198,6 +205,11 @@ try {
     requestAnimationFrame(sample);
   })()`);
   await sleep(1300);
+  chk(
+    await ev(`matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      (window.__positions.size>1 && window.__incoming===document.querySelector('[data-swipe]'))`),
+    'При нажатии вкладка должна плавно въехать и сохранить тот же элемент после перехода',
+  );
   const ys = await ev('window.__todayFrames');
   chk(ys.length > 1 && Math.max(...ys) - Math.min(...ys) < 2, 'при возврате на вкладку прыгает «Сегодня»');
   /* нажатие «Календарь» на «Вступают в силу»: выезжающая сетка и вставшая на место — на одной высоте (раньше прыжок на 2 px вверх) */

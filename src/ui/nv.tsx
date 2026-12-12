@@ -1,7 +1,7 @@
 // Базовые элементы карточек и окон: кольца, плитки, значки, модальное окно (NvModal).
 // Вынесено из src/canvas.tsx (рефакторинг 22.11.2026): код не зависит от данных сайта.
 
-import { useEffect } from 'grok/canvas';
+import { useLayoutEffect } from 'grok/canvas';
 
 /* ===== Новый вид (14.11.2026, по сводному макету владельца) =====
    Плитка без рамки, приподнятая тенью; итог — свечение внутрь от краёв (зелёное — принят, красное — отклонен, у органов — цвет органа);
@@ -41,8 +41,8 @@ export const RMO = () => {
 export const CARD_UP = 'gdUp .3s cubic-bezier(.22,.9,.3,1)';
 export const CARD_FADE = 'gdFade .3s ease';
 /* Пока открыт лист «Фильтры», страница под ним не едет: ни колесом, ни пальцем. */
-export function useBgLock(on: boolean) {
-  useEffect(() => {
+export function useBgLock(on: boolean, fixed = false) {
+  useLayoutEffect(() => {
     if (!on) return;
     const y = window.scrollY;
     const html = document.documentElement;
@@ -55,15 +55,19 @@ export function useBgLock(on: boolean) {
       right: body.style.right,
       width: body.style.width,
     };
+    const gutter = html.style.scrollbarGutter;
+    if (window.innerWidth > html.clientWidth) html.style.scrollbarGutter = 'stable';
     html.style.overflow = 'hidden';
-    body.style.position = 'fixed';
-    body.style.top = `-${y}px`;
-    body.style.left = '0';
-    body.style.right = '0';
-    body.style.width = '100%';
+    if (fixed) {
+      body.style.position = 'fixed';
+      body.style.top = `-${y}px`;
+      body.style.left = '0';
+      body.style.right = '0';
+      body.style.width = '100%';
+    }
     const block = (e: Event) => {
       const node = e.target instanceof Element ? e.target : null;
-      if (node && node.closest('.gd-sheet')) return;
+      if (node && node.closest('.gd-sheet, [role=dialog]')) return;
       if (e.cancelable) e.preventDefault();
     };
     document.addEventListener('touchmove', block, { passive: false });
@@ -72,23 +76,24 @@ export function useBgLock(on: boolean) {
       document.removeEventListener('touchmove', block);
       document.removeEventListener('wheel', block);
       html.style.overflow = prev.overflow;
+      html.style.scrollbarGutter = gutter;
       body.style.position = prev.position;
       body.style.top = prev.top;
       body.style.left = prev.left;
       body.style.right = prev.right;
       body.style.width = prev.width;
-      window.scrollTo(0, y);
+      if (fixed) window.scrollTo(0, y);
     };
-  }, [on]);
+  }, [on, fixed]);
 }
 /* Пока идет CSS-анимация появления, она держит transform и opacity и глушит transition ухода:
    лист доезжал до верха и исчезал скачком. Сначала фиксируем текущий кадр, потом уводим его. */
 function holdFrame(el: HTMLElement) {
-  const cs = getComputedStyle(el);
+  const { transform, opacity } = getComputedStyle(el);
   el.style.animation = 'none';
   el.style.transition = 'none';
-  if (cs.transform && cs.transform !== 'none') el.style.transform = cs.transform;
-  el.style.opacity = cs.opacity;
+  if (transform && transform !== 'none') el.style.transform = transform;
+  el.style.opacity = opacity;
   void el.offsetWidth;
 }
 export function playCardOut(f: HTMLElement | null, b: HTMLElement | null, m: boolean, done: () => void) {
