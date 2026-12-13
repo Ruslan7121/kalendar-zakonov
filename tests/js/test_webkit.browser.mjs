@@ -219,6 +219,22 @@ try {
     const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     chk(w[0] <= w[1] + 1, `вкладка ${t}: горизонтальная прокрутка (${w[0]} > ${w[1]})`);
     chk(p.__errs.length === 0, `вкладка ${t}: ошибки страницы: ${p.__errs.slice(0, 2).join(' | ')}`);
+    const arrows = await p.evaluate(() => {
+      const icons = [...document.querySelectorAll('[data-date-arrow]')].filter((el) => el.getClientRects().length);
+      return (
+        icons.length >= 2 &&
+        icons.every((icon) => {
+          const box = icon.parentElement.getBoundingClientRect();
+          const mark = icon.querySelector('g').getBoundingClientRect();
+          return (
+            Math.abs(mark.left + mark.right - box.left - box.right) < 1 &&
+            Math.abs(mark.top + mark.bottom - box.top - box.bottom) < 1 &&
+            (icon.dataset.dateArrow !== 'jump' || getComputedStyle(icon).stroke === 'rgb(50, 133, 223)')
+          );
+        })
+      );
+    });
+    chk(arrows, `вкладка ${t}: центрирование стрелок и цвет двойной стрелки`);
     // 3. фокус не теряется на первой букве; нижняя панель скрыта при наборе и возвращается
     await p.tap(sel);
     await p.keyboard.type('б', { delay: 40 });

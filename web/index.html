@@ -98,7 +98,9 @@ button[aria-label="Очистить"]{display:inline-block;animation:kzDate .16s
 :is([data-lmonth],[data-calmrow],[data-nday])>span{font-size:13px!important}
 :is([data-lmonth],[data-calmrow],[data-nday])>button[aria-label]{width:36px!important;height:36px!important}
 }
-[data-periodhead] [aria-label="К крайнему дню"]{color:var(--kz-accent)!important}
+button:has(>[data-date-arrow]){display:inline-flex;align-items:center;justify-content:center;padding:0!important}
+[data-date-arrow]{display:block;flex:none;pointer-events:none}
+[data-date-arrow="jump"]{stroke:#3285df}
 
 [style*="--gd-ga"]:is(.gd-row,.gd-rw,[data-omdoc]){transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){[style*="--gd-ga"],[data-mytoggle]{transition:none!important}}

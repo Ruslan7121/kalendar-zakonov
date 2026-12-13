@@ -1,6 +1,31 @@
 import { TG } from './telegram';
 import React, { useLayoutEffect, useRef } from 'react';
 
+// The two chevrons share one centre, regardless of the surrounding font.
+export function DateArrow({ direction }: { direction: 'back' | 'next' | 'jump' }) {
+  const double = direction === 'jump';
+  return (
+    <svg
+      data-date-arrow={direction}
+      aria-hidden="true"
+      width="24"
+      height="24"
+      viewBox="-12 -12 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <g transform={direction === 'back' ? 'scale(-1 1)' : undefined}>
+        {(double ? [-4.8, 4.8] : [0]).map((x) => (
+          <path key={x} transform={`translate(${x} 0)`} d="M-2.94 -7 L2.94 0 L-2.94 7" />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 export function CalendarMark() {
   return (
     <svg data-kzmark="" width="29" height="29" viewBox="0 0 40 40" aria-hidden="true">
