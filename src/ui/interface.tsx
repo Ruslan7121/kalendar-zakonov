@@ -44,6 +44,20 @@ export function topFeedback(e: React.MouseEvent) {
 export function lawViewport() {
   return document.querySelector<HTMLElement>('[data-law-scroll]:has(> [data-swipe])');
 }
+export function returnToTodayOrTop() {
+  const scroller = lawViewport() ?? window;
+  const today = document.querySelector('[data-swipe] [data-ltoday]');
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+  if (!today) {
+    scroller.scrollTo({ top: 0, behavior });
+    return;
+  }
+  const top = document.querySelector('[data-swipe] [data-lmonth]')?.getBoundingClientRect().bottom ?? boundary();
+  const bottom = document.querySelector('[data-mnav]')?.getBoundingClientRect().top ?? innerHeight;
+  const row = today.getBoundingClientRect();
+  scroller.scrollBy({ top: (row.top + row.bottom - top - bottom) / 2, behavior });
+}
+
 function boundary() {
   return document.querySelector('[data-gdbar]')?.getBoundingClientRect().bottom || 0;
 }

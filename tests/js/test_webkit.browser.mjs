@@ -115,6 +115,29 @@ try {
       }),
       'На iPhone к сегодняшней дате должна прокручиваться только лента',
     );
+    await p.evaluate(() => {
+      const feed = document.querySelector('[data-law-scroll]');
+      feed.scrollTop = feed.scrollHeight;
+    });
+    await p.tap('[data-totop]');
+    chk(
+      await until(
+        p,
+        () => {
+          const row = document.querySelector('[data-ltoday]').getBoundingClientRect();
+          const top = document.querySelector('[data-lmonth]').getBoundingClientRect().bottom;
+          const bottom = document.querySelector('[data-mnav]').getBoundingClientRect().top;
+          const feed = document.querySelector('[data-law-scroll]').getBoundingClientRect();
+          return (
+            Math.abs(feed.bottom - bottom) < 2 &&
+            Math.abs((row.top + row.bottom - top - bottom) / 2) < 2 &&
+            window.scrollY === 0
+          );
+        },
+        4000,
+      ),
+      'Стрелка должна центрировать «Сегодня», а лента доходить до навигации',
+    );
     const styles = await p.evaluate(() => {
       const css = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo);
       const tab = '[data-mnav] [aria-selected=true]';

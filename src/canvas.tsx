@@ -1,5 +1,5 @@
 import { trackVisits } from './ui/visits.mjs';
-import { lawViewport, themeChange, CalendarMark, placeSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
+import { returnToTodayOrTop, lawViewport, themeChange, CalendarMark, placeSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
 import { groupFeed, DocumentFeed } from './ui/document-feed';
 import { createVoteIndex, selectedVote, type Vote } from './ui/votes';
 import { renderVoteCards } from './ui/vote-cards';
@@ -2337,7 +2337,7 @@ function ToTop({ t, cal, my, mode }: { mode:string; t: any; cal?: boolean; my?: 
   const [sh, setSh] = useState(false); const [kb, setKb] = useState(false);
   useEffect(() => { const se = () => lawViewport() ?? document.scrollingElement ?? document.documentElement; const f = () => { setSh(Math.max(se().scrollTop, window.scrollY || 0) > 10); }; const fi = (e: any) => { const g = e.target as HTMLElement; if (g && (g.tagName === 'INPUT' || g.tagName === 'TEXTAREA')) setKb(true); }; const fo = () => setKb(false); f(); window.addEventListener('scroll', f, { passive: true, capture: true }); const fc = () => setTimeout(f, 120); document.addEventListener('click', fc); document.addEventListener('focusin', fi); document.addEventListener('focusout', fo); return () => { window.removeEventListener('scroll', f, true); document.removeEventListener('click', fc); document.removeEventListener('focusin', fi); document.removeEventListener('focusout', fo); }; }, [mode]);
   const on = sh && !kb;
-  return <button data-totop="1" aria-label="Наверх" title="Наверх" tabIndex={on ? 0 : -1} onClick={() => { anchorGen++; (lawViewport() ?? window).scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ position: 'fixed', right: cal ? 12 : 12, bottom: `calc(${cal ? 130 : my ? 142 : 78}px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))` /* 21.11.2026: на страницах со звёздочкой «Мои интересы» кнопка «Наверх» стоит над ней */, zIndex: 49, width: 44, height: 44, padding: 2, border: 'none', background: 'transparent', cursor: 'pointer', opacity: on ? 1 : 0, visibility: on ? 'visible' : 'hidden', pointerEvents: on ? 'auto' : 'none', transform: on ? 'translateY(0) scale(1)' : 'translateY(6px) scale(0.92)', transition: on ? 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 0s' : 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 280ms', willChange: 'opacity, transform', WebkitTapHighlightColor: 'transparent' }} className="gtt"><style>{'@media (prefers-reduced-motion: reduce){.gtt{transition:none!important;transform:none!important}}'}</style>
+  return <button data-totop="1" aria-label="Наверх" title="Наверх" tabIndex={on ? 0 : -1} onClick={() => { anchorGen++; returnToTodayOrTop(); }} style={{ position: 'fixed', right: cal ? 12 : 12, bottom: `calc(${cal ? 130 : my ? 142 : 78}px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))` /* 21.11.2026: на страницах со звёздочкой «Мои интересы» кнопка «Наверх» стоит над ней */, zIndex: 49, width: 44, height: 44, padding: 2, border: 'none', background: 'transparent', cursor: 'pointer', opacity: on ? 1 : 0, visibility: on ? 'visible' : 'hidden', pointerEvents: on ? 'auto' : 'none', transform: on ? 'translateY(0) scale(1)' : 'translateY(6px) scale(0.92)', transition: on ? 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 0s' : 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 280ms', willChange: 'opacity, transform', WebkitTapHighlightColor: 'transparent' }} className="gtt"><style>{'@media (prefers-reduced-motion: reduce){.gtt{transition:none!important;transform:none!important}}'}</style>
     <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 9999, background: DK ? 'rgba(44,44,46,0.88)' : 'rgba(255,255,255,0.9)', border: `1px solid ${t.border.default}`, boxShadow: DK ? 'none' : '0 2px 8px rgba(0,0,0,0.12)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' } as any}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={t.text.accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
     </span></button>;
@@ -2704,6 +2704,18 @@ function CalendarApp() {
   const [gdOpen, setGdOpen] = useState(false);
   // WKWebView can show blank tiles if scrollY jumps thousands of pixels at handoff.
   const localTimeline = m && /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const localPage = localTimeline && mode === 'l';
+  useLayoutEffect(() => {
+    if (!localPage) return;
+    const nav = document.querySelector<HTMLElement>('[data-mnav]');
+    const frame = clipR.current?.parentElement;
+    if (!nav || !frame) return;
+    const measureNav = () => frame.style.setProperty('--law-nav', nav.offsetHeight + 'px');
+    measureNav();
+    const observer = new ResizeObserver(measureNav);
+    observer.observe(nav);
+    return () => { observer.disconnect(); frame.style.removeProperty('--law-nav'); };
+  }, [localPage]);
   const sources = (<div data-srcfoot="1" style={{ flex: 'none', marginTop: 'auto', padding: '12px 0 8px', fontSize: 14, color: t.text.secondary, lineHeight: 1.45, visibility: m && peek ? 'hidden' : undefined }}>
         <details data-srcs="1" style={{ fontFamily: t.font.family }}>
           <summary style={{ cursor: 'pointer', listStyle: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, color: 'inherit', font: 'inherit', userSelect: 'none' } as any}>Источники <span data-srcarr="1" aria-hidden /></summary>
@@ -2728,7 +2740,7 @@ function CalendarApp() {
       return <div key={key} data-list-viewport="" data-law-scroll=""
         style={{ position: preview ? 'absolute' : 'relative', top: preview?.top, left: 0, right: 0,
           pointerEvents: preview ? 'none' : undefined, overflowY: gdOpen ? 'hidden' : 'auto', overflowX: 'hidden',
-          overscrollBehaviorY: 'contain', height: 'calc(100dvh - var(--gd-top, 88px) - 80px - max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))' }}>
+          overscrollBehaviorY: 'contain', height: preview ? 'calc(100dvh - var(--gd-top, 88px))' : '100%' }}>
         {page}{!preview && sources}
       </div>;
     }
@@ -2737,9 +2749,9 @@ function CalendarApp() {
   const thBtn = <button data-theme-switch="" aria-label={DK ? 'Светлая тема' : 'Темная тема'} title={DK ? 'Светлая тема' : 'Темная тема'} onClick={() => themeChange(() => flushSync(() => { const n = DK ? 'light' : 'dark'; const sys = TG ? (TG.colorScheme === 'dark' ? 'dark' : 'light') : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; if (n === sys) { setTho(TG ? sys : null); try { sessionStorage.removeItem('gd_theme'); } catch (e) {} } else { setTho(n); try { sessionStorage.setItem('gd_theme', n); } catch (e) {} } }))} style={{ flexShrink: 0, boxSizing: 'border-box', width: m ? 36 : 44, height: m ? 36 : 44, padding: 0, borderRadius: 9999, border: `1px solid ${t.border.default}`, background: t.bg.subtle, color: t.text.primary, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>{DK ? <svg key="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg> : <svg key="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>}</button>;
   return (
     <Page title="Календарь законов" width="wide">
-      <style>{css(t) + releaseStyle(DK,t.bg.base,t.text.accent) + `main{padding-top:0!important;padding-bottom:0!important}main>h1{display:none!important}[data-srcs] summary::-webkit-details-marker{display:none}[data-srcs] summary::marker{content:none}[data-srcarr]::after{content:'▾'}[data-srcs][open] [data-srcarr]::after{content:'▴'}#root,#root>div{background:${DK ? '#000000' : '#FFFFFF'}!important;color:${DK ? '#F5F5F7' : '#1D1D1F'}!important}#root>div{min-height:100vh}` + ADAPT() + (DK ? DKCSS : '')}</style>
+      <style>{css(t) + releaseStyle(DK,t.bg.base,t.text.accent) + `main{padding-top:0!important;padding-bottom:0!important}main>h1{display:none!important}[data-srcs] summary::-webkit-details-marker{display:none}[data-srcs] summary::marker{content:none}[data-srcarr]::after{content:'▾'}[data-srcs][open] [data-srcarr]::after{content:'▴'}#root,#root>div{background:${DK ? '#000000' : '#FFFFFF'}!important;color:${DK ? '#F5F5F7' : '#1D1D1F'}!important}#root>div{min-height:100vh}${localPage ? '#root,#root>div{min-height:100dvh}' : ''}` + ADAPT() + (DK ? DKCSS : '')}</style>
       <div ref={measure} style={{ width: '100%', height: 0 }} />
-      <div style={{ zoom: String(Z), color: t.text.primary, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', minHeight: m ? '100svh' : '100vh', paddingBottom: m ? 'calc(80px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))' : 0 }}>
+      <div style={{ zoom: String(Z), color: t.text.primary, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', height: localPage ? '100dvh' : undefined, minHeight: localPage ? 0 : m ? '100svh' : '100vh', paddingBottom: localPage ? 'var(--law-nav, 67px)' : m ? 'calc(80px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))' : 0 }}>
       {/* 16.11.2026: на телефоне название и кнопка темы — в закрепленной шапке вместе с вкладками (data-mtop) */}
       <div data-gdbar="1" onClickCapture={topFeedback} ref={(el) => { barEl.current = el; bar(el); }} style={{ ...(m ? { position: 'sticky', top: 0, zIndex: 20, margin: 0, marginTop: -po, padding: `calc(${4 + po}px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 0 5px` /* 16.11.2026: в Telegram на весь экран — ниже его кнопок; шапка начинается у самого верха — при прокрутке не сдвигается; отступы между строками одинаковые (8) */, background: DK ? '#000000' : t.bg.base } : { position: 'sticky', top: 0, zIndex: 20, margin: 0, padding: '9px 0 8px', background: DK ? '#000000' : t.bg.base }), transition:'box-shadow .16s' } as any}>
       {/* 12.11.2026: компоновка по макету владельца — на компьютере одна строка: название, вкладки, поиск, «Фильтры», тема; месяц — в колонке календаря */}
