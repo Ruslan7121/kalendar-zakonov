@@ -62,3 +62,18 @@ await fire(win, 'pageshow');
 assert.equal(calls.length, 5);
 assert.equal(new Set(calls.map((x) => x[1])).size, 1);
 console.log('OK visits: повтор, полночь МСК, фон, сеть, возврат, один id');
+now += 86400000;
+fail = true;
+await fire(doc, 'visibilitychange');
+for (let i = 0; i < 3; i++) {
+  const [retry] = timers.values();
+  retry.fn();
+  await Promise.resolve();
+}
+assert.equal(calls.length, 9);
+await fire(doc, 'scroll');
+assert.equal(calls.length, 9);
+now += 61000;
+fail = false;
+await fire(doc, 'pointerdown');
+assert.equal(calls.length, 10);

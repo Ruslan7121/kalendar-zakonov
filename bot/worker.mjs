@@ -71,8 +71,11 @@ async function salt(db) {
   await db.prepare('INSERT OR IGNORE INTO meta(k, v) VALUES(?, ?)').bind('salt', v).run();
   return (await db.prepare('SELECT v FROM meta WHERE k = ?').bind('salt').first()).v;
 }
+async function userHash(db, id) {
+  return hex(await crypto.subtle.digest('SHA-256', enc.encode(`${await salt(db)}:${id}`)));
+}
 export async function record(db, id, src, now = Math.floor(Date.now() / 1000)) {
-  const uid = hex(await crypto.subtle.digest('SHA-256', enc.encode(`${await salt(db)}:${id}`)));
+  const uid = await userHash(db, id);
   await db
     .prepare(
       'INSERT INTO users(uid, first_seen, last_seen, src) VALUES(?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET last_seen = excluded.last_seen',
@@ -113,12 +116,25 @@ export async function stats(db, now = Math.floor(Date.now() / 1000)) {
 export function statsText(s, now = Date.now()) {
   const t = new Date(now + 3 * 3600 * 1000).toISOString();
   const when = `${t.slice(8, 10)}.${t.slice(5, 7)}.${t.slice(0, 4)}, ${t.slice(11, 16)} МСК`;
-  const lines = (x, web = false) =>
-    `Новые за сегодня: ${x.new_today}\nАктивные за сегодня: ${x.day}\n${web ? 'Вернулись сегодня: ' + (x.day - x.new_today) + '\n' : ''}Активные за 7 дней: ${x.week}\nАктивные за 30 дней: ${x.month}\nВсего пользователей: ${x.total}`;
-  const latest = s.site.latest
-    ? new Date((s.site.latest + 10800) * 1000).toISOString().slice(0, 16).replace('T', ' ')
-    : 'нет данных';
-  return `📊 Пользователи — ${when}\n\nСайт\n${lines(s.site, true)}\nВремя последнего визита: ${latest} МСК\n\nВ том числе по ссылке ?ref=owner\n${lines(s.link, true)}\n\nВернулись — были сегодня и в один из прошлых дней. На сайте считаются браузеры.\n\nБот\n${lines(s.bot)}`;
+  const periods = (x) => [
+    `Активные за 7 дней: ${x.week}`,
+    `Активные за 30 дней: ${x.month}`,
+    `Всего пользователей: ${x.total}`,
+  ];
+  return [
+    `📊 Пользователи — ${when}`,
+    '',
+    'Сайт',
+    `Активные за сегодня: ${s.site.day}`,
+    `  • Впервые зашли сегодня: ${s.site.new_today}`,
+    `  • Вернулись с прошлых дней: ${s.site.day - s.site.new_today}`,
+    ...periods(s.site),
+    '',
+    'Бот',
+    `Новые за сегодня: ${s.bot.new_today}`,
+    `Активные за сегодня: ${s.bot.day}`,
+    ...periods(s.bot),
+  ].join('\n');
 }
 // кнопки под /stats: обновить цифры в том же сообщении или открыть сводку дня
 export const statsKb = () => ({
@@ -890,12 +906,27 @@ export default {
       if (u && !u.is_bot) await record(env.DB, String(u.id), 'app');
       return new Response(null, { status: 204, headers: cors });
     }
-    if (url.pathname === '/visit') {
+    if (url.pathname === '/visit' || url.pathname === '/visit-status') {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       if (req.method !== 'POST') return new Response('method', { status: 405, headers: cors });
       const id = (await req.text()).trim().slice(0, 80);
       if (!/^[a-zA-Z0-9_-]{16,64}$/.test(id)) return new Response('bad', { status: 400, headers: cors });
       const now = Math.floor(Date.now() / 1000);
+      if (url.pathname === '/visit-status') {
+        const uid = await userHash(env.DB, `web:${id}`);
+        const row = await env.DB.prepare("SELECT first_seen,last_seen FROM users WHERE uid=? AND src='web'")
+          .bind(uid)
+          .first();
+        const start = dayStart(now);
+        const status = !row
+          ? 'unknown'
+          : row.last_seen < start
+            ? 'missing'
+            : row.first_seen < start
+              ? 'returning'
+              : 'new';
+        return Response.json({ status }, { headers: { ...cors, 'Cache-Control': 'no-store' } });
+      }
       const uid = await record(env.DB, `web:${id}`, 'web', now);
       if (url.searchParams.get('ref') === 'owner') {
         await env.DB.prepare(

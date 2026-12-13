@@ -136,8 +136,14 @@ assert.ok(
     .some((r) => String(r.uid).includes('aaaa')),
   'в базе лежит id посетителя сайта',
 );
-assert.match(W.statsText(s), /Сайт\nНовые за сегодня: 2[\s\S]*\n\nБот\n/);
+assert.match(W.statsText(s), /Сайт\nАктивные за сегодня: 2\n {2}• Впервые зашли сегодня: 2[\s\S]*\n\nБот\n/);
 
+const checkVisit = async (id) =>
+  (
+    await W.default.fetch(new Request('https://bot.example/visit-status', { method: 'POST', body: id.repeat(32) }), env)
+  ).json();
+assert.deepEqual(await checkVisit('c'), { status: 'unknown' });
+assert.deepEqual(await checkVisit('a'), { status: 'new' });
 const tagged = () =>
   W.default.fetch(new Request('https://bot.example/visit?ref=owner', { method: 'POST', body: 'a'.repeat(32) }), env);
 await tagged();
@@ -146,7 +152,7 @@ s = await W.stats(DB);
 assert.equal(s.site.total, 2);
 assert.equal(s.link.total, 1);
 assert.equal(s.link.new_today, 1);
-assert.match(W.statsText(s), /Вернулись сегодня: 0/);
+assert.match(W.statsText(s), /Вернулись с прошлых дней: 0/);
 const midnight = Math.floor((now + 10800) / 86400) * 86400 - 10800;
 for (const table of ['users', 'owner_visits']) {
   sq.prepare(`UPDATE ${table} SET first_seen=?,last_seen=? WHERE uid IN (SELECT uid FROM owner_visits)`).run(
@@ -154,7 +160,10 @@ for (const table of ['users', 'owner_visits']) {
     midnight - 1,
   );
 }
+assert.deepEqual(await checkVisit('a'), { status: 'missing' });
+assert.deepEqual(await checkVisit('a'), { status: 'missing' });
 await visit('a'.repeat(32));
+assert.deepEqual(await checkVisit('a'), { status: 'returning' });
 s = await W.stats(DB);
 assert.equal(s.link.day, 0);
 assert.equal(s.site.day - s.site.new_today, 1);
@@ -163,7 +172,11 @@ await tagged();
 s = await W.stats(DB);
 assert.equal(s.link.day, 1);
 assert.equal(s.link.new_today, 0);
-assert.match(W.statsText(s), /ref=owner[\s\S]*Вернулись сегодня: 1/);
+assert.match(
+  W.statsText(s),
+  /Сайт\nАктивные за сегодня: 2\n {2}• Впервые зашли сегодня: 1\n {2}• Вернулись с прошлых дней: 1/,
+);
+assert.doesNotMatch(W.statsText(s), /ref=owner|последнего визита|Вернулись —/);
 assert.equal(s.site.total, 2);
 assert.equal(s.bot.total, 5);
 
