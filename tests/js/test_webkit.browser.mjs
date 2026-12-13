@@ -103,6 +103,18 @@ try {
   {
     const p = await open('/?tab=l');
     await p.waitForSelector('[data-lmonth]');
+    await p.waitForSelector('[data-law-scroll] [data-ltoday]');
+    chk(
+      await p.evaluate(() => {
+        const y = document.querySelector('[data-ltoday]').getBoundingClientRect().top;
+        return (
+          scrollY === 0 &&
+          y >= document.querySelector('[data-lmonth]').getBoundingClientRect().bottom &&
+          y < innerHeight
+        );
+      }),
+      'На iPhone к сегодняшней дате должна прокручиваться только лента',
+    );
     const styles = await p.evaluate(() => {
       const css = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo);
       const tab = '[data-mnav] [aria-selected=true]';
@@ -143,6 +155,7 @@ try {
                 incoming = next;
                 height = next.offsetHeight;
               }
+              if (list && star && window.scrollY !== 0) stable = false;
               if (list && star && document.querySelector('[data-myfab]') !== star) stable = false;
               if (list && incoming && !next && Math.abs(active.offsetHeight - height) > 1) stable = false;
               const pane = next || active;

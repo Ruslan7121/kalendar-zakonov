@@ -1,4 +1,4 @@
-import { themeChange, CalendarMark, placeSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
+import { lawViewport, themeChange, CalendarMark, placeSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
 import { groupFeed, DocumentFeed } from './ui/document-feed';
 import { createVoteIndex, selectedVote, type Vote } from './ui/votes';
 import { renderVoteCards } from './ui/vote-cards';
@@ -1343,7 +1343,7 @@ function Laws({m,lq='',peek}:{m:boolean;lq?:string;peek?:boolean}){
   const items = qn || zn || myA ? archive.filter((x: any) => { if (zn && !zOkG(x.tg)) return false; if (myA && !myOk(x.tg)) return false; if (rng && (+pd(x.d) < +pd(rng.f) || +pd(x.d) > +pd(rng.t))) return false; return lawFound(x, qn); })
     : actOn ? archive.filter((x) => +pd(x.d) <= +lim7) : archive;
   const normal = !qn && !zn && !myA && !actOn;
-  useLayoutEffect(() => {if(!normal && !peek) window.scrollTo(0,0)},[normal,peek,qn,zn,myA]);
+  useLayoutEffect(() => {if(!normal && !peek) (lawViewport() ?? window).scrollTo(0,0)},[normal,peek,qn,zn,myA]);
   const hl = (s0: string) => { if (!qw.length || !s0) return s0; const low = normQ(s0); const out: any[] = []; let i = 0; while (i < s0.length) { let best = -1, len = 0; for (const w of qw) { const j = low.indexOf(w, i); if (j >= 0 && (best < 0 || j < best)) { best = j; len = w.length; } } if (best < 0) { out.push(s0.slice(i)); break; } if (best > i) out.push(s0.slice(i, best)); out.push(<mark key={best} style={{ background: nvMix(t.text.accent, 28), color: 'inherit', borderRadius: 3, padding: '0 1px' }}>{s0.slice(best, best + len)}</mark>); i = best + len; } return out; };
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const byD: Record<string, any[]> = {}; items.forEach((x) => { (byD[x.d] = byD[x.d] || []).push({ ...x, i: x._i }); });
@@ -2342,11 +2342,11 @@ function CalFab({ t, on }: { t: any; on: boolean }) {
   return <button type="button" data-calfab="1" aria-label="Календарь" title="Календарь" tabIndex={on ? 0 : -1} aria-hidden={!on} onClick={() => window.dispatchEvent(new Event('gd-calfab'))} style={{ position: 'fixed', right: 12, bottom: 'calc(78px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))', zIndex: 52, width: 44, height: 44, padding: 0, borderRadius: 9999, opacity: on ? 1 : 0, visibility: on ? 'visible' : 'hidden', pointerEvents: on ? 'auto' : 'none', transform: on ? 'translateY(0) scale(1)' : 'translateY(6px) scale(0.92)', transition: on ? 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 0s' : 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 280ms', willChange: 'opacity, transform', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', background: DK ? 'rgba(44,44,46,0.88)' : 'rgba(255,255,255,0.9)', border: `1px solid ${t.border.default}`, boxShadow: DK ? 'none' : '0 4px 14px rgba(0,0,0,0.14)', WebkitTapHighlightColor: 'transparent' } as any}>
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={t.text.accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /><path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17h.01M12 17h.01" /></svg></button>;
 }
-function ToTop({ t, cal, my }: { t: any; cal?: boolean; my?: boolean }) {
+function ToTop({ t, cal, my, mode }: { mode:string; t: any; cal?: boolean; my?: boolean }) {
   const [sh, setSh] = useState(false); const [kb, setKb] = useState(false);
-  useEffect(() => { const se = () => document.scrollingElement || document.documentElement; const f = () => { setSh(Math.max(se().scrollTop, window.scrollY || 0) > 10); }; const fi = (e: any) => { const g = e.target as HTMLElement; if (g && (g.tagName === 'INPUT' || g.tagName === 'TEXTAREA')) setKb(true); }; const fo = () => setKb(false); f(); window.addEventListener('scroll', f, { passive: true }); const fc = () => setTimeout(f, 120); document.addEventListener('click', fc); document.addEventListener('focusin', fi); document.addEventListener('focusout', fo); return () => { window.removeEventListener('scroll', f); document.removeEventListener('click', fc); document.removeEventListener('focusin', fi); document.removeEventListener('focusout', fo); }; }, []);
+  useEffect(() => { const se = () => lawViewport() ?? document.scrollingElement ?? document.documentElement; const f = () => { setSh(Math.max(se().scrollTop, window.scrollY || 0) > 10); }; const fi = (e: any) => { const g = e.target as HTMLElement; if (g && (g.tagName === 'INPUT' || g.tagName === 'TEXTAREA')) setKb(true); }; const fo = () => setKb(false); f(); window.addEventListener('scroll', f, { passive: true, capture: true }); const fc = () => setTimeout(f, 120); document.addEventListener('click', fc); document.addEventListener('focusin', fi); document.addEventListener('focusout', fo); return () => { window.removeEventListener('scroll', f, true); document.removeEventListener('click', fc); document.removeEventListener('focusin', fi); document.removeEventListener('focusout', fo); }; }, [mode]);
   const on = sh && !kb;
-  return <button data-totop="1" aria-label="Наверх" title="Наверх" tabIndex={on ? 0 : -1} onClick={() => { anchorGen++; window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ position: 'fixed', right: cal ? 12 : 12, bottom: `calc(${cal ? 130 : my ? 142 : 78}px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))` /* 21.11.2026: на страницах со звёздочкой «Мои интересы» кнопка «Наверх» стоит над ней */, zIndex: 49, width: 44, height: 44, padding: 2, border: 'none', background: 'transparent', cursor: 'pointer', opacity: on ? 1 : 0, visibility: on ? 'visible' : 'hidden', pointerEvents: on ? 'auto' : 'none', transform: on ? 'translateY(0) scale(1)' : 'translateY(6px) scale(0.92)', transition: on ? 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 0s' : 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 280ms', willChange: 'opacity, transform', WebkitTapHighlightColor: 'transparent' }} className="gtt"><style>{'@media (prefers-reduced-motion: reduce){.gtt{transition:none!important;transform:none!important}}'}</style>
+  return <button data-totop="1" aria-label="Наверх" title="Наверх" tabIndex={on ? 0 : -1} onClick={() => { anchorGen++; (lawViewport() ?? window).scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ position: 'fixed', right: cal ? 12 : 12, bottom: `calc(${cal ? 130 : my ? 142 : 78}px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))` /* 21.11.2026: на страницах со звёздочкой «Мои интересы» кнопка «Наверх» стоит над ней */, zIndex: 49, width: 44, height: 44, padding: 2, border: 'none', background: 'transparent', cursor: 'pointer', opacity: on ? 1 : 0, visibility: on ? 'visible' : 'hidden', pointerEvents: on ? 'auto' : 'none', transform: on ? 'translateY(0) scale(1)' : 'translateY(6px) scale(0.92)', transition: on ? 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 0s' : 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 280ms', willChange: 'opacity, transform', WebkitTapHighlightColor: 'transparent' }} className="gtt"><style>{'@media (prefers-reduced-motion: reduce){.gtt{transition:none!important;transform:none!important}}'}</style>
     <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 9999, background: DK ? 'rgba(44,44,46,0.88)' : 'rgba(255,255,255,0.9)', border: `1px solid ${t.border.default}`, boxShadow: DK ? 'none' : '0 2px 8px rgba(0,0,0,0.12)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' } as any}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={t.text.accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
     </span></button>;
@@ -2481,9 +2481,9 @@ function CalendarApp() {
     const el=barEl.current;
     if(!el)return;
     setTop(el.offsetHeight);
-    const shadow=()=>{const on=String(window.scrollY>4); if(el.dataset.shadow!==on)el.dataset.shadow=on;};
-    shadow();window.addEventListener('scroll',shadow,{passive:true});
-    return ()=>window.removeEventListener('scroll',shadow);
+    const shadow=()=>{const on=String((lawViewport()?.scrollTop ?? window.scrollY)>4); if(el.dataset.shadow!==on)el.dataset.shadow=on;};
+    shadow();window.addEventListener('scroll',shadow,{passive:true,capture:true});
+    return ()=>window.removeEventListener('scroll',shadow,true);
   },[m,mode]);
   const setF = (k: any) => { setFilter(k); setOpen(null); };
   const plv = (n: number) => { const a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? 'голосование' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'голосования' : 'голосований'}`; };
@@ -2540,7 +2540,7 @@ function CalendarApp() {
   useEffect(() => { try { const c = DK ? '#000000' : '#FFFFFF'; const ms = document.querySelectorAll('meta[name="theme-color"]'); if (!ms.length) { const x = document.createElement('meta'); x.name = 'theme-color'; document.head.appendChild(x); } document.querySelectorAll('meta[name="theme-color"]').forEach((x: any) => { x.removeAttribute('media'); x.content = c; }); document.documentElement.style.background = c; } catch (e) {} }, [DK]);
   /* 15.11.2026: порядок вкладок — «Вступают в силу», «Календарь», «Итоги», «Новости» (решение владельца); на телефоне — свайп влево/вправо */
   const TABS = [['l', 'Вступают в силу'], ['i', 'Пленарные заседания'], ['c', 'Работа госорганов'], ['d', 'Новости']] as const; /* 21.11.2026: «Пленарные заседания» и «Работа госорганов» поменяны местами */ /* 16.11.2026: «Итоги» → «Итоги голосований» (решение владельца) */
-  const goTab = (k: any) => { if (k === 'l') { CSNAP = null; setCmk(calCk(new Date())); } setMode(k); setView('v'); window.scrollTo(0, 0); };
+  const goTab = (k: any) => { if (k === 'l') { CSNAP = null; setCmk(calCk(new Date())); } setMode(k); setView('v'); if(window.scrollY) window.scrollTo(0, 0); };
   /* 15.11.2026: листание вкладок на телефоне как страниц: шапка (вкладки, поиск, «Фильтры») неподвижна; под пальцем едет текущая
      страница, рядом сразу видна соседняя (paneFor), без затухания. Отпустили дальше порога или быстрым жестом — страницы доезжают,
      иначе возвращаются. Пока жест горизонтальный, вертикальная прокрутка не идет. */
@@ -2711,6 +2711,14 @@ function CalendarApp() {
     return () => { window.removeEventListener('touchstart', ts); window.removeEventListener('touchmove', tm); window.removeEventListener('touchend', te); window.removeEventListener('touchcancel', tc); }; }, [m]);
   /* 01.12.2026: «?» открывает справку по живой странице текущей вкладки (src/ui/guide.tsx) */
   const [gdOpen, setGdOpen] = useState(false);
+  // WKWebView can show blank tiles if scrollY jumps thousands of pixels at handoff.
+  const localTimeline = m && /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const sources = (<div data-srcfoot="1" style={{ flex: 'none', marginTop: 'auto', padding: '12px 0 8px', fontSize: 14, color: t.text.secondary, lineHeight: 1.45, visibility: m && peek ? 'hidden' : undefined }}>
+        <details data-srcs="1" style={{ fontFamily: t.font.family }}>
+          <summary style={{ cursor: 'pointer', listStyle: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, color: 'inherit', font: 'inherit', userSelect: 'none' } as any}>Источники <span data-srcarr="1" aria-hidden /></summary>
+          <div data-srcslist="1" style={{ marginTop: 8 }}>{SRCS.map(([s, u], i) => <span key={s}>{i ? ', ' : ''}<a href={u} style={{ color: 'inherit' }}>{s}</a></span>)}</div>
+        </details>
+      </div>);
   // Clip the long lists outside the moving layer. Keep the same full-size
   // element and its painted cards when the window takes over scrolling.
   const renderPane = (key: string, preview: typeof peek = null) => {
@@ -2725,6 +2733,14 @@ function CalendarApp() {
         transform: preview ? `translate3d(${preview.dir * 100}%,0,0)` : undefined }}>
       {paneFor(key, !!preview)}
     </div>;
+    if (localTimeline && key === 'l') {
+      return <div key={key} data-list-viewport="" data-law-scroll=""
+        style={{ position: preview ? 'absolute' : 'relative', top: preview?.top, left: 0, right: 0,
+          pointerEvents: preview ? 'none' : undefined, overflowY: 'auto', overflowX: 'hidden',
+          overscrollBehaviorY: 'contain', height: 'calc(100dvh - var(--gd-top, 88px) - 80px - max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))' }}>
+        {page}{!preview && sources}
+      </div>;
+    }
     return list ? <div key={key} data-list-viewport="" style={viewport}>{page}</div> : page;
   };
   const thBtn = <button data-theme-switch="" aria-label={DK ? 'Светлая тема' : 'Темная тема'} title={DK ? 'Светлая тема' : 'Темная тема'} onClick={() => themeChange(() => flushSync(() => { const n = DK ? 'light' : 'dark'; const sys = TG ? (TG.colorScheme === 'dark' ? 'dark' : 'light') : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; if (n === sys) { setTho(TG ? sys : null); try { sessionStorage.removeItem('gd_theme'); } catch (e) {} } else { setTho(n); try { sessionStorage.setItem('gd_theme', n); } catch (e) {} } }))} style={{ flexShrink: 0, boxSizing: 'border-box', width: m ? 36 : 44, height: m ? 36 : 44, padding: 0, borderRadius: 9999, border: `1px solid ${t.border.default}`, background: t.bg.subtle, color: t.text.primary, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>{DK ? <svg key="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg> : <svg key="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>}</button>;
@@ -2759,17 +2775,12 @@ function CalendarApp() {
         {m && peek && renderPane(peek.k, peek)}
       </div>
       {/* 03.12.2026: «Источники» свёрнуты в одну строку; ссылки bill/ и feed/ скрыты из подвала (сами страницы на месте). На короткой странице подвал прижат к низу и целиком виден над нижней панелью. */}
-      <div data-srcfoot="1" style={{ flex: 'none', marginTop: 'auto', padding: '12px 0 8px', fontSize: 14, color: t.text.secondary, lineHeight: 1.45, visibility: m && peek ? 'hidden' : undefined }}>
-        <details data-srcs="1" style={{ fontFamily: t.font.family }}>
-          <summary style={{ cursor: 'pointer', listStyle: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, color: 'inherit', font: 'inherit', userSelect: 'none' } as any}>Источники <span data-srcarr="1" aria-hidden /></summary>
-          <div data-srcslist="1" style={{ marginTop: 8 }}>{SRCS.map(([s, u], i) => <span key={s}>{i ? ', ' : ''}<a href={u} style={{ color: 'inherit' }}>{s}</a></span>)}</div>
-        </details>
-      </div>
+      {!(localTimeline && mode === 'l') && sources}
       {false && <p data-subs="1" style={{ fontSize: 14, color: t.text.secondary, lineHeight: 1.5, marginTop: -6, visibility: m && peek ? 'hidden' : undefined }}><a href={`${SITE}/bill/`} style={{ color: t.text.accent }}>Все законопроекты</a> · <a href={`${SITE}/feed/`} style={{ color: t.text.accent }}>Подписки: RSS и календарь .ics</a></p>}
       {m && <div data-mnavsp="1" />}
       </div>
       {(mode === 'l' || mode === 'i') && <MyFab m={m} />}
-      {m && <ToTop t={t} my={mode === 'l' || mode === 'i'} cal={mode === 'c' && (cview === 'days' || !!(cq || '').trim())} />}{m && <CalFab t={t} on={mode === 'c' && !peek && (cview === 'days' || !!(cq || '').trim())} />}
+      {m && <ToTop mode={mode} t={t} my={mode === 'l' || mode === 'i'} cal={mode === 'c' && (cview === 'days' || !!(cq || '').trim())} />}{m && <CalFab t={t} on={mode === 'c' && !peek && (cview === 'days' || !!(cq || '').trim())} />}
     </Page>
   );
 }

@@ -40,6 +40,10 @@ export function topFeedback(e: React.MouseEvent) {
   }
 }
 
+// iOS keeps the timeline's scroll position in its own viewport through the slide.
+export function lawViewport() {
+  return document.querySelector<HTMLElement>('[data-law-scroll]:has(> [data-swipe])');
+}
 function boundary() {
   return document.querySelector('[data-gdbar]')?.getBoundingClientRect().bottom || 0;
 }
@@ -51,15 +55,16 @@ function readingLine() {
 // Each end of the feed gradually shifts the line to the corresponding viewport edge.
 function monthPosition(marker: Element) {
   const top = boundary() + 50;
-  const offset = marker.getBoundingClientRect().top + window.scrollY - top;
-  const end = document.documentElement.scrollHeight - innerHeight;
+  const pane = lawViewport();
+  const offset = marker.getBoundingClientRect().top + (pane?.scrollTop ?? window.scrollY) - top;
+  const end = pane ? pane.scrollHeight - pane.clientHeight : document.documentElement.scrollHeight - innerHeight;
   const bottom = innerHeight - top - (document.querySelector('[data-mnav]')?.clientHeight || 0);
   return Math.max(offset / 2, Math.min(offset - (readingLine() - top), (end + offset - bottom) / 2));
 }
 export function moveToLawMonth(month: string, animate = true) {
   const target = document.querySelector('[data-swipe] [data-lmon="' + month + '"]');
   if (target)
-    window.scrollTo({
+    (lawViewport() ?? window).scrollTo({
       top: monthPosition(target),
       behavior: animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant',
     });
@@ -70,13 +75,15 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     if (!enabled) return;
     const root = document.querySelector('[data-swipe] [data-ltl]');
     if (!root) return;
+    const pane = lawViewport();
+    const scroller = pane ?? window;
     const markers = Array.from(root.querySelectorAll<HTMLElement>('[data-lmon]'));
     const today = root.querySelector('[data-ltoday]');
     let last = '',
       frame = 0;
     function update() {
       frame = 0;
-      const y = window.scrollY + 1;
+      const y = (pane?.scrollTop ?? window.scrollY) + 1;
       let lo = 0,
         hi = markers.length;
       while (lo < hi) {
@@ -95,15 +102,16 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     };
     {
       if (first.current) moveToLawMonth(first.current, false);
-      else if (today) window.scrollBy({ top: today.getBoundingClientRect().top - readingLine(), behavior: 'instant' });
+      else if (today)
+        scroller.scrollBy({ top: today.getBoundingClientRect().top - readingLine(), behavior: 'instant' });
       first.current = '';
       update();
     }
-    window.addEventListener('scroll', schedule, { passive: true });
+    scroller.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
+      scroller.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
   }, [enabled, select]);
