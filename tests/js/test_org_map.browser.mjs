@@ -595,7 +595,7 @@ try {
         await sleep(700);
         const r = await ev(
           p.s,
-          `(() => { const u = document.querySelector('[aria-label="Наверх"]'); const f = document.querySelector('[data-myfab]'); if (!u || !f) return null; const a = u.getBoundingClientRect(), b = f.getBoundingClientRect(); return { ub: a.bottom, ft: b.top, vis: getComputedStyle(u).visibility }; })()`,
+          `(() => { const u = document.querySelector('[data-totop]'); const f = document.querySelector('[data-myfab]'); if (!u || !f) return null; const a = u.getBoundingClientRect(), b = f.getBoundingClientRect(); return { ub: a.bottom, ft: b.top, vis: getComputedStyle(u).visibility }; })()`,
         );
         chk(r && r.vis === 'visible' && r.ub <= r.ft + 1, `кнопка «Наверх» не выше звёздочки: ${JSON.stringify(r)}`);
         const q = await ev(

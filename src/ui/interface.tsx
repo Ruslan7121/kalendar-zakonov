@@ -44,18 +44,21 @@ export function topFeedback(e: React.MouseEvent) {
 export function lawViewport() {
   return document.querySelector<HTMLElement>('[data-law-scroll]:has(> [data-swipe])');
 }
+// Positive means the marker is below the middle of the usable feed.
+export function todayOffset(pane = document.querySelector('[data-swipe]')) {
+  const row = pane?.querySelector('[data-ltoday]')?.getBoundingClientRect();
+  if (!row) return null;
+  const top = boundary() + (pane.querySelector('[data-lmonth]')?.getBoundingClientRect().height ?? 0);
+  const bottom = document.querySelector('[data-mnav]')?.getBoundingClientRect().top ?? innerHeight;
+  return (row.top + row.bottom - top - bottom) / 2;
+}
+
 export function returnToTodayOrTop() {
   const scroller = lawViewport() ?? window;
-  const today = document.querySelector('[data-swipe] [data-ltoday]');
+  const distance = todayOffset();
   const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-  if (!today) {
-    scroller.scrollTo({ top: 0, behavior });
-    return;
-  }
-  const top = document.querySelector('[data-swipe] [data-lmonth]')?.getBoundingClientRect().bottom ?? boundary();
-  const bottom = document.querySelector('[data-mnav]')?.getBoundingClientRect().top ?? innerHeight;
-  const row = today.getBoundingClientRect();
-  scroller.scrollBy({ top: (row.top + row.bottom - top - bottom) / 2, behavior });
+  if (distance === null) scroller.scrollTo({ top: 0, behavior });
+  else scroller.scrollBy({ top: distance, behavior });
 }
 
 function boundary() {
@@ -92,7 +95,7 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     const pane = lawViewport();
     const scroller = pane ?? window;
     const markers = Array.from(root.querySelectorAll<HTMLElement>('[data-lmon]'));
-    const today = root.querySelector('[data-ltoday]');
+    const distance = todayOffset();
     let last = '',
       frame = 0;
     function update() {
@@ -116,8 +119,7 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     };
     {
       if (first.current) moveToLawMonth(first.current, false);
-      else if (today)
-        scroller.scrollBy({ top: today.getBoundingClientRect().top - readingLine(), behavior: 'instant' });
+      else if (distance !== null) scroller.scrollBy({ top: distance, behavior: 'instant' });
       first.current = '';
       update();
     }

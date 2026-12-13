@@ -1,5 +1,5 @@
 import { trackVisits } from './ui/visits.mjs';
-import { returnToTodayOrTop, lawViewport, themeChange, CalendarMark, placeSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
+import { todayOffset, returnToTodayOrTop, lawViewport, themeChange, CalendarMark, placeSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
 import { groupFeed, DocumentFeed } from './ui/document-feed';
 import { createVoteIndex, selectedVote, type Vote } from './ui/votes';
 import { renderVoteCards } from './ui/vote-cards';
@@ -2334,12 +2334,44 @@ function CalFab({ t, on }: { t: any; on: boolean }) {
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={t.text.accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /><path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17h.01M12 17h.01" /></svg></button>;
 }
 function ToTop({ t, cal, my, mode }: { mode:string; t: any; cal?: boolean; my?: boolean }) {
-  const [sh, setSh] = useState(false); const [kb, setKb] = useState(false);
-  useEffect(() => { const se = () => lawViewport() ?? document.scrollingElement ?? document.documentElement; const f = () => { setSh(Math.max(se().scrollTop, window.scrollY || 0) > 10); }; const fi = (e: any) => { const g = e.target as HTMLElement; if (g && (g.tagName === 'INPUT' || g.tagName === 'TEXTAREA')) setKb(true); }; const fo = () => setKb(false); f(); window.addEventListener('scroll', f, { passive: true, capture: true }); const fc = () => setTimeout(f, 120); document.addEventListener('click', fc); document.addEventListener('focusin', fi); document.addEventListener('focusout', fo); return () => { window.removeEventListener('scroll', f, true); document.removeEventListener('click', fc); document.removeEventListener('focusin', fi); document.removeEventListener('focusout', fo); }; }, [mode]);
-  const on = sh && !kb;
-  return <button data-totop="1" aria-label="Наверх" title="Наверх" tabIndex={on ? 0 : -1} onClick={() => { anchorGen++; returnToTodayOrTop(); }} style={{ position: 'fixed', right: cal ? 12 : 12, bottom: `calc(${cal ? 130 : my ? 142 : 78}px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))` /* 21.11.2026: на страницах со звёздочкой «Мои интересы» кнопка «Наверх» стоит над ней */, zIndex: 49, width: 44, height: 44, padding: 2, border: 'none', background: 'transparent', cursor: 'pointer', opacity: on ? 1 : 0, visibility: on ? 'visible' : 'hidden', pointerEvents: on ? 'auto' : 'none', transform: on ? 'translateY(0) scale(1)' : 'translateY(6px) scale(0.92)', transition: on ? 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 0s' : 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 280ms', willChange: 'opacity, transform', WebkitTapHighlightColor: 'transparent' }} className="gtt"><style>{'@media (prefers-reduced-motion: reduce){.gtt{transition:none!important;transform:none!important}}'}</style>
+  // Keep the last orientation throughout the fade out.
+  const [direction, setDirection] = useState<'up'|'down'>('up');
+  const [visible, setVisible] = useState(false);
+  const [kb, setKb] = useState(false);
+  useLayoutEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const distance = mode === 'l' ? todayOffset() : null;
+      const show = distance === null ? (lawViewport()?.scrollTop ?? window.scrollY) > 10 : Math.abs(distance) >= 2;
+      if (show) setDirection(distance !== null && distance > 0 ? 'down' : 'up');
+      setVisible(show);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const focus = (e:FocusEvent) => setKb(/^(INPUT|TEXTAREA)$/.test((e.target as HTMLElement)?.tagName));
+    const blur = () => setKb(false);
+    update();
+    window.addEventListener('scroll', schedule, {passive:true,capture:true});
+    window.addEventListener('resize',schedule);
+    document.addEventListener('focusin',focus);
+    document.addEventListener('focusout',blur);
+    const observer = new ResizeObserver(schedule);
+    const pane = document.querySelector('[data-swipe]');
+    if (pane) observer.observe(pane);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll',schedule,true);
+      window.removeEventListener('resize',schedule);
+      document.removeEventListener('focusin',focus);
+      document.removeEventListener('focusout',blur);
+    };
+  },[mode]);
+  const on = visible && !kb;
+  const label = direction === 'down' ? 'Вниз к сегодняшнему дню' : 'Наверх';
+  return <button data-totop="1" data-direction={on ? direction : undefined} aria-label={label} title={label} tabIndex={on ? 0 : -1} onClick={() => { anchorGen++; returnToTodayOrTop(); }} style={{ position: 'fixed', right: cal ? 12 : 12, bottom: `calc(${cal ? 130 : my ? 142 : 78}px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))` /* 21.11.2026: на страницах со звёздочкой «Мои интересы» кнопка «Наверх» стоит над ней */, zIndex: 49, width: 44, height: 44, padding: 2, border: 'none', background: 'transparent', cursor: 'pointer', opacity: on ? 1 : 0, visibility: on ? 'visible' : 'hidden', pointerEvents: on ? 'auto' : 'none', transform: on ? 'translateY(0) scale(1)' : 'translateY(6px) scale(0.92)', transition: on ? 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 0s' : 'opacity 280ms cubic-bezier(.4,0,.2,1), transform 280ms cubic-bezier(.4,0,.2,1), visibility 0s linear 280ms', willChange: 'opacity, transform', WebkitTapHighlightColor: 'transparent' }} className="gtt"><style>{'@media (prefers-reduced-motion: reduce){.gtt{transition:none!important;transform:none!important}}'}</style>
     <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 9999, background: DK ? 'rgba(44,44,46,0.88)' : 'rgba(255,255,255,0.9)', border: `1px solid ${t.border.default}`, boxShadow: DK ? 'none' : '0 2px 8px rgba(0,0,0,0.12)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' } as any}>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={t.text.accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+      <svg style={{transform:direction==='down'?'rotate(180deg)':undefined}} width="18"  height="18" viewBox="0 0 24 24" fill="none" stroke={t.text.accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
     </span></button>;
 }
 /* Кэши по всем дням (agShort, plainBill, fullT) пересчитываются после подгрузки месяца. */
@@ -2673,13 +2705,8 @@ function CalendarApp() {
   tabAction.current=goTabA;
   useLayoutEffect(()=>{
     const pane=pkR.current;
-    const today=pane?.querySelector('[data-ltoday]');
-    if(peek?.k!=='l'||!today||!pane||!pane.querySelector('[data-lmonth]'))return;
-    const top=pane.getBoundingClientRect().top;
-    const available=innerHeight-top-(document.querySelector('[data-mnav]')?.clientHeight||0);
-    const viewport=pane.parentElement;
-    if(!viewport)return;
-    viewport.scrollTop=today.getBoundingClientRect().top-top-50-(available-50)*.25;
+    if (peek?.k !== 'l' || !pane?.parentElement || !pane.querySelector('[data-lmonth]')) return;
+    pane.parentElement.scrollTop += todayOffset(pane) ?? 0;
   },[peek]);
   const finR = useRef(finish); finR.current = finish; const setXR = useRef(setX); setXR.current = setX; const ptR = useRef(peekTop); ptR.current = peekTop;
   useEffect(() => { if (!m) return; let sx = 0, sy = 0, ok = false, drag = false, lx = 0, lt = 0, vx = 0, dir = 0, nk: string | null = null;

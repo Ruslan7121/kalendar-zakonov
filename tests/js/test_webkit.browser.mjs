@@ -104,40 +104,27 @@ try {
     const p = await open('/?tab=l');
     await p.waitForSelector('[data-lmonth]');
     await p.waitForSelector('[data-law-scroll] [data-ltoday]');
-    chk(
-      await p.evaluate(() => {
-        const y = document.querySelector('[data-ltoday]').getBoundingClientRect().top;
-        return (
-          scrollY === 0 &&
-          y >= document.querySelector('[data-lmonth]').getBoundingClientRect().bottom &&
-          y < innerHeight
-        );
-      }),
-      'На iPhone к сегодняшней дате должна прокручиваться только лента',
-    );
-    await p.evaluate(() => {
-      const feed = document.querySelector('[data-law-scroll]');
-      feed.scrollTop = feed.scrollHeight;
-    });
-    await p.tap('[data-totop]');
-    chk(
-      await until(
-        p,
-        () => {
-          const row = document.querySelector('[data-ltoday]').getBoundingClientRect();
-          const top = document.querySelector('[data-lmonth]').getBoundingClientRect().bottom;
-          const bottom = document.querySelector('[data-mnav]').getBoundingClientRect().top;
-          const feed = document.querySelector('[data-law-scroll]').getBoundingClientRect();
-          return (
-            Math.abs(feed.bottom - bottom) < 2 &&
-            Math.abs((row.top + row.bottom - top - bottom) / 2) < 2 &&
-            window.scrollY === 0
-          );
-        },
-        4000,
-      ),
-      'Стрелка должна центрировать «Сегодня», а лента доходить до навигации',
-    );
+    const centered = () => {
+      const row = document.querySelector('[data-ltoday]').getBoundingClientRect();
+      const top = document.querySelector('[data-lmonth]').getBoundingClientRect().bottom;
+      const bottom = document.querySelector('[data-mnav]').getBoundingClientRect().top;
+      const feed = document.querySelector('[data-law-scroll]').getBoundingClientRect();
+      return (
+        Math.abs(feed.bottom - bottom) < 2 &&
+        Math.abs((row.top + row.bottom - top - bottom) / 2) < 2 &&
+        window.scrollY === 0 &&
+        !document.querySelector('[data-totop][data-direction]')
+      );
+    };
+    chk(await until(p, centered), 'При открытии «Сегодня» должно быть по центру');
+    for (const direction of ['down', 'up']) {
+      await p.evaluate((dir) => {
+        const feed = document.querySelector('[data-law-scroll]');
+        feed.scrollTop = dir === 'down' ? 0 : feed.scrollHeight;
+      }, direction);
+      await p.tap('[data-totop][data-direction="' + direction + '"]', { timeout: 4000 });
+      chk(await until(p, centered, 4000), 'Возврат к центру по стрелке ' + direction);
+    }
     const styles = await p.evaluate(() => {
       const css = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo);
       const tab = '[data-mnav] [aria-selected=true]';
