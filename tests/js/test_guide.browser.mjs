@@ -58,8 +58,9 @@ try {
   await p.goto(SITE.BASE + '?tab=l', { waitUntil: 'load' });
   await until(p, () => document.querySelector('[data-guidebtn]'), 15000);
   await sleep(300);
-  await p.evaluate(() => window.scrollTo(0, 480));
-  const y0 = await p.evaluate(() => window.scrollY);
+  await p.waitForSelector('[data-law-scroll] [data-ltoday]');
+  await p.evaluate(() => document.querySelector('[data-law-scroll]').scrollTo(0, 480));
+  const y0 = await p.evaluate(() => document.querySelector('[data-law-scroll]').scrollTop);
   chk(y0 > 100, 'страница не прокрутилась до открытия');
   await p.locator('[data-guidebtn]').first().click();
   chk(await until(p, () => !!document.querySelector('[data-ghome]')), 'нет выбора страницы');
@@ -120,9 +121,16 @@ try {
     document
       .querySelector('[data-gscrim]')
       ?.dispatchEvent(new WheelEvent('wheel', { deltaY: 900, bubbles: true, cancelable: true }));
-    return { top, same: document.body.style.top === top, y: window.scrollY };
+    const feed = document.querySelector('[data-law-scroll]');
+    return {
+      top,
+      same: document.body.style.top === top,
+      y: window.scrollY,
+      feedY: feed.scrollTop,
+      overflow: getComputedStyle(feed).overflowY,
+    };
   });
-  chk(held.top === '-' + y0 + 'px', 'справка не запомнила место страницы: ' + held.top);
+  chk(held.feedY === y0 && held.overflow === 'hidden', 'справка не зафиксировала ленту: ' + held.feedY);
   chk(held.same && held.y === 0, 'страница под справкой прокрутилась');
 
   await p.locator('[data-gpage="l"]').click();
@@ -204,7 +212,7 @@ try {
   chk(await until(p, () => !!document.querySelector('[data-ghome]')), 'Escape из раздела не вернул к списку справки');
   await p.keyboard.press('Escape');
   chk(await until(p, () => !document.querySelector('[data-guide]'), 3000), 'Escape не закрыл справку');
-  const y3 = await p.evaluate(() => window.scrollY);
+  const y3 = await p.evaluate(() => document.querySelector('[data-law-scroll]').scrollTop);
   chk(Math.abs(y3 - y0) < 2, 'после выхода страница сдвинулась: ' + y0 + ' → ' + y3);
 
   await p.locator('[data-guidebtn]').first().click();

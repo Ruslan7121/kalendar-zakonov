@@ -2736,7 +2736,7 @@ function CalendarApp() {
     if (localTimeline && key === 'l') {
       return <div key={key} data-list-viewport="" data-law-scroll=""
         style={{ position: preview ? 'absolute' : 'relative', top: preview?.top, left: 0, right: 0,
-          pointerEvents: preview ? 'none' : undefined, overflowY: 'auto', overflowX: 'hidden',
+          pointerEvents: preview ? 'none' : undefined, overflowY: gdOpen ? 'hidden' : 'auto', overflowX: 'hidden',
           overscrollBehaviorY: 'contain', height: 'calc(100dvh - var(--gd-top, 88px) - 80px - max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))' }}>
         {page}{!preview && sources}
       </div>;
