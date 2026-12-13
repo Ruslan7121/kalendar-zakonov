@@ -128,7 +128,12 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
       cancelAnimationFrame(alignFrame);
     };
     const center = () => {
-      if (!anchored || document.hidden || document.querySelector('[role=dialog],input:focus,textarea:focus')) return;
+      if (
+        !anchored ||
+        document.hidden ||
+        document.querySelector('[role=dialog],[data-guide],input:focus,textarea:focus')
+      )
+        return;
       const row = root?.querySelector<HTMLElement>('[data-ltoday]');
       if (pane && row) {
         // Use layout coordinates, independent of WebKit's asynchronous visual scroll offset.
@@ -152,7 +157,14 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
       cancelAnimationFrame(alignFrame);
       if (anchored) alignFrame = requestAnimationFrame(center);
     };
-    const observer = new ResizeObserver(center);
+    // Ignore the initial observer delivery and equal sizes after the guide closes.
+    const size = () => [root.clientWidth, root.clientHeight, pane?.clientHeight].join('/');
+    let measured = size();
+    const observer = new ResizeObserver(() => {
+      const next = size();
+      if (next !== measured) center();
+      measured = next;
+    });
     observer.observe(root);
     if (pane) observer.observe(pane);
     const restore = () => {
@@ -178,7 +190,10 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     window.addEventListener('pageshow', pageshow);
     document.addEventListener('visibilitychange', restore);
     // Telegram may restore a saved scroll offset after reporting its final size.
-    const onScroll = () => (TG && anchored ? align() : schedule());
+    const onScroll = () => {
+      if (TG && anchored) align();
+      else schedule();
+    };
     scroller.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {

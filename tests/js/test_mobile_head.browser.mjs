@@ -355,8 +355,12 @@ try {
   await open('d', '[data-nq]');
   chk(await ev(CLICK('[data-nfopen]')), 'Новости: нет кнопки «Фильтры»');
   await sleep(400);
+  chk(
+    await ev(`[...document.querySelectorAll('.gd-sheet [data-zk=nsrc][data-zc="0"]')].every(b => b.disabled)`),
+    'Новости: источник без публикаций доступен',
+  );
   const org = await ev(
-    `(() => { const b = document.querySelector('.gd-sheet [data-zk=nsrc]'); if (!b) return null; b.click(); return b.getAttribute('data-zv'); })()`,
+    `(() => { const b = document.querySelector('.gd-sheet [data-zk=nsrc]:enabled'); if (!b) return null; b.click(); return b.getAttribute('data-zv'); })()`,
   );
   await sleep(300);
   chk(!!org, 'Новости: в фильтрах нет органов');

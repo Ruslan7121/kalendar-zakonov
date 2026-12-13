@@ -208,6 +208,37 @@ try {
     chk(ftry === 'disabled', `в «Фильтрах» клик по «${TOFF}» не заблокирован: ${ftry}`);
     const ftax2 = await ev(p.s, st(`[data-zgroup="t"] [data-zk="t"][data-zv="${TOFF}"]`));
     chk(ftax2 && !ftax2.on, `в «Фильтрах» тусклая «${TOFF}» выбралась`);
+    const stable = await ev(
+      p.s,
+      `(() => {
+        const keys = () => [...document.querySelectorAll('[data-zgroups] [data-zk]')].map(x=>x.dataset.zv).join('|');
+        window.__keysBeforeReset=keys();
+        const t=document.querySelector('[data-zgroup="t"] [data-chip]:enabled');
+        t?.click();
+        return !!t;
+      })()`,
+    );
+    chk(
+      stable && (await until(p.s, `document.querySelector('[data-zbar-open] span')?.textContent==='2'`, 3000)),
+      'Две выбранные метки',
+    );
+    await ev(p.s, `document.querySelector('[data-zgroup="w"] [data-group-reset]')?.click()`);
+    chk(
+      await until(
+        p.s,
+        `!document.querySelector('[data-zgroup="w"] [data-group-reset]') &&
+      !!document.querySelector('[data-zgroup="t"] [data-group-reset]') &&
+      document.querySelector('[data-zbar-open] span')?.textContent==='1' &&
+      [...document.querySelectorAll('[data-zgroups] [data-zk]')].map(x=>x.dataset.zv).join('|')===window.__keysBeforeReset`,
+        3000,
+      ),
+      'Сброс группы не должен менять порядок и другие группы',
+    );
+    await ev(p.s, `document.querySelector('[data-zreset]').click()`);
+    chk(
+      await until(p.s, `!document.querySelector('[data-zgroups] [data-group-reset], [data-zbar-open] span')`, 3000),
+      'Полный сброс',
+    );
     rep.push(tag(`мои: пустых ${emptyOff}; фильтры: ${TOFF} off`));
     await p.close();
 

@@ -7,7 +7,8 @@ const T = {
   fill: { accentSubtle: '#E8F0FE' },
   text: { primary: '#1D1D1F', secondary: '#5F5F66', tertiary: '#8E8E93', accent: '#0A66D6' },
   font: {
-    family: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+    family:
+      '"Golos Text", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
     mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
     body1: { fontSize: '15px' },
     table: { fontSize: '14px' },

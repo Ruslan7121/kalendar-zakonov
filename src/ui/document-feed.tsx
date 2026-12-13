@@ -43,8 +43,6 @@ const DocumentButton = memo(function DocumentButton({
   item,
   dark,
   ink,
-  secondary,
-  tertiary,
   tile,
   names,
   showAgency,
@@ -56,25 +54,22 @@ const DocumentButton = memo(function DocumentButton({
     <button
       type="button"
       data-omdoc="1"
+      title={[showAgency && (names[item.o] || item.o), no].filter(Boolean).join(' · ') || undefined}
       onClick={() => open(item)}
       style={{
         ...tile(color),
         display: 'block',
         width: '100%',
         textAlign: 'left',
-        padding: '12px 13px',
+        padding: 12,
         font: 'inherit',
         color: ink,
       }}
     >
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
         <span style={nvPill(color)}>{omKind(item)}</span>
-        {no && <span style={{ fontSize: 12.5, color: tertiary }}>{no}</span>}
-        {showAgency && (
-          <span style={{ marginLeft: 'auto', fontSize: 12.5, color: secondary }}>{names[item.o] || item.o}</span>
-        )}
       </span>
-      <span data-omtitle="1" style={{ display: 'block', fontSize: 16, fontWeight: 650, lineHeight: 1.3 }}>
+      <span data-omtitle="1" style={{ display: 'block', fontSize: 15, fontWeight: 600, lineHeight: 1.4 }}>
         {omTitle(item)}
       </span>
     </button>
@@ -83,7 +78,7 @@ const DocumentButton = memo(function DocumentButton({
 
 const DayCards = memo(function DayCards({ rows, limit, ...appearance }: Appearance & { rows: Entry[]; limit: number }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {rows.slice(0, limit).map((item, index) => (
         <DocumentButton key={item.o + item.u + item.d + ':' + index} item={item} {...appearance} />
       ))}

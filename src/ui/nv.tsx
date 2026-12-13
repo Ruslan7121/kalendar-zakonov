@@ -16,8 +16,8 @@ export const NV_STG: Record<string, [string, string]> = {
 export const nvMix = (c: string, p: number) => `color-mix(in srgb, ${c} ${p}%, transparent)`;
 export const nvPill = (c: string): any => ({
   display: 'inline-block',
-  fontSize: 11.5,
-  fontWeight: 600,
+  fontSize: 11,
+  fontWeight: 500,
   lineHeight: 1.3,
   padding: '1px 9px',
   borderRadius: 9999,
