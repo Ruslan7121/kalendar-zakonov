@@ -1793,15 +1793,17 @@ function ZBar({ m, laws }: { m: boolean; laws?: boolean }) {
     if (omP) for (const item of omIndex().select(omP)) counts.set(item.o, (counts.get(item.o) || 0) + 1);
     return counts;
   }, [!!op, omm, oms.mode, oms.cur, oms.ds, oms.ms, oms.ys, oms.ws, findGen, omP?.label]);
-  const ld = laws ? true : omm ? !omW : op ? (gdNeed(null), zLoaded()) : false;
+  const summary = !laws && !omm && zN() > 0;
+  const ld = laws ? true : omm ? !omW : (op || summary) ? (gdNeed(null), zLoaded()) : false;
   // Смена меток не меняет набор строк, к которому применяются фильтры.
-  const R = useMemo(() => !op || !ld || omm ? null : laws ? lawRows() : zRows(),
-    [!!op, ld, omm, laws, COF, CQ, findGen, new Date().toDateString()]);
+  const R = useMemo(() => (!op && !summary) || !ld || omm ? null : laws ? lawRows() : zRows(),
+    [!!op, summary, ld, omm, laws, COF, CQ, findGen, new Date().toDateString()]);
   const counts = useMemo(() => R ? countTags(R, ZS) : null, [R, ZS]);
   const zc = (key: string, value: string) => counts ? counts.get(key, value) : null;
 
 
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 8, position: 'relative' }}>
+    <output data-filter-total="" aria-live="polite">{summary && counts ? `Найдено: ${counts.total}` : ''}</output>
     <div style={{display:"flex",gap:6,alignItems:"center"}}><MFBtn k="zbar-open" n={n} open={!!op} onClick={()=>setOp("p")} /><FavBtn /></div>
 
     {op && createPortal(<><div ref={zb} onClick={() => zShut()} style={{ position: 'fixed', inset: 0, background: 'rgba(8,12,18,.4)', zIndex: 60, animation: m && !RMO() ? CARD_FADE : undefined }} />
