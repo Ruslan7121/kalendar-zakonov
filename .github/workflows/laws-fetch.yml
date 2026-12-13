@@ -74,7 +74,7 @@ jobs:
               ps = sorted(set([p for p in (1, 2) if p <= pages] + list(range(max(1, pages - 5), pages + 1))))
               out = [ocr(f, n, p) for p in ps]
               open(f'lf/txt/{n}.txt', 'w').write(f'KIND: ocr PAGES: {pages} READ: {ps}\n' + '\n'.join(out)); return n, f'ocr {len(ps)}/{pages}'
-          with cf.ThreadPoolExecutor(4) as ex:
+          with cf.ThreadPoolExecutor(max(1, len(docs))) as ex:
               for n, st in ex.map(lambda d: one(*d), docs):
                   print(n, st, flush=True)
           PY
