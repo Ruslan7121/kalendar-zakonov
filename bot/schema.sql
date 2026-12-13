@@ -47,3 +47,10 @@ CREATE TABLE IF NOT EXISTS ideas (
   name TEXT,
   src TEXT NOT NULL DEFAULT 'web'
 );
+
+-- Подмножество сайта с меткой ref=owner. Тот же хэш, без URL или параметров браузера.
+CREATE TABLE IF NOT EXISTS owner_visits (
+  uid TEXT PRIMARY KEY,
+  first_seen INTEGER NOT NULL,
+  last_seen INTEGER NOT NULL
+);

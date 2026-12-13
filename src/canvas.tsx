@@ -1,3 +1,4 @@
+import { trackVisits } from './ui/visits.mjs';
 import { lawViewport, themeChange, CalendarMark, placeSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
 import { groupFeed, DocumentFeed } from './ui/document-feed';
 import { createVoteIndex, selectedVote, type Vote } from './ui/votes';
@@ -28,17 +29,7 @@ let DK = false;
 function setPal(d: boolean) { DK = d; SYS.splice(0, 4, ...(d ? SYS_D : SYS_L)); INK.splice(0, 4, ...(d ? INK_D : INK_L)); }
 /* 06.12.2026: заход на сайт в браузере считается отдельно от бота. Id живёт в браузере, на сервер уходит только хэш. Страницы тестов на 127.0.0.1 запрос не шлют. */
 if (!TG && STATS_URL && typeof location !== 'undefined' && /(^|\.)github\.io$/.test(location.hostname)) {
-  try {
-    const k = 'kz-vid';
-    let id = localStorage.getItem(k) || '';
-    if (!/^[a-zA-Z0-9_-]{16,64}$/.test(id)) {
-      const b = new Uint8Array(16);
-      crypto.getRandomValues(b);
-      id = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
-      localStorage.setItem(k, id);
-    }
-    fetch(`${STATS_URL}/visit`, { method: 'POST', body: id, keepalive: true }).catch(() => {});
-  } catch (e) {}
+  trackVisits(STATS_URL);
 }
 function useGrokTheme(): any { const t: any = useGT0(); return { ...t, ...(DK ? DARK : LIGHT), kind: DK ? 'dark' : 'light' }; }
 const ADAPT = () => { const P: any = DK ? DARK : LIGHT; const v: any = { base: P.bg.base, subtle: P.bg.subtle, primary: P.text.primary, secondary: P.text.secondary, tertiary: P.text.tertiary }; const r = (a: string, k: string, prop: string, val: string) => `html #root [data-grok-adapt-${a}="${k}"]{${prop}:${val}!important}`; let c = ['base', 'subtle'].map((k) => r('bg', k, 'background-color', v[k])).join('') + ['primary', 'secondary', 'tertiary'].map((k) => r('ink', k, 'color', v[k])).join('') + r('border', 'default', 'border-color', P.border.default) + r('border', 'strong', 'border-color', P.border.default); ['fill', 'stroke', 'stop-color', 'flood-color'].forEach((pr) => { [['paper-base', v.base], ['paper-subtle', v.subtle], ['ink-primary', v.primary], ['ink-secondary', v.secondary], ['ink-tertiary', v.tertiary]].forEach(([k, val]) => { c += r(pr, k, pr, val); }); }); return c; };

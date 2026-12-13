@@ -79,31 +79,46 @@ export async function record(db, id, src, now = Math.floor(Date.now() / 1000)) {
     )
     .bind(uid, now, now, src)
     .run();
+  return uid;
 }
 // начало суток по Москве (UTC+3)
 const dayStart = (now) => {
   const m = now + 3 * 3600;
   return m - (m % 86400) - 3 * 3600;
 };
-const countUsers = async (db, where, now) => {
+const countUsers = async (db, where, now, table = 'users') => {
   const d = dayStart(now);
   const r = await db
     .prepare(
-      `SELECT COUNT(*) AS total, COALESCE(SUM(first_seen >= ?1), 0) AS new_today, COALESCE(SUM(last_seen >= ?1), 0) AS day, COALESCE(SUM(last_seen >= ?2), 0) AS week, COALESCE(SUM(last_seen >= ?3), 0) AS month FROM users WHERE ${where}`,
+      `SELECT COUNT(*) AS total, COALESCE(SUM(first_seen >= ?1), 0) AS new_today, COALESCE(SUM(last_seen >= ?1), 0) AS day, COALESCE(SUM(last_seen >= ?2), 0) AS week, COALESCE(SUM(last_seen >= ?3), 0) AS month, MAX(last_seen) AS latest FROM ${table} WHERE ${where}`,
     )
     .bind(d, now - 7 * 86400, now - 30 * 86400)
     .first();
-  return { total: +r.total, new_today: +r.new_today, day: +r.day, week: +r.week, month: +r.month };
+  return {
+    ...(where === "src = 'web'" ? { latest: r.latest } : {}),
+    total: +r.total,
+    new_today: +r.new_today,
+    day: +r.day,
+    week: +r.week,
+    month: +r.month,
+  };
 };
 export async function stats(db, now = Math.floor(Date.now() / 1000)) {
-  return { site: await countUsers(db, "src = 'web'", now), bot: await countUsers(db, "src <> 'web'", now) };
+  return {
+    link: await countUsers(db, '1', now, 'owner_visits'),
+    site: await countUsers(db, "src = 'web'", now),
+    bot: await countUsers(db, "src <> 'web'", now),
+  };
 }
 export function statsText(s, now = Date.now()) {
   const t = new Date(now + 3 * 3600 * 1000).toISOString();
   const when = `${t.slice(8, 10)}.${t.slice(5, 7)}.${t.slice(0, 4)}, ${t.slice(11, 16)} МСК`;
-  const lines = (x) =>
-    `Новые за сегодня: ${x.new_today}\nАктивные за сегодня: ${x.day}\nАктивные за 7 дней: ${x.week}\nАктивные за 30 дней: ${x.month}\nВсего пользователей: ${x.total}`;
-  return `📊 Пользователи — ${when}\n\nСайт\n${lines(s.site)}\n\nБот\n${lines(s.bot)}`;
+  const lines = (x, web = false) =>
+    `Новые за сегодня: ${x.new_today}\nАктивные за сегодня: ${x.day}\n${web ? 'Вернулись сегодня: ' + (x.day - x.new_today) + '\n' : ''}Активные за 7 дней: ${x.week}\nАктивные за 30 дней: ${x.month}\nВсего пользователей: ${x.total}`;
+  const latest = s.site.latest
+    ? new Date((s.site.latest + 10800) * 1000).toISOString().slice(0, 16).replace('T', ' ')
+    : 'нет данных';
+  return `📊 Пользователи — ${when}\n\nСайт\n${lines(s.site, true)}\nВремя последнего визита: ${latest} МСК\n\nВ том числе по ссылке ?ref=owner\n${lines(s.link, true)}\n\nВернулись — были сегодня и в один из прошлых дней. На сайте считаются браузеры.\n\nБот\n${lines(s.bot)}`;
 }
 // кнопки под /stats: обновить цифры в том же сообщении или открыть сводку дня
 export const statsKb = () => ({
@@ -880,7 +895,15 @@ export default {
       if (req.method !== 'POST') return new Response('method', { status: 405, headers: cors });
       const id = (await req.text()).trim().slice(0, 80);
       if (!/^[a-zA-Z0-9_-]{16,64}$/.test(id)) return new Response('bad', { status: 400, headers: cors });
-      await record(env.DB, `web:${id}`, 'web');
+      const now = Math.floor(Date.now() / 1000);
+      const uid = await record(env.DB, `web:${id}`, 'web', now);
+      if (url.searchParams.get('ref') === 'owner') {
+        await env.DB.prepare(
+          'INSERT INTO owner_visits(uid,first_seen,last_seen) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET last_seen=MAX(last_seen,excluded.last_seen)',
+        )
+          .bind(uid, now, now)
+          .run();
+      }
       return new Response(null, { status: 204, headers: cors });
     }
     if (url.pathname === '/sub') {

@@ -91,7 +91,7 @@ for (const id of [11, 12, 13, 11]) assert.equal((await hit(await init(id))).stat
 await hit('user=%7B%22id%22%3A99%7D&hash=deadbeef');
 let s = await W.stats(DB);
 const z = { total: 0, new_today: 0, day: 0, week: 0, month: 0 };
-const asBot = (b) => ({ site: { ...z }, bot: b });
+const asBot = (b) => ({ site: { ...z, latest: null }, link: { ...z }, bot: b });
 assert.deepEqual(s, asBot({ total: 3, new_today: 3, day: 3, week: 3, month: 3 }), JSON.stringify(s));
 assert.ok(
   !sq
@@ -121,7 +121,12 @@ assert.equal((await visit('a'.repeat(32))).status, 204);
 assert.equal((await visit('a'.repeat(32))).status, 204);
 assert.equal((await visit('b'.repeat(32))).status, 204);
 s = await W.stats(DB, now);
-assert.deepEqual(s.site, { total: 2, new_today: 2, day: 2, week: 2, month: 2 }, JSON.stringify(s.site));
+assert.ok(s.site.latest >= now - 10);
+assert.deepEqual(
+  s.site,
+  { latest: s.site.latest, total: 2, new_today: 2, day: 2, week: 2, month: 2 },
+  JSON.stringify(s.site),
+);
 assert.equal(s.bot.total, 5, 'посетители сайта попали в бота');
 assert.equal(sq.prepare("SELECT COUNT(*) AS n FROM users WHERE src = 'web'").get().n, 2);
 assert.ok(
@@ -132,6 +137,35 @@ assert.ok(
   'в базе лежит id посетителя сайта',
 );
 assert.match(W.statsText(s), /Сайт\nНовые за сегодня: 2[\s\S]*\n\nБот\n/);
+
+const tagged = () =>
+  W.default.fetch(new Request('https://bot.example/visit?ref=owner', { method: 'POST', body: 'a'.repeat(32) }), env);
+await tagged();
+await tagged();
+s = await W.stats(DB);
+assert.equal(s.site.total, 2);
+assert.equal(s.link.total, 1);
+assert.equal(s.link.new_today, 1);
+assert.match(W.statsText(s), /Вернулись сегодня: 0/);
+const midnight = Math.floor((now + 10800) / 86400) * 86400 - 10800;
+for (const table of ['users', 'owner_visits']) {
+  sq.prepare(`UPDATE ${table} SET first_seen=?,last_seen=? WHERE uid IN (SELECT uid FROM owner_visits)`).run(
+    midnight - 1,
+    midnight - 1,
+  );
+}
+await visit('a'.repeat(32));
+s = await W.stats(DB);
+assert.equal(s.link.day, 0);
+assert.equal(s.site.day - s.site.new_today, 1);
+await tagged();
+await tagged();
+s = await W.stats(DB);
+assert.equal(s.link.day, 1);
+assert.equal(s.link.new_today, 0);
+assert.match(W.statsText(s), /ref=owner[\s\S]*Вернулись сегодня: 1/);
+assert.equal(s.site.total, 2);
+assert.equal(s.bot.total, 5);
 
 // webhook
 const sec = await W.webhookSecret(TOKEN);
