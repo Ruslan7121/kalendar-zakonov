@@ -1,3 +1,4 @@
+import { TG } from './telegram';
 import React, { useLayoutEffect, useRef } from 'react';
 
 export function CalendarMark() {
@@ -119,22 +120,36 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     const previous = history.scrollRestoration;
     history.scrollRestoration = 'manual';
     let alignFrame = 0;
-    const stop = () => cancelAnimationFrame(alignFrame);
+    // WebKit can reflow all preceding cards as Telegram expands the window.
+    // Follow that layout only until the reader takes control.
+    let anchored = false;
+    const stop = () => {
+      anchored = false;
+      cancelAnimationFrame(alignFrame);
+    };
     const center = () => {
-      if (document.hidden || document.querySelector('[role=dialog],input:focus,textarea:focus')) return;
+      if (!anchored || document.hidden || document.querySelector('[role=dialog],input:focus,textarea:focus')) return;
       const distance = todayOffset();
       if (distance !== null && Math.abs(distance) >= 1) scroller.scrollBy({ top: distance, behavior: 'instant' });
       update();
     };
+    const align = () => {
+      cancelAnimationFrame(alignFrame);
+      if (anchored) alignFrame = requestAnimationFrame(center);
+    };
+    const observer = new ResizeObserver(center);
+    observer.observe(root);
+    if (pane) observer.observe(pane);
     const restore = () => {
-      stop();
+      anchored = !document.hidden;
+      cancelAnimationFrame(alignFrame);
       center();
     };
     const pageshow = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
       // A cached page may restore its scroll offset after pageshow.
-      stop();
-      alignFrame = requestAnimationFrame(center);
+      anchored = true;
+      align();
     };
     if (first.current) {
       moveToLawMonth(first.current, false);
@@ -143,18 +158,25 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     } else restore();
     const inputs = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
     inputs.forEach((name) => window.addEventListener(name, stop, { passive: true, capture: true }));
+    TG?.onEvent?.('viewportChanged', align);
+    TG?.onEvent?.('activated', restore);
     window.addEventListener('pageshow', pageshow);
     document.addEventListener('visibilitychange', restore);
-    scroller.addEventListener('scroll', schedule, { passive: true });
+    // Telegram may restore a saved scroll offset after reporting its final size.
+    const onScroll = () => (TG && anchored ? align() : schedule());
+    scroller.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
       stop();
+      observer.disconnect();
+      TG?.offEvent?.('viewportChanged', align);
+      TG?.offEvent?.('activated', restore);
       history.scrollRestoration = previous;
       inputs.forEach((name) => window.removeEventListener(name, stop, true));
       window.removeEventListener('pageshow', pageshow);
       document.removeEventListener('visibilitychange', restore);
       cancelAnimationFrame(frame);
-      scroller.removeEventListener('scroll', schedule);
+      scroller.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', schedule);
     };
   }, [enabled, select]);

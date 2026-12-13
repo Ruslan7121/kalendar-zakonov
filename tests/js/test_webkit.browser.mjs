@@ -436,11 +436,43 @@ try {
           colorScheme: 'dark',
           isVersionAtLeast: () => false,
           BackButton: deep({ show: noop, hide: noop, onClick: noop, offClick: noop }),
-          onEvent: noop,
-          offEvent: noop,
+          onEvent: (name, callback) => window.addEventListener(name, callback),
+          offEvent: (name, callback) => window.removeEventListener(name, callback),
         }),
       };
     });
+    const launch = await tctx.newPage();
+    await launch.setViewportSize({ width: 320, height: 440 });
+    await launch.goto(SITE.BASE + '/', { waitUntil: 'load' });
+    await launch.waitForSelector('[data-law-scroll] [data-ltoday]');
+    const aligned = () => {
+      const rect = (key) => document.querySelector('[data-' + key + ']').getBoundingClientRect();
+      const row = rect('ltoday');
+      return (
+        Math.abs(row.top + row.bottom - rect('lmonth').bottom - rect('mnav').top) < 4 &&
+        !document.querySelector('[data-totop][data-direction]')
+      );
+    };
+    chk(await until(launch, aligned), 'Telegram: старт в маленьком окне');
+    await launch.setViewportSize({ width: 402, height: 774 });
+    chk(await until(launch, aligned), 'Telegram: центр после разворачивания');
+    await launch.evaluate(() => {
+      window.dispatchEvent(new Event('pointerdown'));
+      document.querySelector('[data-law-scroll]').scrollTop = 0;
+      window.dispatchEvent(new Event('viewportChanged'));
+    });
+    await launch.setViewportSize({ width: 402, height: 740 });
+    await sleep(250);
+    chk(
+      await launch.evaluate(() => document.querySelector('[data-law-scroll]').scrollTop === 0),
+      'Telegram: сохранять ручную прокрутку',
+    );
+    await launch.evaluate(() => {
+      window.dispatchEvent(new Event('activated'));
+      document.querySelector('[data-law-scroll]').scrollTop += 800;
+    });
+    chk(await until(launch, aligned), 'Telegram: центр при повторном открытии');
+    await launch.close();
     const p = await tctx.newPage();
     await p.goto(SITE.BASE + '/?tab=i', { waitUntil: 'load' });
     await p.waitForSelector('[data-iq]', { timeout: 15000 });
