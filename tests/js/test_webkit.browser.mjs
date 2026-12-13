@@ -117,6 +117,19 @@ try {
       );
     };
     chk(await until(p, centered), 'При открытии «Сегодня» должно быть по центру');
+    await p.evaluate(() => {
+      const feed = document.querySelector('[data-law-scroll]');
+      feed.scrollTop = feed.scrollHeight;
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      feed.scrollTop = feed.scrollHeight;
+    });
+    chk(await until(p, centered), 'При восстановлении вкладки «Сегодня» должно быть по центру');
+    await p.evaluate(() => {
+      const feed = document.querySelector('[data-law-scroll]');
+      feed.scrollTop = 0;
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    chk(await until(p, centered), 'При возврате из фона «Сегодня» должно быть по центру');
     for (const direction of ['down', 'up']) {
       await p.evaluate((dir) => {
         const feed = document.querySelector('[data-law-scroll]');

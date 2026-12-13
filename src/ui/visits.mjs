@@ -5,6 +5,7 @@ export function trackVisits(base, win = window, doc = document, clock = Date.now
     showVisitStatus(base, win, doc);
     return;
   }
+  if (win.navigator.webdriver) return;
   const tagged = new URLSearchParams(win.location.search).get('ref') === 'owner';
   const url = base + '/visit' + (tagged ? '?ref=owner' : '');
   let id = '',
@@ -62,12 +63,14 @@ export function trackVisits(base, win = window, doc = document, clock = Date.now
   function activity() {
     if (day(clock()) !== day(last)) visit();
   }
-  doc.addEventListener('visibilitychange', visit);
-  win.addEventListener('pageshow', visit);
-  win.addEventListener('online', () => {
+  function resume() {
+    if (doc.visibilityState !== 'visible') return;
     cooldown = 0;
     retry();
-  });
+  }
+  doc.addEventListener('visibilitychange', resume);
+  win.addEventListener('pageshow', resume);
+  win.addEventListener('online', resume);
   win.addEventListener('focus', visit);
   for (const name of ['pointerdown', 'keydown', 'scroll'])
     doc.addEventListener(name, activity, { passive: true, capture: true });
@@ -83,11 +86,15 @@ async function showVisitStatus(base, win, doc) {
     close = doc.createElement('button');
   title.textContent = 'Статистика этого браузера';
   message.textContent = 'Проверяю визит…';
-  close.textContent = 'Закрыть';
+  close.textContent = 'Открыть календарь';
   close.style.cssText = 'font:inherit;padding:9px 16px;border:none;border-radius:10px;background:#076ddd;color:white';
-  close.onclick = () => {
-    panel.close();
+  close.onclick = () => panel.close();
+  panel.onclose = () => {
     panel.remove();
+    const url = new URL(win.location.href);
+    url.searchParams.delete('checkvisit');
+    win.history.replaceState(win.history.state, '', url);
+    trackVisits(base, win, doc);
   };
   panel.append(title, message, close);
   doc.body.append(panel);

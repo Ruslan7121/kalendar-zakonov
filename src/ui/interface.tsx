@@ -95,7 +95,6 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     const pane = lawViewport();
     const scroller = pane ?? window;
     const markers = Array.from(root.querySelectorAll<HTMLElement>('[data-lmon]'));
-    const distance = todayOffset();
     let last = '',
       frame = 0;
     function update() {
@@ -117,15 +116,44 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    {
-      if (first.current) moveToLawMonth(first.current, false);
-      else if (distance !== null) scroller.scrollBy({ top: distance, behavior: 'instant' });
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    let alignFrame = 0;
+    const stop = () => cancelAnimationFrame(alignFrame);
+    const center = () => {
+      if (document.hidden || document.querySelector('[role=dialog],input:focus,textarea:focus')) return;
+      const distance = todayOffset();
+      if (distance !== null && Math.abs(distance) >= 1) scroller.scrollBy({ top: distance, behavior: 'instant' });
+      update();
+    };
+    const restore = () => {
+      stop();
+      center();
+      // WebKit restores the scroll container after pageshow.
+      alignFrame = requestAnimationFrame(() => {
+        alignFrame = requestAnimationFrame(center);
+      });
+    };
+    const pageshow = (event: PageTransitionEvent) => {
+      if (event.persisted) restore();
+    };
+    if (first.current) {
+      moveToLawMonth(first.current, false);
       first.current = '';
       update();
-    }
+    } else restore();
+    const inputs = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
+    inputs.forEach((name) => window.addEventListener(name, stop, { passive: true, capture: true }));
+    window.addEventListener('pageshow', pageshow);
+    document.addEventListener('visibilitychange', restore);
     scroller.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
+      stop();
+      history.scrollRestoration = previous;
+      inputs.forEach((name) => window.removeEventListener(name, stop, true));
+      window.removeEventListener('pageshow', pageshow);
+      document.removeEventListener('visibilitychange', restore);
       cancelAnimationFrame(frame);
       scroller.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);

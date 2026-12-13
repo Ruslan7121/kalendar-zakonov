@@ -77,3 +77,41 @@ now += 61000;
 fail = false;
 await fire(doc, 'pointerdown');
 assert.equal(calls.length, 10);
+now += 86400000;
+fail = true;
+await fire(win, 'pageshow');
+assert.equal(calls.length, 11);
+doc.visibilityState = 'hidden';
+await fire(doc, 'visibilitychange');
+doc.visibilityState = 'visible';
+fail = false;
+await fire(doc, 'visibilitychange');
+assert.equal(calls.length, 12);
+assert.equal(timers.size, 0);
+assert.equal(calls[11][1], calls[0][1]);
+win.navigator.webdriver = true;
+trackVisits('https://example.org', win, doc, () => now);
+assert.equal(calls.length, 12);
+// Checking is read-only, entering the calendar from the result starts normal tracking.
+win.navigator.webdriver = false;
+win.location = new URL('https://example.org/?checkvisit=1&tab=l');
+win.history = {
+  replaceState: (_s, _t, url) => {
+    win.location = url;
+  },
+};
+const panel = { style: {}, append() {}, showModal() {}, remove() {} };
+const statusDoc = Object.assign(new EventTarget(), {
+  visibilityState: 'visible',
+  body: { append() {} },
+  createElement(tag) {
+    return tag === 'dialog' ? panel : { style: {} };
+  },
+});
+trackVisits('https://example.org', win, statusDoc, () => now);
+await Promise.resolve();
+assert.equal(calls.at(-1)[0], 'https://example.org/visit-status');
+panel.onclose();
+await Promise.resolve();
+assert.equal(win.location.search, '?tab=l');
+assert.deepEqual(calls.at(-1), ['https://example.org/visit', store.get('kz-vid')]);
