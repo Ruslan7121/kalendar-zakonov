@@ -144,6 +144,14 @@ try {
             title: text.includes(${JSON.stringify(TITLE)}),
             law: text.includes(${JSON.stringify(LAW)}),
             hasWrap: !!wrap,
+            titleSize: getComputedStyle(body.firstElementChild.lastElementChild.children[1]).fontSize,
+            tagOutline: z && getComputedStyle(z.firstElementChild).borderColor === getComputedStyle(z.firstElementChild).color,
+            fits: body.scrollWidth <= body.clientWidth + 1,
+            stacked: (() => {
+              const share = body.querySelector('[data-lawshare]').getBoundingClientRect();
+              const calendar = body.querySelector('[data-lawics]').getBoundingClientRect();
+              return share.height >= 38 && calendar.top >= share.bottom && Math.abs(share.width - calendar.width) < 1;
+            })(),
             tags,
             order: titleAt >= 0 && lawAt >= titleAt && tagsAt > lawAt && sutAt > tagsAt,
             pos: { titleAt, lawAt, tagsAt, sutAt },
@@ -159,6 +167,8 @@ try {
       );
       chk(info && TAGS.every((t, i) => info.tags[i] === t), `порядок плашек: ${JSON.stringify(info && info.tags)}`);
       chk(info && info.order, `плашки не между реквизитами и «Суть»: ${JSON.stringify(info && info.pos)}`);
+      chk(info && info.titleSize === '19px' && info.tagOutline, 'заголовок закона или контуры меток');
+      chk(info && info.fits && info.stacked, 'переполнение карточки или действия не в столбик');
       if (SHOTS) {
         fs.mkdirSync(SHOTS, { recursive: true });
         await sleep(400);
