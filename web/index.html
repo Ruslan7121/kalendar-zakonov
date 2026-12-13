@@ -8,7 +8,7 @@ html,button,a,[role=button],[role=tab],summary,label{-webkit-tap-highlight-color
 .gd-chip:active{transform:none!important}
 }
 /* Keep the incoming page on the same layer after sliding. The days view has a viewport-fixed calendar. */
-[data-swpeek],[data-mobile-pages] [data-swipe]:not(:has([data-cpane="days"])){will-change:transform;transform:translate3d(0,0,0)}
+[data-law-scroll],[data-swpeek]:not([data-law-scroll]>*),[data-mobile-pages] [data-swipe]:not([data-law-scroll]>*, :has([data-cpane="days"])){will-change:transform;transform:translate3d(0,0,0)}
 [data-mobile-pages] [data-swipe],[data-swpeek]{background-color:var(--kz-page)}
 [data-mnav] button:active,[data-slide] button:active{transform:none!important}
 [data-swclip] [data-date-change]{display:inline-block}
@@ -39,6 +39,9 @@ html,button,a,[role=button],[role=tab],summary,label{-webkit-tap-highlight-color
 [data-lmonth]{position:sticky;top:var(--gd-top,0px);z-index:8;height:50px;margin:0!important}
 [data-ltoday]>span:last-child{display:flex;align-items:center;gap:10px}
 [data-ltoday]>span:last-child:after{content:"";height:1px;background:currentColor;opacity:.35;flex:1}
+[data-ltl]{display:flex;flex-direction:column;gap:10px;position:relative}
+[data-lmon]{padding:8px 0 2px 59px;font-size:19px;font-weight:700}
+[data-lday]>div{min-width:0;display:grid;gap:10px}
 [data-lday]{display:grid;grid-template-columns:49px minmax(0,1fr);gap:10px;position:relative}
 [data-lday]::before{content:"";position:absolute;left:48px;top:-5px;bottom:-5px;width:1px;background:var(--segment)}
 [data-lday]>time{font-size:11.5px;position:sticky;top:calc(var(--gd-top,0px) + var(--offset) + 9px);align-self:start;text-align:right;padding:0 6px 0 0;margin-top:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
