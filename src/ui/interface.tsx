@@ -129,13 +129,12 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     const restore = () => {
       stop();
       center();
-      // WebKit restores the scroll container after pageshow.
-      alignFrame = requestAnimationFrame(() => {
-        alignFrame = requestAnimationFrame(center);
-      });
     };
     const pageshow = (event: PageTransitionEvent) => {
-      if (event.persisted) restore();
+      if (!event.persisted) return;
+      // A cached page may restore its scroll offset after pageshow.
+      stop();
+      alignFrame = requestAnimationFrame(center);
     };
     if (first.current) {
       moveToLawMonth(first.current, false);
