@@ -183,7 +183,11 @@ try {
               if (list && incoming && !next && Math.abs(active.offsetHeight - height) > 1) stable = false;
               const pane = next || active;
               if (!pane || !pane.childElementCount || getComputedStyle(pane).opacity !== '1') stable = false;
-              if (incoming && getComputedStyle(incoming).willChange !== 'transform') stable = false;
+              if (incoming) {
+                const layer = incoming.closest('[data-law-scroll]') || incoming;
+                if (getComputedStyle(layer).willChange !== 'transform') stable = false;
+                if (layer !== incoming && getComputedStyle(incoming).transform !== 'none') stable = false;
+              }
               if (incoming && !next && ++frames >= 4) return resolve(stable && incoming === active);
               if (performance.now() - start > 4000) return resolve(false);
               requestAnimationFrame(sample);
@@ -453,9 +457,41 @@ try {
         !document.querySelector('[data-totop][data-direction]')
       );
     };
+    // Check painted pixels away from the sticky header, date column and floating controls.
+    const checkCards = async () => {
+      const clip = await launch.evaluate(() => {
+        const y = Math.ceil(document.querySelector('[data-lmonth]').getBoundingClientRect().bottom);
+        const end = document.querySelector('[data-mnav]').getBoundingClientRect().top;
+        return { x: 80, y, width: innerWidth - 160, height: Math.floor(end - y) };
+      });
+      const png = await launch.screenshot({ clip, scale: 'css' });
+      const painted = await launch.evaluate(
+        async (src) => {
+          const img = new Image();
+          img.src = src;
+          await img.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          return [0, 0.6].every((start) => {
+            const data = ctx.getImageData(0, img.height * start, img.width, img.height * 0.4).data;
+            let bright = 0;
+            for (let i = 0; i < data.length; i += 4)
+              if (data[i] > 165 && data[i + 1] > 165 && data[i + 2] > 165) bright++;
+            return bright > 40;
+          });
+        },
+        'data:image/png;base64,' + png.toString('base64'),
+      );
+      chk(painted, 'Telegram: на снимке должны быть видны заголовки карточек выше и ниже отметки');
+    };
     chk(await until(launch, aligned), 'Telegram: старт в маленьком окне');
+    await checkCards();
     await launch.setViewportSize({ width: 402, height: 774 });
     chk(await until(launch, aligned), 'Telegram: центр после разворачивания');
+    await checkCards();
     await launch.evaluate(() => {
       window.dispatchEvent(new Event('pointerdown'));
       document.querySelector('[data-law-scroll]').scrollTop = 0;
@@ -472,6 +508,7 @@ try {
       document.querySelector('[data-law-scroll]').scrollTop += 800;
     });
     chk(await until(launch, aligned), 'Telegram: центр при повторном открытии');
+    await checkCards();
     await launch.close();
     const p = await tctx.newPage();
     await p.goto(SITE.BASE + '/?tab=i', { waitUntil: 'load' });

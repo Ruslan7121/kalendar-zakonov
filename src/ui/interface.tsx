@@ -129,8 +129,23 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     };
     const center = () => {
       if (!anchored || document.hidden || document.querySelector('[role=dialog],input:focus,textarea:focus')) return;
-      const distance = todayOffset();
-      if (distance !== null && Math.abs(distance) >= 1) scroller.scrollBy({ top: distance, behavior: 'instant' });
+      const row = root?.querySelector<HTMLElement>('[data-ltoday]');
+      if (pane && row) {
+        // Use layout coordinates, independent of WebKit's asynchronous visual scroll offset.
+        const bottom = document.querySelector('[data-mnav]')?.getBoundingClientRect().top ?? innerHeight;
+        let y =
+          (row.offsetHeight +
+            pane.getBoundingClientRect().top -
+            bottom -
+            (pane.querySelector('[data-lmonth]')?.clientHeight ?? 0)) /
+          2;
+        for (let el: HTMLElement | null = row; el && el !== pane; el = el.offsetParent as HTMLElement | null)
+          y += el.offsetTop;
+        if (Math.abs(pane.scrollTop - y) >= 1) pane.scrollTop = y;
+      } else {
+        const distance = todayOffset();
+        if (distance !== null && Math.abs(distance) >= 1) scroller.scrollBy({ top: distance, behavior: 'instant' });
+      }
       update();
     };
     const align = () => {

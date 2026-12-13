@@ -1374,7 +1374,7 @@ function Laws({m,lq='',peek}:{m:boolean;lq?:string;peek?:boolean}){
         </div>; });
       const todayRow = isNow && !qn ? <div key="today" data-ltoday="1" style={g3}><span style={{ paddingRight:4,fontSize: 12, color: t.text.accent, fontVariantNumeric: 'tabular-nums', textAlign: 'right', whiteSpace: 'nowrap' }}>{!byD[OMF(t0)] && `${t0.getDate()} ${MON[t0.getMonth()].slice(0, 3)}`}</span><span aria-hidden style={{ width: 10, height: 10, borderRadius: 5, background: t.text.accent, boxShadow: `0 0 0 3px ${t.fill.accentSubtle}`, justifySelf: 'center', position: 'relative', zIndex: 1 }} /><span style={{ paddingLeft: 6, fontSize: 14, fontWeight: t.weight.semibold, color: t.text.accent }}>Сегодня</span></div> : null;
       const mkOf = (d: string) => d.slice(3);
-      const monRow = (key: string) => <div key={'lm-'+key} data-lmon={key} style={{padding:'8px 0 2px 59px',fontSize:19,fontWeight:700}}>{MONN[+key.slice(0,2)-1]} <span style={{fontSize:13,color:t.text.secondary,fontWeight:500}}>{key.slice(3)}</span></div>;
+      const monRow = (key: string) => <div key={'lm-'+key} data-lmon={key}>{MONN[+key.slice(0,2)-1]} <span style={{fontSize:13,color:t.text.secondary,fontWeight:500}}>{key.slice(3)}</span></div>;
       const seq: any[] = []; let prevM = '';
       const pushD = (d: string, extra?: any) => {
         const key = mkOf(d);
@@ -1383,13 +1383,13 @@ function Laws({m,lq='',peek}:{m:boolean;lq?:string;peek?:boolean}){
         const date=pd(d);
         seq.push(<div key={d} data-lday={d} style={{'--segment':past(d)?INK[0]:t.text.accent,'--offset':normal?'50px':'0px'} as React.CSSProperties}>
           <time style={{color:t.text.secondary}}>{date.getDate()+' '+MON[date.getMonth()].slice(0,3)}</time>
-          <div style={{minWidth:0,display:'grid',gap:10}}>{rows(d)}</div>
+          <div>{rows(d)}</div>
         </div>);
       };
       fut.forEach((d) => pushD(d));
       if (todayRow) pushD(`${String(t0.getDate()).padStart(2, '0')}.${String(t0.getMonth() + 1).padStart(2, '0')}.${t0.getFullYear()}`, todayRow);
       pst.forEach((d) => pushD(d));
-      return <div data-ltl="1" style={{display:'flex',flexDirection:'column',gap:10,position:'relative'}}>{seq}</div>; })()}
+      return <div data-ltl="1">{seq}</div>; })()}
     {(op || lst) && <PinSpacer q={`[data-lo="${op || lst}"]`} />}
     </div>
   </div>;
@@ -2706,7 +2706,7 @@ function CalendarApp() {
   useLayoutEffect(()=>{
     const pane=pkR.current;
     if (peek?.k !== 'l' || !pane?.parentElement || !pane.querySelector('[data-lmonth]')) return;
-    pane.parentElement.scrollTop += todayOffset(pane) ?? 0;
+    (localTimeline ? pane : pane.parentElement).scrollTop += todayOffset(pane) ?? 0;
   },[peek]);
   const finR = useRef(finish); finR.current = finish; const setXR = useRef(setX); setXR.current = setX; const ptR = useRef(peekTop); ptR.current = peekTop;
   useEffect(() => { if (!m) return; let sx = 0, sy = 0, ok = false, drag = false, lx = 0, lt = 0, vx = 0, dir = 0, nk: string | null = null;
@@ -2757,15 +2757,18 @@ function CalendarApp() {
       position: 'absolute' as const, left: 0, right: 0, top: preview.top,
       height: '100dvh', overflow: 'hidden', pointerEvents: 'none' as const,
     } : undefined;
+    // In iOS animate the viewport, never a composited layer as tall as the whole archive.
+    const local = localTimeline && key === 'l';
+    const slide = {ref: preview ? pkR : swR, style: {transform: preview ? `translate3d(${preview.dir * 100}%,0,0)` : undefined}};
     const page = <div key={key} data-swipe={preview ? undefined : '1'} data-swpeek={preview ? '1' : undefined}
-      ref={preview ? pkR : swR} aria-hidden={preview ? true : undefined}
+      ref={local ? undefined : slide.ref} aria-hidden={preview ? true : undefined}
       style={{ display: m ? 'flow-root' : 'contents', ...(!list && viewport),
-        transform: preview ? `translate3d(${preview.dir * 100}%,0,0)` : undefined }}>
+        ...(!local && slide.style) }}>
       {paneFor(key, !!preview)}
     </div>;
-    if (localTimeline && key === 'l') {
-      return <div key={key} data-list-viewport="" data-law-scroll=""
-        style={{ position: preview ? 'absolute' : 'relative', top: preview?.top, left: 0, right: 0,
+    if (local) {
+      return <div key={key} data-list-viewport="" data-law-scroll="" ref={slide.ref}
+        style={{ ...slide.style, position: preview ? 'absolute' : 'relative', top: preview?.top, left: 0, right: 0,
           pointerEvents: preview ? 'none' : undefined, overflowY: gdOpen ? 'hidden' : 'auto', overflowX: 'hidden',
           overscrollBehaviorY: 'contain', height: preview ? 'calc(100dvh - var(--gd-top, 88px))' : '100%' }}>
         {page}{!preview && sources}
