@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Россия и Зимбабве будут защищать
+  граждан от злоупотреблений международ
+ ной юстиции
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-1e7297c8@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Россия и Зимбабве б
+ удут защищать граждан от злоупотреблен
+ ий международной юстиции
+DESCRIPTION:Федеральный закон от 30.11.2026 № 367-Ф
+ З\nРатифицировано Соглашение между Рос
+ сией и Республикой Зимбабве о взаимной 
+ защите граждан от злоупотреблений в сф
+ ере международной юстиции\, подписанно
+ е в Москве и Хараре 18 мая 2026 года.\n\nСтат
+ ьи о вступлении в силу в законе нет\, поэ
+ тому действует общее правило: через 10 д
+ ней после официального опубликования (3
+ 0.11.2026).\nКого коснётся: Граждане России и
+  Зимбабве.\nОфициальный источник: http://publ
+ ication.pravo.gov.ru/document/0001202611300040
+URL:http://publication.pravo.gov.ru/document/0001202611300040
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

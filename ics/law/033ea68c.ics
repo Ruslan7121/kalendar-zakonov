@@ -1,0 +1,32 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Россия и Камбоджа будут передава
+ ть осужденных к лишению свободы
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-033ea68c@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Россия и Камбоджа б
+ удут передавать осужденных к лишению с
+ вободы
+DESCRIPTION:Федеральный закон от 30.11.2026 № 365-Ф
+ З\nРатифицирован Договор между Россией 
+ и Королевством Камбоджа о передаче лиц\
+ , осужденных к лишению свободы\, подписа
+ нный в Казани 18 июня 2026 года.\n\nСтатьи о 
+ вступлении в силу в законе нет\, поэтому
+  действует общее правило: через 10 дней п
+ осле официального опубликования (30.11.2026
+ ).\nКого коснётся: Граждане России и Камб
+ оджи\, осужденные к лишению свободы в др
+ угой стране.\nОфициальный источник: http://
+ publication.pravo.gov.ru/document/0001202611300038
+URL:http://publication.pravo.gov.ru/document/0001202611300038
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

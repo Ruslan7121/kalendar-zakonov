@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Ратифицировано соглашение о Бел
+ орусско-Российском университете
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-9192ac26@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Ратифицировано сог
+ лашение о Белорусско-Российском универ
+ ситете
+DESCRIPTION:Федеральный закон от 30.11.2026 № 366-Ф
+ З\nРатифицировано Соглашение между пра
+ вительствами России и Беларуси об усло
+ виях деятельности Белорусско-Российск
+ ого университета\, подписанное в Москве
+  и Минске 30 января 2026 года.\n\nСтатьи о вс
+ туплении в силу в законе нет\, поэтому д
+ ействует общее правило: через 10 дней по
+ сле официального опубликования (30.11.2026).
+ \nКого коснётся: Студенты и сотрудники Б
+ елорусско-Российского университета.\nО
+ фициальный источник: http://publication.pravo.gov.ru/d
+ ocument/0001202611300039
+URL:http://publication.pravo.gov.ru/document/0001202611300039
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

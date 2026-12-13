@@ -7,7 +7,7 @@ X-WR-CALNAME:Законы вступают в силу
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-90ecfd83@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20280101
 DTEND;VALUE=DATE:20280102
 SUMMARY:Вступает в силу: Бюджетные правила 
@@ -28,7 +28,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f9f9e495@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20271203
 DTEND;VALUE=DATE:20271204
 SUMMARY:Вступает в силу: Укрупнение районны
@@ -49,8 +49,38 @@ URL:http://publication.pravo.gov.ru/document/0001202612020025
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-b30c056b@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20271001
+DTEND;VALUE=DATE:20271002
+SUMMARY:Вступает в силу: Росатом установит 
+ правила учета ядерных материалов военн
+ ого назначения
+DESCRIPTION:Федеральный закон от 04.07.2026 № 227-Ф
+ З\nС 1 октября 2027 года Росатом устанавли
+ вает правила государственного учета и 
+ контроля ядерных и специальных неядерн
+ ых материалов\, которые используются пр
+ и разработке\, изготовлении\, испытании\
+ , эксплуатации и утилизации ядерного ор
+ ужия и ядерных энергетических установо
+ к военного назначения.\n\nПравила обязат
+ ельны для всех юридических лиц\, у котор
+ ых такие материалы находятся в обращен
+ ии\, независимо от формы собственности. 
+ Исключение — материалы в воинских част
+ ях и организациях Минобороны и некотор
+ ые другие случаи\, названные в законе.\nК
+ ого коснётся: Организации\, у которых в 
+ обращении ядерные материалы военного н
+ азначения\, и Росатом.\nОфициальный исто
+ чник: http://publication.pravo.gov.ru/document/0001202607040016
+URL:http://publication.pravo.gov.ru/document/0001202607040016
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-d4682150@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Правила пастбищной
@@ -74,8 +104,113 @@ URL:http://publication.pravo.gov.ru/document/0001202612020028
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-ef4de118@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Вступает в силу: Обследовать сельхо
+ зземли смогут аккредитованные организ
+ ации
+DESCRIPTION:Федеральный закон от 04.07.2026 № 226-Ф
+ З\nС 1 сентября 2027 года обследования зем
+ ель сельскохозяйственного назначения\,
+  предусмотренные законом о плодородии 
+ земель\, могут проводить и организации\,
+  аккредитованные по законодательству о
+ б аккредитации.\n\nСобственники и пользо
+ ватели земель обязаны информировать ор
+ ганы исполнительной власти о фактах де
+ градации и загрязнения земель. Закон та
+ кже уточняет ссылки и формулировки о за
+ грязненных землях.\nКого коснётся: Собс
+ твенники и пользователи сельскохозяйс
+ твенных земель\, аккредитованные лабор
+ атории и органы власти.\nОфициальный ис
+ точник: http://publication.pravo.gov.ru/document/0001202607040015
+URL:http://publication.pravo.gov.ru/document/0001202607040015
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-67eee7e7@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Вступает в силу: Пестициды можно пр
+ именять по прежним регламентам до 2032 го
+ да
+DESCRIPTION:Федеральный закон от 04.07.2026 № 239-Ф
+ З\nС 1 сентября 2027 года регламенты приме
+ нения пестицидов и агрохимикатов соста
+ вляются с учетом положений закона о без
+ опасном обращении с ними.\n\nДо 1 сентябр
+ я 2032 года пестициды\, зарегистрированны
+ е до 1 сентября 2027 года\, можно использов
+ ать на растениях из перечня\, установле
+ нного профильным федеральным ведомств
+ ом\, без внесения изменений в регламент
+ ы применения.\nКого коснётся: Сельхозпр
+ оизводители и компании\, регистрирующи
+ е и продающие пестициды.\nОфициальный и
+ сточник: http://publication.pravo.gov.ru/document/000120260704002
+ 8
+URL:http://publication.pravo.gov.ru/document/0001202607040028
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-4b77bcf9@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Вступает в силу: Банки обязаны раск
+ рывать условия переводов\, в том числе ч
+ ерез СБП
+DESCRIPTION:Федеральный закон от 26.07.2026 № 254-Ф
+ З\nС 1 сентября 2027 года банки\, которые пе
+ реводят деньги\, обязаны раскрывать в м
+ естах обслуживания и на своих сайтах ус
+ ловия и их изменения: по переводам\, в то
+ м числе через систему быстрых платежей 
+ Банка России\, и по выпуску\, использова
+ нию и приему электронных средств плате
+ жа (кроме средств для перевода электрон
+ ных денег).\n\nПорядок и способы раскрыти
+ я информации определяет Банк России. За
+ кон также меняет статью 5 закона о потре
+ бительском кредите.\nКого коснётся: Кли
+ енты банков и кредитные организации.\nО
+ фициальный источник: http://publication.pravo.gov.ru/d
+ ocument/0001202607260013
+URL:http://publication.pravo.gov.ru/document/0001202607260013
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-258f95bf@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Вступает в силу: Границы рыболовных
+  участков будут задавать в координатах
+DESCRIPTION:Федеральный закон от 04.08.2026 № 322-Ф
+ З\nС 1 сентября 2027 года границы рыболовн
+ ых участков определяются с использован
+ ием систем координат по законодательст
+ ву о геодезии и картографии. В договор о
+  предоставлении участка включаются его
+  границы\, площадь и (или) длина.\n\nЗакон 
+ также уточняет условия предоставления 
+ рыболовных участков\, в том числе для ис
+ кусственного воспроизводства анадромн
+ ых видов рыб по рекомендациям научных о
+ рганизаций.\nКого коснётся: Пользовател
+ и рыболовных участков и рыбохозяйствен
+ ные организации.\nОфициальный источник:
+  http://publication.pravo.gov.ru/document/0001202608040067
+URL:http://publication.pravo.gov.ru/document/0001202608040067
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-09923486@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270530
 DTEND;VALUE=DATE:20270531
 SUMMARY:Вступает в силу: Новый порядок свид
@@ -96,7 +231,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-89e18f4a@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270530
 DTEND;VALUE=DATE:20270531
 SUMMARY:Вступает в силу: Постоянный надзор 
@@ -118,7 +253,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9b338409@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Пособия при гибели 
@@ -138,7 +273,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-552117a1@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Компенсация найма 
@@ -156,8 +291,286 @@ URL:http://publication.pravo.gov.ru/document/0001202611300053
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-a5607e9b@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Арендную плату за г
+ осударственные грузовые причалы устан
+ овит Правительство
+DESCRIPTION:Федеральный закон от 25.04.2026 № 115-Ф
+ З\nС 1 марта 2027 года правила определения 
+ арендной платы за государственные прич
+ алы\, на которых ведется перевалка груз
+ ов\, устанавливает Правительство\, с уче
+ том видов работ и услуг по правилам пер
+ евалки грузов в морском порту. Правила 
+ включают порядок\, условия и сроки внес
+ ения платы.\n\nК таким причалам не примен
+ яется обязательная оценка объектов по 
+ закону об оценочной деятельности. През
+ идент может установить порядок определ
+ ения размера арендной платы\, включая у
+ словия и сроки ее внесения.\nКого коснёт
+ ся: Компании\, арендующие государственн
+ ые причалы в морских портах для перевал
+ ки грузов.\nОфициальный источник: http://publ
+ ication.pravo.gov.ru/document/0001202604250014
+URL:http://publication.pravo.gov.ru/document/0001202604250014
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-aca02a2f@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Любительская рыбал
+ ка на рыболовных участках пяти бассейн
+ ов — по путевке
+DESCRIPTION:Федеральный закон от 02.05.2026 № 128-Ф
+ З\nС 1 марта 2027 года в закон о любительск
+ ом рыболовстве добавляется статья о ры
+ балке на рыболовных участках. Такие уча
+ стки для любительского рыболовства выд
+ еляются в Байкальском\, Дальневосточно
+ м\, Северном\, Восточно-Сибирском и Запа
+ дно-Сибирском рыбохозяйственных бассе
+ йнах\; ловить на них граждане могут при 
+ наличии путевки (документа о договоре о
+ казания услуг в области любительского 
+ рыболовства).\n\nПеречень водоемов\, где 
+ выделяются такие участки\, определяет П
+ равительство по представлениям губерн
+ аторов\, с указанием особо ценных и ценн
+ ых видов рыб. На участках создается инф
+ раструктура для рыбалки. Части 3–6 стат
+ ьи 18 закона утрачивают силу\, а в законе 
+ о рыболовстве рыболовные участки прямо
+  разрешено предоставлять для организац
+ ии любительского рыболовства.\nКого кос
+ нётся: Рыболовы-любители в Сибири\, на Б
+ айкале\, Дальнем Востоке и Севере\, а так
+ же организации\, получающие рыболовные 
+ участки.\nОфициальный источник: http://publica
+ tion.pravo.gov.ru/document/0001202605020013
+URL:http://publication.pravo.gov.ru/document/0001202605020013
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-33029dce@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Изменен состав пре
+ ступления о нелицензионном обороте таб
+ ака и никотина
+DESCRIPTION:Федеральный закон от 26.06.2026 № 188-Ф
+ З\nС 1 марта 2027 года абзац первый части 1.1
+  статьи 171.3 Уголовного кодекса излагает
+ ся в новой редакции. Уголовно наказуемы
+ ми названы производство\, поставка\, зак
+ упка (в том числе при ввозе в Россию и вы
+ возе из нее)\, хранение табачной продукц
+ ии\, никотинсодержащей продукции и сырь
+ я для их производства\, а также их розни
+ чная продажа без лицензии\, совершенные
+  в крупном размере.\nКого коснётся: Прои
+ зводители\, поставщики и продавцы табач
+ ной и никотинсодержащей продукции.\nОфи
+ циальный источник: http://publication.pravo.gov.ru/docum
+ ent/0001202606260025
+URL:http://publication.pravo.gov.ru/document/0001202606260025
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-8dc6c049@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Аварии в системах в
+ одоснабжения будут расследовать по еди
+ ному порядку
+DESCRIPTION:Федеральный закон от 26.06.2026 № 209-Ф
+ З\nС 1 марта 2027 года Правительство утвер
+ ждает порядок расследования причин ава
+ рийных ситуаций на централизованных си
+ стемах водоснабжения и водоотведения. 
+ Органы власти регионов участвуют в так
+ их расследованиях.\n\nЗакон также уточня
+ ет основание для прекращения или огран
+ ичения водоснабжения и водоотведения и
+ з-за аварийной ситуации и устранения ее
+  последствий.\nКого коснётся: Водоканал
+ ы и другие организации водоснабжения и 
+ водоотведения\, органы власти регионов\
+ , потребители воды.\nОфициальный источн
+ ик: http://publication.pravo.gov.ru/document/0001202606260069
+URL:http://publication.pravo.gov.ru/document/0001202606260069
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-d7805451@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Подкарантинную про
+ дукцию будут прослеживать по правилам 
+ ЕАЭС
+DESCRIPTION:Федеральный закон от 26.06.2026 № 214-Ф
+ З\nС 1 марта 2027 года в закон о карантине р
+ астений добавлена прослеживаемость па
+ ртий подкарантинной продукции по актам
+  Евразийского экономического союза\, в 
+ порядке\, установленном Правительством
+ .\n\nВ информационную систему включаются
+  сведения о ввозимой подкарантинной пр
+ одукции по актам ЕАЭС\, в том числе пред
+ варительная информация\, которую участ
+ ники внешнеэкономической деятельности
+  представляют в таможенные органы.\nКог
+ о коснётся: Импортеры и экспортеры раст
+ ительной продукции\, сельхозпроизводит
+ ели\, органы карантинного надзора.\nОфиц
+ иальный источник: http://publication.pravo.gov.ru/documen
+ t/0001202606260074
+URL:http://publication.pravo.gov.ru/document/0001202606260074
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-dc6d4a2d@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: В Трудовом кодексе 
+ появится срочный договор о стажировке
+DESCRIPTION:Федеральный закон от 26.07.2026 № 246-Ф
+ З\nС 1 марта 2027 года Трудовой кодекс допо
+ лняется положениями о срочном трудовом
+  договоре о стажировке в сфере труда. Пр
+ и его заключении в наименовании должно
+ сти\, профессии или специальности указы
+ вается\, что работник является стажером
+ .\n\nОбщее правило о том\, когда заключает
+ ся срочный договор\, на договор о стажир
+ овке не распространяется\; такие догово
+ ры учитываются наравне с другими срочн
+ ыми трудовыми договорами.\nКого коснётс
+ я: Работодатели и люди\, которых принима
+ ют на работу стажерами.\nОфициальный ис
+ точник: http://publication.pravo.gov.ru/document/0001202607260006
+URL:http://publication.pravo.gov.ru/document/0001202607260006
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-cc156848@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Производители обяз
+ аны обеспечить ремонт товара весь срок 
+ службы
+DESCRIPTION:Федеральный закон от 26.07.2026 № 266-Ф
+ З\nС 1 марта 2027 года статья 6 закона о защ
+ ите прав потребителей излагается в нов
+ ой редакции: «Обязанность изготовителя
+  обеспечить возможность ремонта и техн
+ ического обслуживания товара».\n\nИзгот
+ овитель обязан обеспечить возможность 
+ использования товара в течение его сро
+ ка службы. Для этого он обеспечивает ре
+ монт и техническое обслуживание товара
+ \, а также выпуск и поставку запчастей т
+ орговым и ремонтным организациям и пре
+ дпринимателям.\nКого коснётся: Покупате
+ ли товаров\, изготовители\, продавцы и р
+ емонтные мастерские.\nОфициальный исто
+ чник: http://publication.pravo.gov.ru/document/0001202607260025
+URL:http://publication.pravo.gov.ru/document/0001202607260025
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-b99f7a72@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Федеральные ведомс
+ тва будут участвовать в формировании р
+ егиональных органов транспорта
+DESCRIPTION:Федеральный закон от 04.08.2026 № 313-Ф
+ З\nС 1 марта 2027 года в закон об организац
+ ии публичной власти в регионах добавле
+ н транспорт: федеральные органы исполн
+ ительной власти участвуют в формирован
+ ии органов исполнительной власти субъе
+ кта\, отвечающих за эту сферу.\n\nПорядок 
+ участия федеральных органов в формиров
+ ании региональных органов не распростр
+ аняется на отдельные органы городов фе
+ дерального значения\, названные в закон
+ е.\nКого коснётся: Органы исполнительно
+ й власти регионов в сфере транспорта и 
+ федеральные ведомства.\nОфициальный ис
+ точник: http://publication.pravo.gov.ru/document/0001202608040026
+URL:http://publication.pravo.gov.ru/document/0001202608040026
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-e63b9138@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Вступает в силу: Электронные деньги
+  граждан застрахуют как вклады
+DESCRIPTION:Федеральный закон от 04.08.2026 № 317-Ф
+ З\nЗакон о страховании вкладов распрост
+ раняется на электронные денежные средс
+ тва: для целей закона они относятся к вк
+ ладам. Вкладчиками считаются граждане 
+ России\, иностранцы\, лица без гражданст
+ ва\, в том числе предприниматели\, адвок
+ аты\, нотариусы и другие лица\, занимающ
+ иеся частной практикой.\n\nСвязанные изм
+ енения внесены в закон о банкротстве. З
+ акон вступает в силу по истечении 180 дне
+ й после официального опубликования (04.08
+ .2026).\nКого коснётся: Владельцы электрон
+ ных кошельков и банки\, которые их ведут
+ .\nОфициальный источник: http://publication.pravo.gov
+ .ru/document/0001202608040042
+URL:http://publication.pravo.gov.ru/document/0001202608040042
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-a10626ec@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:Вступает в силу: Для осужденных\, уш
+ едших на военную службу\, введут особую 
+ пробацию после увольнения
+DESCRIPTION:Федеральный закон от 26.07.2026 № 268-Ф
+ З\nЗакон о пробации дополняется статьей
+  19.1 об особенностях постпенитенциарной
+  пробации. Она применяется к лицам\, кот
+ орые были призваны на военную службу в 
+ период мобилизации или в военное время 
+ либо заключили контракт в период мобил
+ изации\, военного положения или в военн
+ ое время\, после их увольнения с военной
+  службы.\n\nЗакон вступает в силу по исте
+ чении 180 дней после официального опубли
+ кования (26.07.2026).\nКого коснётся: Бывшие о
+ сужденные\, проходившие военную службу 
+ по мобилизации или контракту\, и уголов
+ но-исполнительные инспекции.\nОфициаль
+ ный источник: http://publication.pravo.gov.ru/document/000120
+ 2607260027
+URL:http://publication.pravo.gov.ru/document/0001202607260027
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-29bf9739@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Федеральный бюджет
@@ -177,7 +590,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-108ee643@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Бюджет Социального
@@ -197,7 +610,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-afac8233@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Бюджет фонда ОМС на
@@ -215,7 +628,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-56eb5b84@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Налог на сверхдохо
@@ -234,7 +647,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7ebdeac2@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Налоговые поправки
@@ -257,7 +670,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b612a57d@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Без госпошлины за р
@@ -280,7 +693,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9e2491d7@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Госпошлина: норма р
@@ -302,7 +715,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-803ab32b@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Долгие вклады заст
@@ -323,7 +736,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7c6db099@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Единая система сбо
@@ -344,7 +757,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9330fc10@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Основные социальны
@@ -369,7 +782,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5184927f@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Бюджетные правила 
@@ -391,7 +804,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-abfb469e@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Состав табачных из
@@ -414,7 +827,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f2ea2dd1@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Льготы победителям
@@ -438,8 +851,203 @@ URL:http://publication.pravo.gov.ru/document/0001202612020038
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-1efb6907@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Резидентам ОЭЗ в Ка
+ лининграде компенсируют новые пошлины 
+ и налоги
+DESCRIPTION:Федеральный закон от 08.03.2026 № 53-ФЗ
+ \nС 1 января 2027 года государство компенс
+ ирует резидентам Особой экономической 
+ зоны в Калининградской области затраты
+  на уплату таможенных пошлин и налогов\,
+  обязанность по уплате которых возникл
+ а из-за изменения правового регулирова
+ ния. Такая поддержка действует до оконч
+ ания срока функционирования ОЭЗ.\n\nПолн
+ омочие по компенсации передается орган
+ ам власти Калининградской области. Ден
+ ьги на него выделяются субвенциями из ф
+ едерального бюджета\; объем считается п
+ о методике расчета подлежащих компенса
+ ции сумм пошлин и налогов. Субвенции це
+ левые: при использовании не по назначен
+ ию их взыскивает федеральный орган фин
+ ансового контроля.\nКого коснётся: Рези
+ денты Особой экономической зоны в Кали
+ нинградской области и органы власти Ка
+ лининградской области.\nОфициальный ис
+ точник: http://publication.pravo.gov.ru/document/0001202603080009
+URL:http://publication.pravo.gov.ru/document/0001202603080009
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-6e0835d6@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Доход по пенсионны
+ м накоплениям не потеряют из-за возврат
+ а переплаченных взносов
+DESCRIPTION:Федеральный закон от 23.03.2026 № 66-ФЗ
+ \nС 1 января 2027 года меняется закон об ин
+ вестировании средств для накопительно
+ й пенсии. Если работодатель уплатил за 
+ человека взносы на накопительную пенси
+ ю\, но в отчетном квартале их не инвести
+ ровали из-за возврата или зачета излишн
+ е уплаченных взносов\, Социальный фонд 
+ отразит на индивидуальном лицевом счет
+ е чистый финансовый результат по этим с
+ уммам.\n\nДеньги на это берутся из резерв
+ а Социального фонда по обязательному п
+ енсионному страхованию: фонд получает 
+ право исключать их из резерва и зачисля
+ ть на счета застрахованных лиц.\nКого ко
+ снётся: Граждане с пенсионными накопле
+ ниями\, их работодатели и Социальный фо
+ нд.\nОфициальный источник: http://publication.pravo
+ .gov.ru/document/0001202603230012
+URL:http://publication.pravo.gov.ru/document/0001202603230012
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-6a111143@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Ведомство мобилиза
+ ционной подготовки добавят в нормы об о
+ ружии и лицензировании
+DESCRIPTION:Федеральный закон от 25.04.2026 № 111-Ф
+ З\nС 1 января 2027 года федеральный орган о
+ беспечения мобилизационной подготовки
+  органов государственной власти упомин
+ ается наряду с войсками национальной г
+ вардии в законе «Об оружии» (абзац девя
+ тый части шестой статьи 9) и в пунктах 8\, 
+ 9\, 9.1 и 10 перечня лицензируемых видов де
+ ятельности закона «О лицензировании от
+ дельных видов деятельности».\n\nИзменен
+ ие наименований этих лицензируемых вид
+ ов деятельности вносится в реестр лице
+ нзий без проверки соответствия лицензи
+ атов лицензионным требованиям.\nКого ко
+ снётся: Организации с лицензиями по пун
+ ктам 8\, 9\, 9.1 и 10 части 1 статьи 12 закона о 
+ лицензировании и федеральный орган обе
+ спечения мобилизационной подготовки.\n
+ Официальный источник: http://publication.pravo.gov.ru
+ /document/0001202604250010
+URL:http://publication.pravo.gov.ru/document/0001202604250010
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-efcd6b22@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: За выдачу загранпа
+ спорта в посольстве или консульстве во
+ зьмут консульский сбор
+DESCRIPTION:Федеральный закон от 25.04.2026 № 113-Ф
+ З\nС 1 января 2027 года за выдачу паспорта 
+ дипломатическими представительствами 
+ и консульскими учреждениями России взи
+ мается консульский сбор\, размер которо
+ го устанавливается законодательством 
+ Российской Федерации.\n\nИз части восьмо
+ й статьи 8 закона о порядке выезда из Ро
+ ссии и въезда в Россию исключены слова 
+ о плате «за внесение в него изменений».\
+ nКого коснётся: Граждане России за рубе
+ жом\, которые оформляют паспорт в посол
+ ьстве или консульстве.\nОфициальный ист
+ очник: http://publication.pravo.gov.ru/document/0001202604250012
+URL:http://publication.pravo.gov.ru/document/0001202604250012
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-25fdd62c@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Ведомства получат 
+ данные о ценах и прибыли продуктовых се
+ тей и поставщиков
+DESCRIPTION:Федеральный закон от 04.08.2026 № 280-Ф
+ З\nС 1 января 2027 года Правительство утве
+ рждает перечень федеральных органов\, к
+ оторые вправе получать сведения о торг
+ овых сетях и поставщиках продовольстве
+ нных товаров: о сделках между ними\, цен
+ ах\, объемах продаж\, доходах\, расходах 
+ и прибыли.\n\nСведения передаются по зак
+ ону об основах торговой деятельности\; 
+ связанные с этим изменения внесены в ст
+ атьи 5 и 20 закона.\nКого коснётся: Продук
+ товые торговые сети и поставщики продо
+ вольственных товаров.\nОфициальный ист
+ очник: http://publication.pravo.gov.ru/document/0001202608040005
+URL:http://publication.pravo.gov.ru/document/0001202608040005
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-3000209e@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: На данные о продукт
+ овой торговле для ведомств распростран
+ ят налоговую тайну
+DESCRIPTION:Федеральный закон от 04.08.2026 № 281-Ф
+ З\nС 1 января 2027 года статья 102 Налоговог
+ о кодекса дополняется пунктом 15.2. Запре
+ т на разглашение налоговой тайны\, треб
+ ования к режиму хранения и доступа и от
+ ветственность за утрату или разглашени
+ е распространяются на сведения\, которы
+ е налоговые органы передают уполномоче
+ нным Правительством федеральным орган
+ ам по закону об основах торговой деятел
+ ьности.\nКого коснётся: Торговые сети и 
+ поставщики продовольственных товаров\,
+  налоговые органы.\nОфициальный источни
+ к: http://publication.pravo.gov.ru/document/0001202608040006
+URL:http://publication.pravo.gov.ru/document/0001202608040006
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-7cc4d652@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Вступает в силу: Понятие программы 
+ для ЭВМ распространят на любые устройс
+ тва с алгоритмами
+DESCRIPTION:Федеральный закон от 04.08.2026 № 296-Ф
+ З\nС 1 января 2027 года в части четвертой Г
+ ражданского кодекса меняется определе
+ ние программы для ЭВМ: она предназначен
+ а для получения результата ЭВМ и других
+  устройств\, которые способны автоматич
+ ески обрабатывать информацию на основе
+  алгоритмов\; вместо «аудиовизуальных о
+ тображений» говорится об «отображения
+ х».\n\nЗакон также вносит изменения в ста
+ тью 1350 Гражданского кодекса об условия
+ х патентоспособности изобретения.\nКог
+ о коснётся: Разработчики программ и пра
+ вообладатели.\nОфициальный источник: http
+ ://publication.pravo.gov.ru/document/0001202608040032
+URL:http://publication.pravo.gov.ru/document/0001202608040032
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-6c57746c@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Пенсии силовиков: и
@@ -469,7 +1077,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b0c85a82@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Поправки в закон о 
@@ -558,7 +1166,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9a817739@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Поправки в закон «О
@@ -596,7 +1204,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a0058d79@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Займы — в бюро кред
@@ -613,7 +1221,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0fda3a0b@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Воинские подраздел
@@ -646,7 +1254,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-71e81e3d@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:Вступает в силу: Особый режим закры
@@ -720,7 +1328,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a864109c@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:Вступает в силу: Электронные справк
@@ -759,7 +1367,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-cfbc4c1a@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261215
 DTEND;VALUE=DATE:20261216
 SUMMARY:Вступает в силу: Упразднение Беловс
@@ -788,7 +1396,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8d102308@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Переходные нормы У
@@ -817,7 +1425,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-65c59854@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Повышение штрафов 
@@ -843,7 +1451,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8b069ba0@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Земля под подземны
@@ -873,7 +1481,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-792396aa@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: 74 мировых судьи в Л
@@ -899,7 +1507,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1474d7f3@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Передача конфискат
@@ -929,7 +1537,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-281d5ed2@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Ограничение доступ
@@ -959,7 +1567,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e52a7607@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Доступ к фондам биб
@@ -985,7 +1593,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-01409e92@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Новые сроки отчёта 
@@ -1017,7 +1625,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7662076f@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Переходный период 
@@ -1040,7 +1648,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a96efb84@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261211
 DTEND;VALUE=DATE:20261212
 SUMMARY:Вступает в силу: Штрафы до 2 млн ₽ за
@@ -1077,7 +1685,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-6519b75c@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261211
 DTEND;VALUE=DATE:20261212
 SUMMARY:Вступает в силу: КоАП: счета госкомп
@@ -1113,7 +1721,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-056671cb@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261211
 DTEND;VALUE=DATE:20261212
 SUMMARY:Вступает в силу: Конфискат: уточнен 
@@ -1146,7 +1754,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e0a0478c@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261211
 DTEND;VALUE=DATE:20261212
 SUMMARY:Вступает в силу: Индексация пенсий\,
@@ -1183,7 +1791,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8d7f3258@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261211
 DTEND;VALUE=DATE:20261212
 SUMMARY:Вступает в силу: Поправки в Бюджетн
@@ -1208,8 +1816,102 @@ URL:http://publication.pravo.gov.ru/document/0001202611300102
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-5671db1c@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Россия и Зимбабве б
+ удут передавать осужденных для отбыван
+ ия наказания
+DESCRIPTION:Федеральный закон от 30.11.2026 № 364-Ф
+ З\nРатифицирован Договор между Россией 
+ и Республикой Зимбабве о передаче для о
+ тбывания наказания лиц\, осужденных к л
+ ишению свободы\, подписанный в Москве и 
+ Хараре 18 мая 2026 года.\n\nСтатьи о вступле
+ нии в силу в законе нет\, поэтому действ
+ ует общее правило: через 10 дней после оф
+ ициального опубликования (30.11.2026).\nКого 
+ коснётся: Граждане России и Зимбабве\, о
+ сужденные к лишению свободы в другой ст
+ ране.\nОфициальный источник: http://publication.p
+ ravo.gov.ru/document/0001202611300037
+URL:http://publication.pravo.gov.ru/document/0001202611300037
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-033ea68c@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Россия и Камбоджа б
+ удут передавать осужденных к лишению с
+ вободы
+DESCRIPTION:Федеральный закон от 30.11.2026 № 365-Ф
+ З\nРатифицирован Договор между Россией 
+ и Королевством Камбоджа о передаче лиц\
+ , осужденных к лишению свободы\, подписа
+ нный в Казани 18 июня 2026 года.\n\nСтатьи о 
+ вступлении в силу в законе нет\, поэтому
+  действует общее правило: через 10 дней п
+ осле официального опубликования (30.11.2026
+ ).\nКого коснётся: Граждане России и Камб
+ оджи\, осужденные к лишению свободы в др
+ угой стране.\nОфициальный источник: http://
+ publication.pravo.gov.ru/document/0001202611300038
+URL:http://publication.pravo.gov.ru/document/0001202611300038
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-9192ac26@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Ратифицировано сог
+ лашение о Белорусско-Российском универ
+ ситете
+DESCRIPTION:Федеральный закон от 30.11.2026 № 366-Ф
+ З\nРатифицировано Соглашение между пра
+ вительствами России и Беларуси об усло
+ виях деятельности Белорусско-Российск
+ ого университета\, подписанное в Москве
+  и Минске 30 января 2026 года.\n\nСтатьи о вс
+ туплении в силу в законе нет\, поэтому д
+ ействует общее правило: через 10 дней по
+ сле официального опубликования (30.11.2026).
+ \nКого коснётся: Студенты и сотрудники Б
+ елорусско-Российского университета.\nО
+ фициальный источник: http://publication.pravo.gov.ru/d
+ ocument/0001202611300039
+URL:http://publication.pravo.gov.ru/document/0001202611300039
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-1e7297c8@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Вступает в силу: Россия и Зимбабве б
+ удут защищать граждан от злоупотреблен
+ ий международной юстиции
+DESCRIPTION:Федеральный закон от 30.11.2026 № 367-Ф
+ З\nРатифицировано Соглашение между Рос
+ сией и Республикой Зимбабве о взаимной 
+ защите граждан от злоупотреблений в сф
+ ере международной юстиции\, подписанно
+ е в Москве и Хараре 18 мая 2026 года.\n\nСтат
+ ьи о вступлении в силу в законе нет\, поэ
+ тому действует общее правило: через 10 д
+ ней после официального опубликования (3
+ 0.11.2026).\nКого коснётся: Граждане России и
+  Зимбабве.\nОфициальный источник: http://publ
+ ication.pravo.gov.ru/document/0001202611300040
+URL:http://publication.pravo.gov.ru/document/0001202611300040
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-b6e9f0c2@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261207
 DTEND;VALUE=DATE:20261208
 SUMMARY:Вступает в силу: Изменение условий 
@@ -1231,7 +1933,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-58e6b0c0@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:Вступает в силу: Эксперимент по стр
@@ -1266,7 +1968,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-119d4e2f@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:Вступает в силу: Подготовка к укруп
@@ -1300,7 +2002,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-12fafa7d@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:Вступает в силу: Отмена пересчета к
@@ -1326,7 +2028,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-89823a7c@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:Вступает в силу: Муниципальная служ
@@ -1356,7 +2058,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e27e5225@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:Вступает в силу: Жалоба на недостов
@@ -1386,7 +2088,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f6abdfd2@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Вступает в силу: Изменения в Бюджет
@@ -1446,7 +2148,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0296b4e0@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Вступает в силу: Налоговые поправки
@@ -1516,8 +2218,66 @@ URL:http://kremlin.ru/acts/bank/52640
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-6e7fdc21@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20261202
+SUMMARY:Вступает в силу: Погибшего супруга 
+ запишут отцом ребенка\, рожденного с по
+ мощью ВРТ
+DESCRIPTION:Федеральный закон от 04.08.2026 № 286-Ф
+ З\nС 1 декабря 2026 года статья 169 Семейног
+ о кодекса дополняется пунктом 9. Правил
+ а об установлении происхождения ребенк
+ а применяются\, если биологический мате
+ риал супруга матери после его гибели (с
+ мерти) был использован для вспомогател
+ ьных репродуктивных технологий по пунк
+ ту 5 статьи 21 закона «О ветеранах» и нас
+ тупила беременность.\n\nОтцовство супру
+ га удостоверяется записью о браке\, нот
+ ариально удостоверенным согласием суп
+ руга быть записанным отцом ребенка и до
+ кументом медицинской организации.\nКог
+ о коснётся: Жены погибших (умерших) мужч
+ ин\, чей биоматериал хранился по закону 
+ «О ветеранах»\, и их дети.\nОфициальный и
+ сточник: http://publication.pravo.gov.ru/document/000120260804001
+ 1
+URL:http://publication.pravo.gov.ru/document/0001202608040011
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-ad0f8b97@kalendar-zakonov
+DTSTAMP:20261213T192422Z
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20261202
+SUMMARY:Вступает в силу: ЗАГС зарегистрируе
+ т рождение ребенка от погибшего супруг
+ а по особым документам
+DESCRIPTION:Федеральный закон от 04.08.2026 № 287-Ф
+ З\nС 1 декабря 2026 года закон об актах гра
+ жданского состояния дополняется прави
+ лами для случая из пункта 9 статьи 169 Сем
+ ейного кодекса — рождения ребенка с ис
+ пользованием биоматериала погибшего (у
+ мершего) супруга.\n\nВместе с заявлением 
+ о рождении подаются документ медицинск
+ ой организации\, нотариально удостовер
+ енное согласие супруга быть записанным
+  отцом ребенка и его согласие на присво
+ ение ребенку имени и фамилии (либо по вы
+ бору матери).\nКого коснётся: Матери дет
+ ей\, рожденных с использованием биомате
+ риала погибшего супруга\, и органы ЗАГС.
+ \nОфициальный источник: http://publication.pravo.gov.
+ ru/document/0001202608040012
+URL:http://publication.pravo.gov.ru/document/0001202608040012
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-c09060a2@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
 SUMMARY:Вступает в силу: Право на жилье воен
@@ -1555,7 +2315,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c69de26e@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
 SUMMARY:Вступает в силу: Правительство може
@@ -1579,7 +2339,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-4268ba81@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
 SUMMARY:Вступает в силу: Воинские подраздел
@@ -1617,7 +2377,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0e1e15f3@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
 SUMMARY:Вступает в силу: Особенности исполн
@@ -1654,7 +2414,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f9552de7@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261126
 DTEND;VALUE=DATE:20261127
 SUMMARY:Вступает в силу: Приставы смогут за
@@ -1728,7 +2488,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8885f76d@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261103
 DTEND;VALUE=DATE:20261104
 SUMMARY:Вступает в силу: Выше штрафы для ино
@@ -1865,7 +2625,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-dd4954be@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261102
 DTEND;VALUE=DATE:20261103
 SUMMARY:Вступает в силу: Льготные авиабилет
@@ -1889,7 +2649,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-53bfea7f@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261101
 DTEND;VALUE=DATE:20261102
 SUMMARY:Вступает в силу: Висковый дистиллят
@@ -1964,7 +2724,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-606bb60d@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261101
 DTEND;VALUE=DATE:20261102
 SUMMARY:Вступает в силу: Госплатежи: оплата 
@@ -2021,7 +2781,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9e5027b8@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261101
 DTEND;VALUE=DATE:20261102
 SUMMARY:Вступает в силу: Вычет по НДПИ на га
@@ -2124,7 +2884,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-09eb9276@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261024
 DTEND;VALUE=DATE:20261025
 SUMMARY:Вступает в силу: Изменения в закон о
@@ -2193,7 +2953,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3df72ba7@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261024
 DTEND;VALUE=DATE:20261025
 SUMMARY:Вступает в силу: Изменения в закон о
@@ -2229,7 +2989,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-cad745fd@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Закон о платформен
@@ -2502,7 +3262,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1bb99f5a@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Претензии к товару 
@@ -2591,7 +3351,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-bc331e8c@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Штрафы для операто
@@ -2739,7 +3499,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-34f3b059@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: НДС 10% на детские то
@@ -2809,7 +3569,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-dc61bc2f@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: НДС при смене налог
@@ -2844,7 +3604,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-df156e68@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Контроль доходов т
@@ -2894,7 +3654,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-90986b99@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Ограничение третье
@@ -2951,7 +3711,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-2db272c3@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Закупки школ и детс
@@ -2968,7 +3728,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3743ac9e@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Бойцов СВО защитят 
@@ -2997,7 +3757,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0d2d3222@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Доп. выходной и отп
@@ -3034,7 +3794,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3799321a@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Медосвидетельство
@@ -3053,7 +3813,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-11632bab@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Запрет продажи вей
@@ -3070,7 +3830,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-729b8ace@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Передвижные аптечн
@@ -3087,7 +3847,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8b183ad2@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Самозапрет на азар
@@ -3212,7 +3972,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-87b87413@kalendar-zakonov
-DTSTAMP:20261213T173630Z
+DTSTAMP:20261213T192422Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Верификация страни
