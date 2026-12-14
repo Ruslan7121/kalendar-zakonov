@@ -29,8 +29,10 @@
 [data-filter-panel]>div:last-child button{background:#3285df!important}
 @media(max-width:360px){[data-filter]{gap:4px!important;padding-inline:8px!important}[data-reset]{padding-inline:5px}}
 
-[data-gdbar],[data-mnav]{background:transparent!important;isolation:isolate}
-[data-gdbar]::before,[data-mnav]::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--kz-glass);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+[data-gdbar]{background:var(--kz-page)!important;overflow:visible;isolation:auto;backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-gdbar]::before{content:none}
+[data-mnav]{background:var(--kz-page)!important}
+@supports ((backdrop-filter:blur(22px)) or (-webkit-backdrop-filter:blur(22px))){[data-mnav]{background:color-mix(in srgb,var(--kz-page) 30%,transparent)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}}
 [data-swpeek],[data-law-scroll]>[data-swipe]{--gd-top:0px}
 /* Give the iOS overlay scrollbar the existing right margin, including during tab slides. */
 [data-swclip]:has(>[data-law-scroll]){--law-gutter:12px;margin-right:calc(-1 * var(--law-gutter))}
@@ -68,7 +70,7 @@ html,button,a,[role=button],[role=tab],summary,label{-webkit-tap-highlight-color
 [data-slide][role=tablist]>button[role=tab][aria-selected]{background:transparent!important;box-shadow:none!important}
 [data-mnav] button{transition:color 180ms ease,font-weight 180ms ease!important;transform:none!important;font-weight:400!important}
 [data-mnav] button[aria-selected=true]{font-weight:600!important}
-[data-mnav] [role=tablist]{background:color-mix(in srgb,var(--kz-base) 72%,var(--kz-subtle) 18%)!important}
+[data-mnav] [role=tablist]{background:transparent!important}
 [data-lmonth]{position:sticky;top:var(--gd-top,0px);z-index:8;height:50px;margin:0!important}
 [data-ltoday]>span:last-child{display:flex;align-items:center;gap:10px}
 [data-ltoday]>span:last-child:after{content:"";height:1px;background:currentColor;opacity:.35;flex:1}
