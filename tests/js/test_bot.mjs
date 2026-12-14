@@ -2,6 +2,7 @@
 // (только хэш id), счетчики «новые / сегодня / 7 дней / 30 дней / всего», /stats только владельцу, /start с кнопкой приложения,
 // webhook без секрета отклоняется. D1 подменяется встроенной SQLite (node:sqlite), Telegram API — заглушкой fetch.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -129,12 +130,19 @@ assert.deepEqual(
 );
 assert.equal(s.bot.total, 5, 'посетители сайта попали в бота');
 assert.equal(sq.prepare("SELECT COUNT(*) AS n FROM users WHERE src = 'web'").get().n, 2);
-assert.ok(
-  !sq
-    .prepare('SELECT uid FROM users')
+const visitSalt = sq.prepare("SELECT v FROM meta WHERE k = 'salt'").get().v;
+const visitHashes = ['a', 'b'].map((ch) =>
+  createHash('sha256')
+    .update(`${visitSalt}:web:${ch.repeat(32)}`)
+    .digest('hex'),
+);
+assert.deepEqual(
+  sq
+    .prepare("SELECT uid FROM users WHERE src = 'web' ORDER BY uid")
     .all()
-    .some((r) => String(r.uid).includes('aaaa')),
-  'в базе лежит id посетителя сайта',
+    .map((r) => r.uid),
+  visitHashes.sort(),
+  'в базе должны храниться только хэши id посетителей сайта',
 );
 assert.match(W.statsText(s), /Сайт\nАктивные за сегодня: 2\n {2}• Впервые зашли сегодня: 2[\s\S]*\n\nБот\n/);
 
