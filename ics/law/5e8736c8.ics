@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Утвердили исполнение бюджета Со
+ циального фонда за 2025 год
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-5e8736c8@kalendar-zakonov
+DTSTAMP:20261214T064412Z
+DTSTART;VALUE=DATE:20261030
+DTEND;VALUE=DATE:20261031
+SUMMARY:Вступает в силу: Утвердили исполнен
+ ие бюджета Социального фонда за 2025 год
+DESCRIPTION:Федеральный закон от 19.10.2026 № 341-Ф
+ З\nДоходы Социального фонда за 2025 год со
+ ставили около 16\,357 трлн рублей\, расходы
+  — 17\,597 трлн рублей. Дефицит составил ок
+ оло 1\,239 трлн рублей.\n\nВ отчете отдельно
+  показаны потоки по обязательному пенс
+ ионному и социальному страхованию. Зак
+ он подтверждает исполнение бюджета за 
+ прошедший год и не меняет размеры пенси
+ й или пособий.\nКого коснётся: Социальны
+ й фонд и органы\, которые рассматривают 
+ и контролируют исполнение его бюджета.\
+ nОфициальный источник: http://publication.pravo.gov.r
+ u/document/0001202610190009
+URL:http://publication.pravo.gov.ru/document/0001202610190009
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

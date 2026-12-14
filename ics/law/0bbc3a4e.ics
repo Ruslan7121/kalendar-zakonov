@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Утвердили исполнение бюджета фо
+ нда ОМС за 2025 год
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-0bbc3a4e@kalendar-zakonov
+DTSTAMP:20261214T064412Z
+DTSTART;VALUE=DATE:20261030
+DTEND;VALUE=DATE:20261031
+SUMMARY:Вступает в силу: Утвердили исполнен
+ ие бюджета фонда ОМС за 2025 год
+DESCRIPTION:Федеральный закон от 19.10.2026 № 342-Ф
+ З\nФонд обязательного медицинского стр
+ ахования отчитался о доходах в 4\,447 трлн
+  рублей и расходах в 4\,367 трлн рублей. Пр
+ официт составил около 80\,74 млрд рублей.\n
+ \nЗакон утверждает уже исполненный бюдж
+ ет\, в том числе распределение средств т
+ ерриториальным фондам ОМС. Новых прави
+ л получения медицинской помощи этот от
+ чет не устанавливает.\nКого коснётся: Фе
+ деральный и территориальные фонды ОМС 
+ и органы\, которые контролируют исполне
+ ние их бюджетов.\nОфициальный источник: 
+ http://publication.pravo.gov.ru/document/0001202610190008
+URL:http://publication.pravo.gov.ru/document/0001202610190008
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
