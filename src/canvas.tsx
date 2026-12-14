@@ -57,7 +57,7 @@ if (TG) {
     const href = a.href; if (!/^https?:/.test(href)) return;
     let u: URL; try { u = new URL(href); } catch (er) { return; }
     const ext = u.host !== location.host || a.target === '_blank' || /\.(ics|xml)$/.test(u.pathname);
-    if (!ext) return; e.preventDefault(); e.stopPropagation();
+    if (!ext || a.hasAttribute('data-lawics')) return; e.preventDefault(); e.stopPropagation();
     try { u.host === 't.me' ? TG.openTelegramLink(href) : TG.openLink(href); } catch (er) {}
   }, true);
 }
@@ -553,8 +553,34 @@ function CopyTip({ s }: { s: string }) {
   return <span ref={r} role="status" data-copytip="1" style={{ position: 'absolute', left: 0, bottom: 'calc(100% + 6px)', zIndex: 5, padding: '5px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', background: t.text.primary, color: t.bg.base, pointerEvents: 'none', transform: `translateX(${dx || 0}px)`, visibility: dx === null ? 'hidden' : 'visible' }}>{s}</span>;
 }
 /* 15.11.2026: «Поделиться» у закона — как у карточки календаря: на телефоне системное меню, на компьютере копирование ссылки с подсказкой над кнопкой (вместо окна alert) */
-function LawActionIcon({ path }: { path: string }) {
-  return <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><path d={path} /></svg>;
+function LawActionIcon({ path, size = 19 }: { path: string; size?: number }) {
+  return <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={size === 22 ? 2 : 1.9} strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><path d={path} /></svg>;
+}
+function LawCalendar({ x, st }: { x: any; st: any }) {
+  const [hint, setHint] = useState(0);
+  const apple = TG?.platform === 'ios' || /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const open = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setHint(n => n + 1);
+    if (!TG) return;
+    // Keep the native link usable if the Telegram bridge is unavailable.
+    try {
+      TG.openLink(e.currentTarget.href, apple ? { try_browser: 'safari' } : {});
+      e.preventDefault();
+    } catch { /* browser handles the original tap */ }
+  };
+  return <span style={{ position: 'relative', display: 'flex' }}>
+    <a className="gd-lnk" data-lawics={lawId(x)} href={`ics/law/${lawId(x)}.ics`} onClick={open}
+      download={apple || TG ? undefined : `law-${x.d}-${lawId(x)}.ics`}
+      style={{ ...st, background: 'linear-gradient(110deg,#0875e5,#165bea)', border: '1px solid #65b6ff', boxShadow: '0 3px 14px #007aff4d', fontWeight: 700, fontSize: 16, color: '#fff' }}>
+      <LawActionIcon size={22} path="M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3ZM3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" />Добавить в календарь
+    </a>
+    {hint > 0 && <CalendarHint key={hint} date={x.d} />}
+  </span>;
+}
+function CalendarHint({ date }: { date: string }) {
+  const [show, setShow] = useState(true);
+  useEffect(() => { const timer = setTimeout(() => setShow(false), 5000); return () => clearTimeout(timer); }, []);
+  return show ? <CopyTip s={`Откройте .ics · Событие ${date}`} /> : null;
 }
 function LawShare({ x, st }: { x: any; st: any }) {
   const t = useGrokTheme(); const [ok, setOk] = useState(''); const tm = useRef<any>(null);
@@ -1379,9 +1405,7 @@ function Laws({m,lq='',peek}:{m:boolean;lq?:string;peek?:boolean}){
         const actions = on && <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 8 }}>
           {lawLinks(x).map((l, i) => <a key={i} href={l.u} className="gd-lnk" style={actionStyle}><LawActionIcon path="M14 3h7v7M21 3 10 14M10 5H4v15h15v-6" />{l.t}</a>)}
           <LawShare x={x} st={actionStyle} />
-          <a className="gd-lnk" data-lawics={lawId(x)} href={`ics/law/${lawId(x)}.ics`} style={{ ...actionStyle, background: '#1765C6', borderColor: 'transparent', color: '#fff' }}>
-            <LawActionIcon path="M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3ZM3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" />Добавить в календарь
-          </a>
+          <LawCalendar x={x} st={actionStyle} />
         </div>;
         return <div key={id} data-lo={id}>
           <div role="button" tabIndex={0} aria-expanded={on} className="gd-row" onClick={() => setOp(on ? null : id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOp(on ? null : id); } }} style={{ ...nvTile(c, true), padding: '9px 8px', overflowWrap: 'anywhere' }}><span style={{ ...nvPill(c), verticalAlign: 'middle', margin: '0 6px 2px 0' }}>{st}</span><span style={{ verticalAlign: 'middle', fontSize: 15, lineHeight: 1.4, fontWeight: t.weight.semibold, color: t.text.primary }}>{hl(x.title)}</span></div>
