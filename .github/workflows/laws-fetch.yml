@@ -1,113 +1,57 @@
-# T-20: выгрузка официальных текстов законов пакетами (первые 2 и последние 6 страниц PDF). Только читает источники,
-# выкладывает artifact; в репозиторий ничего не коммитит. Запуск вручную. Удалить после использования.
+# T-20 (временный): тексты законов 2026 года с kremlin.ru/acts/bank по диапазону id. Удалить после использования.
 name: laws-fetch
 on:
   workflow_dispatch:
     inputs:
       batch:
-        description: 'Имя пакета (для artifact)'
+        description: 'Имя пакета'
         required: true
-      docs:
-        description: 'eoNumber:номер через пробел (15–25 законов)'
+      ids:
+        description: 'Диапазон id: от-до'
         required: true
-      urls:
-        description: 'Дополнительные страницы (duma.gov.ru) через пробел'
-        required: false
-        default: ''
 permissions:
   contents: read
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
-    env:
-      TZ: Europe/Moscow
-      GD_DUMA: ${{ github.workspace }}/../duma
-      ORGANS_PROXY: '1'
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
-      - name: Кэш конвейера (списки прокси)
-        uses: actions/cache/restore@v5
-        with:
-          path: ${{ github.workspace }}/../duma
-          key: duma-${{ github.run_id }}
-          restore-keys: |
-            duma-organs-
-            duma-
-      - name: OCR
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-rus poppler-utils > /dev/null
-          mkdir -p "$GD_DUMA/lists" lf/txt lf/pages lf/pages_html
-      - name: Тексты законов
-        timeout-minutes: 50
+      - name: Тексты
+        timeout-minutes: 30
         continue-on-error: true
         env:
-          DOCS: ${{ github.event.inputs.docs }}
+          IDS: ${{ github.event.inputs.ids }}
         run: |
+          mkdir -p lf/txt
           python3 - <<'PY'
-          import os, re, subprocess, concurrent.futures as cf
-          docs = [d.split(':') for d in os.environ['DOCS'].split()]
-          def get_pdf(eo, f):
-              u = f'http://publication.pravo.gov.ru/file/pdf?eoNumber={eo}'
-              for _ in range(2):
-                  r = subprocess.run(['curl', '-s', '-L', '-m', '120', '-o', f, '-w', '%{http_code}', u], capture_output=True, text=True)
-                  if r.stdout.strip() == '200' and os.path.exists(f) and os.path.getsize(f) > 500 and open(f, 'rb').read(4) == b'%PDF':
-                      return 'direct'
-              if subprocess.run(['bash', 'pipeline/collect/fetch.sh', u, f], env=dict(os.environ, FETCH_DEADLINE='180')).returncode == 0:
-                  return 'proxy'
-              return ''
-          def ocr(f, n, p):
-              b = f'lf/pages/{n}-{p}'
-              subprocess.run(['pdftoppm', '-f', str(p), '-l', str(p), '-r', '200', '-gray', '-png', '-singlefile', f, b])
-              s = subprocess.run(['tesseract', b + '.png', '-', '-l', 'rus'], capture_output=True, text=True).stdout
-              try: os.remove(b + '.png')
-              except OSError: pass
-              return f'=== PAGE {p}\n' + s
-          def one(eo, n):
-              f = f'lf/{n}.pdf'
-              if not get_pdf(eo, f):
-                  open(f'lf/txt/{n}.txt', 'w').write('FAIL: pdf not downloaded'); return n, 'fail'
-              pages = int(re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo', f], capture_output=True, text=True).stdout).group(1))
-              t = subprocess.run(['pdftotext', '-layout', f, '-'], capture_output=True, text=True).stdout
-              if len(re.sub(r'\s+', '', t)) > 300 * min(pages, 3):
-                  open(f'lf/txt/{n}.txt', 'w').write(f'KIND: text PAGES: {pages}\n' + t); return n, 'text'
-              ps = sorted(set([p for p in (1, 2) if p <= pages] + list(range(max(1, pages - 5), pages + 1))))
-              out = [ocr(f, n, p) for p in ps]
-              open(f'lf/txt/{n}.txt', 'w').write(f'KIND: ocr PAGES: {pages} READ: {ps}\n' + '\n'.join(out)); return n, f'ocr {len(ps)}/{pages}'
-          with cf.ThreadPoolExecutor(max(1, len(docs))) as ex:
-              for n, st in ex.map(lambda d: one(*d), docs):
-                  print(n, st, flush=True)
-          PY
-      - name: Страницы
-        if: always()
-        timeout-minutes: 15
-        continue-on-error: true
-        env:
-          URLS: ${{ github.event.inputs.urls }}
-        run: |
-          python3 - <<'PY'
-          import os, re, subprocess, html
-          q = os.environ.get('URLS', '').split(); seen = set(); k = 0
-          while q and k < 40:
-              u = q.pop(0)
-              if u in seen: continue
-              seen.add(u); k += 1
-              f = 'lf/pages_html/' + re.sub(r'\W+', '_', u)[-90:] + '.html'
-              ok = subprocess.run(['bash', 'pipeline/collect/fetch.sh', u, f], env=dict(os.environ, FETCH_DEADLINE='90')).returncode == 0
-              print(u, ok, flush=True)
-              if ok and 'duma.gov.ru' in u:
-                  h = open(f, errors='ignore').read()
-                  for m in re.finditer(r'(?is)<a[^>]+href="(/news/\d+/)"[^>]*>(.*?)</a>', h):
-                      t = html.unescape(re.sub(r'<[^>]+>', ' ', m.group(2)))
-                      if re.search(r'вступа\w* в силу', t, re.I):
-                          q.append('http://duma.gov.ru' + m.group(1))
+          import os, re, subprocess, html, concurrent.futures as cf
+          a, b = map(int, os.environ['IDS'].split('-'))
+          T = re.compile(r'<title[^>]*>\s*(.*?)\s*•', re.S)
+          def one(i):
+              f = f'/tmp/k{i}.html'
+              r = subprocess.run(['curl', '-s', '-L', '-m', '40', '--retry', '2', '-o', f, '-w', '%{http_code}', f'http://kremlin.ru/acts/bank/{i}'], capture_output=True, text=True)
+              if r.stdout.strip() != '200': return i, 'http ' + r.stdout.strip()
+              h = open(f, errors='ignore').read(); os.remove(f)
+              m = T.search(h); t = html.unescape(m.group(1)).strip() if m else ''
+              q = re.search(r'Федеральн\w+ (?:конституционный )?закон от (\d\d\.\d\d\.\d{4}) г\. № (\d+)-(ФЗ|ФКЗ)', t)
+              if not q: return i, 'skip'
+              mm = re.search(r'(?s)<div class="entry-content[^"]*"[^>]*>(.*)', h) or re.search(r'(?s)(<h1.*)', h)
+              body = mm.group(1) if mm else h
+              body = re.sub(r'(?s)<(script|style)[^>]*>.*?</\1>', ' ', body)
+              txt = html.unescape(re.sub(r'<[^>]+>', ' ', body)); txt = re.sub(r'[ \t]+', ' ', txt); txt = re.sub(r'\n\s*\n+', '\n', txt)
+              n = q.group(2) + ('fkz' if q.group(3) == 'ФКЗ' else '')
+              if len(txt) > 400000: txt = txt[:6000] + '\n[...CUT...]\n' + txt[-90000:]
+              open(f'lf/txt/{n}.txt', 'w').write(f'ID: {i}\nTITLE: {t}\nLEN: {len(txt)}\n' + txt)
+              return i, 'law ' + n
+          with cf.ThreadPoolExecutor(16) as ex:
+              for i, st in ex.map(one, range(a, b + 1)):
+                  if st.startswith('law') or st.startswith('http'): print(i, st, flush=True)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: laws-fetch-${{ github.event.inputs.batch }}
-          path: |
-            lf/txt/
-            lf/pages_html/
+          name: kr-${{ github.event.inputs.batch }}
+          path: lf/txt/
           retention-days: 7
           if-no-files-found: warn
