@@ -175,6 +175,26 @@ try {
         const { data } = await cmd('Page.captureScreenshot', { format: 'png', fromSurface: true }, s);
         fs.writeFileSync(path.join(SHOTS, `${W.name}-${theme}.png`), Buffer.from(data, 'base64'));
       }
+      // №385-ФЗ хранит признаки скана и расчетной даты, но карточка не выводит служебные фразы.
+      await cmd('Page.navigate', { url: BASE + '/?tab=l&law=65c59854' }, s);
+      chk(
+        await until(s, `document.querySelector('[data-lbody]')?.innerText.includes('№ 385-ФЗ')`, 30000),
+        'не открылась карточка № 385-ФЗ',
+      );
+      const scan = await ev(
+        s,
+        `(() => {
+          const body = document.querySelector('[data-lbody]');
+          if (!body) return null;
+          const text = body.innerText;
+          return {
+            boilerplate: /Официальный файл без текстового слоя|Подробности есть только в файле по ссылке|Дата ориентировочная/i.test(text),
+            summary: /Закон повышает размеры штрафов/.test(text),
+            source: !!body.querySelector('a[href*="publication.pravo.gov.ru/document/0001202612020027"]'),
+          };
+        })()`,
+      );
+      chk(scan && !scan.boilerplate && scan.summary && scan.source, `карточка № 385-ФЗ: ${JSON.stringify(scan)}`);
       rep.push(tag(`меток ${info && info.tags ? info.tags.length : 0}`));
       await cmd('Target.closeTarget', { targetId });
     }
