@@ -187,17 +187,32 @@ try {
     chk(await until(p.s, `!!document.querySelector('[data-zbar-open]')`, 20000), 'нет кнопки «Фильтры»');
     await ev(p.s, `document.querySelector('[data-zbar-open]').click()`);
     chk(await until(p.s, `!!document.querySelector('[data-zgroup="w"]')`, 8000), 'не открылась панель «Фильтры»');
-    // показать все метки групп, чтобы нулевые были на экране
-    await ev(p.s, `document.querySelector('[data-zall="w"]') && document.querySelector('[data-zall="w"]').click()`);
-    await ev(p.s, `document.querySelector('[data-zall="t"]') && document.querySelector('[data-zall="t"]').click()`);
+    const expanded = await ev(
+      p.s,
+      `[...document.querySelectorAll('[data-zgroup]')].map(g => {
+        const b = g.querySelector('[data-zall]');
+        const visible = g.querySelectorAll('[data-zc]').length;
+        const more = b && /^Ещё (\\d+)$/.exec(b.textContent);
+        if (!more || b.previousElementSibling !== [...g.querySelectorAll('[data-zc]')].at(-1)) return null;
+        b.click();
+        return [g.dataset.zgroup, visible + Number(more[1])];
+      })`,
+    );
+    chk(expanded.length === 3 && expanded.every(Boolean), 'Кнопка «Ещё» стоит после последней метки каждой группы');
+    chk(
+      await until(
+        p.s,
+        `${JSON.stringify(expanded)}.every(([key,total]) => {
+        const g = document.querySelector('[data-zgroup="' + key + '"]');
+        return g.querySelectorAll('[data-zc]').length === total && g.querySelector('[data-zall]').textContent === 'Свернуть';
+      })`,
+        3000,
+      ),
+      'Счётчик скрытых меток соответствует раскрытому списку',
+    );
     const fw = await ev(p.s, clickZv('[data-zgroup="w"]', 'w', WTAG));
     chk(fw === 'ok', `в «Фильтрах» не нажалась «${WTAG}»: ${fw}`);
     await sleep(250);
-    // «все N» — переключатель: жмём, только если редкой метки ещё нет на экране
-    await ev(
-      p.s,
-      `(() => { if (!document.querySelector('[data-zgroup="t"] [data-zk="t"][data-zv="${TOFF}"]')) { const b = document.querySelector('[data-zall="t"]'); if (b) b.click(); } return 1; })()`,
-    );
     chk(
       await until(p.s, `!!document.querySelector('[data-zgroup="t"] [data-zk="t"][data-zv="${TOFF}"]')`, 4000),
       `в «Фильтрах» нет метки «${TOFF}»`,
@@ -208,11 +223,15 @@ try {
     chk(ftry === 'disabled', `в «Фильтрах» клик по «${TOFF}» не заблокирован: ${ftry}`);
     const ftax2 = await ev(p.s, st(`[data-zgroup="t"] [data-zk="t"][data-zv="${TOFF}"]`));
     chk(ftax2 && !ftax2.on, `в «Фильтрах» тусклая «${TOFF}» выбралась`);
+    const sorted = `[...document.querySelectorAll('[data-zgroup]')].every(g => {
+      const chips = [...g.querySelectorAll('[data-zc]')];
+      return chips.length && chips.every((el,i) => !i || +el.dataset.zc <= +chips[i-1].dataset.zc);
+    })`;
+    chk(await ev(p.s, sorted), 'Метки каждой группы идут по убыванию количества законов');
     const stable = await ev(
       p.s,
       `(() => {
-        const keys = () => [...document.querySelectorAll('[data-zgroups] [data-zk]')].map(x=>x.dataset.zv).join('|');
-        window.__keysBeforeReset=keys();
+        window.__keysBeforeReset = [...document.querySelectorAll('[data-zgroups] [data-zk]')].map(x=>x.dataset.zv).sort().join('|');
         const t=document.querySelector('[data-zgroup="t"] [data-chip]:enabled');
         t?.click();
         return !!t;
@@ -229,11 +248,29 @@ try {
         `!document.querySelector('[data-zgroup="w"] [data-group-reset]') &&
       !!document.querySelector('[data-zgroup="t"] [data-group-reset]') &&
       document.querySelector('[data-zbar-open] span')?.textContent==='1' &&
-      [...document.querySelectorAll('[data-zgroups] [data-zk]')].map(x=>x.dataset.zv).join('|')===window.__keysBeforeReset`,
+      [...document.querySelectorAll('[data-zgroups] [data-zk]')].map(x=>x.dataset.zv).sort().join('|')===window.__keysBeforeReset && ${sorted}`,
         3000,
       ),
-      'Сброс группы не должен менять порядок и другие группы',
+      'При сбросе группы сохраняются остальные выбранные метки, состав групп и сортировка по счётчику',
     );
+    await ev(p.s, `document.querySelector('[data-zapply]').click()`);
+    chk(
+      await until(
+        p.s,
+        `!document.querySelector('[data-zapply]') && (() => {
+      const days = [...document.querySelectorAll('[data-lday]')];
+      const months = [...new Set(days.map(d => d.dataset.lday.slice(3)))];
+      const headers = [...document.querySelectorAll('[data-lmon]')];
+      return months.length && months.length === headers.length && headers.every((h,i) =>
+        h.dataset.lmon === months[i] && h.textContent.includes(months[i].slice(3)) &&
+        (h.compareDocumentPosition(days.find(d => d.dataset.lday.slice(3) === months[i])) & 4));
+    })()`,
+        4000,
+      ),
+      'При фильтрации каждому месяцу с результатами соответствует один заголовок перед датами',
+    );
+    await ev(p.s, `document.querySelector('[data-zbar-open]').click()`);
+    await until(p.s, `!!document.querySelector('[data-zreset]')`, 3000);
     await ev(p.s, `document.querySelector('[data-zreset]').click()`);
     chk(
       await until(p.s, `!document.querySelector('[data-zgroups] [data-group-reset], [data-zbar-open] span')`, 3000),
