@@ -7,10 +7,10 @@ X-WR-CALNAME:Изменение условий содержания по
  д стражей
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
-UID:law-b6e9f0c2@kalendar-zakonov
-DTSTAMP:20261213T235241Z
-DTSTART;VALUE=DATE:20261207
-DTEND;VALUE=DATE:20261208
+UID:law-aa4a55ab@kalendar-zakonov
+DTSTAMP:20261214T002259Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
 SUMMARY:Вступает в силу: Изменение условий 
  содержания под стражей
 DESCRIPTION:Федеральный закон от 10.06.2026 № 178-Ф

@@ -7,10 +7,10 @@ X-WR-CALNAME:Поправки в закон о Следственном
  комитете
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
-UID:law-b0c85a82@kalendar-zakonov
-DTSTAMP:20261213T235241Z
-DTSTART;VALUE=DATE:20261231
-DTEND;VALUE=DATE:20270101
+UID:law-4b9eb95e@kalendar-zakonov
+DTSTAMP:20261214T002259Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Поправки в закон о 
  Следственном комитете
 DESCRIPTION:Федеральный закон от 04.07.2026 № 224-Ф
