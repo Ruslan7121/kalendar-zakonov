@@ -127,6 +127,19 @@ try {
         await until(s, `!!document.querySelector('[data-lbody]')`, 30000),
         'нет открытой карточки закона (?tab=l&law=108ee643)',
       );
+      // Измеряем итоговую геометрию после появления окна и загрузки шрифтов.
+      chk(
+        await until(
+          s,
+          `(() => {
+            const dialog = document.querySelector('[data-lbody]')?.closest('[data-gdwin]');
+            return dialog && dialog.offsetWidth > 0 && document.fonts.status === 'loaded' &&
+              !dialog.getAnimations().some(a => a.pending || a.playState === 'running');
+          })()`,
+          5000,
+        ),
+        'Окно карточки не завершило открытие',
+      );
       const info = await ev(
         s,
         `(() => {
@@ -147,6 +160,10 @@ try {
             titleSize: getComputedStyle(body.firstElementChild.lastElementChild.children[1]).fontSize,
             tagOutline: z && getComputedStyle(z.firstElementChild).borderColor === getComputedStyle(z.firstElementChild).color,
             fits: body.scrollWidth <= body.clientWidth + 1,
+            sizes: [body.scrollWidth, body.clientWidth, ...Array.from(body.querySelectorAll('a.gd-lnk,[data-lawshare]'), el => {
+              const {width, height, top} = el.getBoundingClientRect();
+              return {width, height, top};
+            })],
             stacked: (() => {
               const share = body.querySelector('[data-lawshare]').getBoundingClientRect();
               const calendar = body.querySelector('[data-lawics]').getBoundingClientRect();
@@ -169,7 +186,10 @@ try {
       chk(info && TAGS.every((t, i) => info.tags[i] === t), `порядок плашек: ${JSON.stringify(info && info.tags)}`);
       chk(info && info.order, `плашки не между реквизитами и «Суть»: ${JSON.stringify(info && info.pos)}`);
       chk(info && info.titleSize === '19px' && info.tagOutline, 'заголовок закона или контуры меток');
-      chk(info && info.fits && info.stacked, 'переполнение карточки или действия не в столбик');
+      chk(
+        info && info.fits && info.stacked,
+        `переполнение карточки или действия не в столбик: ${JSON.stringify(info?.sizes)}`,
+      );
       if (SHOTS) {
         fs.mkdirSync(SHOTS, { recursive: true });
         await sleep(400);
