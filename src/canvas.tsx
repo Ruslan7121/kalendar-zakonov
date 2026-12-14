@@ -146,6 +146,18 @@ function NvModal({ onClose, c, m, k, children }: { onClose: () => void; c: strin
   /* 17.11.2026: пока карточка открыта, страница сзади не листается (на iPhone overflow:hidden этого не делает): касание вне прокручиваемой части карточки не двигает страницу */
   useEffect(() => { const tm = (e: TouchEvent) => { const el = e.target as Element | null; if (el && el.closest && el.closest('[data-gdscroll]')) return; if (e.cancelable) e.preventDefault(); }; document.addEventListener('touchmove', tm, { passive: false }); return () => document.removeEventListener('touchmove', tm); }, []);
   /* 18.11.2026: на телефоне пока открыта карточка, шапка («Календарь законов», поиск, «Фильтры») остается видна: окно начинается под ней */
+  // The sheet is portalled to body. Keep the visible header and the rest of the app inactive.
+  useLayoutEffect(() => {
+    const app = document.getElementById('root');
+    if (!app || app.inert) return;
+    const previous = document.activeElement;
+    app.inert = true;
+    return () => {
+      app.inert = false;
+      if (previous instanceof HTMLElement && previous.matches('button,[role=button]') && previous.isConnected)
+        previous.focus({ preventScroll: true });
+    };
+  }, []);
   const [hb, setHb] = useState(0); useLayoutEffect(() => { if (!m) return; const h = document.querySelector('[data-gdbar]') as HTMLElement | null; if (h) { const r = h.getBoundingClientRect(); if (r.bottom > 40 && r.bottom < window.innerHeight * 0.45) setHb(Math.round(r.bottom)); } }, [m]);
   const pad = m ? (hb ? '8px 10px calc(10px + env(safe-area-inset-bottom, 0px))' : 'max(30px, env(safe-area-inset-top, 0px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 6px)) 10px calc(10px + env(safe-area-inset-bottom, 0px))') : 24;
   return createPortal(<div data-gdmodal="1" onClick={() => dismiss()} style={{ position: 'fixed', top: m && hb ? hb : 0, left: 0, right: 0, bottom: 0, zIndex: 300, display: 'flex', alignItems: m ? 'flex-end' : 'center', justifyContent: 'center', padding: pad, boxSizing: 'border-box', fontFamily: t.font.family, color: t.text.primary }}>
@@ -541,10 +553,13 @@ function CopyTip({ s }: { s: string }) {
   return <span ref={r} role="status" data-copytip="1" style={{ position: 'absolute', left: 0, bottom: 'calc(100% + 6px)', zIndex: 5, padding: '5px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', background: t.text.primary, color: t.bg.base, pointerEvents: 'none', transform: `translateX(${dx || 0}px)`, visibility: dx === null ? 'hidden' : 'visible' }}>{s}</span>;
 }
 /* 15.11.2026: «Поделиться» у закона — как у карточки календаря: на телефоне системное меню, на компьютере копирование ссылки с подсказкой над кнопкой (вместо окна alert) */
+function LawActionIcon({ path }: { path: string }) {
+  return <svg aria-hidden width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}><path d={path} /></svg>;
+}
 function LawShare({ x, st }: { x: any; st: any }) {
   const t = useGrokTheme(); const [ok, setOk] = useState(''); const tm = useRef<any>(null);
   const go = async (e: any) => { e.stopPropagation(); if (TG) { tgShare(lawShare(x), `${TG_APP}?startapp=law_${lawId(x)}`); return; } const u = lawShare(x); const nav: any = navigator; const m = typeof window !== 'undefined' && window.innerWidth < 760; if (m && nav.share) { try { await nav.share({ title: x.title, url: u }); return; } catch (er: any) { if (er && er.name === 'AbortError') return; } } const done = () => { setOk('Ссылка на закон скопирована'); clearTimeout(tm.current); tm.current = setTimeout(() => setOk(''), 2200); }; try { await nav.clipboard.writeText(u); done(); } catch (er) { try { const ta = document.createElement('textarea'); ta.value = u; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done(); } catch { window.open(u, '_self'); } } };
-  return <span style={{ position: 'relative', display: 'inline-flex', width: st.width }}><button type="button" data-lawshare={lawId(x)} onClick={go} className="gd-lnk" style={{ ...st, border: 'none', cursor: 'pointer', fontFamily: t.font.family }}>Поделиться</button>{ok && <CopyTip s={ok} />}</span>;
+  return <span style={{ position: 'relative', display: 'inline-flex', width: st.width }}><button type="button" data-lawshare={lawId(x)} onClick={go} className="gd-lnk" style={st}><LawActionIcon path="M12 15V3m-5 5 5-5 5 5M6 11H4v10h16V11h-2" />Поделиться</button>{ok && <CopyTip s={ok} />}</span>;
 }
 function ShareBtn({ day, id, m, lk }: { day: string; id: string; m: boolean; lk?: any }) {
   const t = useGrokTheme(); const [ok, setOk] = useState(''); const tm = useRef<any>(null);
@@ -1323,12 +1338,9 @@ function Laws({m,lq='',peek}:{m:boolean;lq?:string;peek?:boolean}){
   const mk=LMK0;
   const t = useGrokTheme(); useZS(); useMY(); const myA = myAny() && !zN() /* 04.12.2026: явные метки «Фильтров» (в том числе из ссылки набора бота) главнее включённых наборов «Моих интересов»: иначе набор из бота пересекался с другими включёнными наборами */; const zn = zN(); const [rng, setRng] = useState(LRNG); /* 15.11.2026: поиск и «Фильтры» — в верхней строке, как в календаре (App хранит строку поиска) */
   const now = new Date();
-  const [op, setOp0] = useState<string | null>(LAWQ && LAWQ.mk === mk ? `${mk}#${LAWQ.i}` : QS && QS.get('lo') ? `${mk}#${QS.get('lo')}` : null);
-  /* Preserve the position and appearance of the selected law after dismissal. */
-  const setOp = (nx: string | null) => { if (nx) setLst(nx); setOp0(nx); };
-  const [lst, setLst] = useState<string | null>(op);
+  const [op, setOp] = useState<string | null>(LAWQ && LAWQ.mk === mk ? `${mk}#${LAWQ.i}` : QS && QS.get('lo') ? `${mk}#${QS.get('lo')}` : null);
   /* 15.11.2026: поиск по «Вступают в силу» — по названию, «Сути», «Кого коснется» и реквизитам, по всем месяцам сразу */
-  const qn = normQ(lq.trim()); useEffect(() => { if (qn) setOp0(null); }, [qn]); const qw = qn ? qn.split(/\s+/).filter(Boolean) : [];
+  const qn = normQ(lq.trim()); useEffect(() => { if (qn) setOp(null); }, [qn]); const qw = qn ? qn.split(/\s+/).filter(Boolean) : [];
   const [act, setAct0] = useState(LACT); const setAct = (v: boolean) => { LACT = v; setAct0(v); }; const actOn = act && !qn && !zn && !myA; const lim7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
   const archive: any[] = useMemo(() => LKEYS.flatMap((k) => (LAWS.months[k] || []).map((x: any, i: number) => ({ ...x, _i: i, mk: k }))), []);
   const items = qn || zn || myA ? archive.filter((x: any) => { if (zn && !zOkG(x.tg)) return false; if (myA && !myOk(x.tg)) return false; if (rng && (+pd(x.d) < +pd(rng.f) || +pd(x.d) > +pd(rng.t))) return false; return lawFound(x, qn); })
@@ -1361,9 +1373,16 @@ function Laws({m,lq='',peek}:{m:boolean;lq?:string;peek?:boolean}){
       const dw = (n: number) => { const q = n % 10, w = n % 100; return q === 1 && w !== 11 ? 'день' : q >= 2 && q <= 4 && (w < 12 || w > 14) ? 'дня' : 'дней'; };
       const g3 = {display:'grid',gridTemplateColumns:'43px 10px minmax(0,1fr)',columnGap:0.5,alignItems:'center',position:'relative'} as const;
       const blk = { ...nvBlk(), padding: 16, minWidth: 0, overflowWrap: 'anywhere' } as any; const p15 = { margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary } as any; const hN = NVH(); const lkN = NVLK(t);
-      const actionStyle = { ...lkN, width: '100%', minHeight: 38, height: 'auto', justifyContent: 'center', whiteSpace: 'normal' };
+      const actionStyle = { ...lkN, width: '100%', minHeight: 44, height: 'auto', justifyContent: 'center', whiteSpace: 'normal', textAlign: 'center',
+        padding: '6px 12px', gap: 8, boxSizing: 'border-box', fontSize: 15, fontWeight: 600, color: DK ? '#81BFFF' : '#0754A8', background: 'transparent', border: '1px solid currentColor' };
       const rows = (d: string) => byD[d].map((x) => { const id = `${x.mk}#${x.i}`; const on = op === id; const p = past(d); const dt = pd(d); const c = p ? INK[0] : DK ? '#409CFF' : '#0A66D6'; const dd = Math.round((+dt - +t0) / 864e5); const st = p ? 'действует' : dd <= 0 ? 'сегодня' : dd === 1 ? 'завтра' : `через ${dd} ${dw(dd)}`;
-        const actions = on && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{lawLinks(x).map((l: any, i: number) => <a key={i} href={l.u} className="gd-lnk" style={{ ...lkN, border: '1px solid currentColor', background: 'transparent', whiteSpace: 'normal', height: 'auto', minHeight: 28 }}>{l.t} ↗</a>)}<LawShare x={x} st={actionStyle} /><a className="gd-lnk" data-lawics={lawId(x)} href={`ics/law/${lawId(x)}.ics`} style={{ ...actionStyle, background: t.fill.accentSubtle, fontWeight: 600 }}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" /></svg>Добавить в календарь</a></div>;
+        const actions = on && <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 8 }}>
+          {lawLinks(x).map((l, i) => <a key={i} href={l.u} className="gd-lnk" style={actionStyle}><LawActionIcon path="M14 3h7v7M21 3 10 14M10 5H4v15h15v-6" />{l.t}</a>)}
+          <LawShare x={x} st={actionStyle} />
+          <a className="gd-lnk" data-lawics={lawId(x)} href={`ics/law/${lawId(x)}.ics`} style={{ ...actionStyle, background: '#1765C6', borderColor: 'transparent', color: '#fff' }}>
+            <LawActionIcon path="M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3ZM3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" />Добавить в календарь
+          </a>
+        </div>;
         return <div key={id} data-lo={id}>
           <div role="button" tabIndex={0} aria-expanded={on} className="gd-row" onClick={() => setOp(on ? null : id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOp(on ? null : id); } }} style={{ ...nvTile(c, true), padding: '9px 8px', overflowWrap: 'anywhere' }}><span style={{ ...nvPill(c), verticalAlign: 'middle', margin: '0 6px 2px 0' }}>{st}</span><span style={{ verticalAlign: 'middle', fontSize: 15, lineHeight: 1.4, fontWeight: t.weight.semibold, color: t.text.primary }}>{hl(x.title)}</span></div>
           {on && <NvModal onClose={() => setOp(null)} c={c} m={m}><div data-lbody="1">
@@ -1392,7 +1411,6 @@ function Laws({m,lq='',peek}:{m:boolean;lq?:string;peek?:boolean}){
       if (todayRow) pushD(`${String(t0.getDate()).padStart(2, '0')}.${String(t0.getMonth() + 1).padStart(2, '0')}.${t0.getFullYear()}`, todayRow);
       pst.forEach((d) => pushD(d));
       return <div data-ltl="1">{seq}</div>; })()}
-    {(op || lst) && <PinSpacer q={`[data-lo="${op || lst}"]`} />}
     </div>
   </div>;
 }

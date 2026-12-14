@@ -68,6 +68,9 @@ html,button,a,[role=button],[role=tab],summary,label{-webkit-tap-highlight-color
 [data-lmonth]{position:sticky;top:var(--gd-top,0px);z-index:8;height:50px;margin:0!important}
 [data-ltoday]>span:last-child{display:flex;align-items:center;gap:10px}
 [data-ltoday]>span:last-child:after{content:"";height:1px;background:currentColor;opacity:.35;flex:1}
+/* Keep sources directly after filtered law results, including short lists. */
+[data-swclip]:has([data-swipe] [data-lfound]):not(:has([data-law-scroll])){flex:0 0 auto!important}
+[data-swclip]:has([data-swipe] [data-lfound]) + [data-srcfoot]{margin-top:0!important}
 [data-ltl]{display:flex;flex-direction:column;gap:10px;position:relative}
 [data-lmon]{padding:8px 0 2px 59px;font-size:20px;line-height:1.4;font-weight:700}
 [data-lday]>div{min-width:0;display:grid;gap:10px}

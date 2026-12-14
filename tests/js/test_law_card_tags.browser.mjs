@@ -150,7 +150,8 @@ try {
             stacked: (() => {
               const share = body.querySelector('[data-lawshare]').getBoundingClientRect();
               const calendar = body.querySelector('[data-lawics]').getBoundingClientRect();
-              return share.height >= 38 && calendar.top >= share.bottom && Math.abs(share.width - calendar.width) < 1;
+              const source = body.querySelector('a.gd-lnk:not([data-lawics])').getBoundingClientRect();
+              return document.getElementById('root').inert && source.height >= 44 && share.height >= 44 && calendar.height >= 44 && share.top >= source.bottom && calendar.top >= share.bottom && Math.abs(share.width - calendar.width) < 1 && Math.abs(share.width - source.width) < 1;
             })(),
             tags,
             order: titleAt >= 0 && lawAt >= titleAt && tagsAt > lawAt && sutAt > tagsAt,
