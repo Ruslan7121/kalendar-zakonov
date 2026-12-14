@@ -104,6 +104,21 @@ try {
     const p = await open('/?tab=l');
     await p.waitForSelector('[data-lmonth]');
     await p.waitForSelector('[data-law-scroll] [data-ltoday]');
+    const gutter = await p.evaluate(() => {
+      const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const feed = rect('[data-law-scroll]');
+      const card = rect('[data-lo] .gd-row');
+      const header = rect('[data-gdbar]');
+      return {
+        space: feed.right - card.right,
+        alignment: Math.abs(card.right - header.right),
+        right: innerWidth - feed.right,
+      };
+    });
+    chk(
+      gutter.space >= 10 && gutter.alignment < 2 && gutter.right >= 0,
+      'Полоса прокрутки за пределами карточек: ' + JSON.stringify(gutter),
+    );
     const centered = () => {
       const row = document.querySelector('[data-ltoday]').getBoundingClientRect();
       const top = document.querySelector('[data-lmonth]').getBoundingClientRect().bottom;
