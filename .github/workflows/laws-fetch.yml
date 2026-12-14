@@ -1,0 +1,74 @@
+# T-20 (временный): последние страницы законов на kremlin.ru/acts/bank/<id>/page/N. Удалить после использования.
+name: laws-fetch
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: 'Имя пакета'
+        required: true
+      items:
+        description: 'id:номер через пробел'
+        required: true
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Кэш конвейера (списки прокси)
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ github.workspace }}/../duma
+          key: duma-${{ github.run_id }}
+          restore-keys: |
+            duma-organs-
+            duma-
+      - name: Тексты
+        timeout-minutes: 30
+        continue-on-error: true
+        env:
+          GD_DUMA: ${{ github.workspace }}/../duma
+          FETCH_DEADLINE: '75'
+          ITEMS: ${{ github.event.inputs.items }}
+        run: |
+          mkdir -p lf/txt "$GD_DUMA/lists"
+          python3 - <<'PY'
+          import os, re, subprocess, html, concurrent.futures as cf
+          def get(u, f):
+              for _ in range(3):
+                  if subprocess.run(['bash', 'pipeline/collect/fetch.sh', u, f]).returncode == 0: return True
+              return False
+          def clean(h):
+              m = re.search(r'(?s)<div class="entry-content[^"]*"[^>]*>(.*)', h) or re.search(r'(?s)(<h1.*)', h)
+              b = m.group(1) if m else h
+              b = re.sub(r'(?s)<(script|style)[^>]*>.*?</\1>', ' ', b)
+              t = html.unescape(re.sub(r'<[^>]+>', ' ', b)); return re.sub(r'\s+', ' ', t)
+          def one(it):
+              i, n = it.split(':')
+              f = f'/tmp/k{i}.html'
+              if not get(f'http://kremlin.ru/acts/bank/{i}', f): return n, 'fail p1'
+              h = open(f, errors='ignore').read()
+              pages = [int(x) for x in re.findall(r'/acts/bank/' + i + r'/page/(\d+)', h)]
+              last = max(pages) if pages else 1
+              out = [clean(h)] if last == 1 else []
+              if last > 1:
+                  for p in range(max(2, last - 1), last + 1):
+                      g = f'/tmp/k{i}_{p}.html'
+                      if not get(f'http://kremlin.ru/acts/bank/{i}/page/{p}', g): return n, f'fail page {p}'
+                      out.append(clean(open(g, errors='ignore').read()))
+              t = ' '.join(out)
+              open(f'lf/txt/{n}.txt', 'w').write(f'ID: {i}\nPAGES: {last}\n' + t[-60000:])
+              return n, f'ok pages={last}'
+          items = os.environ['ITEMS'].split()
+          with cf.ThreadPoolExecutor(8) as ex:
+              for n, st in ex.map(one, items): print(n, st, flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kp-${{ github.event.inputs.batch }}
+          path: lf/txt/
+          retention-days: 7
+          if-no-files-found: warn
