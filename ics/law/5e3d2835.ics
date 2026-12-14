@@ -8,13 +8,13 @@ X-WR-CALNAME:Электронные справки банков по сч
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-5e3d2835@kalendar-zakonov
-DTSTAMP:20261214T120200Z
+DTSTAMP:20261214T132515Z
 DTSTART;VALUE=DATE:20261224
 DTEND;VALUE=DATE:20261225
 SUMMARY:Вступает в силу: Электронные справк
  и банков по счетам иностранных агентов
 DESCRIPTION:Федеральный закон от 26.06.2026 № 215-Ф
- З (отдельные положения)\nС 23 декабря 2026 г
+ З (отдельные положения)\nС 24 декабря 2026 г
  ода информация о финансово-хозяйственн
  ой деятельности иностранных агентов и 
  лиц\, указанных в части 2 статьи 1 закона 
@@ -41,8 +41,9 @@ DESCRIPTION:Федеральный закон от 26.06.2026 № 215-Ф
  тся в электронном виде.\nКого коснётся: 
  Иностранные агенты\, лица под иностранн
  ым влиянием и кредитные организации.\nО
- фициальный источник: http://kremlin.ru/acts/bank/53391
-URL:http://kremlin.ru/acts/bank/53391
+ фициальный источник: http://publication.pravo.gov.ru/d
+ ocument/0001202606260075
+URL:http://publication.pravo.gov.ru/document/0001202606260075
 TRANSP:TRANSPARENT
 END:VEVENT
 END:VCALENDAR

@@ -8,14 +8,14 @@ X-WR-CALNAME:Особый режим закрытых военных го
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-71e81e3d@kalendar-zakonov
-DTSTAMP:20261214T120200Z
-DTSTART;VALUE=DATE:20261223
-DTEND;VALUE=DATE:20261224
+DTSTAMP:20261214T132515Z
+DTSTART;VALUE=DATE:20261224
+DTEND;VALUE=DATE:20261225
 SUMMARY:Вступает в силу: Особый режим закры
  тых военных городков и пресечение бесп
  илотников
 DESCRIPTION:Федеральный закон от 26.06.2026 № 192-Ф
- З (отдельные положения)\nС 23 декабря 2026 г
+ З (отдельные положения)\nС 24 декабря 2026 г
  ода в законе «Об обороне» действует осо
  бый режим закрытых военных городков Во
  оруженных Сил. В него могут входить про
@@ -75,9 +75,9 @@ DESCRIPTION:Федеральный закон от 26.06.2026 № 192-Ф
   определяет министр обороны.\nКого косн
  ётся: Военнослужащие\, лица в закрытых в
  оенных городках и органы военного упра
- вления.\nОфициальный источник: http://www.kreml
- in.ru/acts/bank/53354
-URL:http://www.kremlin.ru/acts/bank/53354
+ вления.\nОфициальный источник: http://publicati
+ on.pravo.gov.ru/document/0001202606260029
+URL:http://publication.pravo.gov.ru/document/0001202606260029
 TRANSP:TRANSPARENT
 END:VEVENT
 END:VCALENDAR
