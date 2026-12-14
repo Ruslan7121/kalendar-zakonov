@@ -17,21 +17,31 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
+      - name: Кэш конвейера (списки прокси)
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ github.workspace }}/../duma
+          key: duma-${{ github.run_id }}
+          restore-keys: |
+            duma-organs-
+            duma-
       - name: Тексты
         timeout-minutes: 30
         continue-on-error: true
         env:
+          GD_DUMA: ${{ github.workspace }}/../duma
+          FETCH_DEADLINE: '75'
           IDS: ${{ github.event.inputs.ids }}
         run: |
-          mkdir -p lf/txt
+          mkdir -p lf/txt "$GD_DUMA/lists"
           python3 - <<'PY'
           import os, re, subprocess, html, concurrent.futures as cf
           a, b = map(int, os.environ['IDS'].split('-'))
           T = re.compile(r'<title[^>]*>\s*(.*?)\s*•', re.S)
           def one(i):
               f = f'/tmp/k{i}.html'
-              r = subprocess.run(['curl', '-s', '-L', '-m', '40', '--retry', '2', '-o', f, '-w', '%{http_code}', f'http://kremlin.ru/acts/bank/{i}'], capture_output=True, text=True)
-              if r.stdout.strip() != '200': return i, 'http ' + r.stdout.strip()
+              r = subprocess.run(['bash', 'pipeline/collect/fetch.sh', f'http://kremlin.ru/acts/bank/{i}', f])
+              if r.returncode != 0: return i, 'http fail'
               h = open(f, errors='ignore').read(); os.remove(f)
               m = T.search(h); t = html.unescape(m.group(1)).strip() if m else ''
               q = re.search(r'Федеральн\w+ (?:конституционный )?закон от (\d\d\.\d\d\.\d{4}) г\. № (\d+)-(ФЗ|ФКЗ)', t)
