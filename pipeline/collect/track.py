@@ -211,6 +211,9 @@ def one(n, vote_day='', vote_rd='', rejected=False, refresh=False):
 
 
 def add_law(src, n, tr, title):
+    # Ратификации остаются в TRACK и официальных данных, но не в ленте вступления в силу.
+    if re.search(r'\bо\s+ратификации\b', title or '', re.I):
+        return src
     i = src.index('const LAWS: any = ') + len('const LAWS: any = ')
     j = src.index(';\n', i)
     L = json.loads(src[i:j])
