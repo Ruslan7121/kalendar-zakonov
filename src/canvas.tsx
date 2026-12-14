@@ -1,5 +1,5 @@
 import { trackVisits } from './ui/visits.mjs';
-import { todayOffset, returnToTodayOrTop, lawViewport, themeChange, CalendarMark, DateArrow, placeSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
+import { todayPosition, todayOffset, returnToTodayOrTop, lawViewport, themeChange, CalendarMark, DateArrow, placeSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
 import { groupFeed, DocumentFeed } from './ui/document-feed';
 import { createVoteIndex, selectedVote, type Vote } from './ui/votes';
 import { renderVoteCards } from './ui/vote-cards';
@@ -2422,10 +2422,10 @@ function ToTop({ t, cal, my, mode }: { mode:string; t: any; cal?: boolean; my?: 
     let frame = 0;
     const update = () => {
       frame = 0;
-      const distance = mode === 'l' ? todayOffset() : null;
-      const show = distance === null ? (lawViewport()?.scrollTop ?? window.scrollY) > 10 : Math.abs(distance) >= 2;
-      if (show) setDirection(distance !== null && distance > 0 ? 'down' : 'up');
-      setVisible(show);
+      const marker = mode === 'l' ? todayPosition() : null;
+      const next = marker ? marker.direction : (lawViewport()?.scrollTop ?? window.scrollY) > 10 ? 'up' : null;
+      if (next) setDirection(next);
+      setVisible(next !== null);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const focus = (e:FocusEvent) => setKb(/^(INPUT|TEXTAREA)$/.test((e.target as HTMLElement)?.tagName));
@@ -2436,8 +2436,7 @@ function ToTop({ t, cal, my, mode }: { mode:string; t: any; cal?: boolean; my?: 
     document.addEventListener('focusin',focus);
     document.addEventListener('focusout',blur);
     const observer = new ResizeObserver(schedule);
-    const pane = document.querySelector('[data-swipe]');
-    if (pane) observer.observe(pane);
+    document.querySelectorAll('[data-swipe],[data-gdbar],[data-mnav]').forEach(el => observer.observe(el));
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);

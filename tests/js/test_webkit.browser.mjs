@@ -138,6 +138,33 @@ try {
       await p.tap('[data-totop][data-direction="' + direction + '"]', { timeout: 4000 });
       chk(await until(p, centered, 4000), 'Возврат к центру по стрелке ' + direction);
     }
+    // Manual scrolling can stop anywhere in the visible feed, far from its centre.
+    for (const fraction of [0.85, 0.2]) {
+      await p.evaluate((part) => {
+        const feed = document.querySelector('[data-law-scroll]');
+        const top = document.querySelector('[data-lmonth]').getBoundingClientRect().bottom;
+        const bottom = document.querySelector('[data-mnav]').getBoundingClientRect().top;
+        const row = document.querySelector('[data-ltoday]').getBoundingClientRect();
+        feed.scrollTop += (row.top + row.bottom) / 2 - top - part * (bottom - top);
+      }, fraction);
+      chk(
+        await until(p, () => {
+          const row = document.querySelector('[data-ltoday]').getBoundingClientRect();
+          const top = document.querySelector('[data-lmonth]').getBoundingClientRect().bottom;
+          const bottom = document.querySelector('[data-mnav]').getBoundingClientRect().top;
+          const button = document.querySelector('[data-totop]');
+          return (
+            row.top >= top &&
+            row.bottom <= bottom &&
+            Math.abs(row.top + row.bottom - top - bottom) > 20 &&
+            !button.dataset.direction &&
+            button.tabIndex === -1 &&
+            getComputedStyle(button).visibility === 'hidden'
+          );
+        }),
+        'Стрелка скрыта, пока «Сегодня» видно в ленте',
+      );
+    }
     const styles = await p.evaluate(() => {
       const css = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo);
       const tab = '[data-mnav] [aria-selected=true]';

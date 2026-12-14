@@ -70,13 +70,18 @@ export function topFeedback(e: React.MouseEvent) {
 export function lawViewport() {
   return document.querySelector<HTMLElement>('[data-law-scroll]:has(> [data-swipe])');
 }
-// Positive means the marker is below the middle of the usable feed.
-export function todayOffset(pane = document.querySelector('[data-swipe]')) {
+// Use the visible feed for both arrow direction and the return target.
+export function todayPosition(pane = document.querySelector('[data-swipe]')) {
   const row = pane?.querySelector('[data-ltoday]')?.getBoundingClientRect();
   if (!row) return null;
   const top = boundary() + (pane.querySelector('[data-lmonth]')?.getBoundingClientRect().height ?? 0);
   const bottom = document.querySelector('[data-mnav]')?.getBoundingClientRect().top ?? innerHeight;
-  return (row.top + row.bottom - top - bottom) / 2;
+  const direction = row.top >= bottom ? 'down' : row.bottom <= top ? 'up' : null;
+  return { offset: (row.top + row.bottom - top - bottom) / 2, direction } as const;
+}
+
+export function todayOffset(pane = document.querySelector('[data-swipe]')) {
+  return todayPosition(pane)?.offset ?? null;
 }
 
 export function returnToTodayOrTop() {
