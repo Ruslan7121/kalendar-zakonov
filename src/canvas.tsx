@@ -2453,12 +2453,6 @@ function ToTop({ t, cal, my, mode }: { mode:string; t: any; cal?: boolean; my?: 
 }
 /* Кэши по всем дням (agShort, plainBill, fullT) пересчитываются после подгрузки месяца. */
 if (GDX) GDX.onMerge = () => { voteIndex.clear(); documentIndex = null; shortTitles = null; PLB = null; ftDone = false; PEND = calcPend(); findGen++; touchOrgIndex(); };
-// Keep navigation feedback independent of the expensive archive render.
-function SwipeNav({mode, register, render}: {mode:string; register:React.MutableRefObject<(k:string|null)=>void>; render:(active:string)=>React.ReactNode}) {
-  const [target,setTarget]=useState<string|null>(null);
-  useLayoutEffect(()=>{register.current=setTarget;return ()=>{register.current=()=>{};};},[register]);
-  return <>{render(target || mode)}</>;
-}
 function CalendarApp() {
   const gk: any = useGT0();
   const [tho, setTho] = useState<string | null>(THO0);
@@ -2737,33 +2731,31 @@ function CalendarApp() {
       </>}
       </>);
   const swR = useRef<HTMLDivElement | null>(null); const pkR = useRef<HTMLDivElement | null>(null); const clipR = useRef<HTMLDivElement | null>(null);
-  const navHighlight = useRef<(k:string|null)=>void>(()=>{}); /* 16.11.2026: подсветка вкладки переключается сразу, как только решено листать */
+  const [hl, setHl] = useState<string | null>(null); /* 16.11.2026: подсветка вкладки переключается сразу, как только решено листать */
   const [peek, setPeek] = useState<null | { k: string; dir: number; top: number }>(null); const peekR = useRef(peek); peekR.current = peek;
   const ORD = TABS.map((x) => x[0]) as string[];
   const peekTop = () => { const c = clipR.current; const b = document.querySelector('[data-gdbar]') as HTMLElement | null; if (!c) return 0; const ct = c.getBoundingClientRect().top; const bb = b ? b.getBoundingClientRect().bottom : 0; return Math.max(0, bb - ct); };
   // The incoming pane keeps its React key when it becomes the active page.
   const swTok=useRef(0);
-  const swWidth=useRef(0);
-  const dragPosition=useRef<{x:number;dir:number}|null>(null);
   const queuedTab=useRef<string|null>(null);
   const tabAction=useRef<(key:string)=>void>(()=>{});
   const setX = (x:number,dir:number,tr:string) => {
     const a=swR.current,p=pkR.current;
-    const w=swWidth.current || window.innerWidth;
+    const w=a?.offsetWidth || window.innerWidth;
     if(a){a.style.transition=tr;a.style.transform=x ? `translate3d(${x}px,0,0)` : '';}
     if(p){p.style.transition=tr;p.style.transform=`translate3d(${dir*w+x}px,0,0)`;}
   };
   const finish = (k:string|null,dir:number,x0:number) => {
     const token=++swTok.current;
     const a=swR.current;
-    const w=swWidth.current || window.innerWidth;
+    const w=a?.offsetWidth || window.innerWidth;
     const ms=Math.round(Math.max(160,Math.min(320,320*(1-Math.abs(x0)/w))));
     const swap=()=>{
       if(token!==swTok.current)return;
       ++swTok.current;
       const pane=k?pkR.current:a;
       if(pane) pane.style.transition='none';
-      flushSync(()=>{if(k)goTab(k);setPeek(null);navHighlight.current(null)});
+      flushSync(()=>{if(k)goTab(k);setPeek(null);setHl(null)});
       if(pane) pane.style.transform='';
       const next=queuedTab.current;
       queuedTab.current=null;
@@ -2771,14 +2763,11 @@ function CalendarApp() {
     };
     if(RMO()||!a){swap();return;}
     document.querySelector<HTMLElement>('[data-mnav]')?.style.setProperty('--nav-ms', `${ms}ms`);
-    if(k)navHighlight.current(k);
+    if(k)flushSync(()=>setHl(k));
     setX(k?-dir*w:0,dir,`transform ${ms}ms cubic-bezier(.25,.8,.25,1)`);
-    const moving=k && pkR.current ? pkR.current : a;
-    const done=(e:TransitionEvent)=>{if(e.target===moving && e.propertyName==='transform'){cleanup();swap();}};
-    const cleanup=()=>{clearTimeout(timer);moving.removeEventListener('transitionend',done);moving.removeEventListener('transitioncancel',done);};
-    const timer=setTimeout(()=>{cleanup();swap();},ms+80);
-    moving.addEventListener('transitionend',done);
-    moving.addEventListener('transitioncancel',done);
+    const moving=(k && pkR.current ? pkR.current : a).getAnimations?.().find(x=>(x as CSSTransition).transitionProperty==='transform');
+    if(moving) moving.finished.then(swap,swap);
+    else setTimeout(swap,ms+20);
   };
   const goTabA=(k:string)=>{
     if(peekR.current){queuedTab.current=k;return;}
@@ -2786,7 +2775,6 @@ function CalendarApp() {
     if(!m||RMO()){goTab(k);return;}
     const dir=ORD.indexOf(k)>ORD.indexOf(modeR.current)?1:-1;
     const top=peekTop();
-    swWidth.current=swR.current?.offsetWidth || window.innerWidth;
     flushSync(()=>{setPeek({k,dir,top})});
     setX(0,dir,'none');
     const token=swTok.current;
@@ -2795,34 +2783,28 @@ function CalendarApp() {
   tabAction.current=goTabA;
   useLayoutEffect(()=>{
     const pane=pkR.current;
-    if (peek && dragPosition.current) { const p=dragPosition.current; setX(p.x,p.dir,'none'); }
     if (peek?.k !== 'l' || !pane?.parentElement || !pane.querySelector('[data-lmonth]')) return;
     (localTimeline ? pane : pane.parentElement).scrollTop += todayOffset(pane) ?? 0;
   },[peek]);
   const finR = useRef(finish); finR.current = finish; const setXR = useRef(setX); setXR.current = setX; const ptR = useRef(peekTop); ptR.current = peekTop;
   useEffect(() => { if (!m) return; let sx = 0, sy = 0, ok = false, drag = false, lx = 0, lt = 0, vx = 0, dir = 0, nk: string | null = null;
-    let frame = 0, pendingX = 0;
-    const cancelPaint = () => { if (frame) cancelAnimationFrame(frame); frame = 0; };
-    const paint = () => { frame = 0; setXR.current(pendingX, dir, 'none'); };
     const hs = (el: any) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (/(auto|scroll)/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 2) return true; } return false; };
     const nb = (dx: number) => { const i = ORD.indexOf(modeR.current); return ORD[i + (dx < 0 ? 1 : -1)] || null; };
     const ts = (e: TouchEvent) => { const p = e.touches[0]; sx = lx = p.clientX; sy = p.clientY; lt = Date.now(); vx = 0; drag = false; const tg = e.target as any;
       ok = e.touches.length === 1 && sx > 20 && sx < window.innerWidth - 20 && !peekR.current && !document.querySelector('[data-gdwin], [data-zclose], [data-gdpk], [data-orgmap="feed"]') && !(tg && tg.closest && tg.closest('input, textarea, [data-noswipe], [data-gdbar], [data-mnav]')) /* 16.11.2026: свайп в любом месте под шапкой, и в пустой части экрана под коротким разделом */ && !hs(tg); };
     const tm = (e: TouchEvent) => { if (!ok) return; const p = e.touches[0]; const dx = p.clientX - sx, dy = p.clientY - sy; const now = Date.now();
       if (now > lt) { vx = (p.clientX - lx) / (now - lt); lx = p.clientX; lt = now; }
-      if (!drag) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { ok = false; return; } if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { drag = true; swWidth.current = swR.current?.offsetWidth || window.innerWidth; } else return; }
+      if (!drag) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { ok = false; return; } if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { drag = true; } else return; }
       if (e.cancelable) e.preventDefault();
       const d = dx < 0 ? 1 : -1; const k = nb(dx);
-      pendingX = k ? dx : dx * 0.22;
-      dragPosition.current={x:pendingX,dir:d};
-      if (d !== dir || k !== nk) { dir = d; nk = k; setPeek(k ? { k, dir: d, top: ptR.current() } : null); } if (!frame) frame = requestAnimationFrame(paint); };
-    const te = () => { if (!ok) return; ok = false; if (!drag) return; drag = false; cancelPaint(); paint(); const x = lx - sx;
+      if (d !== dir || k !== nk) { dir = d; nk = k; flushSync(() => setPeek(k ? { k, dir: d, top: ptR.current() } : null)); }
+      setXR.current(k ? dx : dx * 0.22, d, 'none'); };
+    const te = () => { if (!ok) return; ok = false; if (!drag) return; drag = false; const x = lx - sx;
       const go = !!nk && (Math.abs(x) > Math.min(110, window.innerWidth * 0.28) || (Math.abs(x) > 30 && Math.abs(vx) > 0.4 && Math.sign(vx) === Math.sign(x)));
-      if(go && peekR.current?.k!==nk) flushSync(()=>setPeek({k:nk!,dir,top:ptR.current()}));
-      dragPosition.current=null; finR.current(go ? nk : null, dir, x); dir = 0; nk = null; };
-    const tc = () => { cancelPaint(); dragPosition.current=null; if (drag) finR.current(null, dir, lx - sx); ok = false; drag = false; dir = 0; nk = null; };
+      finR.current(go ? nk : null, dir, x); dir = 0; nk = null; };
+    const tc = () => { if (drag) finR.current(null, dir, lx - sx); ok = false; drag = false; dir = 0; nk = null; };
     window.addEventListener('touchstart', ts, { passive: true }); window.addEventListener('touchmove', tm, { passive: false }); window.addEventListener('touchend', te, { passive: true }); window.addEventListener('touchcancel', tc, { passive: true });
-    return () => { cancelPaint(); window.removeEventListener('touchstart', ts); window.removeEventListener('touchmove', tm); window.removeEventListener('touchend', te); window.removeEventListener('touchcancel', tc); }; }, [m]);
+    return () => { window.removeEventListener('touchstart', ts); window.removeEventListener('touchmove', tm); window.removeEventListener('touchend', te); window.removeEventListener('touchcancel', tc); }; }, [m]);
   /* 01.12.2026: «?» открывает справку по живой странице текущей вкладки (src/ui/guide.tsx) */
   const [gdOpen, setGdOpen] = useState(false);
   // WKWebView can show blank tiles if scrollY jumps thousands of pixels at handoff.
@@ -2894,7 +2876,7 @@ function CalendarApp() {
         {hid && <span style={{ display: 'inline-flex', gap: 8, flex: 'none' }}><GuideBtn t={t} m={m} onClick={() => setGdOpen(!gdOpen)} />{thBtn}</span>}
       </div></div>}
 
-      {m && <div data-mtop="1" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{hid && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '2px 2px 0' }}><div data-brand="" style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2, color: t.text.primary }}><CalendarMark />Календарь законов</div><span style={{ display: 'inline-flex', gap: 8, flex: 'none' }}><GuideBtn t={t} m={m} onClick={() => setGdOpen(!gdOpen)} />{thBtn}</span></div>}{/* 16.11.2026: разделы — внизу экрана, под большим пальцем (решение владельца); вид кнопок тот же, что был в шапке */}{<SwipeNav mode={mode} register={navHighlight} render={active=>createPortal(<div data-mnav="1" data-mnavbar="1" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 48, boxSizing: 'border-box', padding: '5px 14px calc(5px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))', background: DK ? 'rgba(0,0,0,.30)' : 'rgba(255,255,255,.30)', backdropFilter:'blur(22px)', WebkitBackdropFilter:'blur(22px)', borderTop: `1px solid ${t.border.subtle}`, fontFamily: t.font.family, color: t.text.primary } as any}><div role="tablist" data-slide="" ref={el=>placeSelection(el)} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 3, gap: 2, height: 56, boxSizing: 'border-box', borderRadius: 12, background: 'transparent', border: `1px solid ${t.border.subtle}` }}>{(TABS).map(([k, l]) => <button key={k} role="tab" aria-selected={active === k} onClick={() => goTabA(k)} style={{ ...mt2(active === k), transition: 'background-color .18s, color .18s, box-shadow .18s', minWidth: 0, minHeight: 50, padding: '0 2px', fontSize: 11, letterSpacing: '-0.01em', display: 'flex', flexDirection: 'column', gap: 1, alignItems: 'center', justifyContent: 'center', textAlign: 'center', whiteSpace: 'normal', lineHeight: 1.3, borderRadius: 9, flex: k === 'd' ? '0.8 1 0' : k === 'l' ? '0.95 1 0' : '1.15 1 0' /* 15.11.2026: четыре вкладки — «Вступают в силу» в две строки */ }}><svg data-mnavic={k} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active === k ? t.text.accent : 'currentColor'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', display: 'block', opacity: active === k ? 1 : 0.7 }}>{k === 'l' ? <path d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0zM8 21h8" /> : k === 'c' ? <><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /></> : k === 'i' ? <path d="M5 20V11M12 20V4M19 20v-6" /> : <><rect x="4" y="5" width="16" height="14" rx="3" /><path d="M8 10h8M8 14h5" /></>}</svg><span style={{ display: 'flex', alignItems: 'center', height: 29, flexShrink: 0 }}><span>{k === 'l' ? <>Вступают<br />в силу</> : k === 'c' ? <>Работа<br />госорганов</> : k === 'i' ? <>Пленарные<br />заседания</> : l}</span></span></button>)}</div></div>, document.body)}/>}
+      {m && <div data-mtop="1" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{hid && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '2px 2px 0' }}><div data-brand="" style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2, color: t.text.primary }}><CalendarMark />Календарь законов</div><span style={{ display: 'inline-flex', gap: 8, flex: 'none' }}><GuideBtn t={t} m={m} onClick={() => setGdOpen(!gdOpen)} />{thBtn}</span></div>}{/* 16.11.2026: разделы — внизу экрана, под большим пальцем (решение владельца); вид кнопок тот же, что был в шапке */}{createPortal(<div data-mnav="1" data-mnavbar="1" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 48, boxSizing: 'border-box', padding: '5px 14px calc(5px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))', background: DK ? 'rgba(0,0,0,.30)' : 'rgba(255,255,255,.30)', backdropFilter:'blur(22px)', WebkitBackdropFilter:'blur(22px)', borderTop: `1px solid ${t.border.subtle}`, fontFamily: t.font.family, color: t.text.primary } as any}><div role="tablist" data-slide="" ref={el=>placeSelection(el)} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 3, gap: 2, height: 56, boxSizing: 'border-box', borderRadius: 12, background: 'transparent', border: `1px solid ${t.border.subtle}` }}>{(TABS).map(([k, l]) => <button key={k} role="tab" aria-selected={(hl || mode) === k} onClick={() => goTabA(k)} style={{ ...mt2((hl || mode) === k), transition: 'background-color .18s, color .18s, box-shadow .18s', minWidth: 0, minHeight: 50, padding: '0 2px', fontSize: 11, letterSpacing: '-0.01em', display: 'flex', flexDirection: 'column', gap: 1, alignItems: 'center', justifyContent: 'center', textAlign: 'center', whiteSpace: 'normal', lineHeight: 1.3, borderRadius: 9, flex: k === 'd' ? '0.8 1 0' : k === 'l' ? '0.95 1 0' : '1.15 1 0' /* 15.11.2026: четыре вкладки — «Вступают в силу» в две строки */ }}><svg data-mnavic={k} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={(hl || mode) === k ? t.text.accent : 'currentColor'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', display: 'block', opacity: (hl || mode) === k ? 1 : 0.7 }}>{k === 'l' ? <path d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0zM8 21h8" /> : k === 'c' ? <><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /></> : k === 'i' ? <path d="M5 20V11M12 20V4M19 20v-6" /> : <><rect x="4" y="5" width="16" height="14" rx="3" /><path d="M8 10h8M8 14h5" /></>}</svg><span style={{ display: 'flex', alignItems: 'center', height: 29, flexShrink: 0 }}><span>{k === 'l' ? <>Вступают<br />в силу</> : k === 'c' ? <>Работа<br />госорганов</> : k === 'i' ? <>Пленарные<br />заседания</> : l}</span></span></button>)}</div></div>, document.body)}
         {(mode === 'i' || mode === 'd') && <div data-hslot="1" style={{ height: 38, display: 'flex', flexDirection: 'column', justifyContent: 'center' }} />}
         {(mode === 'c' || mode === 'l') && <div data-msearch="1" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: '1 1 0', minWidth: 0 }}>{mode === 'l' ? lbox : cbox}</div>{mode === 'l' ? <ZBar m={m} laws /> : <ZBar m={m} />}</div>}
         </div>}
