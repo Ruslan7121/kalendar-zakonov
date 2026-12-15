@@ -1511,7 +1511,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
   const sAll = !!iq.trim();
   const iMs: string[] | null = sAll ? null : per === 'y' ? ((GDX && GDX.M.months) || []).filter((k: string) => yS.includes(+k.slice(3))) : per === 'm' ? mkS : per === 'w' ? (() => { const o: string[] = []; for (let d = new Date(mon); d <= sun; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) { const k = `${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; if (!o.includes(k)) o.push(k); } return o; })() : [...new Set((pdy && pdy.length ? pdy : dS).map((k: string) => k.slice(3)))];
   /* 05.12.2026: пленарные и новости берут лёгкий файл месяца (без документов органов). Полный ноябрь ~2,7 МБ вешал телефон. Поиск по-прежнему ждёт весь архив. */
-  const iWait = gdNeed(iMs ? iMs.map((k: string) => (GDX && GDX.M.file && GDX.M.file['v:' + k] ? 'v:' + k : k)) : iMs); const ld0 = !iWait;
+  const iWait = peek ? null : gdNeed(iMs ? iMs.map((k: string) => (GDX && GDX.M.file && GDX.M.file['v:' + k] ? 'v:' + k : k)) : iMs); const ld0 = !iWait;
   /* 05.12.2026: последний день с голосованиями уже в core (GDX.S.HOT). Экран не ждёт файл месяца и не показывает пустое «Данные догружаются…». */
   const dayReady = per === 'd' && dS.every((d: string) => !!(DATA[d] || (GDX && GDX.S.HOT && GDX.S.HOT.DATA && GDX.S.HOT.DATA[d]))); const showWait = !ld0 && !dayReady;
   const byNo: Record<string, any> = {};
@@ -2854,8 +2854,8 @@ function CalendarApp() {
         {m ? shown.map((key) => {
           const active = key === mode;
           return <div key={key} data-swlayer="" data-tab={key} ref={(el) => { layers.current[key] = el; }} style={{ position: active ? 'relative' : 'absolute', top: 0, left: 0, right: 0, height: '100%', overflow: 'hidden', pointerEvents: active ? undefined : 'none' }}>
-            <div data-swscroll="" data-law-scroll={key === 'l' ? '' : undefined} data-swipe={active ? '1' : undefined} data-swwarm={active ? undefined : '1'} aria-hidden={active ? undefined : true} ref={(el) => { pages.current[key] = el; }} style={{ height: '100%', overflowY: gdOpen && active ? 'hidden' : 'auto', overflowX: 'hidden', overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch', display: 'flex', flexDirection: 'column' } as any}>
-              <div style={{ flex: '1 0 auto' }}>{paneFor(key, false)}</div>
+            <div data-swscroll="" data-law-scroll={key === 'l' ? '' : undefined} data-swipe={active ? '1' : undefined} data-swwarm={active ? undefined : '1'} aria-hidden={active ? undefined : true} ref={(el) => { pages.current[key] = el; }} style={{ position: 'relative', height: '100%', overflowY: gdOpen && active ? 'hidden' : 'auto', overflowX: 'hidden', overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch', display: 'flex', flexDirection: 'column', visibility: active ? undefined : 'hidden' } as any}>
+              <div style={{ flex: '1 0 auto' }}>{paneFor(key, !active)}</div>
               {sourcesNode()}
             </div>
           </div>;

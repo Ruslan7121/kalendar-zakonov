@@ -62,7 +62,7 @@ try {
     assert.equal(await page.locator('[data-why]').count(), 0, 'окно открыто само');
     assert.equal(await page.locator('[data-imjump]').innerText(), 'Сегодня');
     assert.equal(await page.locator('[data-imjump]').getAttribute('aria-hidden'), 'true');
-    assert.equal(await page.locator('[data-whynote]').count(), 0, 'в день с голосованиями есть заметка');
+    assert.equal(await page.locator('[data-swipe] [data-whynote]').count(), 0, 'в день с голосованиями есть заметка');
     assert.ok(await page.locator('[data-imjump]').isDisabled(), 'на целевом дне «»» не выключена');
     const lab0 = await page.locator('[data-imlabel]').innerText();
     await page.locator('[data-imprev]').click();
@@ -81,16 +81,16 @@ try {
     assert.equal(await page.locator('[data-imjump]').innerText(), 'Крайнее заседание');
     assert.equal(await page.locator('[data-imjump]').getAttribute('aria-hidden'), 'true');
     assert.ok(await page.locator('[data-imjump]').isDisabled());
-    assert.match(await page.locator('[data-whynote]').innerText(), /11\s*декабря,\s*голосований нет/);
+    assert.match(await page.locator('[data-swipe] [data-whynote]').innerText(), /11\s*декабря,\s*голосований нет/);
     assert.equal(
-      await page.locator('[data-whynote]').evaluate((el) => getComputedStyle(el).borderTopWidth),
+      await page.locator('[data-swipe] [data-whynote]').evaluate((el) => getComputedStyle(el).borderTopWidth),
       '0px',
       'у заметки осталась рамка',
     );
     const hBills = await page.locator('[data-vhead]').evaluate((el) => el.getBoundingClientRect().height);
     const hCap = await rowH(page, 'im');
     const lab0 = await page.locator('[data-imlabel]').innerText();
-    await page.locator('[data-whyopen]').click();
+    await page.locator('[data-swipe] [data-whyopen]').click();
     assert.ok(await until(page, () => !!document.querySelector('[data-why]')), '«Почему?» не открыло окно');
     assert.equal(
       await page.locator('[data-why]').evaluate((el) => getComputedStyle(el).borderTopWidth),
@@ -142,7 +142,7 @@ try {
     assert.equal(await page.locator('[data-why]').count(), 0, '«Закрыть» не закрыло окно');
     await page.locator('[data-imprev]').click();
     await sleep(300);
-    assert.equal(await page.locator('[data-whynote]').count(), 0, 'на другом дне заметка осталась');
+    assert.equal(await page.locator('[data-swipe] [data-whynote]').count(), 0, 'на другом дне заметка осталась');
     const hBills2 = await page.locator('[data-vhead]').evaluate((el) => el.getBoundingClientRect().height);
     assert.ok(Math.abs(hBills - hBills2) < 0.5, `высота строки «Законопроекты» ${hBills} и ${hBills2}`);
     assert.equal(await page.locator('[data-imjump]').getAttribute('aria-hidden'), 'false', 'кнопка возврата доступна');
@@ -159,7 +159,7 @@ try {
   // 12.12.2026 — абзац про отмену 10 декабря уже не показывается
   {
     const page = await openAt('2026-12-12T12:00:00+03:00');
-    await page.locator('[data-whyopen]').click();
+    await page.locator('[data-swipe] [data-whyopen]').click();
     assert.ok(await until(page, () => !!document.querySelector('[data-why]')), '12.12: окно не открылось');
     assert.equal(await page.locator('[data-whyprev]').count(), 0, '12.12: абзац про вчера еще на экране');
     await page.close();
@@ -167,8 +167,8 @@ try {
   // 15.12.2026 — заседание назначено, голосований в данных нет: свой заголовок и текст, без «Следующее заседание»
   {
     const page = await openAt('2026-12-15T12:00:00+03:00');
-    assert.match(await page.locator('[data-whynote]').innerText(), /голосований пока нет/);
-    await page.locator('[data-whyopen]').click();
+    assert.match(await page.locator('[data-swipe] [data-whynote]').innerText(), /голосований пока нет/);
+    await page.locator('[data-swipe] [data-whyopen]').click();
     assert.ok(
       await until(
         page,
@@ -217,9 +217,9 @@ try {
     const page = await openOrg('2026-12-11T12:00:00+03:00');
     assert.equal(await page.locator('[data-omcap]').innerText(), 'крайний день с документами');
     assert.ok(await page.locator('[data-omjump]').isDisabled());
-    assert.match(await page.locator('[data-whynote]').innerText(), /11\s*декабря,\s*документов нет/);
+    assert.match(await page.locator('[data-swipe] [data-whynote]').innerText(), /11\s*декабря,\s*документов нет/);
     assert.equal(
-      await page.locator('[data-whynote]').evaluate((el) => getComputedStyle(el).borderTopWidth),
+      await page.locator('[data-swipe] [data-whynote]').evaluate((el) => getComputedStyle(el).borderTopWidth),
       '0px',
       'у заметки органов осталась рамка',
     );
@@ -232,7 +232,7 @@ try {
     await page.locator('[data-omjump]').click();
     await sleep(300);
     assert.equal(await page.locator('[data-omcap]').innerText(), 'крайний день с документами');
-    await page.locator('[data-whyopen]').click();
+    await page.locator('[data-swipe] [data-whyopen]').click();
     assert.ok(
       await until(page, () => document.querySelector('#why-title')?.textContent === 'Сегодня документов ещё нет'),
     );
@@ -243,7 +243,7 @@ try {
   // 12.12.2026 суббота — выходной, жирная дата — крайний день с документами
   {
     const page = await openOrg('2026-12-12T12:00:00+03:00');
-    await page.locator('[data-whyopen]').click();
+    await page.locator('[data-swipe] [data-whyopen]').click();
     assert.ok(await until(page, () => document.querySelector('#why-title')?.textContent === 'Сегодня выходной день'));
     assert.equal(await page.locator('[data-whytext]').innerText(), 'Последние документы: 10 декабря');
     assert.equal(await page.locator('[data-whytext] b').innerText(), '10 декабря');
@@ -264,7 +264,11 @@ try {
       'ссылка ?d= открыла не тот день',
     );
     assert.ok(await page.locator('[data-imjump]').isEnabled(), 'на дне из ссылки «»» выключена');
-    assert.equal(await page.locator('[data-whynote]').count(), 0, 'заметка видна не на сегодня и не на крайнем дне');
+    assert.equal(
+      await page.locator('[data-swipe] [data-whynote]').count(),
+      0,
+      'заметка видна не на сегодня и не на крайнем дне',
+    );
     assert.equal(await page.locator('[data-imjump]').getAttribute('aria-hidden'), 'false');
     const hLink = await rowH(page, 'im');
     await page.locator('[data-imjump]').click();
@@ -282,14 +286,14 @@ try {
     });
     await page.clock.install({ time: new Date('2026-12-11T12:00:00+03:00') });
     await page.goto(SITE.BASE + '/?tab=i', { waitUntil: 'load' });
-    assert.ok(await until(page, () => !!document.querySelector('[data-whynote]'), 15000));
+    assert.ok(await until(page, () => !!document.querySelector('[data-swipe] [data-whynote]'), 15000));
     const theme = page.getByRole('button', { name: 'Темная тема' });
     if (await theme.count()) {
       await theme.click();
       await sleep(200);
     }
     assert.equal(
-      await page.locator('[data-whynote]').evaluate((el) => getComputedStyle(el).borderTopWidth),
+      await page.locator('[data-swipe] [data-whynote]').evaluate((el) => getComputedStyle(el).borderTopWidth),
       '0px',
       'в темной теме у заметки осталась рамка',
     );

@@ -107,6 +107,7 @@ export function attachTabSwipe(zone, host) {
     if (!key) return;
     const page = host.page(key);
     if (page && !page.hasAttribute('data-swipe')) {
+      page.style.visibility = 'visible';
       page.removeAttribute('data-swwarm');
       page.setAttribute('data-swpeek', '1');
     }
@@ -152,6 +153,11 @@ export function attachTabSwipe(zone, host) {
       swiping(false);
       delete html.dataset.navtarget;
       zone.querySelectorAll('[data-swpeek]').forEach((el) => el.removeAttribute('data-swpeek'));
+      const keep = commitKey || cur;
+      zone.querySelectorAll('[data-swscroll]').forEach((el) => {
+        const tab = el.closest('[data-tab]')?.getAttribute('data-tab');
+        if (tab !== keep) el.style.visibility = '';
+      });
       const next = queued;
       queued = null;
       if (commitKey && commitKey !== cur) host.onCommit(commitKey);

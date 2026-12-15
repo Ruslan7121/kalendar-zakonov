@@ -162,7 +162,7 @@ try {
   while (!(await ev(`!!document.querySelector('[data-calgrid]')`)) && Date.now() - t1 < 20000) await sleep(300);
   await sleep(1500);
   const cn = await ev(
-    `({ txt: document.body.innerText.includes('оперативная новость Правительства'), mk: document.querySelectorAll('[data-mk=news],[data-daynews],[data-newsitem]').length })`,
+    `({ txt: (document.querySelector('[data-swipe]') || document.body).innerText.includes('оперативная новость Правительства'), mk: document.querySelectorAll('[data-swipe] [data-mk=news], [data-swipe] [data-daynews], [data-swipe] [data-newsitem]').length })`,
   );
   rep.push(`календарь: новостей ${cn.mk}, текст новости ${cn.txt}`);
   chk(!cn.txt && cn.mk === 0, 'в календаре показаны новости — они должны быть только во вкладке «Новости»');

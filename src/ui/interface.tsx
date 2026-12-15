@@ -215,8 +215,13 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
             bottom -
             (pane.querySelector('[data-lmonth]')?.clientHeight ?? 0)) /
           2;
-        for (let el: HTMLElement | null = row; el && el !== pane; el = el.offsetParent as HTMLElement | null)
+        let el: HTMLElement | null = row;
+        while (el && el !== pane) {
           y += el.offsetTop;
+          const next = el.offsetParent as HTMLElement | null;
+          if (!next || (next !== pane && !pane.contains(next))) break;
+          el = next;
+        }
         if (Math.abs(pane.scrollTop - y) >= 1) pane.scrollTop = y;
       } else {
         const distance = todayOffset();
