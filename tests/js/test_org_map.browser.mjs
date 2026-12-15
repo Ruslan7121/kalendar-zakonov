@@ -794,10 +794,7 @@ try {
       const n1 = await ev(p.s, `document.querySelectorAll('[data-itile]').length`);
       chk(n1 <= n0, `включённый набор не сузил список: ${n0} → ${n1}`);
       chk(
-        await ev(
-          p.s,
-          `!document.querySelector('[data-itile] [data-mystar]')`,
-        ),
+        await ev(p.s, `!document.querySelector('[data-itile] [data-mystar]')`),
         'звезда появилась без добавления в избранное',
       );
       chk(
