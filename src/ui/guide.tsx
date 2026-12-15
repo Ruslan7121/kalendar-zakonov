@@ -429,7 +429,7 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
         borderRadius: 20,
         background: t?.bg?.base || '#fff',
         color: t?.text?.primary || '#1d1d1f',
-        border: 'none',
+        border: `1px solid ${t?.bg?.base === '#1C1C1E' ? '#409CFF' : '#0A66D6'}`,
         boxShadow: glow,
         fontFamily: t?.font?.family || 'inherit',
         fontSize: 15,
