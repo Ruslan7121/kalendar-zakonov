@@ -1,10 +1,10 @@
 {
- "run": "11.12.2026 10:04 МСК",
+ "run": "15.12.2026 17:22 МСК",
  "window": [
-  "04.12.2026",
-  "11.12.2026"
+  "12.12.2026",
+  "15.12.2026"
  ],
- "ahead_to": "14.12.2026",
+ "ahead_to": "18.12.2026",
  "sources": {
   "pres_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=president",
@@ -14,7 +14,7 @@
   "gov_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=government",
    "status": "ok",
-   "n": 200
+   "n": 100
   },
   "economy_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&SignatoryAuthorityId=59ad7c35-7d14-424e-b305-f964615734bd",
@@ -69,12 +69,12 @@
   "foiv_daily": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&periodType=daily",
    "status": "ok",
-   "n": 0
+   "n": 9
   },
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
    "status": "ok",
-   "n": 8
+   "n": 7
   },
   "cbr_events": {
    "url": "https://www.cbr.ru/rss/eventrss",
@@ -84,7 +84,7 @@
   "mintrud_docs": {
    "url": "https://mintrud.gov.ru/document/rss",
    "status": "ok",
-   "n": 64
+   "n": 62
   },
   "mintrud_news": {
    "url": "https://mintrud.gov.ru/news/news/list",
@@ -93,8 +93,8 @@
   },
   "minfin_news": {
    "url": "https://minfin.gov.ru/ru/press-center/",
-   "status": "ok",
-   "n": 18
+   "status": "blocked:HTTP 503, страница ограничения доступа",
+   "n": 0
   },
   "minjust_events": {
    "url": "https://minjust.gov.ru/ru/events/list/",
@@ -104,7 +104,7 @@
   "minfin_pravo": {
    "url": "http://publication.pravo.gov.ru/documents/foiv283/monthly",
    "status": "ok",
-   "n": 9
+   "n": 12
   },
   "sf_meetings": {
    "url": "http://council.gov.ru/activity/meetings/",
@@ -113,7 +113,7 @@
   },
   "minfin_projects": {
    "url": "https://minfin.gov.ru/ru/document/npa_projects/",
-   "status": "ok (разбор не реализован)"
+   "status": "blocked:HTTP 503, страница ограничения доступа"
   },
   "mintrud_profstandards": {
    "url": "https://regulation.gov.ru/",
@@ -127,5 +127,5 @@
   }
  },
  "new": 0,
- "total": 1698
+ "total": 1804
 }

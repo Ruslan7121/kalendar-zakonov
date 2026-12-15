@@ -121,7 +121,8 @@ try {
       assert.ok(mid.includes('Не отправилось'), 'нет ошибки при зависшем запросе: ' + mid);
       assert.ok(!mid.includes('Отправка'), 'кнопка осталась на «Отправка…»: ' + mid);
       assert.equal(await p.locator('[data-ideatext]').inputValue(), text, 'текст идеи стёрт');
-      assert.equal(await p.locator('[data-ideaerr] a').count(), 0, 'длинная идея предлагает бота');
+      const botHref = decodeURIComponent((await p.locator('[data-ideabot]').getAttribute('href')) || '');
+      assert.match(botHref, /[?&]text=Идея: Проверка зависшей/, 'длинная идея не черновик бота: ' + botHref);
       mode = 'ok';
       await p.locator('[data-ideasend]').click();
       await sleep(1000);
@@ -149,7 +150,7 @@ try {
     await p.locator('[data-ideasend]').click();
     await p.locator('[data-ideaerr]').waitFor({ timeout: 3000 });
     assert.ok(Date.now() - t0 < 2500, 'ошибка 500 ждала таймаут: ' + (Date.now() - t0) + ' мс');
-    const href = await p.locator('[data-ideaerr] a').getAttribute('href');
+    const href = await p.locator('[data-ideabot]').getAttribute('href');
     assert.match(href || '', /[?&]start=iz[\w-]+/, 'нет ссылки в бота: ' + href);
     assert.equal(await p.locator('[data-ideatext]').inputValue(), 'Фильтр');
     assert.match(await btnOf(p), /Повторить/);

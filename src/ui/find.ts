@@ -37,6 +37,34 @@ export function idsFor(index: MiniSearch<Record<string, string>>, q: string): Se
     rows = [];
   }
   const set = new Set(rows.map((r) => String(r.id)));
+  if (box.size >= 24) box.delete(box.keys().next().value);
   box.set(n, set);
   return set;
+}
+
+// Один запрос применяется ко всему списку. Разбор строки и поиск повторяются
+// только при смене запроса или замене индекса после загрузки данных.
+export function rowMatcher<T>(getIndex: () => ReturnType<typeof indexDocs>, idOf: (row: T) => string | undefined) {
+  let previous: ReturnType<typeof indexDocs> | undefined;
+  let query: string | undefined;
+  let matches: Set<string> | null = null;
+  return (row: T, q: string) => {
+    if (!q) return true;
+    if (q !== query && !q.trim()) return true;
+    const index = getIndex();
+    if (query !== q || previous !== index) {
+      matches = idsFor(index, q);
+      previous = index;
+      query = q;
+    }
+    return !matches || matches.has(idOf(row) || '');
+  };
+}
+
+export function wordMatcher(query: string) {
+  const words = normQ(query).split(/\s+/).filter(Boolean);
+  return (text: string) => {
+    const haystack = normQ(text);
+    return words.every((word) => haystack.includes(word));
+  };
 }

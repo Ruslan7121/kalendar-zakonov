@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Путь закона: Внесен → Комитет → 1/2/3 чтение → СФ → подписание → опубликование → вступление в силу.
 Источники: sozd.duma.gov.ru (этапы, номер ФЗ), kremlin.ru/acts/bank (вступление в силу).
-Пишет блок TRACK в canvas.tsx. Ничего не выдумывается — нет даты в источнике → поле пустое + log.
+Пишет блок TRACK в data.ts. Ничего не выдумывается — нет даты в источнике → поле пустое + log.
 Отклонённый этап: дата = дата голосования (sozd «отклонить» или день из DATA).
 Запуск: python3 track.py [номер ...]  (без аргументов — все законопроекты из DATA).
 """
@@ -211,6 +211,9 @@ def one(n, vote_day='', vote_rd='', rejected=False, refresh=False):
 
 
 def add_law(src, n, tr, title):
+    # Ратификации остаются в TRACK и официальных данных, но не в ленте вступления в силу.
+    if re.search(r'\bо\s+ратификации\b', title or '', re.I):
+        return src
     i = src.index('const LAWS: any = ') + len('const LAWS: any = ')
     j = src.index(';\n', i)
     L = json.loads(src[i:j])

@@ -1,9 +1,10 @@
-// Окно «Сегодня голосований нет» — тот же вид, что у «Предложить идею»:
-// карточка по центру, скругление 20, цвета темы, на телефоне не шире экрана.
+// Окно «Сегодня голосований нет» — карточка по центру.
+// Кромка как у панели «Фильтры»: синее свечение, без серой рамки.
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { CSSProperties, ReactNode } from 'react';
 import { useEscape } from './layers';
+import { nvMix } from './nv';
 
 const ACCENT = '#0A64D6';
 
@@ -48,13 +49,18 @@ export function WhyNote({ t, lead, rest, onWhy }: { t: any; lead: string; rest: 
         width: 'max-content',
         maxWidth: 208,
         boxSizing: 'border-box',
+        height: 44,
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
         fontSize: 12,
-        lineHeight: 1.4,
+        lineHeight: 1.35,
         color: t?.text?.secondary || '#6e6e73',
-        border: `1px solid ${t?.text?.accent || '#0A66D6'}`,
+        border: 'none',
         background: t?.bg?.base || '#fff',
         borderRadius: 10,
-        padding: '5px 9px',
+        padding: '0 9px',
       }}
     >
       <span style={{ display: 'block', whiteSpace: 'nowrap' }}>{lead}</span>
@@ -194,6 +200,8 @@ export function WhyToday({
   const url = org || waiting ? '' : (why && why.url) || '';
   const prev = !org && !waiting && day === '11.12.2026' && why && why.prev && why.prev.text ? why.prev : null;
   const nextLabel = !org && !waiting && next ? dGen(next) : '';
+  const accent = t?.text?.accent || ACCENT;
+  const glow = `inset 0 0 9px 0 ${nvMix(accent, 45)}, inset 0 0 0 1.5px ${nvMix(accent, 60)}, 0 0 22px 2px ${nvMix(accent, 30)}, 0 24px 60px rgba(0,0,0,.3)`;
   const title = org
     ? off
       ? 'Сегодня выходной день'
@@ -246,8 +254,8 @@ export function WhyToday({
           borderRadius: 20,
           background: t?.bg?.base || '#fff',
           color: t?.text?.primary || '#1d1d1f',
-          border: `1px solid ${t?.border?.subtle || '#e4e4e7'}`,
-          boxShadow: '0 16px 48px rgba(0,0,0,.22)',
+          border: 'none',
+          boxShadow: glow,
           fontFamily: t?.font?.family || 'inherit',
           fontSize: 15,
           lineHeight: 1.45,

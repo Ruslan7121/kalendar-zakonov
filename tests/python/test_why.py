@@ -145,7 +145,7 @@ assert 'prev' not in ps['10.12.2026']['why']
 tmp = tempfile.mkdtemp()
 os.makedirs(os.path.join(tmp, 'out', 'cache'))
 cv = os.path.join(tmp, 'canvas.tsx')
-shutil.copy(os.path.join(ROOT, 'src', 'canvas.tsx'), cv)
+shutil.copy(os.path.join(ROOT, 'src', 'data.ts'), cv)
 r = subprocess.run(
     [sys.executable, os.path.join(ROOT, 'pipeline', 'merge', 'cal_merge.py'), cv, '--status-only'],
     env={**os.environ, 'GD_ROOT': tmp, 'CANVAS': cv, 'GD_WHY_DAY': '11.12.2026'},

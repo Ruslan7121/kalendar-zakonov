@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ставит метки законопроектов в ZTAG из out/days/*.json (поле "ztag": {"<номер>": [[для кого], [тема], [что меняется]]}) и убирает номер из ZAUTO.
-Метки проверяются по спискам ZW / ZT / ZC из canvas.tsx; неизвестная метка — ошибка, запись не делается.
-Запуск: python3 pipeline/merge/ztag_merge.py src/canvas.tsx out/days/ГГГГ-ММ-ДД.json. Запись — через common.write_canvas (проверка и резервная копия)."""
+Метки проверяются по спискам ZW / ZT / ZC из data.ts; неизвестная метка — ошибка, запись не делается.
+Запуск: python3 pipeline/merge/ztag_merge.py src/data.ts out/days/ГГГГ-ММ-ДД.json. Запись — через common.write_canvas (проверка и резервная копия)."""
 
 import json, sys, os
 

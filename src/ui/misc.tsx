@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'grok/canvas';
 import { SITE, TG } from './telegram';
 import { F } from './loader';
-import { Vote } from './nv';
+import type { Vote } from './votes';
 import { OML, OMS } from './orgs';
 import { svTop } from './sv';
 
@@ -60,16 +60,7 @@ export function pos(v: number[]) {
   return { pct: `${Math.round((v[m] / s) * 100)}%`, word: WORD[m] };
 }
 /* 14.11.2026: только официальные источники (правило проекта): *.gov.ru (Госдума, СФ, pravo.gov.ru, министерства), kremlin.ru, government.ru, cbr.ru */
-export const isOff = (u: string) => {
-  const h = String(u || '')
-    .replace(/^https?:\/\//i, '')
-    .split(/[/?#]/)[0]
-    .toLowerCase()
-    .replace(/^www\./, '');
-  return (
-    /\.gov\.ru$/.test(h) || h === 'kremlin.ru' || h === 'government.ru' || h === 'cbr.ru' || h === 'xn--b1aew.xn--p1ai'
-  );
-};
+export { isOff } from './sources.mjs';
 export function billNo(doc: string) {
   const m = doc.match(/(\d+-\d+)/);
   return m ? m[1] : null;

@@ -78,6 +78,7 @@ export function ZChip({ on, l, onClick, x, t, n, zk, pressed, none, off }: any) 
       aria-pressed={pressed == null ? undefined : !!pressed}
       data-cofnone={none ? '1' : undefined}
       data-zk={zk}
+      data-chip={on ? 'on' : 'off'}
       data-zv={zk ? l : undefined}
       data-zc={n == null ? undefined : n}
       data-zoff={off ? '1' : undefined}
@@ -92,7 +93,7 @@ export function ZChip({ on, l, onClick, x, t, n, zk, pressed, none, off }: any) 
         padding: '4px 12px',
         borderRadius: 17,
         border: `1px solid ${on ? t.text.accent : t.border.default}`,
-        background: on ? t.fill.accentSubtle : t.bg.base,
+        background: t.bg.base,
         color: on ? t.text.accent : off ? t.text.tertiary : t.text.primary,
         fontFamily: t.font.family,
         fontSize: 14,
@@ -180,4 +181,44 @@ export function FPill({
       {children}
     </button>
   );
+}
+
+// Счётчик группы учитывает выбор в двух остальных группах.
+// Считаем один раз до сортировки и рисования кнопок.
+export function countTags(rows: { g?: ZTrip }[], selection: ZSel) {
+  const keys = ['w', 't', 'c'];
+  const counts: Record<string, Map<string, number>> = { w: new Map(), t: new Map(), c: new Map() };
+  const active = keys.filter((k) => selection[k]?.length);
+  let total = 0;
+  for (const { g } of rows) {
+    let failed: string | undefined;
+    let multiple = false;
+    for (const key of active) {
+      const values = g?.[keys.indexOf(key)];
+      if (values && selection[key].some((value) => values.includes(value))) continue;
+      if (failed) {
+        multiple = true;
+        break;
+      }
+      failed = key;
+    }
+    if (multiple) continue;
+    if (!failed) total++;
+    if (!g) continue;
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      if (failed && failed !== key) continue;
+      const bucket = counts[key];
+      const tags = g[i] || [];
+      for (let j = 0; j < tags.length; j++) {
+        const tag = tags[j];
+        if (tags.indexOf(tag) === j) bucket.set(tag, (bucket.get(tag) || 0) + 1);
+      }
+    }
+  }
+  return { total, get: (key: string, value: string) => counts[key].get(value) || 0 };
+}
+
+export function GroupReset({ label, clear }: { label: string; clear: () => void }) {
+  return <button type="button" data-group-reset="" aria-label={'Сбросить группу «' + label + '»'} onClick={clear} />;
 }

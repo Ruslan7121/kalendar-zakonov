@@ -8,10 +8,6 @@ import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { siteServer } from './site_server.mjs';
 
-const WIDTHS = [
-  { w: 390, h: 844, mobile: true, dpr: 3, name: 'mobile' },
-  { w: 1280, h: 800, mobile: false, dpr: 1, name: 'desktop' },
-];
 const which = (c) => {
   try {
     return execFileSync('sh', ['-c', `command -v ${c}`])

@@ -2,6 +2,7 @@
 // (только хэш id), счетчики «новые / сегодня / 7 дней / 30 дней / всего», /stats только владельцу, /start с кнопкой приложения,
 // webhook без секрета отклоняется. D1 подменяется встроенной SQLite (node:sqlite), Telegram API — заглушкой fetch.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -91,7 +92,7 @@ for (const id of [11, 12, 13, 11]) assert.equal((await hit(await init(id))).stat
 await hit('user=%7B%22id%22%3A99%7D&hash=deadbeef');
 let s = await W.stats(DB);
 const z = { total: 0, new_today: 0, day: 0, week: 0, month: 0 };
-const asBot = (b) => ({ site: { ...z }, bot: b });
+const asBot = (b) => ({ site: { ...z, latest: null }, link: { ...z }, bot: b });
 assert.deepEqual(s, asBot({ total: 3, new_today: 3, day: 3, week: 3, month: 3 }), JSON.stringify(s));
 assert.ok(
   !sq
@@ -121,17 +122,71 @@ assert.equal((await visit('a'.repeat(32))).status, 204);
 assert.equal((await visit('a'.repeat(32))).status, 204);
 assert.equal((await visit('b'.repeat(32))).status, 204);
 s = await W.stats(DB, now);
-assert.deepEqual(s.site, { total: 2, new_today: 2, day: 2, week: 2, month: 2 }, JSON.stringify(s.site));
+assert.ok(s.site.latest >= now - 10);
+assert.deepEqual(
+  s.site,
+  { latest: s.site.latest, total: 2, new_today: 2, day: 2, week: 2, month: 2 },
+  JSON.stringify(s.site),
+);
 assert.equal(s.bot.total, 5, 'посетители сайта попали в бота');
 assert.equal(sq.prepare("SELECT COUNT(*) AS n FROM users WHERE src = 'web'").get().n, 2);
-assert.ok(
-  !sq
-    .prepare('SELECT uid FROM users')
-    .all()
-    .some((r) => String(r.uid).includes('aaaa')),
-  'в базе лежит id посетителя сайта',
+const visitSalt = sq.prepare("SELECT v FROM meta WHERE k = 'salt'").get().v;
+const visitHashes = ['a', 'b'].map((ch) =>
+  createHash('sha256')
+    .update(`${visitSalt}:web:${ch.repeat(32)}`)
+    .digest('hex'),
 );
-assert.match(W.statsText(s), /Сайт\nНовые за сегодня: 2[\s\S]*\n\nБот\n/);
+assert.deepEqual(
+  sq
+    .prepare("SELECT uid FROM users WHERE src = 'web' ORDER BY uid")
+    .all()
+    .map((r) => r.uid),
+  visitHashes.sort(),
+  'в базе должны храниться только хэши id посетителей сайта',
+);
+assert.match(W.statsText(s), /Сайт\nАктивные за сегодня: 2\n {2}• Впервые зашли сегодня: 2[\s\S]*\n\nБот\n/);
+
+const checkVisit = async (id) =>
+  (
+    await W.default.fetch(new Request('https://bot.example/visit-status', { method: 'POST', body: id.repeat(32) }), env)
+  ).json();
+assert.deepEqual(await checkVisit('c'), { status: 'unknown' });
+assert.deepEqual(await checkVisit('a'), { status: 'new' });
+const tagged = () =>
+  W.default.fetch(new Request('https://bot.example/visit?ref=owner', { method: 'POST', body: 'a'.repeat(32) }), env);
+await tagged();
+await tagged();
+s = await W.stats(DB);
+assert.equal(s.site.total, 2);
+assert.equal(s.link.total, 1);
+assert.equal(s.link.new_today, 1);
+assert.match(W.statsText(s), /Вернулись с прошлых дней: 0/);
+const midnight = Math.floor((now + 10800) / 86400) * 86400 - 10800;
+for (const table of ['users', 'owner_visits']) {
+  sq.prepare(`UPDATE ${table} SET first_seen=?,last_seen=? WHERE uid IN (SELECT uid FROM owner_visits)`).run(
+    midnight - 1,
+    midnight - 1,
+  );
+}
+assert.deepEqual(await checkVisit('a'), { status: 'missing' });
+assert.deepEqual(await checkVisit('a'), { status: 'missing' });
+await visit('a'.repeat(32));
+assert.deepEqual(await checkVisit('a'), { status: 'returning' });
+s = await W.stats(DB);
+assert.equal(s.link.day, 0);
+assert.equal(s.site.day - s.site.new_today, 1);
+await tagged();
+await tagged();
+s = await W.stats(DB);
+assert.equal(s.link.day, 1);
+assert.equal(s.link.new_today, 0);
+assert.match(
+  W.statsText(s),
+  /Сайт\nАктивные за сегодня: 2\n {2}• Впервые зашли сегодня: 1\n {2}• Вернулись с прошлых дней: 1/,
+);
+assert.doesNotMatch(W.statsText(s), /ref=owner|последнего визита|Вернулись —/);
+assert.equal(s.site.total, 2);
+assert.equal(s.bot.total, 5);
 
 // webhook
 const sec = await W.webhookSecret(TOKEN);
@@ -2112,6 +2167,26 @@ assert.ok(
     /Что приняла Госдума/,
     'обычный /start стал идеей',
   );
+}
+
+// 11.12.2026: длинный текст, который не влез в /start, приходит черновиком «Идея: …»
+{
+  const ideasBefore = sq.prepare('SELECT COUNT(*) AS n FROM ideas').get().n;
+  sent.length = 0;
+  await upd(6161, 'Идея: Добавьте в календарь региональную неделю целиком и пояснение у кнопки');
+  assert.equal(
+    sq.prepare('SELECT COUNT(*) AS n FROM ideas').get().n,
+    ideasBefore + 1,
+    'черновик «Идея:» не сохранился',
+  );
+  const row = sq.prepare('SELECT text, src FROM ideas ORDER BY id DESC LIMIT 1').get();
+  assert.equal(row.text, 'Добавьте в календарь региональную неделю целиком и пояснение у кнопки');
+  assert.equal(row.src, 'tg');
+  const toOwner = sent.find((x) => /sendMessage$/.test(x.u) && x.b.chat_id === 777);
+  const toUser = sent.find((x) => /sendMessage$/.test(x.u) && x.b.chat_id === 6161);
+  assert.ok(toOwner && /региональную неделю/.test(toOwner.b.text), 'черновик не дошел владельцу');
+  assert.match(toUser.b.text, /идея отправлена/);
+  assert.ok(!/Что приняла Госдума/.test(toUser.b.text), 'черновик «Идея:» показал приветствие');
 }
 
 // 10.12.2026: POST /idea отвечает сразу после записи в базу, уведомление владельцу — в фоне (ctx.waitUntil).

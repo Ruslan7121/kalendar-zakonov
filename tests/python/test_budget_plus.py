@@ -13,9 +13,9 @@ num = lambda x: float(x.replace(' ', '').replace(',', '.'))
 
 class BudgetPlus(unittest.TestCase):
     def test_blocks(self):
-        b = C.get_block(
-            open(os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'canvas.tsx')).read(), 'BUDGET'
-        )['615-9']
+        b = C.get_block(open(os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'data.ts')).read(), 'BUDGET')[
+            '615-9'
+        ]
         y, w = b['y'], b['w']
         self.assertEqual(len(y['cols']), 5)
         rows = {r[0]: r for r in y['rows']}

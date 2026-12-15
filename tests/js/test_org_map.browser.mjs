@@ -187,9 +187,15 @@ try {
         chk(
           await ev(
             p.s,
-            `(() => { const b = document.querySelector('[data-omprev]'); const c = getComputedStyle(b); return c.borderTopWidth === '0px' && b.offsetWidth === 36; })()`,
+            `(() => { return ['[data-omprev]', '[data-omnext]'].every(sel => {
+              const b = document.querySelector(sel);
+              if (!b) return false;
+              const c = getComputedStyle(b);
+              return c.borderTopWidth === '1px' && c.borderTopStyle === 'solid' && c.borderTopLeftRadius === '12px' &&
+                b.offsetWidth === 44 && b.offsetHeight === 44;
+            }); })()`,
           ),
-          'стрелки не такие, как в календаре месяца (без рамки, 36 px)',
+          'стрелки периода должны иметь контур 1 px, скругление 12 px и размер 44 × 44 px',
         );
       }
       chk(
@@ -502,7 +508,14 @@ try {
       );
       {
         const want = Number((cta.match(/\d+/) || [0])[0]);
-        const got = await ev(p.s, `document.querySelectorAll('[data-omdoc]').length`);
+        const count = `document.querySelectorAll('[data-omdoc]').length`;
+        let got = await ev(p.s, count);
+        chk(got === Math.min(want, 24), 'неверный размер первой порции: ' + got);
+        while (got > 0 && got < want) {
+          await ev(p.s, `[...document.querySelectorAll('[data-omdoc]')].at(-1).scrollIntoView()`);
+          if (!(await until(p.s, `${count} > ${got}`, 3000))) break;
+          got = await ev(p.s, count);
+        }
         chk(got === want, `число карточек в ленте (${got}) не равно числу на кнопке (${want})`);
       }
       await click(p, '[data-omback]');
@@ -582,7 +595,7 @@ try {
         await sleep(700);
         const r = await ev(
           p.s,
-          `(() => { const u = document.querySelector('[aria-label="Наверх"]'); const f = document.querySelector('[data-myfab]'); if (!u || !f) return null; const a = u.getBoundingClientRect(), b = f.getBoundingClientRect(); return { ub: a.bottom, ft: b.top, vis: getComputedStyle(u).visibility }; })()`,
+          `(() => { const u = document.querySelector('[data-totop]'); const f = document.querySelector('[data-myfab]'); if (!u || !f) return null; const a = u.getBoundingClientRect(), b = f.getBoundingClientRect(); return { ub: a.bottom, ft: b.top, vis: getComputedStyle(u).visibility }; })()`,
         );
         chk(r && r.vis === 'visible' && r.ub <= r.ft + 1, `кнопка «Наверх» не выше звёздочки: ${JSON.stringify(r)}`);
         const q = await ev(
@@ -781,11 +794,8 @@ try {
       const n1 = await ev(p.s, `document.querySelectorAll('[data-itile]').length`);
       chk(n1 <= n0, `включённый набор не сузил список: ${n0} → ${n1}`);
       chk(
-        await ev(
-          p.s,
-          `[...document.querySelectorAll('[data-itile]')].every((e) => !!e.querySelector('[data-mystar]'))`,
-        ),
-        'не на всех оставшихся плитках звёздочка «Для вас»',
+        await ev(p.s, `!document.querySelector('[data-itile] [data-mystar]')`),
+        'звезда появилась без добавления в избранное',
       );
       chk(
         await ev(
@@ -913,18 +923,23 @@ try {
       await p.close();
       p = await open('/?tab=c');
       await until(p.s, `!!document.querySelector('[data-omprev]') && !!document.querySelector('[data-omtile]')`, 12000);
-      let empty2 = 0;
+      // На границе месяца ждём новую дату и её плитки, а не фиксированное время.
+      const label = "document.querySelector('[data-omlabel]')?.innerText";
       for (let k = 0; k < 25; k++) {
-        const has = await ev(p.s, `!!document.querySelector('[data-omtile]')`);
-        if (!has) empty2++;
+        const before = await ev(p.s, label);
         const ok = await ev(
           p.s,
           `(() => { const b = document.querySelector('[data-omprev]'); if (!b || b.disabled) return false; b.click(); return true; })()`,
         );
         if (!ok) break;
-        await sleep(250);
+        const ready = await until(
+          p.s,
+          `(${label}) && (${label}) !== ${JSON.stringify(before)} && !!document.querySelector('[data-omtile]')`,
+          8000,
+        );
+        chk(ready, `«Работа госорганов»: нет документов после перехода назад с ${before} на ${await ev(p.s, label)}`);
+        if (!ready) break;
       }
-      chk(empty2 === 0, `«Работа госорганов»: стрелка «назад» показала ${empty2} дн. без документов`);
       await p.close();
     }
     {

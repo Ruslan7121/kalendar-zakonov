@@ -14,10 +14,10 @@ import texts_check
 # --- помощники и одна константа во всех слоях ---
 assert C.ORG_HIDE_FROM == '19.11.2026'
 assert not C.org_hide_from('18.11.2026') and C.org_hide_from('19.11.2026')
-cv = open(os.path.join(R, 'src', 'canvas.tsx'), encoding='utf-8').read()
-assert f"const ORG_HIDE_FROM = '{C.ORG_HIDE_FROM}'" in cv
-sd = open(os.path.join(R, 'pipeline', 'merge', 'split_data.mjs'), encoding='utf-8').read()
-assert f"ORG_HIDE_FROM = '{C.ORG_HIDE_FROM}'" in sd
+rules = open(os.path.join(R, 'src', 'ui', 'documents.mjs'), encoding='utf-8').read()
+assert f"const ORG_HIDE_FROM = '{C.ORG_HIDE_FROM}'" in rules
+for name in ('src/canvas.tsx', 'pipeline/merge/split_data.mjs'):
+    assert 'ui/documents.mjs' in open(os.path.join(R, name), encoding='utf-8').read()
 
 assert C.org_missing({'ty': 'решение', 'sut': ['А.'], 'who': 'Все.'}) == []
 assert C.org_missing({'ty': 'решение', 'sut': 'А.'}) == ['«Кого коснётся»']

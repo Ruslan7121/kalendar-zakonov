@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 tmp = tempfile.mkdtemp()
 os.makedirs(os.path.join(tmp, 'out', 'cache'))
 cv = os.path.join(tmp, 'canvas.tsx')
-shutil.copy(os.path.join(ROOT, 'src', 'canvas.tsx'), cv)
+shutil.copy(os.path.join(ROOT, 'src', 'data.ts'), cv)
 pre = 'const CAL: any = '
 
 

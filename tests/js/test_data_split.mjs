@@ -1,6 +1,6 @@
 // Пункт 10 (12.11.2026): данные сайта вынесены из JS в data/*.json и грузятся по месяцам (pipeline/merge/split_data.mjs, web/gdx.ts).
 // Проверяется без сети и браузера (fetch подменён чтением файлов):
-//  1) data/ в git совпадает с тем, что генератор получает из src/canvas.tsx (конвейер не оставил данные только в canvas);
+//  1) data/ в git совпадает с тем, что генератор получает из src/data.ts (конвейер не оставил данные только в canvas);
 //  2) после подгрузки всех месяцев код сайта видит те же DATA, CAL, ORG, SUM, FULL, … что и canvas (по содержимому;
 //     у объектов по дням — и по порядку ключей), а также DAYS/COUNT;
 //  3) каждый месяц отдельно (только core + этот месяц): все законопроекты и постановления DATA этого месяца видны в
@@ -225,7 +225,8 @@ console.log(
 
 // 6) сборка
 const out = path.join(tmp, 'app.js');
-await build({
+const result = await build({
+  metafile: true,
   entryPoints: [path.join(ROOT, 'web/main.tsx')],
   bundle: true,
   minify: true,
@@ -238,6 +239,9 @@ await build({
   logLevel: 'warning',
   absWorkingDir: ROOT,
 });
+const inputs = Object.keys(result.metafile.inputs).map((f) => f.split(path.sep).join('/'));
+assert.ok(inputs.includes('web/gen/data.ts'), 'Браузер должен получать данные через загрузчик месяцев');
+assert.ok(!inputs.includes('src/data.ts'), 'Исходный архив не должен попадать в браузерную сборку');
 const js = fs.readFileSync(out, 'utf8');
 const sz = fs.statSync(out).size;
 const pick = (s) => s.split('\n').find((l) => l.length > 40) || s; // характерные строки данных
@@ -259,7 +263,8 @@ for (const [n, m] of Object.entries(MARKS)) {
   assert.ok(m && m.length > 10, `нет образца ${n}`);
   assert.ok(!js.includes(m), `в app.js остались встроенные данные ${n}: «${m.slice(0, 60)}»`);
 }
-assert.ok(sz < 700000, `app.js ${sz} байт — данные снова встроены? (было 1 733 631)`);
+// UI changes add a small amount of code; archive exclusion is checked above.
+assert.ok(sz < 701000, `app.js ${sz} байт — данные снова встроены? (было 1 733 631)`);
 const ds = fs.readdirSync(dd).map((f) => [f, fs.statSync(path.join(dd, f)).size]);
 console.log(`  app.js ${sz} байт (до пункта 10: 1 733 631); data: ${ds.map(([f, s]) => `${f} ${s}`).join(', ')}`);
 fs.rmSync(tmp, { recursive: true, force: true });

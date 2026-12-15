@@ -52,7 +52,7 @@ jobs:
         if: ${{ !inputs.only_check }}
         run: |
           python3 pipeline/collect/laws_src.py 2>&1 | tee laws.log
-          python3 pipeline/merge/strip_code_only.py && node pipeline/merge/split_data.mjs
+          node pipeline/merge/split_data.mjs
       - name: Полнота «Вступают в силу» (подборки Госдумы, только отчет)
         run: |
           python3 pipeline/collect/laws_check.py http://duma.gov.ru/news/64396/ http://duma.gov.ru/news/64038/ 2>&1 | tee laws_check.log || true

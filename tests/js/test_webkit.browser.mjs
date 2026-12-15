@@ -99,6 +99,155 @@ try {
   };
   const focused = (p, sel) => p.evaluate((s) => document.activeElement === document.querySelector(s), sel);
 
+  // The active button must not paint a second tile over the animated selection.
+  {
+    const p = await open('/?tab=l');
+    await p.waitForSelector('[data-lmonth]');
+    await p.waitForSelector('[data-law-scroll] [data-ltoday]');
+    const gutter = await p.evaluate(() => {
+      const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const feed = rect('[data-law-scroll]');
+      const card = rect('[data-lo] .gd-row');
+      const header = rect('[data-gdbar]');
+      return {
+        space: feed.right - card.right,
+        alignment: Math.abs(card.right - header.right),
+        right: innerWidth - feed.right,
+      };
+    });
+    chk(
+      gutter.space >= 10 && gutter.alignment < 2 && gutter.right >= 0,
+      'Полоса прокрутки за пределами карточек: ' + JSON.stringify(gutter),
+    );
+    const centered = () => {
+      const row = document.querySelector('[data-ltoday]').getBoundingClientRect();
+      const top = document.querySelector('[data-lmonth]').getBoundingClientRect().bottom;
+      const bottom = document.querySelector('[data-mnav]').getBoundingClientRect().top;
+      const feed = document.querySelector('[data-law-scroll]').getBoundingClientRect();
+      return (
+        Math.abs(feed.bottom - bottom) < 2 &&
+        Math.abs((row.top + row.bottom - top - bottom) / 2) < 2 &&
+        window.scrollY === 0 &&
+        !document.querySelector('[data-totop][data-direction]')
+      );
+    };
+    chk(await until(p, centered), 'При открытии «Сегодня» должно быть по центру');
+    await p.evaluate(() => {
+      const feed = document.querySelector('[data-law-scroll]');
+      feed.scrollTop = feed.scrollHeight;
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      feed.scrollTop = feed.scrollHeight;
+    });
+    chk(await until(p, centered), 'При восстановлении вкладки «Сегодня» должно быть по центру');
+    await p.evaluate(() => {
+      const feed = document.querySelector('[data-law-scroll]');
+      feed.scrollTop = 0;
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    chk(await until(p, centered), 'При возврате из фона «Сегодня» должно быть по центру');
+    for (const direction of ['down', 'up']) {
+      await p.evaluate((dir) => {
+        const feed = document.querySelector('[data-law-scroll]');
+        feed.scrollTop = dir === 'down' ? 0 : feed.scrollHeight;
+      }, direction);
+      await p.tap('[data-totop][data-direction="' + direction + '"]', { timeout: 4000 });
+      chk(await until(p, centered, 4000), 'Возврат к центру по стрелке ' + direction);
+    }
+    // Manual scrolling can stop anywhere in the visible feed, far from its centre.
+    for (const fraction of [0.85, 0.2]) {
+      await p.evaluate((part) => {
+        const feed = document.querySelector('[data-law-scroll]');
+        const top = document.querySelector('[data-lmonth]').getBoundingClientRect().bottom;
+        const bottom = document.querySelector('[data-mnav]').getBoundingClientRect().top;
+        const row = document.querySelector('[data-ltoday]').getBoundingClientRect();
+        feed.scrollTop += (row.top + row.bottom) / 2 - top - part * (bottom - top);
+      }, fraction);
+      chk(
+        await until(p, () => {
+          const row = document.querySelector('[data-ltoday]').getBoundingClientRect();
+          const top = document.querySelector('[data-lmonth]').getBoundingClientRect().bottom;
+          const bottom = document.querySelector('[data-mnav]').getBoundingClientRect().top;
+          const button = document.querySelector('[data-totop]');
+          return (
+            row.top >= top &&
+            row.bottom <= bottom &&
+            Math.abs(row.top + row.bottom - top - bottom) > 20 &&
+            !button.dataset.direction &&
+            button.tabIndex === -1 &&
+            getComputedStyle(button).visibility === 'hidden'
+          );
+        }),
+        'Стрелка скрыта, пока «Сегодня» видно в ленте',
+      );
+    }
+    const styles = await p.evaluate(() => {
+      const css = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo);
+      const tab = '[data-mnav] [aria-selected=true]';
+      return {
+        month: css('[data-lmonth]').backgroundColor,
+        page: getComputedStyle(document.body).backgroundColor,
+        tab: css(tab).backgroundColor,
+        shadows: [
+          css(tab).boxShadow,
+          css('[data-mnav] [data-slide]', '::before').boxShadow,
+          css('[data-myfab]').boxShadow,
+          css('[data-totop]>span').boxShadow,
+          css('[data-calfab]').boxShadow,
+        ],
+      };
+    });
+    chk(styles.month === styles.page, 'Фон месяца отличается от фона страницы');
+    chk(styles.tab === 'rgba(0, 0, 0, 0)' || styles.tab === 'transparent', 'Двойная подложка вкладки');
+    chk(
+      styles.shadows.every((x) => x === 'none'),
+      'Тени нижних кнопок в тёмной теме',
+    );
+    for (const key of ['i', 'l', 'c', 'i', 'd', 'l']) {
+      const result = await p.evaluate(
+        (k) =>
+          new Promise((resolve) => {
+            const start = performance.now();
+            const list = k === 'l' || k === 'i';
+            const star = document.querySelector('[data-myfab]');
+            let height,
+              incoming,
+              stable = true,
+              frames = 0;
+            function sample() {
+              const next = document.querySelector('[data-swpeek]');
+              const active = document.querySelector('[data-swipe]');
+              if (next) {
+                incoming = next;
+                height = next.offsetHeight;
+              }
+              if (list && star && window.scrollY !== 0) stable = false;
+              if (list && star && document.querySelector('[data-myfab]') !== star) stable = false;
+              if (list && incoming && !next && Math.abs(active.offsetHeight - height) > 1) stable = false;
+              const pane = next || active;
+              if (!pane || !pane.childElementCount || getComputedStyle(pane).opacity !== '1') stable = false;
+              if (incoming) {
+                const layer = incoming.closest('[data-law-scroll]') || incoming;
+                if (getComputedStyle(layer).willChange !== 'transform') stable = false;
+                if (layer !== incoming && getComputedStyle(incoming).transform !== 'none') stable = false;
+              }
+              if (incoming && !next && ++frames >= 4) return resolve(stable && incoming === active);
+              if (performance.now() - start > 4000) return resolve(false);
+              requestAnimationFrame(sample);
+            }
+            document
+              .querySelector('[data-mnavic="' + k + '"]')
+              .closest('button')
+              .click();
+            requestAnimationFrame(sample);
+          }),
+        key,
+      );
+      chk(result, 'При переходе меняется слой или содержимое вкладки ' + key);
+    }
+    await p.close();
+    rep.push('6 переходов без пересоздания страницы и скачка высоты списков, фон месяца и тени');
+  }
+
   // 1–2. загрузка и горизонтальная прокрутка на всех вкладках
   for (const [t, sel] of [
     ['l', '[data-lq]'],
@@ -112,6 +261,22 @@ try {
     const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     chk(w[0] <= w[1] + 1, `вкладка ${t}: горизонтальная прокрутка (${w[0]} > ${w[1]})`);
     chk(p.__errs.length === 0, `вкладка ${t}: ошибки страницы: ${p.__errs.slice(0, 2).join(' | ')}`);
+    const arrows = await p.evaluate(() => {
+      const icons = [...document.querySelectorAll('[data-date-arrow]')].filter((el) => el.getClientRects().length);
+      return (
+        icons.length >= 2 &&
+        icons.every((icon) => {
+          const box = icon.parentElement.getBoundingClientRect();
+          const mark = icon.querySelector('g').getBoundingClientRect();
+          return (
+            Math.abs(mark.left + mark.right - box.left - box.right) < 1 &&
+            Math.abs(mark.top + mark.bottom - box.top - box.bottom) < 1 &&
+            (icon.dataset.dateArrow !== 'jump' || getComputedStyle(icon).stroke === 'rgb(50, 133, 223)')
+          );
+        })
+      );
+    });
+    chk(arrows, `вкладка ${t}: центрирование стрелок и цвет двойной стрелки`);
     // 3. фокус не теряется на первой букве; нижняя панель скрыта при наборе и возвращается
     await p.tap(sel);
     await p.keyboard.type('б', { delay: 40 });
@@ -223,7 +388,9 @@ try {
     );
     const kbH = Math.round(full.height * 0.45);
     await p.setViewportSize({ width: full.width, height: full.height - kbH }); // как будто поднялась клавиатура
-    await sleep(500);
+    // В WebKit изменение viewport и событие resize приходят раздельно.
+    // Дожидаемся обработки события, затем проверяем точное положение панели.
+    await until(p, () => parseInt(document.documentElement.style.getPropertyValue('--gd-kbo')) > 0);
     const under = () =>
       p.evaluate(() => {
         const b = document.querySelector('[data-mnavbar]').getBoundingClientRect();
@@ -331,11 +498,76 @@ try {
           colorScheme: 'dark',
           isVersionAtLeast: () => false,
           BackButton: deep({ show: noop, hide: noop, onClick: noop, offClick: noop }),
-          onEvent: noop,
-          offEvent: noop,
+          onEvent: (name, callback) => window.addEventListener(name, callback),
+          offEvent: (name, callback) => window.removeEventListener(name, callback),
         }),
       };
     });
+    const launch = await tctx.newPage();
+    await launch.setViewportSize({ width: 320, height: 440 });
+    await launch.goto(SITE.BASE + '/', { waitUntil: 'load' });
+    await launch.waitForSelector('[data-law-scroll] [data-ltoday]');
+    const aligned = () => {
+      const rect = (key) => document.querySelector('[data-' + key + ']').getBoundingClientRect();
+      const row = rect('ltoday');
+      return (
+        Math.abs(row.top + row.bottom - rect('lmonth').bottom - rect('mnav').top) < 4 &&
+        !document.querySelector('[data-totop][data-direction]')
+      );
+    };
+    // Check painted pixels away from the sticky header, date column and floating controls.
+    const checkCards = async () => {
+      const clip = await launch.evaluate(() => {
+        const y = Math.ceil(document.querySelector('[data-lmonth]').getBoundingClientRect().bottom);
+        const end = document.querySelector('[data-mnav]').getBoundingClientRect().top;
+        return { x: 80, y, width: innerWidth - 160, height: Math.floor(end - y) };
+      });
+      const png = await launch.screenshot({ clip, scale: 'css' });
+      const painted = await launch.evaluate(
+        async (src) => {
+          const img = new Image();
+          img.src = src;
+          await img.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          return [0, 0.6].every((start) => {
+            const data = ctx.getImageData(0, img.height * start, img.width, img.height * 0.4).data;
+            let bright = 0;
+            for (let i = 0; i < data.length; i += 4)
+              if (data[i] > 165 && data[i + 1] > 165 && data[i + 2] > 165) bright++;
+            return bright > 40;
+          });
+        },
+        'data:image/png;base64,' + png.toString('base64'),
+      );
+      chk(painted, 'Telegram: на снимке должны быть видны заголовки карточек выше и ниже отметки');
+    };
+    chk(await until(launch, aligned), 'Telegram: старт в маленьком окне');
+    await checkCards();
+    await launch.setViewportSize({ width: 402, height: 774 });
+    chk(await until(launch, aligned), 'Telegram: центр после разворачивания');
+    await checkCards();
+    await launch.evaluate(() => {
+      window.dispatchEvent(new Event('pointerdown'));
+      document.querySelector('[data-law-scroll]').scrollTop = 0;
+      window.dispatchEvent(new Event('viewportChanged'));
+    });
+    await launch.setViewportSize({ width: 402, height: 740 });
+    await sleep(250);
+    chk(
+      await launch.evaluate(() => document.querySelector('[data-law-scroll]').scrollTop === 0),
+      'Telegram: сохранять ручную прокрутку',
+    );
+    await launch.evaluate(() => {
+      window.dispatchEvent(new Event('activated'));
+      document.querySelector('[data-law-scroll]').scrollTop += 800;
+    });
+    chk(await until(launch, aligned), 'Telegram: центр при повторном открытии');
+    await checkCards();
+    await launch.close();
     const p = await tctx.newPage();
     await p.goto(SITE.BASE + '/?tab=i', { waitUntil: 'load' });
     await p.waitForSelector('[data-iq]', { timeout: 15000 });

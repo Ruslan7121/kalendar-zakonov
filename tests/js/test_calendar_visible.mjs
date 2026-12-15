@@ -1,5 +1,5 @@
 // Инвариант (12.11.2026, пункт 8): каждый законопроект из DATA виден в календаре.
-// Проверяется настоящий код загрузки сайта (src/canvas.tsx): список дня Госдумы = повестка CAL.p[].a ∪ голосования DATA,
+// Проверяется настоящий код загрузки сайта (src/data.ts): список дня Госдумы = повестка CAL.p[].a ∪ голосования DATA,
 // постановления «Пост. N» — отдельные карточки p.r. Без сети. Запуск: node tests/js/test_calendar_visible.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -45,14 +45,14 @@ function check(T, label) {
 
 // 1) Продовый canvas: все голосования DATA видны после загрузки.
 const T = await loadCanvas(['CAL', 'DATA']);
-const st = check(T, 'src/canvas.tsx');
+const st = check(T, 'src/data.ts');
 assert.ok(st.bills > 300, `слишком мало голосований по законопроектам в DATA (${st.bills}) — DATA не прочитан?`);
 
 // 2) Октябрьский случай: законопроекты, по которым голосовали, но которых нет в опубликованной повестке
 //    (до пункта 2 их было 54 и они не показывались). Берём «сырую» повестку из исходника до объединения.
-const src = fs.readFileSync(path.join(ROOT, 'src', 'canvas.tsx'), 'utf8');
+const src = fs.readFileSync(path.join(ROOT, 'src', 'data.ts'), 'utf8');
 const m = src.match(/^const CAL: any = (\{.*\});$/m);
-assert.ok(m, 'не найден литерал const CAL в src/canvas.tsx');
+assert.ok(m, 'не найден литерал const CAL в src/data.ts');
 const raw = Object.fromEntries(JSON.parse(m[1]).p.map((p) => [p.d, new Set((p.a || []).map((x) => x[0]))]));
 const octHidden = [];
 for (const d of Object.keys(T.DATA))
@@ -77,30 +77,26 @@ const vx = T.CAL.p.filter((p) => p.d.endsWith('.10.2026')).reduce((s, p) => s + 
 assert.equal(vx, octHidden.length, 'p.vx за октябрь не совпадает с числом законопроектов вне повестки');
 
 // 3) Регрессия на синтетике: день без CAL.p и законопроект вне повестки дня с повесткой должны появиться;
-//    если объединение сломать (убрать IIFE), проверка обязана упасть.
-// синтетический canvas лежит в другой папке: относительные пути к src/ui/* заменяются абсолютными (22.11.2026)
-const fixImp = (s) => s.replace(/from '\.\/ui\//g, "from '" + path.join(ROOT, 'src', 'ui') + '/');
+// Подключаем тот же модуль объединения в копии архива.
+const mergeCall = 'mergeAgenda(CAL, DATA, INFO, SHORT, RES_T);';
+const fixture = src.replace("from './data-merge'", 'from ' + JSON.stringify(path.join(ROOT, 'src', 'data-merge.ts')));
+assert.ok(fixture.includes(mergeCall));
 const inject = (s) =>
   s.replace(
-    'const isResDoc =',
+    mergeCall,
     "DATA['31.12.2026'] = `900001|999901-9|Тестовый законопроект вне календаря|1-е|1|300/0/0/150|\\n900002|Пост. 999-9|Тестовое постановление|—|1|300/0/0/150|`;\n" +
-      "DATA['01.10.2026'] = (DATA['01.10.2026'] || '') + `\\n900003|999902-9|Тестовый законопроект вне повестки|1-е|1|300/0/0/150|`;\nconst isResDoc =",
+      "DATA['01.10.2026'] = (DATA['01.10.2026'] || '') + `\\n900003|999902-9|Тестовый законопроект вне повестки|1-е|1|300/0/0/150|`;\n" +
+      mergeCall,
   );
 const fx = path.join(fs.mkdtempSync(path.join(path.dirname(new URL(import.meta.url).pathname), '.tmp-')), 'canvas.tsx');
 try {
-  fs.writeFileSync(fx, inject(fixImp(src)).replace(/from '\.\/ui\//g, "from '" + path.join(ROOT, 'src', 'ui') + '/')); // синтетический canvas лежит в другой папке
+  fs.writeFileSync(fx, inject(fixture));
   const S = await loadCanvas(['CAL', 'DATA'], fx);
   check(S, 'синтетика');
   const p31 = S.CAL.p.find((p) => p.d === '31.12.2026');
   assert.ok(p31 && p31.a.some((x) => x[0] === '999901-9') && p31.r.some((g) => g.n === '999-9'));
   assert.equal(S.CAL.p[S.CAL.p.length - 1].d, '31.12.2026', 'CAL.p не отсортирован по дате после объединения');
-  fs.writeFileSync(
-    fx,
-    inject(fixImp(src)).replace(
-      /\n\(\(\) => \{ const byD: Record<string, any> = Object\.fromEntries\(CAL\.p\.map/,
-      '\n(() => { return; const byD: Record<string, any> = Object.fromEntries(CAL.p.map',
-    ),
-  );
+  fs.writeFileSync(fx, inject(fixture).replace(mergeCall, ''));
   const B = await loadCanvas(['CAL', 'DATA'], fx);
   assert.throws(
     () => check(B, 'без объединения'),

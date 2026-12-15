@@ -189,7 +189,7 @@ def gov_meetings():
 
 def load_static(path=STATIC):
     """Распорядок сессии. 15.11.2026: $GD_DUMA/calendar_static.json лежит только в кэше Actions; если кэш восстановлен из запуска
-    другого workflow (laws, organs) без этого файла, распорядок берется из CAL в src/canvas.tsx (недели и известные пленарные
+    другого workflow (laws, organs) без этого файла, распорядок берется из CAL в src/data.ts (недели и известные пленарные
     дни с их статусом и источником) — раньше календарь в этом случае не обновлялся вовсе (FileNotFoundError)."""
     if os.path.exists(path):
         return json.load(open(path))

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Публикация сайта на GitHub Pages (ветка gh-pages) одной командой:
-#   сборка src/canvas.tsx (web/build.sh) → app.<hash>.js + index.html со ссылкой на него
+#   сборка src/canvas.tsx и src/data.ts (web/build.sh) → app.<hash>.js + index.html со ссылкой на него
 #   + data/core.<hash>.json и data/m-ГГГГ-ММ.<hash>.json (данные по месяцам, пункт 10; имена — в оглавлении внутри app.<hash>.js)
 #   → обычный коммит в gh-pages (через временный worktree) → git push без --force
 #   → проверка живой страницы.
@@ -75,7 +75,7 @@ fi
 node pipeline/check/validate_data.mjs >/dev/null || die "данные не прошли проверку схемы (out/logs/validate_data.txt)"
 bash web/build.sh >/dev/null
 [ -s web/dist/app.js ] && [ -s web/dist/index.html ] || die "сборка не дала web/dist/app.js и index.html"
-[ -z "$(git status --porcelain -- data/)" ] || die "data/*.json не совпадают с src/canvas.tsx (сборка их пересобрала) — сначала pipeline/publish/commit.sh, затем git push"
+[ -z "$(git status --porcelain -- data/)" ] || die "data/*.json не совпадают с src/data.ts (сборка их пересобрала) — сначала pipeline/publish/commit.sh, затем git push"
 DATA_FILES=$(node -p "Object.values(require('./web/gen/manifest.json').file).join(' ')")
 for f in $DATA_FILES; do [ -s "web/dist/data/$f" ] || die "сборка не дала web/dist/data/$f"; done
 grep -q '<script src="app.js"></script>' web/dist/index.html || die "в web/index.html не найден <script src=\"app.js\"> — шаблон изменился"
@@ -147,7 +147,7 @@ git add -A
 CHANGED=$(git diff --cached --name-only)
 # в коммите допустимы только файлы сайта (14.11.2026: + day/ и fractions/ — страницы дней и статистики фракций из web/extras.mjs;
 # без них с 13.11 падали все выкладки — и deploy, и ежедневный прогон)
-BAD=$(echo "$CHANGED" | grep -v -E '^(index\.html|404\.html|app\.js|app\.[0-9a-f]{10}\.js|version\.json|README\.md|\.nojekyll|favicon\.svg|splash\.jpg|logo\.jpg|og\.png|manifest\.webmanifest|tg-web-app\.js|sw\.js|robots\.txt|sitemap\.xml|(bill|feed|ics|day|fractions|law|v)/[A-Za-z0-9._/-]+|help/[a-z0-9-]+\.png|data/(core|m-[0-9]{4}-[0-9]{2}(-v)?)\.[0-9a-f]{10}\.json|data/live\.json)$' || true)
+BAD=$(echo "$CHANGED" | grep -v -E '^(index\.html|404\.html|app\.js|app\.[0-9a-f]{10}\.js|version\.json|README\.md|\.nojekyll|fonts/(golos-(latin|cyrillic)\.woff2|OFL\.txt)|favicon\.svg|splash\.jpg|logo\.jpg|og\.png|manifest\.webmanifest|tg-web-app\.js|sw\.js|robots\.txt|sitemap\.xml|(bill|feed|ics|day|fractions|law|v)/[A-Za-z0-9._/-]+|help/[a-z0-9-]+\.png|data/(core|m-[0-9]{4}-[0-9]{2}(-v)?)\.[0-9a-f]{10}\.json|data/live\.json)$' || true)
 [ -z "$BAD" ] || die "в коммит gh-pages попали неожиданные файлы: $BAD"
 if git diff --cached --quiet -- . ':(exclude)README.md'; then
   echo "publish.sh: сайт не изменился ($JS уже опубликован), коммит не нужен"; exit 0

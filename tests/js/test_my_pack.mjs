@@ -1,4 +1,4 @@
-// 03.12.2026: компактная упаковка наборов «Моих интересов» в start= (до 64 символов) и сверка списков меток с src/canvas.tsx.
+// 03.12.2026: компактная упаковка наборов «Моих интересов» в start= (до 64 символов) и сверка списков меток с src/data.ts.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,15 +14,15 @@ import {
   BOT_TG,
 } from '../../bot/my_pack.mjs';
 
-const src = fs.readFileSync(path.join(ROOT, 'src', 'canvas.tsx'), 'utf8');
+const src = fs.readFileSync(path.join(ROOT, 'src', 'data.ts'), 'utf8');
 const list = (name) => {
   const m = src.match(new RegExp(`const ${name} = (\\[[^\\]]*?\\]);`));
-  assert.ok(m, `в canvas.tsx нет ${name}`);
+  assert.ok(m, `в data.ts нет ${name}`);
   return Function(`return (${m[1]})`)();
 };
-assert.deepEqual(MY_ZW, list('ZW'), 'MY_ZW расходится с ZW в canvas.tsx');
-assert.deepEqual(MY_ZT, list('ZT'), 'MY_ZT расходится с ZT в canvas.tsx');
-assert.deepEqual(MY_ZC, list('ZC'), 'MY_ZC расходится с ZC в canvas.tsx');
+assert.deepEqual(MY_ZW, list('ZW'), 'MY_ZW расходится с ZW в data.ts');
+assert.deepEqual(MY_ZT, list('ZT'), 'MY_ZT расходится с ZT в data.ts');
+assert.deepEqual(MY_ZC, list('ZC'), 'MY_ZC расходится с ZC в data.ts');
 
 const ok = (start) => {
   assert.match(start, new RegExp(`^${MY_PREFIX}[A-Za-z0-9_-]+$`));

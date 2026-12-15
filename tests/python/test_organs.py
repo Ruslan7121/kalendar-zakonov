@@ -60,15 +60,15 @@ for k, v in enr.items():
     assert v.get('ty', 'новость') in set(O.TYPES) | {'новость'}, f'{k}: тип {v.get("ty")}'
     for u, _ in v.get('ps', []):
         assert u.startswith(('http://', 'https://')), f'{k}: источник без ссылки {u}'
-canvas = open(os.path.join(R, 'src', 'canvas.tsx')).read()
+canvas = open(os.path.join(R, 'src', 'data.ts')).read()
 orgx = C.get_block(canvas, 'ORGX')
 org = C.get_block(canvas, 'ORG')
 assert orgx == {k: v for k, v in enr.items() if k in ids}, (
-    'ORGX в src/canvas.tsx расходится с out/organs/enrich.json '
+    'ORGX в src/data.ts расходится с out/organs/enrich.json '
     f'(только в canvas: {sorted(set(orgx) - set(enr))}; разные: {sorted(k for k in orgx if k in enr and orgx[k] != enr[k])}) — правки вносить в enrich.json и organs.py --embed'
 )
 assert org == [{k: v for k, v in e.items() if k != 'id'} for e in ev], (
-    'ORG в src/canvas.tsx расходится с out/organs/events.json'
+    'ORG в src/data.ts расходится с out/organs/events.json'
 )
 
 # --embed во временной копии: запись, которой нет в enrich.json, но есть в ORGX canvas, не теряется; enrich.json главнее.

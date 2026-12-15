@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""cal_merge.py [canvas.tsx] — шаг CAL после calendar_update.py: заменяет строку `const CAL: any = …;` в $CANVAS
-($GD_ROOT/src/canvas.tsx) данными из $GD_ROOT/out/calendar.json, НЕ теряя прошлых повесток: для каждого дня берется
+"""cal_merge.py [data.ts] — шаг CAL после calendar_update.py: заменяет строку `const CAL: any = …;` в $CANVAS
+($GD_ROOT/src/data.ts) данными из $GD_ROOT/out/calendar.json, НЕ теряя прошлых повесток: для каждого дня берется
 объединение пунктов (старые short сохраняются), заседания Правительства — объединение старых и новых; статус дня
 не понижается. Проверка (assert): ни один старый пункт не потерян. Сериализация компактная — как в текущей строке CAL.
 Нет out/calendar.json — выход 1, canvas не меняется. Заменяет устаревший embed_calendar.py (pipeline/legacy/).

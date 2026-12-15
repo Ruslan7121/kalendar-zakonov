@@ -127,6 +127,19 @@ try {
         await until(s, `!!document.querySelector('[data-lbody]')`, 30000),
         'нет открытой карточки закона (?tab=l&law=108ee643)',
       );
+      // Измеряем итоговую геометрию после появления окна и загрузки шрифтов.
+      chk(
+        await until(
+          s,
+          `(() => {
+            const dialog = document.querySelector('[data-lbody]')?.closest('[data-gdwin]');
+            return dialog && dialog.offsetWidth > 0 && document.fonts.status === 'loaded' &&
+              !dialog.getAnimations().some(a => a.pending || a.playState === 'running');
+          })()`,
+          5000,
+        ),
+        'Окно карточки не завершило открытие',
+      );
       const info = await ev(
         s,
         `(() => {
@@ -144,6 +157,19 @@ try {
             title: text.includes(${JSON.stringify(TITLE)}),
             law: text.includes(${JSON.stringify(LAW)}),
             hasWrap: !!wrap,
+            titleSize: getComputedStyle(body.firstElementChild.lastElementChild.children[1]).fontSize,
+            tagOutline: z && getComputedStyle(z.firstElementChild).borderColor === getComputedStyle(z.firstElementChild).color,
+            fits: body.scrollWidth <= body.clientWidth + 1,
+            sizes: [body.scrollWidth, body.clientWidth, ...Array.from(body.querySelectorAll('a.gd-lnk,[data-lawshare]'), el => {
+              const {width, height, top} = el.getBoundingClientRect();
+              return {width, height, top};
+            })],
+            stacked: (() => {
+              const share = body.querySelector('[data-lawshare]').getBoundingClientRect();
+              const calendar = body.querySelector('[data-lawics]').getBoundingClientRect();
+              const source = body.querySelector('a.gd-lnk:not([data-lawics])').getBoundingClientRect();
+              return document.getElementById('root').inert && source.height >= 44 && share.height >= 44 && calendar.height >= 44 && share.top >= source.bottom && calendar.top >= share.bottom && Math.abs(share.width - calendar.width) < 1 && Math.abs(share.width - source.width) < 1;
+            })(),
             tags,
             order: titleAt >= 0 && lawAt >= titleAt && tagsAt > lawAt && sutAt > tagsAt,
             pos: { titleAt, lawAt, tagsAt, sutAt },
@@ -159,12 +185,37 @@ try {
       );
       chk(info && TAGS.every((t, i) => info.tags[i] === t), `порядок плашек: ${JSON.stringify(info && info.tags)}`);
       chk(info && info.order, `плашки не между реквизитами и «Суть»: ${JSON.stringify(info && info.pos)}`);
+      chk(info && info.titleSize === '19px' && info.tagOutline, 'заголовок закона или контуры меток');
+      chk(
+        info && info.fits && info.stacked,
+        `переполнение карточки или действия не в столбик: ${JSON.stringify(info?.sizes)}`,
+      );
       if (SHOTS) {
         fs.mkdirSync(SHOTS, { recursive: true });
         await sleep(400);
         const { data } = await cmd('Page.captureScreenshot', { format: 'png', fromSurface: true }, s);
         fs.writeFileSync(path.join(SHOTS, `${W.name}-${theme}.png`), Buffer.from(data, 'base64'));
       }
+      // №385-ФЗ хранит признаки скана и расчетной даты, но карточка не выводит служебные фразы.
+      await cmd('Page.navigate', { url: BASE + '/?tab=l&law=65c59854' }, s);
+      chk(
+        await until(s, `document.querySelector('[data-lbody]')?.innerText.includes('№ 385-ФЗ')`, 30000),
+        'не открылась карточка № 385-ФЗ',
+      );
+      const scan = await ev(
+        s,
+        `(() => {
+          const body = document.querySelector('[data-lbody]');
+          if (!body) return null;
+          const text = body.innerText;
+          return {
+            boilerplate: /Официальный файл без текстового слоя|Подробности есть только в файле по ссылке|Дата ориентировочная/i.test(text),
+            summary: /Закон повышает размеры штрафов/.test(text),
+            source: !!body.querySelector('a[href*="publication.pravo.gov.ru/document/0001202612020027"]'),
+          };
+        })()`,
+      );
+      chk(scan && !scan.boilerplate && scan.summary && scan.source, `карточка № 385-ФЗ: ${JSON.stringify(scan)}`);
       rep.push(tag(`меток ${info && info.tags ? info.tags.length : 0}`));
       await cmd('Target.closeTarget', { targetId });
     }

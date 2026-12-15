@@ -9,7 +9,7 @@ sys.path[:0] = [
 ]
 import common as C, auto_ztag as A
 
-C.CANVAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'canvas.tsx')
+C.CANVAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'data.ts')
 s = C.read_canvas()
 R = A.rules(s)
 voc = [A.vocab(s, 'ZW'), A.vocab(s, 'ZT'), A.vocab(s, 'ZC')]

@@ -7,7 +7,7 @@ node_modules/
 web/dist/
 web/gen/
 
-# копия канона для чтения кода (пишет pipeline/strip_code_only.py); в git не хранится
+# Устаревшая локальная копия интерфейса
 src/canvas.code-only.tsx
 
 # рабочие файлы конвейера (пишутся в клон, в git не идут)

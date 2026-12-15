@@ -5,15 +5,15 @@ import { RMO } from './nv';
 
 export const LIGHT = {
   bg: { base: '#FFFFFF', subtle: '#F4F4F6' },
-  border: { default: '#D9D9DE', subtle: '#E8E8EC' },
+  border: { default: 'rgba(29,29,31,.14)', subtle: 'rgba(29,29,31,.14)' },
   fill: { accentSubtle: '#DDE9FD' },
-  text: { primary: '#1D1D1F', secondary: '#4E4E55', tertiary: '#6E6E75', accent: '#0A66D6' },
+  text: { primary: '#1D1D1F', secondary: 'rgba(29,29,31,.65)', tertiary: '#6E6E75', accent: '#3285DF' },
 };
 export const DARK = {
   bg: { base: '#1C1C1E', subtle: '#2C2C30' },
-  border: { default: 'rgba(255,255,255,0.28)', subtle: 'rgba(255,255,255,0.2)' },
+  border: { default: 'rgba(245,245,247,.14)', subtle: 'rgba(245,245,247,.14)' },
   fill: { accentSubtle: '#14365C' },
-  text: { primary: '#F5F5F7', secondary: '#D6D6DB', tertiary: '#A5A5AD', accent: '#409CFF' },
+  text: { primary: '#F5F5F7', secondary: 'rgba(245,245,247,.65)', tertiary: '#A5A5AD', accent: '#3285DF' },
 };
 export const SYS_L = ['#34C759', '#FF3B30', '#FF9F0A', '#9A9AA1'],
   SYS_D = ['#30D158', '#FF453A', '#FF9F0A', '#8E8E93'];
@@ -83,4 +83,4 @@ export function Exp({ on, children }: { on: boolean; children: () => any }) {
   );
 }
 export const DKCSS =
-  '[role=tablist]{background:#2C2C30!important;border-color:rgba(255,255,255,.2)!important}[role=tab]{color:#E5E5EA!important}[role=tab][aria-selected=true]{background:#55555C!important;color:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 1px 3px rgba(0,0,0,.5)!important}[data-df=all][aria-selected=true]{background:rgba(64,156,255,.24)!important;box-shadow:inset 0 0 0 1.5px #409CFF!important}[data-df=acc][aria-selected=true]{background:rgba(48,209,88,.2)!important;box-shadow:inset 0 0 0 1.5px #30D158!important}[data-df=rej][aria-selected=true]{background:rgba(255,69,58,.2)!important;box-shadow:inset 0 0 0 1.5px #FF453A!important}input{color:#F5F5F7!important}input::placeholder{color:#AEAEB2!important}button[style*="background: rgb(28, 28, 30)"][style*="border: 1px solid"],button[style*="background: rgb(28, 28, 30)"][style*="border-radius: 9px"],input[style*="background: rgb(28, 28, 30)"],[data-gdbar] div[style*="background: rgb(28, 28, 30)"][style*="border-radius"]{background:#36363B!important}button[style*="border: 1px solid"]:not([style*="border-top"]),input,[data-gdbar] div[style*="border: 1px solid"]{border-color:rgba(255,255,255,.28)!important}';
+  '[role=tablist]{background:#2C2C30!important;border-color:rgba(255,255,255,.2)!important}[role=tab]{color:#E5E5EA!important}[role=tab][aria-selected=true]{background:#55555C!important;color:#FFFFFF!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 1px 3px rgba(0,0,0,.5)!important}[data-df=all][aria-selected=true]{background:rgba(64,156,255,.24)!important;box-shadow:inset 0 0 0 1.5px #409CFF!important}[data-df=acc][aria-selected=true]{background:rgba(48,209,88,.2)!important;box-shadow:inset 0 0 0 1.5px #30D158!important}[data-df=rej][aria-selected=true]{background:rgba(255,69,58,.2)!important;box-shadow:inset 0 0 0 1.5px #FF453A!important}input{color:#F5F5F7!important}input::placeholder{color:#AEAEB2!important}button[style*="background: rgb(28, 28, 30)"][style*="border: 1px solid"],button[style*="background: rgb(28, 28, 30)"][style*="border-radius: 9px"],input[style*="background: rgb(28, 28, 30)"],[data-gdbar] div[style*="background: rgb(28, 28, 30)"][style*="border-radius"]{background:#36363B!important}input{border-color:rgba(245,245,247,.14)!important}';

@@ -6,7 +6,7 @@ R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 T = tempfile.mkdtemp(prefix='gd-todo-queue-')
 os.makedirs(T + '/out/logs', exist_ok=True)
 os.makedirs(T + '/src', exist_ok=True)
-CV = T + '/src/canvas.tsx'
+CV = T + '/src/data.ts'
 open(CV, 'w').write(
     'const DATA: Record<string,string> = {};\n'
     "DATA['11.11.2026'] = `1|—|О проекте порядка работы Государственной Думы на 11 ноября 2026 года|0|1|1/0/0/0|\n"

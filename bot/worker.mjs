@@ -71,39 +71,70 @@ async function salt(db) {
   await db.prepare('INSERT OR IGNORE INTO meta(k, v) VALUES(?, ?)').bind('salt', v).run();
   return (await db.prepare('SELECT v FROM meta WHERE k = ?').bind('salt').first()).v;
 }
+async function userHash(db, id) {
+  return hex(await crypto.subtle.digest('SHA-256', enc.encode(`${await salt(db)}:${id}`)));
+}
 export async function record(db, id, src, now = Math.floor(Date.now() / 1000)) {
-  const uid = hex(await crypto.subtle.digest('SHA-256', enc.encode(`${await salt(db)}:${id}`)));
+  const uid = await userHash(db, id);
   await db
     .prepare(
       'INSERT INTO users(uid, first_seen, last_seen, src) VALUES(?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET last_seen = excluded.last_seen',
     )
     .bind(uid, now, now, src)
     .run();
+  return uid;
 }
 // начало суток по Москве (UTC+3)
 const dayStart = (now) => {
   const m = now + 3 * 3600;
   return m - (m % 86400) - 3 * 3600;
 };
-const countUsers = async (db, where, now) => {
+const countUsers = async (db, where, now, table = 'users') => {
   const d = dayStart(now);
   const r = await db
     .prepare(
-      `SELECT COUNT(*) AS total, COALESCE(SUM(first_seen >= ?1), 0) AS new_today, COALESCE(SUM(last_seen >= ?1), 0) AS day, COALESCE(SUM(last_seen >= ?2), 0) AS week, COALESCE(SUM(last_seen >= ?3), 0) AS month FROM users WHERE ${where}`,
+      `SELECT COUNT(*) AS total, COALESCE(SUM(first_seen >= ?1), 0) AS new_today, COALESCE(SUM(last_seen >= ?1), 0) AS day, COALESCE(SUM(last_seen >= ?2), 0) AS week, COALESCE(SUM(last_seen >= ?3), 0) AS month, MAX(last_seen) AS latest FROM ${table} WHERE ${where}`,
     )
     .bind(d, now - 7 * 86400, now - 30 * 86400)
     .first();
-  return { total: +r.total, new_today: +r.new_today, day: +r.day, week: +r.week, month: +r.month };
+  return {
+    ...(where === "src = 'web'" ? { latest: r.latest } : {}),
+    total: +r.total,
+    new_today: +r.new_today,
+    day: +r.day,
+    week: +r.week,
+    month: +r.month,
+  };
 };
 export async function stats(db, now = Math.floor(Date.now() / 1000)) {
-  return { site: await countUsers(db, "src = 'web'", now), bot: await countUsers(db, "src <> 'web'", now) };
+  return {
+    link: await countUsers(db, '1', now, 'owner_visits'),
+    site: await countUsers(db, "src = 'web'", now),
+    bot: await countUsers(db, "src <> 'web'", now),
+  };
 }
 export function statsText(s, now = Date.now()) {
   const t = new Date(now + 3 * 3600 * 1000).toISOString();
   const when = `${t.slice(8, 10)}.${t.slice(5, 7)}.${t.slice(0, 4)}, ${t.slice(11, 16)} МСК`;
-  const lines = (x) =>
-    `Новые за сегодня: ${x.new_today}\nАктивные за сегодня: ${x.day}\nАктивные за 7 дней: ${x.week}\nАктивные за 30 дней: ${x.month}\nВсего пользователей: ${x.total}`;
-  return `📊 Пользователи — ${when}\n\nСайт\n${lines(s.site)}\n\nБот\n${lines(s.bot)}`;
+  const periods = (x) => [
+    `Активные за 7 дней: ${x.week}`,
+    `Активные за 30 дней: ${x.month}`,
+    `Всего пользователей: ${x.total}`,
+  ];
+  return [
+    `📊 Пользователи — ${when}`,
+    '',
+    'Сайт',
+    `Активные за сегодня: ${s.site.day}`,
+    `  • Впервые зашли сегодня: ${s.site.new_today}`,
+    `  • Вернулись с прошлых дней: ${s.site.day - s.site.new_today}`,
+    ...periods(s.site),
+    '',
+    'Бот',
+    `Новые за сегодня: ${s.bot.new_today}`,
+    `Активные за сегодня: ${s.bot.day}`,
+    ...periods(s.bot),
+  ].join('\n');
 }
 // кнопки под /stats: обновить цифры в том же сообщении или открыть сводку дня
 export const statsKb = () => ({
@@ -555,8 +586,6 @@ async function sendWidgetSummary(env, chatId, now, sum) {
         .bind('last_widget_err', `${new Date(now).toISOString()} ${err}`)
         .run();
   } catch {}
-  const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const owner = String(chatId) === String(env.OWNER_ID);
   await tg(env, 'sendMessage', {
     chat_id: chatId,
     text: summaryText(sum, now),
@@ -877,12 +906,35 @@ export default {
       if (u && !u.is_bot) await record(env.DB, String(u.id), 'app');
       return new Response(null, { status: 204, headers: cors });
     }
-    if (url.pathname === '/visit') {
+    if (url.pathname === '/visit' || url.pathname === '/visit-status') {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       if (req.method !== 'POST') return new Response('method', { status: 405, headers: cors });
       const id = (await req.text()).trim().slice(0, 80);
       if (!/^[a-zA-Z0-9_-]{16,64}$/.test(id)) return new Response('bad', { status: 400, headers: cors });
-      await record(env.DB, `web:${id}`, 'web');
+      const now = Math.floor(Date.now() / 1000);
+      if (url.pathname === '/visit-status') {
+        const uid = await userHash(env.DB, `web:${id}`);
+        const row = await env.DB.prepare("SELECT first_seen,last_seen FROM users WHERE uid=? AND src='web'")
+          .bind(uid)
+          .first();
+        const start = dayStart(now);
+        const status = !row
+          ? 'unknown'
+          : row.last_seen < start
+            ? 'missing'
+            : row.first_seen < start
+              ? 'returning'
+              : 'new';
+        return Response.json({ status }, { headers: { ...cors, 'Cache-Control': 'no-store' } });
+      }
+      const uid = await record(env.DB, `web:${id}`, 'web', now);
+      if (url.searchParams.get('ref') === 'owner') {
+        await env.DB.prepare(
+          'INSERT INTO owner_visits(uid,first_seen,last_seen) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET last_seen=MAX(last_seen,excluded.last_seen)',
+        )
+          .bind(uid, now, now)
+          .run();
+      }
       return new Response(null, { status: 204, headers: cors });
     }
     if (url.pathname === '/sub') {
@@ -1040,9 +1092,29 @@ export default {
         if (priv) await clearChat(env, msg.chat.id);
         await sendSummary(env, msg.chat.id);
       } else if (plain) {
-        // Обычный текст в личке — не идея: стираем его и показываем главную.
-        await clearChat(env, msg.chat.id);
-        await sendWelcome(env, msg.chat.id);
+        // 11.12.2026: длинная идея не влезает в /start. Приложение кладет ее в поле чата как «Идея: …».
+        // Обычный текст без этой пометки по-прежнему не идея: стираем и показываем главную.
+        const drafted = text.startsWith('Идея:') ? text.slice(5).trim() : '';
+        if (drafted) {
+          await clearChat(env, msg.chat.id);
+          const saved = await saveIdea(env.DB, {
+            text: drafted,
+            uid: Number(msg.from.id) || null,
+            username: cleanIdeaUser(msg.from),
+            name: cleanIdeaName(msg.from),
+            src: 'tg',
+          });
+          if (saved.ok) await notifyIdea(env, saved.row);
+          await sendTracked(env, {
+            chat_id: msg.chat.id,
+            text: saved.ok
+              ? 'Спасибо, идея отправлена.'
+              : 'Не получилось сохранить. Отправьте идею ещё раз из приложения.',
+          });
+        } else {
+          await clearChat(env, msg.chat.id);
+          await sendWelcome(env, msg.chat.id);
+        }
       }
       return new Response('ok');
     }

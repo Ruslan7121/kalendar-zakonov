@@ -386,8 +386,8 @@ try {
     );
     chk(nC <= Math.min(nA, nB), `«И» между группами набора нарушено: A ${nA}, B ${nB}, A+B ${nC}`);
     chk(
-      await ev(p.s, `[...document.querySelectorAll('[data-itile]')].every((e) => !!e.querySelector('[data-mystar]'))`),
-      'не на всех плитках звёздочка «Для вас»',
+      await ev(p.s, `!document.querySelector('[data-itile] [data-mystar]')`),
+      'звезда появилась без добавления в избранное',
     );
     // удаление набора
     await click(p, '[data-myedit]');

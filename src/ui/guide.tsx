@@ -237,16 +237,49 @@ function ideaWaitMs(): number {
   return IDEA_TIMEOUT_MS;
 }
 
-function ideaHref(text: string) {
-  const start = packIdeaStart(text);
-  return start ? `${BOT_TG}?start=${start}` : `${BOT_TG}?text=${encodeURIComponent(text)}`;
+// Ссылка открывает бота без запроса на workers.dev (в РФ он часто не отвечает).
+// Короткая идея — /start, бот сохраняет сам. Длинная — черновик «Идея: …», его бот тоже сохраняет,
+// в чате нужно нажать отправку. Обычная ссылка, не window.open: на iPhone окно пустеет.
+export function ideaBotHref(text: string): string {
+  const clean = String(text || '').trim();
+  if (!clean) return BOT_TG;
+  const start = packIdeaStart(clean);
+  return start ? `${BOT_TG}?start=${start}` : `${BOT_TG}?text=${encodeURIComponent(`Идея: ${clean}`)}`;
+}
+
+function releasePageLock() {
+  const html = document.documentElement;
+  const body = document.body;
+  const top = body.style.top || '';
+  html.style.overflow = '';
+  body.style.position = '';
+  body.style.top = '';
+  body.style.left = '';
+  body.style.right = '';
+  body.style.width = '';
+  const y = /^-\d+$/.test(top) ? -parseInt(top, 10) : 0;
+  if (y) window.scrollTo(0, y);
+}
+
+// openTelegramLink при position:fixed вешает WebView Telegram. Сначала снимаем фиксацию.
+function openIdeaInBot(text: string): boolean {
+  if (!TG || typeof TG.openTelegramLink !== 'function') return false;
+  const clean = text.trim();
+  if (!clean) return false;
+  releasePageLock();
+  try {
+    TG.openTelegramLink(ideaBotHref(clean));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; onClose: () => void }) {
   const [page, setPage] = useState<PageId | null>(null);
   const [step, setStep] = useState(0);
   const [idea, setIdea] = useState('');
-  const [ideaSt, setIdeaSt] = useState<'' | 'send' | 'ok' | 'err'>('');
+  const [ideaSt, setIdeaSt] = useState<'' | 'send' | 'ok' | 'err' | 'chat'>('');
   const ideaTry = useRef(0);
   const ideaBusy = useRef(false);
   const ideaTimer = useRef<any>(null);
@@ -331,21 +364,14 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
   const sendIdea = () => {
     const text = idea.trim();
     if (!text || ideaBusy.current) return;
-    const inApp = !!(TG && TG.openTelegramLink);
-    // Короткая идея из Telegram уходит сразу ссылкой боту. POST на workers.dev с телефона часто висит десятки секунд.
-    const start = inApp ? packIdeaStart(text) : '';
-    if (start) {
-      try {
-        TG.openTelegramLink(`${BOT_TG}?start=${start}`);
-        setIdea('');
-        setIdeaSt('ok');
-        return;
-      } catch {
-        /* ссылка не открылась — пробуем сервер */
-      }
+    // В Telegram идея уходит ссылкой боту: workers.dev с телефона часто не отвечает.
+    if (openIdeaInBot(text)) {
+      setIdea('');
+      setIdeaSt(packIdeaStart(text) ? 'ok' : 'chat');
+      return;
     }
-    // С сайта не открываем t.me сами: window.open(..., 'noopener') на iPhone
-    // возвращает null и оставляет белый лист Safari, хотя идея уже ушла на сервер.
+    // С сайта не открываем t.me через window.open: на iPhone оно оставляет белый лист.
+    // Ссылка «Отправить через бота» — обычный адрес, его нажимает сам человек.
     const tryId = ++ideaTry.current;
     if (ideaTimer.current) clearTimeout(ideaTimer.current);
     ideaAbort.current?.abort();
@@ -386,6 +412,8 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
   };
 
   const view = !page ? 'home' : page === 'idea' ? (ideaSt === 'ok' ? 'thanks' : 'idea') : page;
+  const accent = t?.text?.accent || ACCENT;
+  const glow = `inset 0 0 9px 0 ${nvMix(accent, 45)}, inset 0 0 0 1.5px ${nvMix(accent, 60)}, 0 0 22px 2px ${nvMix(accent, 30)}, 0 24px 60px rgba(0,0,0,.3)`;
   const shell = (title: string, back: boolean, body: ReactNode) => (
     <div
       key={view}
@@ -401,8 +429,8 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
         borderRadius: 20,
         background: t?.bg?.base || '#fff',
         color: t?.text?.primary || '#1d1d1f',
-        border: `1px solid ${t?.border?.subtle || '#e4e4e7'}`,
-        boxShadow: '0 16px 48px rgba(0,0,0,.22)',
+        border: 'none',
+        boxShadow: glow,
         fontFamily: t?.font?.family || 'inherit',
         fontSize: 15,
         lineHeight: 1.45,
@@ -518,28 +546,65 @@ export function Guide({ t, m, onClose }: { t: any; m?: boolean; tab?: string; on
               background: t?.bg?.subtle || '#f5f5f7',
             }}
           />
+          <a
+            data-ideabot="1"
+            href={idea.trim() ? ideaBotHref(idea) : undefined}
+            target="_blank"
+            rel="noopener"
+            onClick={(e) => {
+              const text = idea.trim();
+              if (!text) {
+                e.preventDefault();
+                return;
+              }
+              if (!openIdeaInBot(text)) return;
+              e.preventDefault();
+              setIdea('');
+              setIdeaSt(packIdeaStart(text) ? 'ok' : 'chat');
+            }}
+            style={{
+              ...ideaBtn(),
+              marginTop: 10,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textDecoration: 'none',
+              boxSizing: 'border-box',
+              opacity: idea.trim() ? 1 : 0.5,
+              pointerEvents: idea.trim() ? 'auto' : 'none',
+            }}
+          >
+            Отправить через бота
+          </a>
+          {!!idea.trim() && !packIdeaStart(idea.trim()) && ideaSt !== 'chat' && (
+            <p data-ideahint="1" style={{ margin: '8px 0 0', color: t?.text?.secondary || '#6e6e73', fontSize: 13 }}>
+              В чате бота нажмите «Отправить».
+            </p>
+          )}
+          {ideaSt === 'chat' && (
+            <p data-ideachat="1" style={{ margin: '8px 0 0' }}>
+              Текст открыт в боте. Нажмите там «Отправить».
+            </p>
+          )}
           <button
             type="button"
             data-ideasend="1"
             disabled={!idea.trim() || ideaSt === 'send'}
             onClick={sendIdea}
-            style={{ ...ideaBtn(), marginTop: 10, opacity: !idea.trim() || ideaSt === 'send' ? 0.5 : 1 }}
+            style={{
+              ...ideaBtn(),
+              marginTop: 10,
+              background: 'transparent',
+              color: t?.text?.accent || ACCENT,
+              border: `1px solid ${t?.border?.subtle || '#d2d2d7'}`,
+              opacity: !idea.trim() || ideaSt === 'send' ? 0.5 : 1,
+            }}
           >
-            {ideaSt === 'send' ? 'Отправка…' : ideaSt === 'err' ? 'Повторить' : 'Отправить'}
+            {ideaSt === 'send' ? 'Отправка…' : ideaSt === 'err' ? 'Повторить' : 'Отправить на сервер'}
           </button>
           {ideaSt === 'err' && (
             <p data-ideaerr="1" style={{ margin: '10px 0 0' }}>
-              {packIdeaStart(idea) ? (
-                <>
-                  Не отправилось. Нажмите «Повторить» или{' '}
-                  <a href={ideaHref(idea)} target="_blank" rel="noopener">
-                    отправьте через бота
-                  </a>
-                  .
-                </>
-              ) : (
-                'Не отправилось. Нажмите «Повторить».'
-              )}
+              Не отправилось. Нажмите «Повторить» или «Отправить через бота».
             </p>
           )}
         </>
@@ -727,7 +792,7 @@ export function BillQ({ t, m }: { t: any; m?: boolean }) {
       setOn(false);
     });
   };
-  useBgLock(on);
+  useBgLock(on, true);
   useEffect(() => {
     if (!on) return;
     const onKey = (e: KeyboardEvent) => {
