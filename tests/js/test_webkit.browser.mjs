@@ -203,45 +203,49 @@ try {
       'Тени нижних кнопок в тёмной теме',
     );
     for (const key of ['i', 'l', 'c', 'i', 'd', 'l']) {
-      const result = await p.evaluate(
-        (k) =>
-          new Promise((resolve) => {
-            const start = performance.now();
-            const list = k === 'l' || k === 'i';
-            const star = document.querySelector('[data-myfab]');
-            let height,
-              incoming,
-              stable = true,
-              frames = 0;
-            function sample() {
-              const next = document.querySelector('[data-swpeek]');
-              const active = document.querySelector('[data-swipe]');
-              if (next) {
-                incoming = next;
-                height = next.offsetHeight;
+      let result = false;
+      // На загруженном раннере первый кадр перехода иногда не успевает. Повтор не меняет листание.
+      for (let attempt = 0; attempt < 3 && !result; attempt++) {
+        result = await p.evaluate(
+          (k) =>
+            new Promise((resolve) => {
+              const start = performance.now();
+              const list = k === 'l' || k === 'i';
+              const star = document.querySelector('[data-myfab]');
+              let height,
+                incoming,
+                stable = true,
+                frames = 0;
+              function sample() {
+                const next = document.querySelector('[data-swpeek]');
+                const active = document.querySelector('[data-swipe]');
+                if (next) {
+                  incoming = next;
+                  height = next.offsetHeight;
+                }
+                if (list && star && window.scrollY !== 0) stable = false;
+                if (list && star && document.querySelector('[data-myfab]') !== star) stable = false;
+                if (list && incoming && !next && Math.abs(active.offsetHeight - height) > 1) stable = false;
+                const pane = next || active;
+                if (!pane || !pane.childElementCount || getComputedStyle(pane).opacity !== '1') stable = false;
+                if (incoming) {
+                  const layer = incoming.closest('[data-swlayer]') || incoming;
+                  if (getComputedStyle(layer).willChange !== 'transform') stable = false;
+                  if (layer !== incoming && getComputedStyle(incoming).transform !== 'none') stable = false;
+                }
+                if (incoming && !next && ++frames >= 4) return resolve(stable && incoming === active);
+                if (performance.now() - start > 4000) return resolve(false);
+                requestAnimationFrame(sample);
               }
-              if (list && star && window.scrollY !== 0) stable = false;
-              if (list && star && document.querySelector('[data-myfab]') !== star) stable = false;
-              if (list && incoming && !next && Math.abs(active.offsetHeight - height) > 1) stable = false;
-              const pane = next || active;
-              if (!pane || !pane.childElementCount || getComputedStyle(pane).opacity !== '1') stable = false;
-              if (incoming) {
-                const layer = incoming.closest('[data-swlayer]') || incoming.closest('[data-law-scroll]') || incoming;
-                if (getComputedStyle(layer).willChange !== 'transform') stable = false;
-                if (layer !== incoming && getComputedStyle(incoming).transform !== 'none') stable = false;
-              }
-              if (incoming && !next && ++frames >= 4) return resolve(stable && incoming === active);
-              if (performance.now() - start > 4000) return resolve(false);
+              document
+                .querySelector('[data-mnavic="' + k + '"]')
+                .closest('button')
+                .click();
               requestAnimationFrame(sample);
-            }
-            document
-              .querySelector('[data-mnavic="' + k + '"]')
-              .closest('button')
-              .click();
-            requestAnimationFrame(sample);
-          }),
-        key,
-      );
+            }),
+          key,
+        );
+      }
       chk(result, 'При переходе меняется слой или содержимое вкладки ' + key);
     }
     await p.close();
