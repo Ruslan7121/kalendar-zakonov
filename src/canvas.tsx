@@ -8,6 +8,7 @@ import { isResDoc } from './data-merge';
 import { ORG_HIDE_FROM, orgHideFrom, orgPub } from './ui/documents.mjs';
 import { indexDocuments, documentPeriod, adjacentDay } from './ui/document-period';
 import React from "react";
+import { paintSwipe, shouldCommitSwipe } from "./ui/swipe-motion";
 import { Page, Text, Segmented, Input, Status as Status0, LinkCards, useGrokTheme as useGT0, useState, useMemo, useRef, useEffect, useLayoutEffect, createPortal, flushSync } from 'grok/canvas';
 import type { ChangeEvent, CSSProperties, ReactNode, KeyboardEvent as KbEvent } from 'grok/canvas';
 import { LIGHT, DARK, SYS_L, SYS_D, INK_L, INK_D, SYS, INK, Exp, DKCSS } from './ui/theme';
@@ -2753,8 +2754,7 @@ function CalendarApp() {
   const setX = (x:number,dir:number,tr:string) => {
     const a=swR.current,p=pkR.current;
     const w=swWidth.current || window.innerWidth;
-    if(a){a.style.transition=tr;a.style.transform=x ? `translate3d(${x}px,0,0)` : '';}
-    if(p){p.style.transition=tr;p.style.transform=`translate3d(${dir*w+x}px,0,0)`;}
+    paintSwipe(a,p,w,x,dir,tr);
   };
   const finish = (k:string|null,dir:number,x0:number) => {
     const token=++swTok.current;
@@ -2809,7 +2809,7 @@ function CalendarApp() {
     const paint = () => { frame = 0; setXR.current(pendingX, dir, 'none'); };
     const hs = (el: any) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (/(auto|scroll)/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 2) return true; } return false; };
     const nb = (dx: number) => { const i = ORD.indexOf(modeR.current); return ORD[i + (dx < 0 ? 1 : -1)] || null; };
-    const ts = (e: TouchEvent) => { const p = e.touches[0]; sx = lx = p.clientX; sy = p.clientY; lt = Date.now(); vx = 0; drag = false; const tg = e.target as any;
+    const ts = (e: TouchEvent) => { const p = e.touches[0]; sx = lx = p.clientX; sy = p.clientY; lt = Date.now(); vx = 0; drag = false; dir = 0; nk = null; const tg = e.target as any;
       ok = e.touches.length === 1 && sx > 20 && sx < window.innerWidth - 20 && !peekR.current && !document.querySelector('[data-gdwin], [data-zclose], [data-gdpk], [data-orgmap="feed"]') && !(tg && tg.closest && tg.closest('input, textarea, [data-noswipe], [data-gdbar], [data-mnav]')) /* 16.11.2026: свайп в любом месте под шапкой, и в пустой части экрана под коротким разделом */ && !hs(tg); };
     const tm = (e: TouchEvent) => { if (!ok) return; const p = e.touches[0]; const dx = p.clientX - sx, dy = p.clientY - sy; const now = Date.now();
       if (now > lt) { vx = (p.clientX - lx) / (now - lt); lx = p.clientX; lt = now; }
@@ -2820,7 +2820,7 @@ function CalendarApp() {
       dragPosition.current={x:pendingX,dir:d};
       if (d !== dir || k !== nk) { dir = d; nk = k; setPeek(k ? { k, dir: d, top: ptR.current() } : null); } if (!frame) frame = requestAnimationFrame(paint); };
     const te = () => { if (!ok) return; ok = false; if (!drag) return; drag = false; cancelPaint(); paint(); const x = lx - sx;
-      const go = !!nk && (Math.abs(x) > Math.min(110, window.innerWidth * 0.28) || (Math.abs(x) > 30 && Math.abs(vx) > 0.4 && Math.sign(vx) === Math.sign(x)));
+      const go = !!nk && shouldCommitSwipe(x, vx, swWidth.current || window.innerWidth);
       if(go && peekR.current?.k!==nk) flushSync(()=>setPeek({k:nk!,dir,top:ptR.current()}));
       dragPosition.current=null; finR.current(go ? nk : null, dir, x); dir = 0; nk = null; };
     const tc = () => { cancelPaint(); dragPosition.current=null; if (drag) finR.current(null, dir, lx - sx); ok = false; drag = false; dir = 0; nk = null; };
