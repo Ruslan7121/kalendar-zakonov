@@ -60,7 +60,8 @@ try {
   {
     const page = await openAt('2026-12-09T12:00:00+03:00');
     assert.equal(await page.locator('[data-why]').count(), 0, 'окно открыто само');
-    assert.equal(await page.locator('[data-imcap]').innerText(), 'сегодня');
+    assert.equal(await page.locator('[data-imjump]').innerText(), 'Сегодня');
+    assert.equal(await page.locator('[data-imjump]').getAttribute('aria-hidden'), 'true');
     assert.equal(await page.locator('[data-whynote]').count(), 0, 'в день с голосованиями есть заметка');
     assert.ok(await page.locator('[data-imjump]').isDisabled(), 'на целевом дне «»» не выключена');
     const lab0 = await page.locator('[data-imlabel]').innerText();
@@ -77,7 +78,8 @@ try {
   // 11.12.2026 — голосований нет: открываемся на крайнем заседании, «Почему?» открывает окно
   {
     const page = await openAt('2026-12-11T12:00:00+03:00');
-    assert.equal(await page.locator('[data-imcap]').innerText(), 'крайнее заседание');
+    assert.equal(await page.locator('[data-imjump]').innerText(), 'Крайнее заседание');
+    assert.equal(await page.locator('[data-imjump]').getAttribute('aria-hidden'), 'true');
     assert.ok(await page.locator('[data-imjump]').isDisabled());
     assert.match(await page.locator('[data-whynote]').innerText(), /11\s*декабря,\s*голосований нет/);
     assert.equal(
@@ -143,7 +145,7 @@ try {
     assert.equal(await page.locator('[data-whynote]').count(), 0, 'на другом дне заметка осталась');
     const hBills2 = await page.locator('[data-vhead]').evaluate((el) => el.getBoundingClientRect().height);
     assert.ok(Math.abs(hBills - hBills2) < 0.5, `высота строки «Законопроекты» ${hBills} и ${hBills2}`);
-    assert.equal(await capVis(page, 'im'), 'hidden', 'пустая подпись даты не занимает место');
+    assert.equal(await page.locator('[data-imjump]').getAttribute('aria-hidden'), 'false', 'кнопка возврата доступна');
     const hPlain = await rowH(page, 'im');
     assert.ok(Math.abs(hCap - hPlain) < 0.5, `высота строки даты ${hCap} и ${hPlain}`);
     assert.ok(await page.locator('[data-imjump]').isEnabled());
@@ -263,11 +265,11 @@ try {
     );
     assert.ok(await page.locator('[data-imjump]').isEnabled(), 'на дне из ссылки «»» выключена');
     assert.equal(await page.locator('[data-whynote]').count(), 0, 'заметка видна не на сегодня и не на крайнем дне');
-    assert.equal(await capVis(page, 'im'), 'hidden');
+    assert.equal(await page.locator('[data-imjump]').getAttribute('aria-hidden'), 'false');
     const hLink = await rowH(page, 'im');
     await page.locator('[data-imjump]').click();
     await sleep(300);
-    assert.equal(await capVis(page, 'im'), 'visible');
+    assert.equal(await page.locator('[data-imjump]').getAttribute('aria-hidden'), 'true');
     assert.ok(Math.abs(hLink - (await rowH(page, 'im'))) < 0.5, 'ссылка на день меняет высоту строки даты');
     await page.close();
   }
