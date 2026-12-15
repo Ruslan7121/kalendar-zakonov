@@ -2737,18 +2737,19 @@ function CalendarApp() {
   const peekTop = () => { const c = clipR.current; const b = document.querySelector('[data-gdbar]') as HTMLElement | null; if (!c) return 0; const ct = c.getBoundingClientRect().top; const bb = b ? b.getBoundingClientRect().bottom : 0; return Math.max(0, bb - ct); };
   // The incoming pane keeps its React key when it becomes the active page.
   const swTok=useRef(0);
+  const swWidth=useRef(0);
   const queuedTab=useRef<string|null>(null);
   const tabAction=useRef<(key:string)=>void>(()=>{});
   const setX = (x:number,dir:number,tr:string) => {
     const a=swR.current,p=pkR.current;
-    const w=a?.offsetWidth || window.innerWidth;
+    const w=swWidth.current || window.innerWidth;
     if(a){a.style.transition=tr;a.style.transform=x ? `translate3d(${x}px,0,0)` : '';}
     if(p){p.style.transition=tr;p.style.transform=`translate3d(${dir*w+x}px,0,0)`;}
   };
   const finish = (k:string|null,dir:number,x0:number) => {
     const token=++swTok.current;
     const a=swR.current;
-    const w=a?.offsetWidth || window.innerWidth;
+    const w=swWidth.current || window.innerWidth;
     const ms=Math.round(Math.max(160,Math.min(320,320*(1-Math.abs(x0)/w))));
     const swap=()=>{
       if(token!==swTok.current)return;
@@ -2775,6 +2776,7 @@ function CalendarApp() {
     if(!m||RMO()){goTab(k);return;}
     const dir=ORD.indexOf(k)>ORD.indexOf(modeR.current)?1:-1;
     const top=peekTop();
+    swWidth.current=swR.current?.offsetWidth || window.innerWidth;
     flushSync(()=>{setPeek({k,dir,top})});
     setX(0,dir,'none');
     const token=swTok.current;
@@ -2788,23 +2790,26 @@ function CalendarApp() {
   },[peek]);
   const finR = useRef(finish); finR.current = finish; const setXR = useRef(setX); setXR.current = setX; const ptR = useRef(peekTop); ptR.current = peekTop;
   useEffect(() => { if (!m) return; let sx = 0, sy = 0, ok = false, drag = false, lx = 0, lt = 0, vx = 0, dir = 0, nk: string | null = null;
+    let frame = 0, pendingX = 0;
+    const cancelPaint = () => { if (frame) cancelAnimationFrame(frame); frame = 0; };
+    const paint = () => { frame = 0; setXR.current(pendingX, dir, 'none'); };
     const hs = (el: any) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (/(auto|scroll)/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 2) return true; } return false; };
     const nb = (dx: number) => { const i = ORD.indexOf(modeR.current); return ORD[i + (dx < 0 ? 1 : -1)] || null; };
     const ts = (e: TouchEvent) => { const p = e.touches[0]; sx = lx = p.clientX; sy = p.clientY; lt = Date.now(); vx = 0; drag = false; const tg = e.target as any;
       ok = e.touches.length === 1 && sx > 20 && sx < window.innerWidth - 20 && !peekR.current && !document.querySelector('[data-gdwin], [data-zclose], [data-gdpk], [data-orgmap="feed"]') && !(tg && tg.closest && tg.closest('input, textarea, [data-noswipe], [data-gdbar], [data-mnav]')) /* 16.11.2026: свайп в любом месте под шапкой, и в пустой части экрана под коротким разделом */ && !hs(tg); };
     const tm = (e: TouchEvent) => { if (!ok) return; const p = e.touches[0]; const dx = p.clientX - sx, dy = p.clientY - sy; const now = Date.now();
       if (now > lt) { vx = (p.clientX - lx) / (now - lt); lx = p.clientX; lt = now; }
-      if (!drag) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { ok = false; return; } if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { drag = true; } else return; }
+      if (!drag) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { ok = false; return; } if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { drag = true; swWidth.current = swR.current?.offsetWidth || window.innerWidth; } else return; }
       if (e.cancelable) e.preventDefault();
       const d = dx < 0 ? 1 : -1; const k = nb(dx);
       if (d !== dir || k !== nk) { dir = d; nk = k; flushSync(() => setPeek(k ? { k, dir: d, top: ptR.current() } : null)); }
-      setXR.current(k ? dx : dx * 0.22, d, 'none'); };
-    const te = () => { if (!ok) return; ok = false; if (!drag) return; drag = false; const x = lx - sx;
+      pendingX = k ? dx : dx * 0.22; if (!frame) frame = requestAnimationFrame(paint); };
+    const te = () => { if (!ok) return; ok = false; if (!drag) return; drag = false; cancelPaint(); paint(); const x = lx - sx;
       const go = !!nk && (Math.abs(x) > Math.min(110, window.innerWidth * 0.28) || (Math.abs(x) > 30 && Math.abs(vx) > 0.4 && Math.sign(vx) === Math.sign(x)));
       finR.current(go ? nk : null, dir, x); dir = 0; nk = null; };
-    const tc = () => { if (drag) finR.current(null, dir, lx - sx); ok = false; drag = false; dir = 0; nk = null; };
+    const tc = () => { cancelPaint(); if (drag) finR.current(null, dir, lx - sx); ok = false; drag = false; dir = 0; nk = null; };
     window.addEventListener('touchstart', ts, { passive: true }); window.addEventListener('touchmove', tm, { passive: false }); window.addEventListener('touchend', te, { passive: true }); window.addEventListener('touchcancel', tc, { passive: true });
-    return () => { window.removeEventListener('touchstart', ts); window.removeEventListener('touchmove', tm); window.removeEventListener('touchend', te); window.removeEventListener('touchcancel', tc); }; }, [m]);
+    return () => { cancelPaint(); window.removeEventListener('touchstart', ts); window.removeEventListener('touchmove', tm); window.removeEventListener('touchend', te); window.removeEventListener('touchcancel', tc); }; }, [m]);
   /* 01.12.2026: «?» открывает справку по живой странице текущей вкладки (src/ui/guide.tsx) */
   const [gdOpen, setGdOpen] = useState(false);
   // WKWebView can show blank tiles if scrollY jumps thousands of pixels at handoff.
