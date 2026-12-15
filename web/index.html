@@ -42,17 +42,21 @@
 [data-gdbar]::before{content:none}
 [data-mnav]{background:var(--kz-page)!important}
 @supports ((backdrop-filter:blur(22px)) or (-webkit-backdrop-filter:blur(22px))){[data-mnav]{background:color-mix(in srgb,var(--kz-page) 30%,transparent)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}}
-[data-swpeek],[data-law-scroll]>[data-swipe]{--gd-top:0px}
+[data-swscroll],[data-swpeek],[data-law-scroll]>[data-swipe]{--gd-top:0px}
 /* Give the iOS overlay scrollbar the existing right margin, including during tab slides. */
-[data-swclip]:has(>[data-law-scroll]){--law-gutter:12px;margin-right:calc(-1 * var(--law-gutter))}
-[data-swclip]:has(>[data-law-scroll])>*{box-sizing:border-box;padding-right:var(--law-gutter)}
+[data-swclip][data-lawpane]{--law-gutter:12px;margin-right:calc(-1 * var(--law-gutter))}
+[data-swclip][data-lawpane] [data-swscroll]{box-sizing:border-box;padding-right:var(--law-gutter)}
 html,button,a,[role=button],[role=tab],summary,label{-webkit-tap-highlight-color:transparent}
 @media (hover:none),(pointer:coarse){
 .gd-chip:active{transform:none!important}
 }
-/* Keep the incoming page on the same layer after sliding. The days view has a viewport-fixed calendar. */
-[data-law-scroll],[data-swpeek]:not([data-law-scroll]>*),[data-mobile-pages] [data-swipe]:not([data-law-scroll]>*, :has([data-cpane="days"])){will-change:transform;transform:translate3d(0,0,0)}
-[data-mobile-pages] [data-swipe],[data-swpeek]{background-color:var(--kz-page)}
+/* Promote only the viewport-sized layer, and only while a tab is actually moving. */
+[data-swlayer]{will-change:transform}
+html[data-swiping] [data-mnav]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--kz-page)!important}
+html[data-swiping] [data-totop]>span,html[data-swiping] [data-calfab],html[data-swiping] [data-myfab]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--kz-page)!important}
+[data-mobile-pages] [data-swscroll]{background-color:var(--kz-page)}
+[data-mnav] button[aria-selected=true] svg[data-mnavic]{opacity:1;stroke:var(--kz-accent)}
+[data-mnav] button[aria-selected=false] svg[data-mnavic]{opacity:.7}
 [data-mnav] button:active,[data-slide] button:active{transform:none!important}
 [data-swclip] [data-date-change]{display:inline-block}
 [data-periodhead]:has(button[aria-label="Назад"]:active) [data-date-change]{transform:translateX(-2px)}

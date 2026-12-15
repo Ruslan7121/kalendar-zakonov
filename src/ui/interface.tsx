@@ -47,11 +47,30 @@ export function CalendarMark() {
 }
 
 // Use actual tab widths, including the narrower news tab.
-export function placeSelection(el: HTMLDivElement | null) {
+// Reads are batched before the two writes. Call when the selection or size changes, not on every commit.
+export function placeSelection(el: HTMLElement | null) {
+  if (typeof window !== 'undefined')
+    (window as unknown as { __kzPlace?: number }).__kzPlace =
+      ((window as unknown as { __kzPlace?: number }).__kzPlace || 0) + 1;
   const active = el?.querySelector<HTMLElement>('[aria-selected=true]');
-  if (!active) return;
-  el.style.setProperty('--x', active.offsetLeft + 'px');
-  el.style.setProperty('--w', active.offsetWidth + 'px');
+  if (!el || !active) return;
+  const x = active.offsetLeft + 'px';
+  const w = active.offsetWidth + 'px';
+  if (el.style.getPropertyValue('--x') !== x) el.style.setProperty('--x', x);
+  if (el.style.getPropertyValue('--w') !== w) el.style.setProperty('--w', w);
+}
+export function useSelection(selected: string) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    placeSelection(el);
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => placeSelection(el));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [selected]);
+  return ref;
 }
 export function topFeedback(e: React.MouseEvent) {
   if (e.currentTarget.hasAttribute('data-gdbar') && (e.target as Element).closest('[data-periodhead]')) return;
@@ -66,9 +85,30 @@ export function topFeedback(e: React.MouseEvent) {
   }
 }
 
-// iOS keeps the timeline's scroll position in its own viewport through the slide.
+// The active laws feed scrolls inside its own viewport. Warm (offscreen) copies are not this element.
 export function lawViewport() {
-  return document.querySelector<HTMLElement>('[data-law-scroll]:has(> [data-swipe])');
+  return document.querySelector<HTMLElement>('[data-law-scroll][data-swipe]');
+}
+// Mobile tabs scroll inside the active page. Desktop keeps the window.
+export function pageScroller() {
+  return document.querySelector<HTMLElement>('[data-swscroll][data-swipe]');
+}
+export function scrollPageTo(top: number, behavior: ScrollBehavior = 'instant') {
+  const pane = pageScroller();
+  if (pane) {
+    pane.scrollTo({ top, behavior });
+    return;
+  }
+  window.scrollTo({ top, behavior });
+}
+// Move whatever is scrolling — the tab pane on a phone, the window on a computer.
+export function scrollByDelta(dy: number, behavior: ScrollBehavior = 'auto') {
+  const pane = pageScroller();
+  if (pane && pane.scrollHeight > pane.clientHeight + 2) {
+    pane.scrollTo({ top: pane.scrollTop + dy, behavior });
+    return;
+  }
+  window.scrollTo({ top: window.scrollY + dy, behavior });
 }
 // Use the visible feed for both arrow direction and the return target.
 export function todayPosition(pane = document.querySelector('[data-swipe]')) {
@@ -85,8 +125,8 @@ export function todayOffset(pane = document.querySelector('[data-swipe]')) {
 }
 
 export function returnToTodayOrTop() {
-  const scroller = lawViewport() ?? window;
-  const distance = todayOffset();
+  const scroller = lawViewport() ?? pageScroller() ?? window;
+  const distance = todayOffset(lawViewport() ?? document.querySelector('[data-swipe]'));
   const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
   if (distance === null) scroller.scrollTo({ top: 0, behavior });
   else scroller.scrollBy({ top: distance, behavior });
@@ -103,27 +143,28 @@ function readingLine() {
 // Each end of the feed gradually shifts the line to the corresponding viewport edge.
 function monthPosition(marker: Element) {
   const top = boundary() + 50;
-  const pane = lawViewport();
+  const pane = (marker.closest('[data-law-scroll]') as HTMLElement | null) || lawViewport();
   const offset = marker.getBoundingClientRect().top + (pane?.scrollTop ?? window.scrollY) - top;
   const end = pane ? pane.scrollHeight - pane.clientHeight : document.documentElement.scrollHeight - innerHeight;
   const bottom = innerHeight - top - (document.querySelector('[data-mnav]')?.clientHeight || 0);
   return Math.max(offset / 2, Math.min(offset - (readingLine() - top), (end + offset - bottom) / 2));
 }
 export function moveToLawMonth(month: string, animate = true) {
-  const target = document.querySelector('[data-swipe] [data-lmon="' + month + '"]');
-  if (target)
-    (lawViewport() ?? window).scrollTo({
-      top: monthPosition(target),
-      behavior: animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant',
-    });
+  const target = document.querySelector('[data-lmon="' + month + '"]');
+  if (!target) return;
+  const scroller = (target.closest('[data-law-scroll]') as HTMLElement | null) || lawViewport() || window;
+  scroller.scrollTo({
+    top: monthPosition(target),
+    behavior: animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant',
+  });
 }
 export function useChronology(enabled: boolean, select: (key: string) => void, initial: string) {
   const first = useRef(initial);
   useLayoutEffect(() => {
     if (!enabled) return;
-    const root = document.querySelector('[data-swipe] [data-ltl]');
+    const root = document.querySelector('[data-law-scroll] [data-ltl], [data-swipe] [data-ltl]');
     if (!root) return;
-    const pane = lawViewport();
+    const pane = (root.closest('[data-law-scroll]') as HTMLElement | null) || lawViewport();
     const scroller = pane ?? window;
     const markers = Array.from(root.querySelectorAll<HTMLElement>('[data-lmon]'));
     let last = '',
@@ -174,8 +215,13 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
             bottom -
             (pane.querySelector('[data-lmonth]')?.clientHeight ?? 0)) /
           2;
-        for (let el: HTMLElement | null = row; el && el !== pane; el = el.offsetParent as HTMLElement | null)
+        let el: HTMLElement | null = row;
+        while (el && el !== pane) {
           y += el.offsetTop;
+          const next = el.offsetParent as HTMLElement | null;
+          if (!next || (next !== pane && !pane.contains(next))) break;
+          el = next;
+        }
         if (Math.abs(pane.scrollTop - y) >= 1) pane.scrollTop = y;
       } else {
         const distance = todayOffset();

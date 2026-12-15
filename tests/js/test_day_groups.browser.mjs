@@ -257,7 +257,7 @@ try {
       // 19.11.2026: капсула органа прилипает под строкой группы (не наезжает на неё и на шапку сайта)
       await ev(
         p.s,
-        `(() => { const os = [...document.querySelectorAll('[data-day="17.11.2026"] [data-dayorg]')].sort((x, y) => y.offsetHeight - x.offsetHeight); const o = os[0]; if (!o) return; o.setAttribute('data-stk', '1'); const r0 = o.getBoundingClientRect(); window.scrollTo(0, window.scrollY + r0.top - 40 + Math.min(220, o.offsetHeight / 3)); })()`,
+        `(() => { const os = [...document.querySelectorAll('[data-day="17.11.2026"] [data-dayorg]')].sort((x, y) => y.offsetHeight - x.offsetHeight); const o = os[0]; if (!o) return; o.setAttribute('data-stk', '1'); const r0 = o.getBoundingClientRect(); const dy = r0.top - 40 + Math.min(220, o.offsetHeight / 3); const sc = document.querySelector('[data-swscroll][data-swipe]'); if (sc && sc.scrollHeight > sc.clientHeight + 2) sc.scrollTop += dy; else window.scrollTo(0, window.scrollY + dy); })()`,
       );
       await sleep(500);
       const stk = await ev(
