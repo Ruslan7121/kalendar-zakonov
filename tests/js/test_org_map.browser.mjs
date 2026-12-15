@@ -796,9 +796,9 @@ try {
       chk(
         await ev(
           p.s,
-          `[...document.querySelectorAll('[data-itile]')].every((e) => !!e.querySelector('[data-mystar]'))`,
+          `!document.querySelector('[data-itile] [data-mystar]')`,
         ),
-        'не на всех оставшихся плитках звёздочка «Для вас»',
+        'звезда появилась без добавления в избранное',
       );
       chk(
         await ev(
