@@ -46,6 +46,11 @@ for try in 1 2 3; do
       git merge --abort; echo "commit.sh: конфликт в src/data.ts — нужен ручной разбор" >&2; exit 1
     fi
     git checkout --ours -- data/ 2>/dev/null || true
+    # Это отчет о прогоне, а не документы. При конфликте оставляем отчет уже принятого main.
+    if git diff --name-only --diff-filter=U | grep -qx 'out/organs/status.json'; then
+      git checkout --theirs -- out/organs/status.json
+      git add out/organs/status.json
+    fi
   fi
   node pipeline/merge/split_data.mjs
   git add data/ 2>/dev/null || true
