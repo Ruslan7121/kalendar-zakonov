@@ -49,6 +49,7 @@ html,button,a,[role=button],[role=tab],summary,label{-webkit-tap-highlight-color
 [data-periodhead]:has(button[aria-label="Назад"]:active) [data-date-change]{transform:translateX(-2px)}
 [data-periodhead]:has(button[aria-label="Вперёд"]:active) [data-date-change]{transform:translateX(2px)}
 [data-date-change]{transition:transform .18s ease-out}
+[data-periodhead] [data-imlabel] [data-date-change]{transform:none!important;transition:none!important}
 
 [data-lmonth]{display:flex;align-items:center;justify-content:space-between;background:var(--kz-page);font-size:15px;font-weight:700}
 [data-month-name]{position:absolute;left:50%;top:11px;font-size:20px;font-weight:700;line-height:1.4;transform:translateX(-50%);transition:transform .16s ease-out;white-space:nowrap}
