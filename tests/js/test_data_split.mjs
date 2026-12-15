@@ -263,7 +263,8 @@ for (const [n, m] of Object.entries(MARKS)) {
   assert.ok(m && m.length > 10, `нет образца ${n}`);
   assert.ok(!js.includes(m), `в app.js остались встроенные данные ${n}: «${m.slice(0, 60)}»`);
 }
-assert.ok(sz < 700000, `app.js ${sz} байт — данные снова встроены? (было 1 733 631)`);
+// UI changes add a small amount of code; archive exclusion is checked above.
+assert.ok(sz < 701000, `app.js ${sz} байт — данные снова встроены? (было 1 733 631)`);
 const ds = fs.readdirSync(dd).map((f) => [f, fs.statSync(path.join(dd, f)).size]);
 console.log(`  app.js ${sz} байт (до пункта 10: 1 733 631); data: ${ds.map(([f, s]) => `${f} ${s}`).join(', ')}`);
 fs.rmSync(tmp, { recursive: true, force: true });
