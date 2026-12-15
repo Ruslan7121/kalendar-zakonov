@@ -94,8 +94,13 @@ try {
     assert.ok(await until(page, () => !!document.querySelector('[data-why]')), '«Почему?» не открыло окно');
     assert.equal(
       await page.locator('[data-why]').evaluate((el) => getComputedStyle(el).borderTopWidth),
-      '0px',
-      'у окна «Почему?» осталась серая рамка',
+      '1px',
+      'у окна «Почему?» нет рамки в 1 пиксель',
+    );
+    assert.equal(
+      await page.locator('[data-why]').evaluate((el) => getComputedStyle(el).borderTopColor),
+      await page.locator('[data-guidebtn]').evaluate((el) => getComputedStyle(el).borderTopColor),
+      'рамка «Почему?» не того синего, что круглая «?»',
     );
     assert.ok(
       (await page.locator('[data-why]').evaluate((el) => getComputedStyle(el).boxShadow)).includes(','),
@@ -140,6 +145,23 @@ try {
     await page.locator('[data-whyclose]').last().click();
     await sleep(200);
     assert.equal(await page.locator('[data-why]').count(), 0, '«Закрыть» не закрыло окно');
+    await page.locator('[data-guidebtn]').first().click();
+    assert.ok(await until(page, () => !!document.querySelector('[data-guide]')), 'справка не открылась');
+    assert.equal(
+      await page.locator('[data-guide]').evaluate((el) => getComputedStyle(el).borderTopWidth),
+      '1px',
+      'у справки нет рамки в 1 пиксель',
+    );
+    assert.equal(
+      await page.locator('[data-guide]').evaluate((el) => getComputedStyle(el).borderTopColor),
+      await page
+        .locator('[data-guidebtn]')
+        .first()
+        .evaluate((el) => getComputedStyle(el).borderTopColor),
+      'рамка справки не того синего, что круглая «?»',
+    );
+    await page.keyboard.press('Escape');
+    await sleep(200);
     await page.locator('[data-imprev]').click();
     await sleep(300);
     assert.equal(await page.locator('[data-swipe] [data-whynote]').count(), 0, 'на другом дне заметка осталась');
@@ -164,10 +186,32 @@ try {
     assert.equal(await page.locator('[data-whyprev]').count(), 0, '12.12: абзац про вчера еще на экране');
     await page.close();
   }
-  // 15.12.2026 — заседание назначено, голосований в данных нет: свой заголовок и текст, без «Следующее заседание»
+  // 16.12.2026 — заседание назначено, голосований в данных нет (15.12 уже собран):
+  // свой заголовок и текст, без «Следующее заседание». Высота шапки не прыгает, когда заметка есть и когда её нет.
   {
-    const page = await openAt('2026-12-15T12:00:00+03:00');
+    const page = await openAt('2026-12-16T12:00:00+03:00');
     assert.match(await page.locator('[data-swipe] [data-whynote]').innerText(), /голосований пока нет/);
+    const headOf = () => page.locator('[data-swipe] [data-vhead]').evaluate((el) => el.getBoundingClientRect().height);
+    const todayHead = await headOf();
+    const todayRow = await rowH(page, 'im');
+    await page.locator('[data-imprev]').click();
+    await sleep(250);
+    const olderHead = await headOf();
+    const olderRow = await rowH(page, 'im');
+    await page.locator('[data-imprev]').click();
+    await sleep(250);
+    const olderHead2 = await headOf();
+    const olderRow2 = await rowH(page, 'im');
+    assert.ok(
+      Math.abs(todayHead - olderHead) < 0.5 && Math.abs(todayHead - olderHead2) < 0.5,
+      `высота «Законопроекты» ${todayHead} / ${olderHead} / ${olderHead2}`,
+    );
+    assert.ok(
+      Math.abs(todayRow - olderRow) < 0.5 && Math.abs(todayRow - olderRow2) < 0.5,
+      `высота строки даты ${todayRow} / ${olderRow} / ${olderRow2}`,
+    );
+    await page.locator('[data-imjump]').click();
+    await sleep(250);
     await page.locator('[data-swipe] [data-whyopen]').click();
     assert.ok(
       await until(
@@ -181,8 +225,8 @@ try {
           .innerText()
           .catch(() => '')),
     );
-    assert.equal(await page.locator('[data-whytext]').innerText(), 'Пленарное заседание 15 декабря проходит сегодня.');
-    assert.equal(await page.locator('[data-whytext] b').innerText(), '15 декабря');
+    assert.equal(await page.locator('[data-whytext]').innerText(), 'Пленарное заседание 16 декабря проходит сегодня.');
+    assert.equal(await page.locator('[data-whytext] b').innerText(), '16 декабря');
     assert.equal(
       await page.locator('[data-whywait]').innerText(),
       'Результаты голосований появятся на сайте после 22:00 по Москве.',
@@ -224,11 +268,14 @@ try {
       'у заметки органов осталась рамка',
     );
     const hOrg = await rowH(page, 'om');
+    const hOrgHead = await page.locator('[data-ohead]').evaluate((el) => el.getBoundingClientRect().height);
     await page.locator('[data-omprev]').click();
     await sleep(300);
     assert.equal(await capVis(page, 'om'), 'hidden');
     const hOrgPlain = await rowH(page, 'om');
-    assert.ok(Math.abs(hOrg - hOrgPlain) < 0.5, `высота строки органов ${hOrg} и ${hOrgPlain}`);
+    const hOrgHead2 = await page.locator('[data-ohead]').evaluate((el) => el.getBoundingClientRect().height);
+    assert.ok(Math.abs(hOrg - hOrgPlain) < 0.5, `высота строки даты органов ${hOrg} и ${hOrgPlain}`);
+    assert.ok(Math.abs(hOrgHead - hOrgHead2) < 0.5, `высота строки документов ${hOrgHead} и ${hOrgHead2}`);
     await page.locator('[data-omjump]').click();
     await sleep(300);
     assert.equal(await page.locator('[data-omcap]').innerText(), 'крайний день с документами');
@@ -297,6 +344,17 @@ try {
       '0px',
       'в темной теме у заметки осталась рамка',
     );
+    const accent = await page
+      .locator('[data-guidebtn]')
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderTopColor);
+    await page.locator('[data-whyopen]').click();
+    assert.ok(await until(page, () => !!document.querySelector('[data-why]')));
+    assert.equal(await page.locator('[data-why]').evaluate((el) => getComputedStyle(el).borderTopColor), accent);
+    await page.locator('[data-whyclose]').last().click();
+    await page.locator('[data-guidebtn]').first().click();
+    assert.ok(await until(page, () => !!document.querySelector('[data-guide]')));
+    assert.equal(await page.locator('[data-guide]').evaluate((el) => getComputedStyle(el).borderTopColor), accent);
     await page.close();
   }
   // С главной (месяц еще не влит) первая надпись даты — крайний день, не пустое сегодня.
