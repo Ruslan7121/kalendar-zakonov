@@ -226,7 +226,7 @@ try {
               const pane = next || active;
               if (!pane || !pane.childElementCount || getComputedStyle(pane).opacity !== '1') stable = false;
               if (incoming) {
-                const layer = incoming.closest('[data-law-scroll]') || incoming;
+                const layer = incoming.closest('[data-swlayer]') || incoming.closest('[data-law-scroll]') || incoming;
                 if (getComputedStyle(layer).willChange !== 'transform') stable = false;
                 if (layer !== incoming && getComputedStyle(incoming).transform !== 'none') stable = false;
               }

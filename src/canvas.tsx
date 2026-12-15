@@ -1,5 +1,5 @@
 import { trackVisits } from './ui/visits.mjs';
-import { todayPosition, todayOffset, returnToTodayOrTop, lawViewport, themeChange, CalendarMark, DateArrow, placeSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
+import { todayPosition, returnToTodayOrTop, lawViewport, pageScroller, scrollPageTo, scrollByDelta, themeChange, CalendarMark, DateArrow, useSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
 import { groupFeed, DocumentFeed } from './ui/document-feed';
 import { createVoteIndex, selectedVote, type Vote } from './ui/votes';
 import { renderVoteCards } from './ui/vote-cards';
@@ -7,7 +7,8 @@ import { DATA, SUM, FULL, GOVA, SFN, SHORT, TX, VT, TRACK, INFO, BP, CAL, ORG, O
 import { isResDoc } from './data-merge';
 import { ORG_HIDE_FROM, orgHideFrom, orgPub } from './ui/documents.mjs';
 import { indexDocuments, documentPeriod, adjacentDay } from './ui/document-period';
-import React from "react";
+import React, { startTransition } from "react";
+import { TAB_ORDER, neighborsOf, attachTabSwipe, paintNav } from './ui/swipe-motion.mjs';
 import { Page, Text, Segmented, Input, Status as Status0, LinkCards, useGrokTheme as useGT0, useState, useMemo, useRef, useEffect, useLayoutEffect, createPortal, flushSync } from 'grok/canvas';
 import type { ChangeEvent, CSSProperties, ReactNode, KeyboardEvent as KbEvent } from 'grok/canvas';
 import { LIGHT, DARK, SYS_L, SYS_D, INK_L, INK_D, SYS, INK, Exp, DKCSS } from './ui/theme';
@@ -701,7 +702,7 @@ function Track({ b, rd, m, ok, plan, nv }: { b: string; rd?: string; m: boolean;
     const SW = 76;
     return <div data-track="1" style={{ marginTop: 12, background: t.bg.base, border: `1px solid ${t.border.subtle}`, borderRadius: 12, padding: '10px 12px', overflow: 'hidden' }}>
       <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: ac, marginBottom: 8 }}>Путь закона</div>
-      <div ref={scRef} style={{ display: 'flex', flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'flex-start', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', gap: 0, paddingBottom: 4, scrollSnapType: 'x proximity' }}>
+      <div data-hscroll="" ref={scRef} style={{ display: 'flex', flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'flex-start', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', gap: 0, paddingBottom: 4, scrollSnapType: 'x proximity' }}>
         {stages.map((s) => (
           <div key={s.k} data-st={s.i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: SW, minWidth: SW, maxWidth: SW, flex: 'none', textAlign: 'center', scrollSnapAlign: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', width: '100%', minHeight: 16 }}>
@@ -834,7 +835,7 @@ function Budget({ b, m }: { b: string; m: boolean }) {
     {bd.t.length > 0 && <div style={hh}>Бюджет: основные статьи расходов</div>}
     {bd.t.filter((_, k) => !(y && k === 0)).map((tb, k) => <div key={k} style={{ marginTop: k ? 14 : 0 }}>
       <div style={{ fontSize: 13, fontWeight: 600, color: t.text.primary, marginBottom: 4 }}>{tb.title}</div>
-      <div style={{ overflowX: 'auto' }}><table style={{ borderCollapse: 'collapse', width: '100%', fontSize: m ? 12 : 14, color: t.text.primary }}><thead><tr>{['', ...tb.cols].map((c, i) => <th key={i} style={{ ...cs(i), fontWeight: 600, color: t.text.secondary, whiteSpace: i ? 'normal' : 'normal', verticalAlign: 'bottom', minWidth: i ? 70 : 140 }}>{c}</th>)}</tr></thead>
+      <div data-hscroll="" style={{ overflowX: 'auto' }}><table style={{ borderCollapse: 'collapse', width: '100%', fontSize: m ? 12 : 14, color: t.text.primary }}><thead><tr>{['', ...tb.cols].map((c, i) => <th key={i} style={{ ...cs(i), fontWeight: 600, color: t.text.secondary, whiteSpace: i ? 'normal' : 'normal', verticalAlign: 'bottom', minWidth: i ? 70 : 140 }}>{c}</th>)}</tr></thead>
       <tbody>{tb.rows.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} style={cs(i)}>{c}</td>)}</tr>)}</tbody></table></div>
       {tb.note && <div style={{ marginTop: 6, fontSize: 12, color: t.text.tertiary }}>{tb.note}</div>}
     </div>)}
@@ -980,8 +981,24 @@ function newsItems(d: string): NItem[] {
 /* 16.11.2026: лента для календаря — orgs: выбранные в «Фильтрах» органы, новости и документы всех дней подряд (без нажатия на день);
    only: один день (новости под событиями выбранного дня — так и в понедельник, когда у Госдумы и Правительства заседаний нет, видно, что было) */
 const orgDocs = (d: string, orgs: string[]): NItem[] => ORG.filter((x: any) => orgPub(x) && x.d === d && orgs.includes(x.o)).map((x: any) => ({ o: x.o, sec: '', tag: x.k || x.ty || null, text: x.st || x.t || '', sub: orgSut(x)[0] || x.x || '', u: x.u && isOff(x.u) ? x.u : '' }));
+function SlotGate({ children }: { children: any }) {
+  const mark = useRef<HTMLSpanElement | null>(null);
+  const [live, setLive] = useState(false);
+  useLayoutEffect(() => {
+    const el = mark.current;
+    const clip = el?.closest('[data-swclip]');
+    if (!el || !clip) return;
+    const sync = () => setLive((prev) => { const next = !!el.closest('[data-swipe]'); return prev === next ? prev : next; });
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(clip, { attributes: true, subtree: true, attributeFilter: ['data-swipe'] });
+    return () => obs.disconnect();
+  }, []);
+  const slot = useHSlot(live);
+  return <><span ref={mark} hidden />{live && slot ? createPortal(children, slot) : null}</>;
+}
 function NewsFeed({ m, peek, months, more, focus, orgs, only }: { m: boolean; peek?: boolean; months: string[]; more: null | (() => void); focus?: string; orgs?: string[]; only?: string }) {
-  const t = useGrokTheme(); useGDV(); const dk = t.kind === 'dark'; const nslot = useHSlot(m && !peek && !orgs && !only); if (orgs && !only) gdNeed(months);
+  const t = useGrokTheme(); useGDV(); const dk = t.kind === 'dark'; if (orgs && !only) gdNeed(months);
   const dayItems = (d: string): NItem[] => (orgs ? [...newsItems(d), ...orgDocs(d, orgs)].filter((x) => orgs.includes(x.o)) : newsItems(d));
   /* 12.11.2026: день выбирается переключателем «‹ 11 ноября ›» (как месяц во «Вступают в силу»); показаны новости одного дня.
      Дальше самого раннего загруженного дня стрелка «‹» подгружает предыдущий месяц и переходит на его последний день. */
@@ -1024,9 +1041,9 @@ function NewsFeed({ m, peek, months, more, focus, orgs, only }: { m: boolean; pe
         {hb ? <span aria-hidden style={{ flex: 'none', color: t.text.tertiary }}>›</span> : x.u && <span aria-hidden style={{ flex: 'none', color: t.text.tertiary }}>↗</span>}
       </Tg>; };
   const fN = src !== 'all' ? 1 : 0;
-  const nNew = [...liveFresh()].length; const ackNew = () => { if (GDX) GDX.ackLive(); setSel(null); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } };
-  const newBar = nNew > 0 && !peek ? <button type="button" data-nnew={nNew} onClick={ackNew} style={{ alignSelf: 'center', display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 36, padding: '0 16px', borderRadius: 9999, border: 'none', background: t.text.accent, color: '#fff', fontFamily: t.font.family, fontSize: 14, fontWeight: 600, cursor: 'pointer', boxShadow: '0 4px 14px rgba(10,100,214,.35)' }}>↑ {nNew} {nNew % 10 === 1 && nNew % 100 !== 11 ? 'новая новость' : nNew % 10 >= 2 && nNew % 10 <= 4 && (nNew % 100 < 10 || nNew % 100 >= 20) ? 'новые новости' : 'новых новостей'}</button> : null;
-  const mrow = m && !peek && nslot && !orgs ? createPortal(<div data-nprow="1" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: '1 1 0', minWidth: 0 }}><MSBox v={nq} set={setNq} k="nq" /></div><MFBtn k="nfopen" n={fN} open={fo} onClick={() => setFo(true)} /></div>, nslot) : null;
+  const nNew = [...liveFresh()].length; const ackNew = () => { if (GDX) GDX.ackLive(); setSel(null); const pane = pageScroller(); if (pane) pane.scrollTo({ top: 0, behavior: 'smooth' }); else { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } } };
+  const newBar = nNew > 0 ? <button type="button" data-nnew={nNew} onClick={ackNew} style={{ alignSelf: 'center', display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 36, padding: '0 16px', borderRadius: 9999, border: 'none', background: t.text.accent, color: '#fff', fontFamily: t.font.family, fontSize: 14, fontWeight: 600, cursor: 'pointer', boxShadow: '0 4px 14px rgba(10,100,214,.35)' }}>↑ {nNew} {nNew % 10 === 1 && nNew % 100 !== 11 ? 'новая новость' : nNew % 10 >= 2 && nNew % 10 <= 4 && (nNew % 100 < 10 || nNew % 100 >= 20) ? 'новые новости' : 'новых новостей'}</button> : null;
+  const mrow = m && !orgs ? <SlotGate><div data-nprow="1" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: '1 1 0', minWidth: 0 }}><MSBox v={nq} set={setNq} k="nq" /></div><MFBtn k="nfopen" n={fN} open={fo} onClick={() => setFo(true)} /></div></SlotGate> : null;
   if (allM) return <>{mrow}<div data-newsfeed="1" data-nall="1" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 0 }}>{newBar}
     {only || (!orgs && !nq.trim()) ? null : <div data-nact="1" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>{orgs ? <span data-norgs="1" style={{ fontSize: 13, color: t.text.tertiary }}>{orgs.length <= 3 ? orgs.map((o) => name(o)).join(', ') : `Органов: ${orgs.length}`} — новости и документы: <b style={{ color: t.text.primary }}>{allN}</b></span> : null}{!orgs && <span style={{ fontSize: 13, color: t.text.tertiary }}>{nq.trim() ? 'Найдено' : 'Новостей'}: <b style={{ color: t.text.primary }}>{allN}</b> за {days.length ? `${days.length} ${days.length % 10 === 1 && days.length % 100 !== 11 ? 'день' : days.length % 10 >= 2 && days.length % 10 <= 4 && (days.length % 100 < 10 || days.length % 100 >= 20) ? 'дня' : 'дней'}` : '—'}</span>}</div>}
     {!allN && !only && (nq.trim() ? <EmptyState k="news" icon="find" title="Ничего не найдено" text={`По запросу «${nq.trim()}» новостей нет. Попробуйте другие слова.`} btn="Очистить поиск" onBtn={() => setNq('')} /> : orgs ? <EmptyState k="news" icon="news" title="Новостей нет" text="У выбранных органов за загруженные дни новостей нет." /> : <EmptyState k="news" icon="news" title="Новостей нет" text="У этого источника за загруженные дни новостей нет. Попробуйте другой источник." btn={src !== 'all' ? 'Показать все источники' : undefined} onBtn={() => setSrc('all')} />)}
@@ -1190,11 +1207,12 @@ function PeriodHead({ ns, m, modes, mode, setMode, label, step, atTarget, onJump
   const t = useGrokTheme(); const dk = t.kind === 'dark'; const [open, setOpen] = useState(false); const [vm, setVm] = useState<Date>(new Date(anchor.getFullYear(), anchor.getMonth(), 1));
   const ac = t.text.accent; const on = dk ? 'rgba(64,156,255,.16)' : 'rgba(10,100,214,.1)'; const isCal = mode === 'day' || mode === 'week';
   const arrow = { width: 44, height: 44, padding: 0, border: 'none', borderRadius: 12, background: 'transparent', color: t.text.secondary, fontSize: 30, lineHeight: 1, cursor: 'pointer', flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } as any;
+  const selRef = useSelection(mode);
   const y = vm.getFullYear(), mo = vm.getMonth(); const off = (new Date(y, mo, 1).getDay() + 6) % 7; const nd = new Date(y, mo + 1, 0).getDate();
   const cells: any[] = []; if (open && isCal) { for (let i = 0; i < off; i++) cells.push(<span key={'e' + i} />); for (let d = 1; d <= nd; d++) { const x = new Date(y, mo, d); const c = cell(x); const td = x.toDateString() === today.toDateString();
     cells.push(<button key={d} type="button" data-cell={OMF(x)} {...{ [`data-${ns}cell`]: OMF(x) }} aria-pressed={c.on} onClick={c.f} style={{ position: 'relative', height: 34, padding: 0, border: `1.5px solid ${c.on ? ac : td ? t.border.default : t.border.subtle}`, background: c.on ? on : 'transparent', color: c.on ? ac : t.text.primary, fontWeight: c.on ? 700 : 400, font: 'inherit', fontSize: 14, borderRadius: 10, cursor: 'pointer', opacity: c.has || c.on ? 1 : 0.45 }}>{d}{c.has && <i aria-hidden style={{ position: 'absolute', left: '50%', bottom: 3, width: 4, height: 4, marginLeft: -2, borderRadius: 2, background: dk ? '#3CCB7F' : '#1B9E5A' }} />}</button>); } }
   return <div onClickCapture={topFeedback} data-periodhead="1" style={{ display: 'flex', flexDirection: 'column', marginBottom: -6 /* 22.11.2026: ближе к списку под выбором даты */ }}>
-    <div role="tablist" data-slide="" ref={el=>placeSelection(el)} aria-label="Период" style={{ display: 'flex', gap: 2, padding: 3, borderRadius: 12, background: t.bg.subtle, border: `1px solid ${t.border.default}` }}>{modes.map(([k, l]) => <button key={k} type="button" role="tab" {...{ [`data-${ns}mode`]: k }} aria-selected={mode === k} onClick={() => setMode(k)} style={{ flex: 1, minWidth: 0, height: 34, border: 'none', borderRadius: 9, background: mode === k ? (dk ? '#1C1C1E' : '#FFFFFF') : 'transparent', color: mode === k ? ac : t.text.secondary, font: 'inherit', fontSize: 14, fontWeight: 600, cursor: 'pointer', boxShadow: mode === k ? '0 1px 3px rgba(0,0,0,.3)' : 'none' }}>{l}</button>)}</div>
+    <div role="tablist" data-slide="" ref={selRef} aria-label="Период" style={{ display: 'flex', gap: 2, padding: 3, borderRadius: 12, background: t.bg.subtle, border: `1px solid ${t.border.default}` }}>{modes.map(([k, l]) => <button key={k} type="button" role="tab" {...{ [`data-${ns}mode`]: k }} aria-selected={mode === k} onClick={() => setMode(k)} style={{ flex: 1, minWidth: 0, height: 34, border: 'none', borderRadius: 9, background: mode === k ? (dk ? '#1C1C1E' : '#FFFFFF') : 'transparent', color: mode === k ? ac : t.text.secondary, font: 'inherit', fontSize: 14, fontWeight: 600, cursor: 'pointer', boxShadow: mode === k ? '0 1px 3px rgba(0,0,0,.3)' : 'none' }}>{l}</button>)}</div>
     <div {...{ [`data-${ns}row`]: '1' }} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
       <button type="button" {...{ [`data-${ns}prev`]: '1' }} aria-label="Назад" onClick={() => step(-1)} style={arrow}><DateArrow direction="back" /></button>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', ...(ns === 'im' ? { height: 44, justifyContent: 'center', position: 'relative' } : {}) }}>
@@ -1249,7 +1267,7 @@ function OrgMap({ m }: { m: boolean }) {
   const sw = useRef<{ x: number; y: number } | null>(null);
   /* при смене «карта ↔ лента органа» страница встает в начало: лента не открывается «внизу», кнопка «назад» на виду */
   const first = useRef(true); const dirR = useRef(''); const pf = useRef(false); if (pf.current !== fall) { pf.current = fall; dirR.current = fall ? 'omIn' : 'omBack'; }
-  useEffect(() => { if (first.current) { first.current = false; return; } window.scrollTo(0, 0); }, [org, fall]);
+  useEffect(() => { if (first.current) { first.current = false; return; } scrollPageTo(0); }, [org, fall]);
 
   const feedKey = JSON.stringify([org, fall, kind, periodKey]);
   const feed = useMemo(() => groupFeed(fall ? inR : org ? inR.filter((x) => x.o === org) : [], kind), [inR, org, fall, kind]);
@@ -1271,7 +1289,7 @@ function OrgMap({ m }: { m: boolean }) {
     return <div key="feed" data-orgmap="feed" data-tgback={doc ? undefined : '1'} data-noswipe="1" style={{ paddingBottom: 8, animation: anim }}>
       <div data-ombar="1" style={{ position: 'sticky', top: 'var(--gd-top, 0px)', zIndex: 6, background: DK ? '#000000' : t.bg.base, display: 'flex', alignItems: 'center', gap: 4, padding: '6px 0' }}><button type="button" data-omback="1" aria-label="К карте органов" onClick={toMap} style={{ ...nbS, width: 40, height: 40, fontSize: 26 }}>‹</button><span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 14px', borderRadius: 9999, fontWeight: 700, fontSize: 16, color: ink, background: nvMix(oc, 16), border: `1px solid ${nvMix(oc, 50)}` }}>{fall ? (COF.length === 1 ? ORGN[COF[0]] || COF[0] : OMPL(COF.length, ['орган', 'органа', 'органов'])) : ORGN[org!] || org} <span style={{ color: ter, fontWeight: 600 }}>{feed.total}</span></span><span style={{ marginLeft: 'auto', fontSize: 13, color: ter }}>{label}</span></div>
       {fall && <div data-omfc="1" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '2px 0 4px 4px' }}>{COF.map((k) => <button key={k} type="button" data-omfo={k} aria-label={`Убрать ${ORGN[k] || k}`} onClick={() => rmO(k)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 10px 0 12px', borderRadius: 9999, border: `1px solid ${t.border.default}`, background: t.bg.subtle, color: ink, font: 'inherit', fontSize: 14, cursor: 'pointer' }}><i aria-hidden style={{ width: 9, height: 9, borderRadius: 3, background: orgCol(k, DK) }} />{ORGN[k] || k}<span aria-hidden style={{ color: ter, fontSize: 16 }}>×</span></button>)}</div>}
-      {ks.length > 1 && <div role="group" aria-label="Вид документа" style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '4px 0 8px' }}>{['Все', ...ks].map((k) => <button key={k} type="button" data-omkind={k} aria-pressed={kind === k} onClick={() => setKind(k)} style={{ flex: 'none', font: 'inherit', fontSize: 14, padding: '4px 12px', borderRadius: 9999, border: `1.5px solid ${kind === k ? ac : t.border.default}`, background: kind === k ? (DK ? 'rgba(64,156,255,.14)' : 'rgba(10,100,214,.1)') : 'transparent', color: kind === k ? ac : sec, cursor: 'pointer' }}>{k} {k === 'Все' ? feed.total : feed.counts.get(k)}</button>)}</div>}
+      {ks.length > 1 && <div role="group" aria-label="Вид документа" data-hscroll="" style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '4px 0 8px' }}>{['Все', ...ks].map((k) => <button key={k} type="button" data-omkind={k} aria-pressed={kind === k} onClick={() => setKind(k)} style={{ flex: 'none', font: 'inherit', fontSize: 14, padding: '4px 12px', borderRadius: 9999, border: `1.5px solid ${kind === k ? ac : t.border.default}`, background: kind === k ? (DK ? 'rgba(64,156,255,.14)' : 'rgba(10,100,214,.1)') : 'transparent', color: kind === k ? ac : sec, cursor: 'pointer' }}>{k} {k === 'Все' ? feed.total : feed.counts.get(k)}</button>)}</div>}
       <DocumentFeed key={feedKey} feed={feed} singleDay={mode === 'day' && per.days.length < 2} heading={NVH()}
         dark={DK} tile={nvTile} ink={ink} secondary={sec} tertiary={ter} names={ORGN} showAgency={fall && COF.length > 1} open={setDoc} />
       {!feed.size && (kind !== 'Все' ? <EmptyState k="feed" icon="find" title="Нет документов этого вида" text="За выбранный период у этого органа есть документы других видов." btn="Все виды" onBtn={() => setKind('Все')} /> : <EmptyState k="feed" icon="cal" title="Документов нет" text="За выбранный период у выбранных органов документов нет." btn="К карте органов" onBtn={toMap} />)}
@@ -1353,7 +1371,7 @@ const LRNG: { f: string; t: string } | null = (() => { if (!QS || QS.get('tab') 
 function LawMonth({peek,initial}:{peek?:boolean;initial:string}) {
   const t=useGrokTheme();
   const [mk,select]=useState(initial);
-  useChronology(!peek, select, LAWQ?.mk || (QS?.get('lm') && LMK0) || '');
+  useChronology(true, select, LAWQ?.mk || (QS?.get('lm') && LMK0) || '');
   const li = LKEYS.indexOf(mk); const lpv = li > 0 ? LKEYS[li - 1] : null; const lnx = li >= 0 && li < LKEYS.length - 1 ? LKEYS[li + 1] : null; const lcur = LKEYS.includes(LCUR) ? LCUR : null;
   const lnb = (dis: boolean) => ({ width: 44, height: 44, padding: 0, border: 'none', borderRadius: 12, background: 'transparent', color: t.text.secondary, fontSize: 30, lineHeight: 1, cursor: dis ? 'default' : 'pointer', opacity: dis ? 0.3 : 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } as any);
   return <div onClickCapture={topFeedback} data-lmonth="1">
@@ -1375,11 +1393,14 @@ function Laws({m,lq='',peek}:{m:boolean;lq?:string;peek?:boolean}){
   const items = qn || zn || myA ? archive.filter((x: any) => { if (zn && !zOkG(x.tg)) return false; if (myA && !myOk(x.tg)) return false; if (rng && (+pd(x.d) < +pd(rng.f) || +pd(x.d) > +pd(rng.t))) return false; return lawFound(x, qn); })
     : actOn ? archive.filter((x) => +pd(x.d) <= +lim7) : archive;
   const normal = !qn && !zn && !myA && !actOn;
-  useLayoutEffect(() => {if(!normal && !peek) (lawViewport() ?? window).scrollTo(0,0)},[normal,peek,qn,zn,myA]);
+  useLayoutEffect(() => { if (!normal) scrollPageTo(0); }, [normal, qn, zn, myA]);
   const hl = (s0: string) => { if (!qw.length || !s0) return s0; const low = normQ(s0); const out: any[] = []; let i = 0; while (i < s0.length) { let best = -1, len = 0; for (const w of qw) { const j = low.indexOf(w, i); if (j >= 0 && (best < 0 || j < best)) { best = j; len = w.length; } } if (best < 0) { out.push(s0.slice(i)); break; } if (best > i) out.push(s0.slice(i, best)); out.push(<mark key={best} style={{ background: nvMix(t.text.accent, 28), color: 'inherit', borderRadius: 3, padding: '0 1px' }}>{s0.slice(best, best + len)}</mark>); i = best + len; } return out; };
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const byD: Record<string, any[]> = {}; items.forEach((x) => { (byD[x.d] = byD[x.d] || []).push({ ...x, i: x._i }); });
-  const ds = Object.keys(byD).sort((a, b) => +pd(a) - +pd(b));
+  const { byD, ds } = useMemo(() => {
+    const grouped: Record<string, any[]> = {};
+    items.forEach((x) => { (grouped[x.d] = grouped[x.d] || []).push({ ...x, i: x._i }); });
+    return { byD: grouped, ds: Object.keys(grouped).sort((a, b) => +pd(a) - +pd(b)) };
+  }, [items]);
   const past = (d: string) => pd(d) <= today;
   const nPast = items.filter((x) => past(x.d)).length;
   const h = { fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: BLUE_(), marginBottom: 4 } as const;
@@ -1457,7 +1478,7 @@ function MFBtn({ n, open, onClick, k }: { n: number; open: boolean; onClick: () 
 function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
   const t = useGrokTheme(); useGDV(); useMY(); const [op, setOp] = useState<string | null>(dlk() ? dlb() : null); useEffect(() => { if (DLK && !peek) DLU = true; }, []); useEffect(() => { if (peek || DLU || op || !DLD || !DATA[DLD]) return; const b = (DATA[DLD].split('\n').find((l) => l.split('|')[0] === PIN) || '').split('|')[1] || ''; if (/^\d+-\d+$/.test(b)) { DLU = true; setOp(b); } }, [GDX ? GDX.v : 0]); useVsel(); /* 18.11.2026 (решение владельца): ссылка «Поделиться» на голосование по законопроекту открывает «Пленарные заседания» на дне голосования с карточкой поверх; закрыл карточку — экран «Итогов» за этот день */
   /* 16.11.2026: на телефоне фильтры «Итогов» — кнопка «Фильтры» рядом с периодом и окно снизу (как в «Календаре»), вариант Б владельца */
-  const [fo, setFo] = useState(false); useBgLock(fo); const iFr = useRef<HTMLDivElement | null>(null); const iBd = useRef<HTMLDivElement | null>(null); const iBusy = useRef(false); const iShut = () => { if (iBusy.current) return; iBusy.current = true; playCardOut(iFr.current, iBd.current, m, () => { iBusy.current = false; setFo(false); }); }; const [fxp, setFxp] = useState<Record<number, boolean>>({}); const slot = useHSlot(m && !peek);
+  const [fo, setFo] = useState(false); useBgLock(fo); const iFr = useRef<HTMLDivElement | null>(null); const iBd = useRef<HTMLDivElement | null>(null); const iBusy = useRef(false); const iShut = () => { if (iBusy.current) return; iBusy.current = true; playCardOut(iFr.current, iBd.current, m, () => { iBusy.current = false; setFo(false); }); }; const [fxp, setFxp] = useState<Record<number, boolean>>({});
   useEffect(() => { if (fo) setPOpen(false); }, [fo]); useEscape(!!(fo), () => iShut());
   const [pOpen, setPOpen] = useState(false); const [whyOn, setWhyOn] = useState(false); /* 17.11.2026: списки дней, месяцев и лет свернуты, пока не нажать на период; повторное нажатие сворачивает */ const [iset] = useState(() => { const v = !peek && ISET && !ISETU ? ISET : null; if (v) ISETU = true; return v; }); const [per, setPer] = useState<'d' | 'w' | 'm' | 'y'>(iset ? (iset.per === 'd' && !iset.dd ? 'm' : (iset.per as any)) : 'd' /* 17.11.2026: при открытии «Пленарных заседаний» — последний день с голосованиями, а не неделя */); const [pmk, setPmk] = useState<string[]>(iset ? [iset.mk] : []); const [pyr, setPyr] = useState<number[]>([]); const [pdy, setPdy] = useState<string[] | null>(dld() ? [dld()!] : IDF ? [IDF.d] : iset && iset.per === 'd' && iset.dd ? [iset.dd] : null); const [pws, setPws] = useState<number[]>(() => { if (!iset || iset.per !== 'w') return [0]; /* неделя «сейчас» относительно последней недели с голосованиями */ const l = DAYS[DAYS.length - 1]; if (!l) return [0]; const ld0 = pd(l); const m0 = new Date(ld0.getFullYear(), ld0.getMonth(), ld0.getDate() - ((ld0.getDay() + 6) % 7)); const n0 = new Date(); const m1 = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() - ((n0.getDay() + 6) % 7)); return [Math.max(0, Math.round((+m1 - +m0) / 6048e5))]; }) /* 21.11.2026: смещение недели в неделях (0 — последняя неделя с голосованиями) */; const [iq, setIq] = useState(''); useEffect(() => { const h = () => setIq(''); window.addEventListener('gd-search-reset', h); return () => window.removeEventListener('gd-search-reset', h); }, []); /* 22.11.2026: при переходе на другую вкладку поиск сбрасывается */ const [g, setG] = useState(0); const [zs, setZs] = useState<string[][]>(iset ? iset.z.map((a) => a.slice()) : [[], [], []]); const [all, setAll] = useState(false); const [rf, setRf] = useState<'all' | 'ok' | 'no' | 'nr'>(IDF ? IDF.rf : 'all');
   /* 15.11.2026: несколько меток — внутри группы «или», между группами «и» (как «Фильтры»); ничего не выбрано — все законопроекты периода */
@@ -1611,7 +1632,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
     </div>;
   }
   return <div data-itogi="1" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 0 }}>
-    {peek ? null : slot ? createPortal(<div data-iprow="1" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: '1 1 0', minWidth: 0 }}><MSBox v={iq} set={setIq} k="iq" /></div><MFBtn k="ifopen" n={nSel} open={fo} onClick={() => setFo(true)} /></div>, slot) : null}
+    {m ? <SlotGate><div data-iprow="1" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: '1 1 0', minWidth: 0 }}><MSBox v={iq} set={setIq} k="iq" /></div><MFBtn k="ifopen" n={nSel} open={fo} onClick={() => setFo(true)} /></div></SlotGate> : null}
     {phHead}
 
     {/* 22.11.2026: строка «19 ноября · законопроектов: 7» убрана (владелец); остается только пометка о догрузке данных */}
@@ -2126,7 +2147,7 @@ function Calendar({ m, openDay: openDay0, openVote, cm, setCm, day, cq }: { cq?:
   const cks = useMemo(() => calCks(), []);
   const cell = (d: Date, inM: boolean, wl?: boolean) => {
     const s = fd(d); const gdOn = cof('gd'); const p0 = P[s]; const p = p0 && p0.s !== 'off' ? p0 : undefined; const g = cof('gov') ? G[s] : undefined; const og0 = (OG[s] || []).filter((x: any) => cof(x.o)); const og = og0.length ? og0 : undefined; const has = DAYS.includes(s); const w = wk(d); const isT = s === today;
-    const isS = sd === s; const click: (() => void) | undefined = () => { setSd(isS ? null : s); setEx(null); if (!isS) requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-evh]') as HTMLElement | null; if (!el) return; const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gd-top')) || 0) * GZ; const dy = el.getBoundingClientRect().top - off - 8; if (dy > 0 || (!m && dy < -3)) window.scrollTo({ top: window.scrollY + dy, behavior: 'smooth' }); })); };
+    const isS = sd === s; const click: (() => void) | undefined = () => { setSd(isS ? null : s); setEx(null); if (!isS) requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-evh]') as HTMLElement | null; if (!el) return; const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gd-top')) || 0) * GZ; const dy = el.getBoundingClientRect().top - off - 8; if (dy > 0 || (!m && dy < -3)) scrollByDelta(dy, 'smooth'); })); };
     const bud = p && (!!BUDP[s] || (p.a || []).some((a: any) => /^Федеральный бюджет/.test(a[1] || '')));
     /* П12 (12.11.2026): насыщенность дня — голосования, документы органов, заседания; чем больше, тем плотнее подсветка клетки */
     const nEv = (DATA[s] ? DATA[s].split('\n').filter(Boolean).length : 0) + (og0.length) + (g ? 3 : 0); const heat = inM && nEv ? Math.min(1, Math.log2(1 + nEv) / 6.2) : 0;
@@ -2304,17 +2325,17 @@ function Calendar({ m, openDay: openDay0, openVote, cm, setCm, day, cq }: { cq?:
             setDyo({ ...dyo, [s]: !o }); if (!o) softTo(`[data-day="${s}"]`); };
           /* «Свернуть день» из закреплённой шапки: день закрывается, экран плавно возвращается к его заголовку */
           /* свернуть орган из закреплённой строки: если его заголовок ушёл вверх, экран плавно возвращается к нему */
-          const dayClose0 = (s: string, k: string) => { const go = () => { const el = document.querySelector(`[data-day="${s}"] [data-daygrp="${k}"]`) as HTMLElement | null; if (!el) return; const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gd-top')) || 0) * GZ; const r = el.getBoundingClientRect(); if (r.top < top) window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top - 8), behavior: 'smooth' }); }; requestAnimationFrame(go); };
-          dayClose = (s: string) => { if (dOn(s)) tgD(s); const go = () => { const el = document.querySelector(`[data-day="${s}"]`) as HTMLElement | null; if (!el) return; const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gd-top')) || 0) * GZ; const r = el.getBoundingClientRect(); if (r.top < top) window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top - 8), behavior: 'smooth' }); }; requestAnimationFrame(go); }; /* 14.11.2026: при сворачивании дня подводим к нему только если шапка ушла вверх, один раз */
+          const dayClose0 = (s: string, k: string) => { const go = () => { const el = document.querySelector(`[data-day="${s}"] [data-daygrp="${k}"]`) as HTMLElement | null; if (!el) return; const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gd-top')) || 0) * GZ; const r = el.getBoundingClientRect(); if (r.top < top) scrollByDelta(r.top - top - 8, 'smooth'); }; requestAnimationFrame(go); };
+          dayClose = (s: string) => { if (dOn(s)) tgD(s); const go = () => { const el = document.querySelector(`[data-day="${s}"]`) as HTMLElement | null; if (!el) return; const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gd-top')) || 0) * GZ; const r = el.getBoundingClientRect(); if (r.top < top) scrollByDelta(r.top - top - 8, 'smooth'); }; requestAnimationFrame(go); }; /* 14.11.2026: при сворачивании дня подводим к нему только если шапка ушла вверх, один раз */
           const tgG = (s: string, gid: string, gs: { gid: string; ks: string[] }[]) => { const first = gs[0].gid; const o = gOn(s, gid, first); const kk = (g: string) => (gs.find((x) => x.gid === g) || { ks: [] as string[] }).ks;
             const dropP = (ks2: string[]) => { if (ks2.includes('gd') && pcl[s]) { const c = { ...pcl }; delete c[s]; setPcl(c); } };
             if (o) { delete swG.current[s + '|g:' + gid]; kk(gid).forEach((k) => clr(s, k)); dropP(kk(gid)); setTro({ ...tro, [s + '|g:' + gid]: false }); dayClose0(s, gid); return; }
             const n: Record<string, boolean> = { ...tro, [s + '|g:' + gid]: true }; const sw = !auto && gs.some((x) => x.gid !== gid && gOn(s, x.gid, first));
             delete swG.current[s + '|g:' + gid];
             if (!auto) gs.filter((x) => x.gid !== gid && gOn(s, x.gid, first)).forEach((x) => { n[s + '|g:' + x.gid] = false; swG.current[s + '|g:' + x.gid] = true; x.ks.forEach((k) => clr(s, k)); dropP(x.ks); }); /* прежняя группа убирается сразу, без анимации: иначе заголовок новой уезжает во время сворачивания и экран «прыгает» */
-            setTro(n); requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector(`[data-day="${s}"] [data-daygrp="${gid}"]`) as HTMLElement | null; if (!el) return; const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gd-top')) || 0) * GZ; const r = el.getBoundingClientRect(); if (Math.abs(r.top - top - 8) > 2 && (sw || r.top > window.innerHeight * 0.62 || r.top < top)) window.scrollTo({ top: window.scrollY + r.top - top - 8, behavior: 'auto' }); })); };
+            setTro(n); requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector(`[data-day="${s}"] [data-daygrp="${gid}"]`) as HTMLElement | null; if (!el) return; const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gd-top')) || 0) * GZ; const r = el.getBoundingClientRect(); if (Math.abs(r.top - top - 8) > 2 && (sw || r.top > window.innerHeight * 0.62 || r.top < top)) scrollByDelta(r.top - top - 8, 'auto'); })); };
           /* 12.11.2026: открытый день/орган, если его шапка в нижней половине экрана, плавно поднимается под закреплённую панель */
-          const softTo = (sel: string) => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector(sel) as HTMLElement | null; if (!el) return; const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gd-top')) || 0) * GZ; const r = el.getBoundingClientRect(); if (r.top > window.innerHeight * 0.62 || r.top < top) window.scrollTo({ top: window.scrollY + r.top - top - 8, behavior: 'smooth' }); })); /* 14.11.2026: день раскрывается на месте; плавный подвод — только если он у самого низа экрана или ушёл вверх */
+          const softTo = (sel: string) => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector(sel) as HTMLElement | null; if (!el) return; const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gd-top')) || 0) * GZ; const r = el.getBoundingClientRect(); if (r.top > window.innerHeight * 0.62 || r.top < top) scrollByDelta(r.top - top - 8, 'smooth'); })); /* 14.11.2026: день раскрывается на месте; плавный подвод — только если он у самого низа экрана или ушёл вверх */
           const kd = (f: () => void) => (k: any) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); f(); } };
           return days.map(({ s, es, sv }) => { const d = pd(s); const dO = dOn(s); const ks = COK.filter((k) => es.some((e: any) => gk(e) === k) || (k === 'gd' && sv.length > 0)); const gs = ORGG.map(([gid, gn, os]) => { const kk = os.filter((o) => ks.includes(o)); return { gid, gn, ks: kk, n: kk.reduce((q: number, k: string) => q + es.filter((e: any) => gk(e) === k).reduce((a: number, e: any) => a + cn(e), 0) + (k === 'gd' ? sv.length : 0), 0) }; }).filter((x) => x.ks.length); return <div key={'day' + s} data-day={s} data-dayopen={dO ? '1' : undefined} style={{ ...card(t), padding: 0, overflow: 'visible', ...(!dO && es.some((e: any) => (e.k === 'p' && plan(e.p)) || (e.k === 'g' && gPlan(e.g))) ? { borderStyle: 'dashed', borderColor: t.text.tertiary, boxShadow: 'none' } : {}) }}>
             <div data-dayhdr="1" role="button" tabIndex={0} aria-expanded={dO} onClick={() => tgD(s)} onKeyDown={kd(() => tgD(s))} style={{ display: 'flex', alignItems: 'center', flexWrap: 'nowrap', gap: '4px 10px', minHeight: m ? 52 : 46, padding: '8px 14px', boxSizing: 'border-box', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' } as any}>
@@ -2423,8 +2444,9 @@ function ToTop({ t, cal, my, mode }: { mode:string; t: any; cal?: boolean; my?: 
     let frame = 0;
     const update = () => {
       frame = 0;
-      const marker = mode === 'l' ? todayPosition() : null;
-      const next = marker ? marker.direction : (lawViewport()?.scrollTop ?? window.scrollY) > 10 ? 'up' : null;
+      const pane = pageScroller();
+      const marker = mode === 'l' ? todayPosition(pane || undefined) : null;
+      const next = marker ? marker.direction : (pane?.scrollTop ?? lawViewport()?.scrollTop ?? window.scrollY) > 10 ? 'up' : null;
       if (next) setDirection(next);
       setVisible(next !== null);
     };
@@ -2457,6 +2479,7 @@ function ToTop({ t, cal, my, mode }: { mode:string; t: any; cal?: boolean; my?: 
 /* Кэши по всем дням (agShort, plainBill, fullT) пересчитываются после подгрузки месяца. */
 if (GDX) GDX.onMerge = () => { voteIndex.clear(); documentIndex = null; shortTitles = null; PLB = null; ftDone = false; PEND = calcPend(); findGen++; touchOrgIndex(); };
 function CalendarApp() {
+  if (typeof window !== 'undefined') (window as unknown as { __kzPaints?: number }).__kzPaints = ((window as unknown as { __kzPaints?: number }).__kzPaints || 0) + 1;
   const gk: any = useGT0();
   const [tho, setTho] = useState<string | null>(THO0);
   useEffect(() => { if (!TG) return; const f = () => { let own = null; try { own = sessionStorage.getItem('gd_theme'); } catch (e) {} if (!own) setTho(TG.colorScheme === 'dark' ? 'dark' : 'light'); }; try { TG.onEvent('themeChanged', f); } catch (e) {} return () => { try { TG.offEvent('themeChanged', f); } catch (e) {} }; }, []);
@@ -2584,7 +2607,7 @@ function CalendarApp() {
     const el=barEl.current;
     if(!el)return;
     setTop(el.offsetHeight);
-    const shadow=()=>{const on=String((lawViewport()?.scrollTop ?? window.scrollY)>4); if(el.dataset.shadow!==on)el.dataset.shadow=on;};
+    const shadow=()=>{const on=String((pageScroller()?.scrollTop ?? lawViewport()?.scrollTop ?? window.scrollY)>4); if(el.dataset.shadow!==on)el.dataset.shadow=on;};
     shadow();window.addEventListener('scroll',shadow,{passive:true,capture:true});
     return ()=>window.removeEventListener('scroll',shadow,true);
   },[m,mode]);
@@ -2643,11 +2666,11 @@ function CalendarApp() {
   useEffect(() => { try { const c = DK ? '#000000' : '#FFFFFF'; const ms = document.querySelectorAll('meta[name="theme-color"]'); if (!ms.length) { const x = document.createElement('meta'); x.name = 'theme-color'; document.head.appendChild(x); } document.querySelectorAll('meta[name="theme-color"]').forEach((x: any) => { x.removeAttribute('media'); x.content = c; }); document.documentElement.style.background = c; } catch (e) {} }, [DK]);
   /* 15.11.2026: порядок вкладок — «Вступают в силу», «Календарь», «Итоги», «Новости» (решение владельца); на телефоне — свайп влево/вправо */
   const TABS = [['l', 'Вступают в силу'], ['i', 'Пленарные заседания'], ['c', 'Работа госорганов'], ['d', 'Новости']] as const; /* 21.11.2026: «Пленарные заседания» и «Работа госорганов» поменяны местами */ /* 16.11.2026: «Итоги» → «Итоги голосований» (решение владельца) */
-  const goTab = (k: any) => { if (k === 'l') { CSNAP = null; setCmk(calCk(new Date())); } setMode(k); setView('v'); if(window.scrollY) window.scrollTo(0, 0); };
+  const goTab = (k: any) => { if (k === 'l') { CSNAP = null; setCmk(calCk(new Date())); } setMode(k); setView('v'); if (!m && window.scrollY) window.scrollTo(0, 0); };
   /* 15.11.2026: листание вкладок на телефоне как страниц: шапка (вкладки, поиск, «Фильтры») неподвижна; под пальцем едет текущая
      страница, рядом сразу видна соседняя (paneFor), без затухания. Отпустили дальше порога или быстрым жестом — страницы доезжают,
      иначе возвращаются. Пока жест горизонтальный, вертикальная прокрутка не идет. */
-  const paneFor = (k: string, pk = false) => (k === 'l' ? <Laws m={m} lq={lq} peek={pk} /> : k === 'i' ? <Itogi m={m} peek={pk} /> : k === 'c' ? <CPane m={m} cq={cq} v={cview} setV={setCview} days={<Calendar cq={cq} m={m} day={day} openVote={openHit} cm={cmk} setCm={setCmk} openDay={(d) => { setMode('d'); go(d, true); window.scrollTo(0, 0); }} />} /> : <>{false && <>
+  const paneFor = (k: string, pk = false) => (k === 'l' ? <Laws m={m} lq={lq} peek={pk} /> : k === 'i' ? <Itogi m={m} peek={pk} /> : k === 'c' ? <CPane m={m} cq={cq} v={cview} setV={setCview} days={<Calendar cq={cq} m={m} day={day} openVote={openHit} cm={cmk} setCm={setCmk} openDay={(d) => { setMode('d'); go(d, true); requestAnimationFrame(() => scrollPageTo(0)); }} />} /> : <>{false && <>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 16px', alignItems: 'stretch', marginBottom: !m && !votes.length ? 12 : 0 }}>
         {true ? false && <div style={{ flex: '1 1 100%', fontSize: 14, color: t.text.secondary, padding: '0 2px', fontVariantNumeric: 'tabular-nums' }}>{votes.length ? <><b style={{ color: t.text.primary }}>{votes.length}</b> {plv(votes.length).replace(/^\d+ /, '')} · <b style={{ color: INK[0] }}>{nAcc}</b> принято · <b style={{ color: votes.length - nAcc ? INK[1] : t.text.primary }}>{votes.length - nAcc}</b> отклонено</> : 'Пленарного заседания не было'}</div> :
         <div style={{ ...card(t), padding: m ? '12px 14px' : '14px 18px', color: t.text.primary, lineHeight: 1.45, flex: m ? '1 1 100%' : '0 1 auto' }}>
@@ -2733,88 +2756,58 @@ function CalendarApp() {
       </div>)}
       </>}
       </>);
-  const swR = useRef<HTMLDivElement | null>(null); const pkR = useRef<HTMLDivElement | null>(null); const clipR = useRef<HTMLDivElement | null>(null);
-  const [hl, setHl] = useState<string | null>(null); /* 16.11.2026: подсветка вкладки переключается сразу, как только решено листать */
-  const [peek, setPeek] = useState<null | { k: string; dir: number; top: number }>(null); const peekR = useRef(peek); peekR.current = peek;
-  const ORD = TABS.map((x) => x[0]) as string[];
-  const peekTop = () => { const c = clipR.current; const b = document.querySelector('[data-gdbar]') as HTMLElement | null; if (!c) return 0; const ct = c.getBoundingClientRect().top; const bb = b ? b.getBoundingClientRect().bottom : 0; return Math.max(0, bb - ct); };
-  // The incoming pane keeps its React key when it becomes the active page.
-  const swTok=useRef(0);
-  const queuedTab=useRef<string|null>(null);
-  const tabAction=useRef<(key:string)=>void>(()=>{});
-  const setX = (x:number,dir:number,tr:string) => {
-    const a=swR.current,p=pkR.current;
-    const w=a?.offsetWidth || window.innerWidth;
-    if(a){a.style.transition=tr;a.style.transform=x ? `translate3d(${x}px,0,0)` : '';}
-    if(p){p.style.transition=tr;p.style.transform=`translate3d(${dir*w+x}px,0,0)`;}
-  };
-  const finish = (k:string|null,dir:number,x0:number) => {
-    const token=++swTok.current;
-    const a=swR.current;
-    const w=a?.offsetWidth || window.innerWidth;
-    const ms=Math.round(Math.max(160,Math.min(320,320*(1-Math.abs(x0)/w))));
-    const swap=()=>{
-      if(token!==swTok.current)return;
-      ++swTok.current;
-      const pane=k?pkR.current:a;
-      if(pane) pane.style.transition='none';
-      flushSync(()=>{if(k)goTab(k);setPeek(null);setHl(null)});
-      if(pane) pane.style.transform='';
-      const next=queuedTab.current;
-      queuedTab.current=null;
-      if(next && next!==modeR.current)tabAction.current(next);
-    };
-    if(RMO()||!a){swap();return;}
-    document.querySelector<HTMLElement>('[data-mnav]')?.style.setProperty('--nav-ms', `${ms}ms`);
-    if(k)flushSync(()=>setHl(k));
-    setX(k?-dir*w:0,dir,`transform ${ms}ms cubic-bezier(.25,.8,.25,1)`);
-    const moving=(k && pkR.current ? pkR.current : a).getAnimations?.().find(x=>(x as CSSTransition).transitionProperty==='transform');
-    if(moving) moving.finished.then(swap,swap);
-    else setTimeout(swap,ms+20);
-  };
-  const goTabA=(k:string)=>{
-    if(peekR.current){queuedTab.current=k;return;}
-    if(k===modeR.current)return;
-    if(!m||RMO()){goTab(k);return;}
-    const dir=ORD.indexOf(k)>ORD.indexOf(modeR.current)?1:-1;
-    const top=peekTop();
-    flushSync(()=>{setPeek({k,dir,top})});
-    setX(0,dir,'none');
-    const token=swTok.current;
-    requestAnimationFrame(()=>{if(token===swTok.current && pkR.current)finish(k,dir,0)});
-  };
-  tabAction.current=goTabA;
-  useLayoutEffect(()=>{
-    const pane=pkR.current;
-    if (peek?.k !== 'l' || !pane?.parentElement || !pane.querySelector('[data-lmonth]')) return;
-    (localTimeline ? pane : pane.parentElement).scrollTop += todayOffset(pane) ?? 0;
-  },[peek]);
-  const finR = useRef(finish); finR.current = finish; const setXR = useRef(setX); setXR.current = setX; const ptR = useRef(peekTop); ptR.current = peekTop;
-  useEffect(() => { if (!m) return; let sx = 0, sy = 0, ok = false, drag = false, lx = 0, lt = 0, vx = 0, dir = 0, nk: string | null = null;
-    const hs = (el: any) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (/(auto|scroll)/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 2) return true; } return false; };
-    const nb = (dx: number) => { const i = ORD.indexOf(modeR.current); return ORD[i + (dx < 0 ? 1 : -1)] || null; };
-    const ts = (e: TouchEvent) => { const p = e.touches[0]; sx = lx = p.clientX; sy = p.clientY; lt = Date.now(); vx = 0; drag = false; const tg = e.target as any;
-      ok = e.touches.length === 1 && sx > 20 && sx < window.innerWidth - 20 && !peekR.current && !document.querySelector('[data-gdwin], [data-zclose], [data-gdpk], [data-orgmap="feed"]') && !(tg && tg.closest && tg.closest('input, textarea, [data-noswipe], [data-gdbar], [data-mnav]')) /* 16.11.2026: свайп в любом месте под шапкой, и в пустой части экрана под коротким разделом */ && !hs(tg); };
-    const tm = (e: TouchEvent) => { if (!ok) return; const p = e.touches[0]; const dx = p.clientX - sx, dy = p.clientY - sy; const now = Date.now();
-      if (now > lt) { vx = (p.clientX - lx) / (now - lt); lx = p.clientX; lt = now; }
-      if (!drag) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { ok = false; return; } if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { drag = true; } else return; }
-      if (e.cancelable) e.preventDefault();
-      const d = dx < 0 ? 1 : -1; const k = nb(dx);
-      if (d !== dir || k !== nk) { dir = d; nk = k; flushSync(() => setPeek(k ? { k, dir: d, top: ptR.current() } : null)); }
-      setXR.current(k ? dx : dx * 0.22, d, 'none'); };
-    const te = () => { if (!ok) return; ok = false; if (!drag) return; drag = false; const x = lx - sx;
-      const go = !!nk && (Math.abs(x) > Math.min(110, window.innerWidth * 0.28) || (Math.abs(x) > 30 && Math.abs(vx) > 0.4 && Math.sign(vx) === Math.sign(x)));
-      finR.current(go ? nk : null, dir, x); dir = 0; nk = null; };
-    const tc = () => { if (drag) finR.current(null, dir, lx - sx); ok = false; drag = false; dir = 0; nk = null; };
-    window.addEventListener('touchstart', ts, { passive: true }); window.addEventListener('touchmove', tm, { passive: false }); window.addEventListener('touchend', te, { passive: true }); window.addEventListener('touchcancel', tc, { passive: true });
-    return () => { window.removeEventListener('touchstart', ts); window.removeEventListener('touchmove', tm); window.removeEventListener('touchend', te); window.removeEventListener('touchcancel', tc); }; }, [m]);
+  const clipR = useRef<HTMLDivElement | null>(null);
+  const layers = useRef<Record<string, HTMLElement | null>>({});
+  const pages = useRef<Record<string, HTMLElement | null>>({});
+  const [warm, setWarm] = useState<string[]>([]);
+  const navSel = useSelection(mode);
+  const swipeApi = useRef<{ go: (key: string) => void }>({ go: (key) => goTab(key) });
+  const commitRef = useRef<(key: string) => void>(() => {});
+  commitRef.current = (key) => startTransition(() => goTab(key));
+  const shown = m ? [mode, ...warm.filter((key) => key !== mode)] : [mode];
+  useEffect(() => {
+    if (!m) return;
+    const id = setTimeout(() => startTransition(() => setWarm((prev) => { const next = neighborsOf(mode); return prev.length === next.length && prev.every((item, i) => item === next[i]) ? prev : next; })), 0);
+    return () => clearTimeout(id);
+  }, [m, mode]);
+  useEffect(() => {
+    const zone = clipR.current;
+    if (!m || !zone) return;
+    const ctl = attachTabSwipe(zone, {
+      order: () => TAB_ORDER,
+      current: () => modeR.current,
+      layer: (key) => layers.current[key] || null,
+      page: (key) => pages.current[key] || null,
+      reduced: () => RMO(),
+      onCommit: (key) => commitRef.current(key),
+      onHighlight: (key) => paintNav(key),
+      prepare: (key) => { if (!pages.current[key]) flushSync(() => setWarm((prev) => prev.includes(key) ? prev : [...prev, key])); },
+    });
+    swipeApi.current = ctl;
+    return () => { ctl.destroy(); swipeApi.current = { go: (key) => goTab(key) }; };
+  }, [m]);
+  useLayoutEffect(() => {
+    if (!m) return;
+    if (document.documentElement.hasAttribute('data-swiping')) {
+      const key = document.documentElement.dataset.navtarget;
+      if (key) paintNav(key);
+      return;
+    }
+    const width = clipR.current?.clientWidth || window.innerWidth;
+    const here = TAB_ORDER.indexOf(mode);
+    for (const key of TAB_ORDER) {
+      const el = layers.current[key];
+      if (!el) continue;
+      const index = TAB_ORDER.indexOf(key);
+      el.style.transition = 'none';
+      el.style.transform = index === here ? '' : `translate3d(${(index - here) * width}px,0,0)`;
+    }
+    paintNav(mode);
+  }, [m, mode, warm]);
   /* 01.12.2026: «?» открывает справку по живой странице текущей вкладки (src/ui/guide.tsx) */
   const [gdOpen, setGdOpen] = useState(false);
-  // WKWebView can show blank tiles if scrollY jumps thousands of pixels at handoff.
-  const localTimeline = m && /iPhone|iPad|iPod/.test(navigator.userAgent);
-  const localPage = localTimeline && mode === 'l';
   useLayoutEffect(() => {
-    if (!localPage) return;
+    if (!m) return;
     const nav = document.querySelector<HTMLElement>('[data-mnav]');
     const frame = clipR.current?.parentElement;
     if (!nav || !frame) return;
@@ -2823,46 +2816,19 @@ function CalendarApp() {
     const observer = new ResizeObserver(measureNav);
     observer.observe(nav);
     return () => { observer.disconnect(); frame.style.removeProperty('--law-nav'); };
-  }, [localPage]);
-  const sources = (<div data-srcfoot="1" style={{ flex: 'none', marginTop: 'auto', padding: '12px 0 8px', fontSize: 14, color: t.text.secondary, lineHeight: 1.45, visibility: m && peek ? 'hidden' : undefined }}>
+  }, [m]);
+  const sourcesNode = () => (<div data-srcfoot="1" style={{ flex: 'none', marginTop: 'auto', padding: '12px 0 8px', fontSize: 14, color: t.text.secondary, lineHeight: 1.45 }}>
         <details data-srcs="1" style={{ fontFamily: t.font.family }}>
           <summary style={{ cursor: 'pointer', listStyle: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, color: 'inherit', font: 'inherit', userSelect: 'none' } as any}>Источники <span data-srcarr="1" aria-hidden /></summary>
           <div data-srcslist="1" style={{ marginTop: 8 }}>{SRCS.map(([s, u], i) => <span key={s}>{i ? ', ' : ''}<a href={u} style={{ color: 'inherit' }}>{s}</a></span>)}</div>
         </details>
       </div>);
-  // Clip the long lists outside the moving layer. Keep the same full-size
-  // element and its painted cards when the window takes over scrolling.
-  const renderPane = (key: string, preview: typeof peek = null) => {
-    const list = m && (key === 'l' || key === 'i');
-    const viewport = preview ? {
-      position: 'absolute' as const, left: 0, right: 0, top: preview.top,
-      height: '100dvh', overflow: 'hidden', pointerEvents: 'none' as const,
-    } : undefined;
-    // In iOS animate the viewport, never a composited layer as tall as the whole archive.
-    const local = localTimeline && key === 'l';
-    const slide = {ref: preview ? pkR : swR, style: {transform: preview ? `translate3d(${preview.dir * 100}%,0,0)` : undefined}};
-    const page = <div key={key} data-swipe={preview ? undefined : '1'} data-swpeek={preview ? '1' : undefined}
-      ref={local ? undefined : slide.ref} aria-hidden={preview ? true : undefined}
-      style={{ display: m ? 'flow-root' : 'contents', ...(!list && viewport),
-        ...(!local && slide.style) }}>
-      {paneFor(key, !!preview)}
-    </div>;
-    if (local) {
-      return <div key={key} data-list-viewport="" data-law-scroll="" ref={slide.ref}
-        style={{ ...slide.style, position: preview ? 'absolute' : 'relative', top: preview?.top, left: 0, right: 0,
-          pointerEvents: preview ? 'none' : undefined, overflowY: gdOpen ? 'hidden' : 'auto', overflowX: 'hidden',
-          overscrollBehaviorY: 'contain', height: preview ? 'calc(100dvh - var(--gd-top, 88px))' : '100%' }}>
-        {page}{!preview && sources}
-      </div>;
-    }
-    return list ? <div key={key} data-list-viewport="" style={viewport}>{page}</div> : page;
-  };
   const thBtn = <button data-theme-switch="" aria-label={DK ? 'Светлая тема' : 'Темная тема'} title={DK ? 'Светлая тема' : 'Темная тема'} onClick={() => themeChange(() => flushSync(() => { const n = DK ? 'light' : 'dark'; const sys = TG ? (TG.colorScheme === 'dark' ? 'dark' : 'light') : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; if (n === sys) { setTho(TG ? sys : null); try { sessionStorage.removeItem('gd_theme'); } catch (e) {} } else { setTho(n); try { sessionStorage.setItem('gd_theme', n); } catch (e) {} } }))} style={{ flexShrink: 0, boxSizing: 'border-box', width: m ? 36 : 44, height: m ? 36 : 44, padding: 0, borderRadius: 9999, border: `1px solid ${t.border.default}`, background: t.bg.subtle, color: t.text.primary, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>{DK ? <svg key="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg> : <svg key="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>}</button>;
   return (
     <Page title="Календарь законов" width="wide">
-      <style>{css(t) + releaseStyle(DK,t.bg.base,t.text.accent) + `main{padding-top:0!important;padding-bottom:0!important}main>h1{display:none!important}[data-srcs] summary::-webkit-details-marker{display:none}[data-srcs] summary::marker{content:none}[data-srcarr]::after{content:'▾'}[data-srcs][open] [data-srcarr]::after{content:'▴'}#root,#root>div{background:${DK ? '#000000' : '#FFFFFF'}!important;color:${DK ? '#F5F5F7' : '#1D1D1F'}!important}#root>div{min-height:100vh}${localPage ? '#root,#root>div{min-height:100dvh}' : ''}` + ADAPT() + (DK ? DKCSS : '')}</style>
+      <style>{css(t) + releaseStyle(DK,t.bg.base,t.text.accent) + `main{padding-top:0!important;padding-bottom:0!important}main>h1{display:none!important}[data-srcs] summary::-webkit-details-marker{display:none}[data-srcs] summary::marker{content:none}[data-srcarr]::after{content:'▾'}[data-srcs][open] [data-srcarr]::after{content:'▴'}#root,#root>div{background:${DK ? '#000000' : '#FFFFFF'}!important;color:${DK ? '#F5F5F7' : '#1D1D1F'}!important}#root>div{min-height:100vh}${m ? '#root,#root>div{min-height:100dvh}' : ''}` + ADAPT() + (DK ? DKCSS : '')}</style>
       <div ref={measure} style={{ width: '100%', height: 0 }} />
-      <div style={{ zoom: String(Z), color: t.text.primary, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', height: localPage ? '100dvh' : undefined, minHeight: localPage ? 0 : m ? '100svh' : '100vh', paddingBottom: localPage ? 'var(--law-nav, 67px)' : m ? 'calc(80px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))' : 0 }}>
+      <div style={{ zoom: String(Z), color: t.text.primary, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', height: m ? '100dvh' : undefined, minHeight: m ? 0 : '100vh', paddingBottom: m ? 'var(--law-nav, 72px)' : 0 }}>
       {/* 16.11.2026: на телефоне название и кнопка темы — в закрепленной шапке вместе с вкладками (data-mtop) */}
       <div data-gdbar="1" onClickCapture={topFeedback} ref={(el) => { barEl.current = el; bar(el); }} style={{ ...(m ? { position: 'sticky', top: 0, zIndex: 20, margin: 0, marginTop: -po, padding: `calc(${10 + po}px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 0 8px` /* 16.11.2026: в Telegram на весь экран — ниже его кнопок; шапка начинается у самого верха — при прокрутке не сдвигается; отступы между строками одинаковые (8) */, background: DK ? '#000000' : t.bg.base } : { position: 'sticky', top: 0, zIndex: 20, margin: 0, padding: '9px 0 8px', background: DK ? '#000000' : t.bg.base }), overflow:'visible', isolation:'auto', backdropFilter:'none', WebkitBackdropFilter:'none', transition:'box-shadow .16s' } as any}>
       {/* 12.11.2026: компоновка по макету владельца — на компьютере одна строка: название, вкладки, поиск, «Фильтры», тема; месяц — в колонке календаря */}
@@ -2879,22 +2845,29 @@ function CalendarApp() {
         {hid && <span style={{ display: 'inline-flex', gap: 8, flex: 'none' }}><GuideBtn t={t} m={m} onClick={() => setGdOpen(!gdOpen)} />{thBtn}</span>}
       </div></div>}
 
-      {m && <div data-mtop="1" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{hid && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '2px 2px 0' }}><div data-brand="" style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2, color: t.text.primary }}><CalendarMark />Календарь законов</div><span style={{ display: 'inline-flex', gap: 8, flex: 'none' }}><GuideBtn t={t} m={m} onClick={() => setGdOpen(!gdOpen)} />{thBtn}</span></div>}{/* 16.11.2026: разделы — внизу экрана, под большим пальцем (решение владельца); вид кнопок тот же, что был в шапке */}{createPortal(<div data-mnav="1" data-mnavbar="1" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 48, boxSizing: 'border-box', padding: '5px 14px calc(5px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))', background: DK ? 'rgba(0,0,0,.30)' : 'rgba(255,255,255,.30)', backdropFilter:'blur(22px)', WebkitBackdropFilter:'blur(22px)', borderTop: `1px solid ${t.border.subtle}`, fontFamily: t.font.family, color: t.text.primary } as any}><div role="tablist" data-slide="" ref={el=>placeSelection(el)} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 3, gap: 2, height: 56, boxSizing: 'border-box', borderRadius: 12, background: 'transparent', border: `1px solid ${t.border.subtle}` }}>{(TABS).map(([k, l]) => <button key={k} role="tab" aria-selected={(hl || mode) === k} onClick={() => goTabA(k)} style={{ ...mt2((hl || mode) === k), transition: 'background-color .18s, color .18s, box-shadow .18s', minWidth: 0, minHeight: 50, padding: '0 2px', fontSize: 11, letterSpacing: '-0.01em', display: 'flex', flexDirection: 'column', gap: 1, alignItems: 'center', justifyContent: 'center', textAlign: 'center', whiteSpace: 'normal', lineHeight: 1.3, borderRadius: 9, flex: k === 'd' ? '0.8 1 0' : k === 'l' ? '0.95 1 0' : '1.15 1 0' /* 15.11.2026: четыре вкладки — «Вступают в силу» в две строки */ }}><svg data-mnavic={k} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={(hl || mode) === k ? t.text.accent : 'currentColor'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', display: 'block', opacity: (hl || mode) === k ? 1 : 0.7 }}>{k === 'l' ? <path d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0zM8 21h8" /> : k === 'c' ? <><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /></> : k === 'i' ? <path d="M5 20V11M12 20V4M19 20v-6" /> : <><rect x="4" y="5" width="16" height="14" rx="3" /><path d="M8 10h8M8 14h5" /></>}</svg><span style={{ display: 'flex', alignItems: 'center', height: 29, flexShrink: 0 }}><span>{k === 'l' ? <>Вступают<br />в силу</> : k === 'c' ? <>Работа<br />госорганов</> : k === 'i' ? <>Пленарные<br />заседания</> : l}</span></span></button>)}</div></div>, document.body)}
+      {m && <div data-mtop="1" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{hid && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '2px 2px 0' }}><div data-brand="" style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2, color: t.text.primary }}><CalendarMark />Календарь законов</div><span style={{ display: 'inline-flex', gap: 8, flex: 'none' }}><GuideBtn t={t} m={m} onClick={() => setGdOpen(!gdOpen)} />{thBtn}</span></div>}{/* 16.11.2026: разделы — внизу экрана, под большим пальцем (решение владельца); вид кнопок тот же, что был в шапке */}{createPortal(<div data-mnav="1" data-mnavbar="1" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 48, boxSizing: 'border-box', padding: '5px 14px calc(5px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))', background: DK ? 'rgba(0,0,0,.30)' : 'rgba(255,255,255,.30)', backdropFilter:'blur(22px)', WebkitBackdropFilter:'blur(22px)', borderTop: `1px solid ${t.border.subtle}`, fontFamily: t.font.family, color: t.text.primary } as any}><div role="tablist" data-slide="" ref={navSel} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 3, gap: 2, height: 56, boxSizing: 'border-box', borderRadius: 12, background: 'transparent', border: `1px solid ${t.border.subtle}` }}>{(TABS).map(([k, l]) => <button key={k} role="tab" aria-selected={mode === k} onClick={() => swipeApi.current.go(k)} style={{ ...mt2(mode === k), transition: 'background-color .18s, color .18s, box-shadow .18s', minWidth: 0, minHeight: 50, padding: '0 2px', fontSize: 11, letterSpacing: '-0.01em', display: 'flex', flexDirection: 'column', gap: 1, alignItems: 'center', justifyContent: 'center', textAlign: 'center', whiteSpace: 'normal', lineHeight: 1.3, borderRadius: 9, flex: k === 'd' ? '0.8 1 0' : k === 'l' ? '0.95 1 0' : '1.15 1 0' /* 15.11.2026: четыре вкладки — «Вступают в силу» в две строки */ }}><svg data-mnavic={k} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke='currentColor' strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', display: 'block' }}>{k === 'l' ? <path d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0zM8 21h8" /> : k === 'c' ? <><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /></> : k === 'i' ? <path d="M5 20V11M12 20V4M19 20v-6" /> : <><rect x="4" y="5" width="16" height="14" rx="3" /><path d="M8 10h8M8 14h5" /></>}</svg><span style={{ display: 'flex', alignItems: 'center', height: 29, flexShrink: 0 }}><span>{k === 'l' ? <>Вступают<br />в силу</> : k === 'c' ? <>Работа<br />госорганов</> : k === 'i' ? <>Пленарные<br />заседания</> : l}</span></span></button>)}</div></div>, document.body)}
         {(mode === 'i' || mode === 'd') && <div data-hslot="1" style={{ height: 38, display: 'flex', flexDirection: 'column', justifyContent: 'center' }} />}
         {(mode === 'c' || mode === 'l') && <div data-msearch="1" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: '1 1 0', minWidth: 0 }}>{mode === 'l' ? lbox : cbox}</div>{mode === 'l' ? <ZBar m={m} laws /> : <ZBar m={m} />}</div>}
         </div>}
       </div>
-      {gdOpen && <Guide t={t} m={m} tab={mode} onClose={() => setGdOpen(false)} />}{gdSt && <GdWait st={gdSt} t={t} />}<div data-swclip="1" data-mobile-pages={m ? "1" : undefined} ref={clipR} style={{ display: gdSt ? 'none' : m ? 'block' : 'contents', position: 'relative', overflowX: 'clip', touchAction: m ? 'pan-y' : undefined, flex: m ? 1 : undefined, minHeight: m ? 0 : undefined } as any}>
-        {renderPane(mode)}
-        {m && peek && renderPane(peek.k, peek)}
+      {gdOpen && <Guide t={t} m={m} tab={mode} onClose={() => setGdOpen(false)} />}{gdSt && <GdWait st={gdSt} t={t} />}<div data-swclip="1" data-mobile-pages={m ? "1" : undefined} data-lawpane={m && mode === 'l' ? '' : undefined} ref={clipR} style={{ display: gdSt ? 'none' : m ? 'block' : 'contents', position: 'relative', overflow: m ? 'hidden' : undefined, touchAction: m ? 'pan-y' : undefined, flex: m ? 1 : undefined, minHeight: m ? 0 : undefined } as any}>
+        {m ? shown.map((key) => {
+          const active = key === mode;
+          return <div key={key} data-swlayer="" data-tab={key} ref={(el) => { layers.current[key] = el; }} style={{ position: active ? 'relative' : 'absolute', top: 0, left: 0, right: 0, height: '100%', overflow: 'hidden', pointerEvents: active ? undefined : 'none' }}>
+            <div data-swscroll="" data-law-scroll={key === 'l' ? '' : undefined} data-swipe={active ? '1' : undefined} data-swwarm={active ? undefined : '1'} aria-hidden={active ? undefined : true} ref={(el) => { pages.current[key] = el; }} style={{ height: '100%', overflowY: gdOpen && active ? 'hidden' : 'auto', overflowX: 'hidden', overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch', display: 'flex', flexDirection: 'column' } as any}>
+              <div style={{ flex: '1 0 auto' }}>{paneFor(key, false)}</div>
+              {sourcesNode()}
+            </div>
+          </div>;
+        }) : <div data-swipe="1" style={{ display: 'contents' }}>{paneFor(mode, false)}</div>}
       </div>
-      {/* 03.12.2026: «Источники» свёрнуты в одну строку; ссылки bill/ и feed/ скрыты из подвала (сами страницы на месте). На короткой странице подвал прижат к низу и целиком виден над нижней панелью. */}
-      {!(localTimeline && mode === 'l') && sources}
-      {false && <p data-subs="1" style={{ fontSize: 14, color: t.text.secondary, lineHeight: 1.5, marginTop: -6, visibility: m && peek ? 'hidden' : undefined }}><a href={`${SITE}/bill/`} style={{ color: t.text.accent }}>Все законопроекты</a> · <a href={`${SITE}/feed/`} style={{ color: t.text.accent }}>Подписки: RSS и календарь .ics</a></p>}
+      {/* 03.12.2026: «Источники» свёрнуты в одну строку. На телефоне подвал внутри прокрутки вкладки, на компьютере — под ней. */}
+      {!m && sourcesNode()}
+      {false && <p data-subs="1" style={{ fontSize: 14, color: t.text.secondary, lineHeight: 1.5, marginTop: -6 }}><a href={`${SITE}/bill/`} style={{ color: t.text.accent }}>Все законопроекты</a> · <a href={`${SITE}/feed/`} style={{ color: t.text.accent }}>Подписки: RSS и календарь .ics</a></p>}
       {m && <div data-mnavsp="1" />}
       </div>
       {(mode === 'l' || mode === 'i') && <MyFab m={m} />}
-      {m && <ToTop mode={mode} t={t} my={mode === 'l' || mode === 'i'} cal={mode === 'c' && (cview === 'days' || !!(cq || '').trim())} />}{m && <CalFab t={t} on={mode === 'c' && !peek && (cview === 'days' || !!(cq || '').trim())} />}
+      {m && <ToTop mode={mode} t={t} my={mode === 'l' || mode === 'i'} cal={mode === 'c' && (cview === 'days' || !!(cq || '').trim())} />}{m && <CalFab t={t} on={mode === 'c' && (cview === 'days' || !!(cq || '').trim())} />}
     </Page>
   );
 }

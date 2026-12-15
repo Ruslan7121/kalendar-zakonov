@@ -341,13 +341,19 @@ try {
         ),
         'кнопка «назад» с рамкой (старый вид)',
       );
-      await ev(p.s, `window.scrollTo(0, 400)`);
+      await ev(
+        p.s,
+        `(() => { const sc = document.querySelector('[data-swscroll][data-swipe]'); if (sc && sc.scrollHeight > sc.clientHeight + 2) sc.scrollTop = 400; else window.scrollTo(0, 400); })()`,
+      );
       await sleep(200);
       chk(
         await ev(p.s, `document.querySelector('[data-omback]').getBoundingClientRect().top < 140`),
         'кнопка «назад» уехала при прокрутке ленты',
       );
-      await ev(p.s, `window.scrollTo(0, 0)`);
+      await ev(
+        p.s,
+        `(() => { const sc = document.querySelector('[data-swscroll][data-swipe]'); if (sc) sc.scrollTop = 0; window.scrollTo(0, 0); })()`,
+      );
       await click(p, '[data-omback]');
       await sleep(300);
       chk(await ev(p.s, `!!document.querySelector('[data-orgmap="map"]')`), 'кнопка «назад» не вернула карту');
@@ -580,7 +586,7 @@ try {
       const names =
         (await ev(
           p.s,
-          `[...document.querySelectorAll('[role=tablist] [role=tab]')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim()).slice(0, 4)`,
+          `[...document.querySelectorAll('[data-mnav] [role=tab], [data-gdtop] [role=tab]')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim()).slice(0, 4)`,
         )) || [];
       chk(
         names.length === 4 &&
@@ -591,7 +597,10 @@ try {
         `порядок вкладок: ${JSON.stringify(names)}`,
       );
       if (W.mobile) {
-        await ev(p.s, `window.scrollTo(0, 600)`);
+        await ev(
+          p.s,
+          `(() => { const sc = document.querySelector('[data-swscroll][data-swipe]'); if (sc && sc.scrollHeight > sc.clientHeight + 2) sc.scrollTop = 600; else window.scrollTo(0, 600); })()`,
+        );
         await sleep(700);
         const r = await ev(
           p.s,
