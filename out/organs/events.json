@@ -192,6 +192,26 @@
   "u": "http://publication.pravo.gov.ru/document/0001202612140001"
  },
  {
+  "id": "pres:http://publication.pravo.gov.ru/document/0001202612150022#14.12.2026",
+  "o": "pres",
+  "d": "14.12.2026",
+  "ty": "решение",
+  "k": "Указ",
+  "t": "Указ № 937 от 14.12.2026: О награждении государственными наградами Российской Федерации",
+  "u": "http://publication.pravo.gov.ru/document/0001202612150022",
+  "x": "Опубликован 15.12.2026"
+ },
+ {
+  "id": "pres:http://publication.pravo.gov.ru/document/0001202612150023#14.12.2026",
+  "o": "pres",
+  "d": "14.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 470-рп от 14.12.2026: О поощрении",
+  "u": "http://publication.pravo.gov.ru/document/0001202612150023",
+  "x": "Опубликован 15.12.2026"
+ },
+ {
   "id": "mintrud:https://mintrud.gov.ru/social/invalid-defence/475#14.12.2026",
   "o": "mintrud",
   "d": "14.12.2026",
