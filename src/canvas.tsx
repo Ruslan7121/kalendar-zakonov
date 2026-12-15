@@ -1375,8 +1375,11 @@ function Laws({m,lq='',peek}:{m:boolean;lq?:string;peek?:boolean}){
   useLayoutEffect(() => {if(!normal && !peek) (lawViewport() ?? window).scrollTo(0,0)},[normal,peek,qn,zn,myA]);
   const hl = (s0: string) => { if (!qw.length || !s0) return s0; const low = normQ(s0); const out: any[] = []; let i = 0; while (i < s0.length) { let best = -1, len = 0; for (const w of qw) { const j = low.indexOf(w, i); if (j >= 0 && (best < 0 || j < best)) { best = j; len = w.length; } } if (best < 0) { out.push(s0.slice(i)); break; } if (best > i) out.push(s0.slice(i, best)); out.push(<mark key={best} style={{ background: nvMix(t.text.accent, 28), color: 'inherit', borderRadius: 3, padding: '0 1px' }}>{s0.slice(best, best + len)}</mark>); i = best + len; } return out; };
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const byD: Record<string, any[]> = {}; items.forEach((x) => { (byD[x.d] = byD[x.d] || []).push({ ...x, i: x._i }); });
-  const ds = Object.keys(byD).sort((a, b) => +pd(a) - +pd(b));
+  const {byD, ds} = useMemo(() => {
+    const byD: Record<string, any[]> = {};
+    items.forEach((x) => { (byD[x.d] = byD[x.d] || []).push({ ...x, i: x._i }); });
+    return {byD, ds: Object.keys(byD).sort((a, b) => +pd(a) - +pd(b))};
+  }, [items]);
   const past = (d: string) => pd(d) <= today;
   const nPast = items.filter((x) => past(x.d)).length;
   const h = { fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: BLUE_(), marginBottom: 4 } as const;
