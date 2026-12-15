@@ -9,7 +9,7 @@ X-WR-CALNAME:В регистр застрахованных по ОМС
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-12b7e850@kalendar-zakonov
-DTSTAMP:20261215T193826Z
+DTSTAMP:20261215T195800Z
 DTSTART;VALUE=DATE:20270601
 DTEND;VALUE=DATE:20270602
 SUMMARY:Вступает в силу: В регистр застрахо
