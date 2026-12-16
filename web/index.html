@@ -37,6 +37,7 @@ html{overflow-y:scroll}@media(max-width:700px){html{overflow-y:auto}}html,body{m
 [data-ifpanel]{--if-top:var(--gd-top,110px);--if-bottom:calc(10px + env(safe-area-inset-bottom,0px));position:fixed;top:var(--if-top);left:10px;right:10px;height:max(0px,calc(var(--gd-vh,100dvh) - var(--if-top) - var(--if-bottom)));border-radius:18px;overflow:hidden;z-index:61;display:flex;flex-direction:column}
 /* С клавиатурой используем всю видимую область Safari, даже если браузер ее сдвинул. */
 html[data-filter-kb] [data-ifpanel]{--if-top:8px;--if-bottom:8px;top:calc(var(--gd-vtop,0px) + var(--if-top))}
+html[data-filter-kb] [data-law-filters]{top:calc(var(--gd-vtop,0px) + 8px);bottom:auto!important;height:calc(var(--gd-vh,100dvh) - 16px)!important;max-height:none!important}
 [data-ifbody]{overscroll-behavior:contain;scroll-padding-block:8px}
 [data-ifbody]>[data-igroup]{flex:none;min-width:0}
 [data-ifpanel] [data-ifmore]{width:max-content;max-width:100%;min-height:34px;padding:4px 12px;border:1px solid #3285df;border-radius:17px;font:500 14px "Golos Text",sans-serif;white-space:nowrap;text-align:center;touch-action:manipulation}

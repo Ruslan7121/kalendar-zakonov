@@ -84,7 +84,11 @@ export function TagSearch({
 }) {
   const input = React.useRef<HTMLInputElement>(null);
   return (
-    <div data-tag-search={group} style={{ background: dark ? '#191e27' : '#fff', color: dark ? '#b0b5bf' : '#596274' }}>
+    <div
+      data-ifind=""
+      data-tag-search={group}
+      style={{ background: dark ? '#191e27' : '#fff', color: dark ? '#b0b5bf' : '#596274' }}
+    >
       <svg
         width="18"
         height="18"
