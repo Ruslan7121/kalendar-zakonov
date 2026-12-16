@@ -1,1 +1,1 @@
-export { plenaryPilot } from '../plenary-pilot-cards';
+export { plenaryPilot, loadPlenaryPilotCopy } from '../plenary-pilot-cards';
