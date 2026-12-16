@@ -297,9 +297,25 @@ try {
   await open('i', '[data-iq]');
   /* 21.11.2026: период — на странице (единый PeriodHead), в «Фильтрах» его нет */
   chk(await ev(CLICK('[data-ifopen]')), 'Итоги: нет кнопки «Фильтры»');
-  await sleep(400);
+  for (let i = 0; i < 60 && !(await ev(`!!document.querySelector('[data-ifapply]:enabled')`)); i++) await sleep(100);
+  chk(await ev(`!!document.querySelector('[data-ifapply]:enabled')`), 'Итоги: архив для фильтров не загрузился');
   chk(await ev(`!document.querySelector('[data-iperiod]')`), 'Итоги: период остался в «Фильтрах»');
-  await ev(`[...document.querySelectorAll('.gd-sheet button')].find((b) => /Показать/.test(b.textContent)).click()`);
+  await sleep(400); // дождаться окончания подъёма панели
+  const filterReady = await ev(`(() => {
+    const panel = document.querySelector('[data-ifpanel]');
+    const bar = document.querySelector('[data-gdbar]');
+    const groups = [...panel.querySelectorAll('[data-igroup]')];
+    return Math.abs(panel.getBoundingClientRect().top - bar.getBoundingClientRect().bottom) <= 3 &&
+      groups.length === 3 && groups.every(g => {
+        const counts = [...g.querySelectorAll('[data-zc]')].map(e => +e.dataset.zc);
+        const more = g.querySelector('[data-ifmore]');
+        return !!g.querySelector('input') && counts.length > 0 &&
+          counts.every((n, i) => i === 0 || counts[i-1] >= n) &&
+          (!more || more.previousElementSibling.hasAttribute('data-itags'));
+      });
+  })()`);
+  chk(filterReady, 'Итоги: неверная высота панели, порядок меток или положение кнопки раскрытия');
+  await ev(CLICK('[data-ifapply]'));
   await sleep(300);
   chk(
     await ev(`(() => { const t = document.querySelector('[data-imweek], [data-imlabel]'); return !!t; })()`),
@@ -333,6 +349,11 @@ try {
   const nAll = await ev(cnt);
   await ev(TYPE('[data-iq]', 'бюджет'));
   await sleep(400);
+  chk(
+    await ev(`document.querySelectorAll('[data-immonth]').length >= 2 &&
+      !document.querySelector('[data-imlabel]')`),
+    'Итоги: текстовый поиск не показывает месяцы всего архива',
+  );
   const nQ = await ev(cnt);
   rep.push(`Итоги: поиск «бюджет» ${nAll} → ${nQ}`);
   chk(nQ >= 0 && nQ < nAll, `Итоги: поиск не сужает список (${nAll} → ${nQ})`);
