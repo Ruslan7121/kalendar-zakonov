@@ -1,5 +1,5 @@
 {
- "run": "16.12.2026 14:18 МСК",
+ "run": "16.12.2026 16:24 МСК",
  "window": [
   "09.12.2026",
   "16.12.2026"
@@ -13,8 +13,8 @@
   },
   "gov_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=government",
-   "status": "ok",
-   "n": 200
+   "status": "blocked:нет соединения (curl 28)",
+   "n": 100
   },
   "economy_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&SignatoryAuthorityId=59ad7c35-7d14-424e-b305-f964615734bd",
@@ -23,8 +23,8 @@
   },
   "promtorg_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&SignatoryAuthorityId=852b803d-4d5b-4ed1-aaca-03284c0bc35e",
-   "status": "ok",
-   "n": 100
+   "status": "blocked:нет соединения (curl 28)",
+   "n": 0
   },
   "minzdrav_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&SignatoryAuthorityId=a2b99d08-29c7-4a3f-901a-d1a7174428f8",
@@ -93,8 +93,8 @@
   },
   "minfin_news": {
    "url": "https://minfin.gov.ru/ru/press-center/",
-   "status": "ok",
-   "n": 18
+   "status": "blocked:HTTP 503, страница ограничения доступа",
+   "n": 0
   },
   "minjust_events": {
    "url": "https://minjust.gov.ru/ru/events/list/",
@@ -113,7 +113,7 @@
   },
   "minfin_projects": {
    "url": "https://minfin.gov.ru/ru/document/npa_projects/",
-   "status": "ok (разбор не реализован)"
+   "status": "blocked:HTTP 503, страница ограничения доступа"
   },
   "mintrud_profstandards": {
    "url": "https://regulation.gov.ru/",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 14,
- "total": 1826
+ "new": 4,
+ "total": 1835
 }
