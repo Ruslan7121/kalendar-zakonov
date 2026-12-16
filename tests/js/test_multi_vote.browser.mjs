@@ -12,7 +12,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { loadCanvas } from './load_canvas.mjs';
 import { siteServer } from './site_server.mjs';
 
-const T = await loadCanvas(['DATA', 'parse', 'normRead', 'RD', 'VT', 'billVote', 'voteQ']);
+const T = await loadCanvas(['DATA', 'parse', 'normRead', 'RD', 'VT', 'billVote', 'voteQ', 'rejMot']);
 // все пары день + законопроект с несколькими голосованиями
 const CASES = [];
 for (const d of Object.keys(T.DATA)) {
@@ -120,7 +120,7 @@ const READ = (
   k,
 ) => `(() => { const w = document.querySelector('[data-gdwin] [data-ivk="${k}"]'); if (!w) return null; const p = w.querySelector('[data-panel]'); if (!p) return null;
   const tx = (e) => e ? (e.textContent || '').trim() : ''; const tabs = [...w.querySelectorAll('[data-vsw] [data-vid]')];
-  return { panel: p.dataset.panel, ty: tx(w.querySelector('[data-ivty]')), res: (w.querySelector('[data-ivres]') || {}).dataset?.ivres || '', head: tx(w.querySelector('[data-ivs]')),
+  return { panel: p.dataset.panel, ty: tx(w.querySelector('[data-ivty]')), res: (w.querySelector('[data-ivres]') || {}).dataset?.ivres || '', head: tx(w.querySelector('[data-ivs]')), badge: tx(w.querySelector('[data-p9v]>span')), rounds: p.querySelectorAll('[data-vround]').length, frames: p.querySelectorAll('[data-vframe]').length, summary: !!p.querySelector('[data-p9s] summary'),
     q: tx(p.querySelector('[data-voteq]')), time: tx(p.querySelector('[data-vtime]')), fr: [...p.querySelectorAll('[data-frv]')].map((e) => e.dataset.frv),
     tabs: tabs.map((e) => e.dataset.vid), sel: tabs.filter((e) => e.getAttribute('aria-selected') === 'true').map((e) => e.dataset.vid),
     shareBottom: !!p.querySelector('[data-share-bottom]'), share: [...p.querySelectorAll('button')].some((e) => /^Поделиться/.test(tx(e))) }; })()`;
@@ -140,9 +140,16 @@ const check = (tag, r, c, v, mobile, fails) => {
     fails.push(`${tag}: в переключателе ${JSON.stringify(r.tabs)}, ждали ${JSON.stringify(shown)}`);
   const cp = chip(v);
   if (cp && r.ty !== cp) fails.push(`${tag}: значок чтения «${r.ty}», ждали «${cp}» (${v.reading})`);
-  if (r.res !== (v.ok ? 'ok' : 'no')) fails.push(`${tag}: итог «${r.res}», ждали ${v.ok ? 'принят' : 'отклонен'}`);
-  if (!r.head.startsWith(String(v.total[0] || 0) + c.bn))
-    fails.push(`${tag}: кольцо «за» не ${v.total[0]}: «${r.head.slice(0, 30)}»`);
+  const accepted = v.ok && (!mobile || !T.rejMot(v));
+  if (r.res !== (accepted ? 'ok' : 'no')) fails.push(`${tag}: неверный итог голосования «${r.res}»`);
+  if (mobile) {
+    if (r.badge !== Math.round(v.total[0] / 4.5) + '%' || r.head.includes(c.bn) || !r.summary)
+      fails.push(`${tag}: мобильная карточка не показывает новый процент и раскрываемый номер`);
+    if (r.rounds !== 1 + r.fr.length || r.frames !== r.fr.length)
+      fails.push(`${tag}: не показаны новые кольца или окантовка фракций`);
+  } else if (!r.head.startsWith(String(v.total[0] || 0) + c.bn) || r.rounds || r.frames) {
+    fails.push(`${tag}: изменился старый вид карточки на компьютере`);
+  }
   const q0 = T.voteQ(v);
   if (q0 && r.q.replace(/^Вопрос голосования/, '') !== q0)
     fails.push(`${tag}: вопрос «${r.q.slice(0, 80)}», ждали «${q0}»`);

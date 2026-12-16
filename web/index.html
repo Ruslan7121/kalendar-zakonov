@@ -11,11 +11,27 @@
 <link rel="preload" href="fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/golos-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style id="kz-interface">
+[data-plhead]{display:flex;align-items:center;gap:12px;padding:16px 56px 10px 18px}
+[data-plhead=mobile]{padding:10px 48px 8px 14px}
+[data-plhead]>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+[data-plhead]>div>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+[data-plhead]>div>span{font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+[data-plhead] [data-plplanned]{font-size:17px}
+[data-p9v] small[data-rejection]{font-size:12px}
 /* Keep the mobile vote close button outside the scroll area. */
 [data-gdwin]:has(>[data-gdscroll]>[data-iv])>[data-gdgrab]{height:44px!important;align-items:flex-start!important;padding-top:8px;box-sizing:border-box}
 [data-gdwin]:has(>[data-gdscroll]>[data-iv])>[data-gdgrab]+[data-gdclose]{top:0!important;right:6px!important;width:44px!important;height:44px!important}
-[data-p9v]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:none;width:64px;height:64px;box-sizing:border-box;border:2px solid;border-radius:14px;background:transparent;font-size:19px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-[data-p9v] small{font-size:11px;font-weight:650;line-height:1}
+[data-p9v]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;flex:none;width:64px;height:64px;box-sizing:border-box;border:2px solid;border-radius:14px;background:transparent;font-size:19px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+[data-p9v]>span>span{margin-left:1.3px}
+[data-p9v] small{font-size:18px;font-weight:650;line-height:1}
+[data-p9v] small:not(:only-child){white-space:nowrap}
+[data-vround] circle{fill:none;stroke:light-dark(#c5cad3,#555b65);stroke-width:10}
+[data-vround] circle+circle{stroke:light-dark(#34c759,#30d158);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+[data-vround=no] circle+circle{stroke:light-dark(#ff3b30,#ff453a)}
+[data-vframe]{border:1.5px solid light-dark(#9a9aa1,#8e8e93);border-radius:9px;padding:6px 3px}
+[data-vframe] svg{max-width:100%}
+@media(max-width:350px){[data-vframe]>div:last-child{gap:3px!important}}
+[data-p9c] section p{white-space:pre-line}
 @media (max-width:759px){
   :is([data-lbody]>div:first-child,[data-ivs]:has(>[data-p9v])){display:grid!important;grid-template-columns:64px minmax(0,1fr);column-gap:12px;row-gap:4px!important}
   :is([data-lbody]>div:first-child,[data-ivs]:has(>[data-p9v]))>div{display:contents!important}
@@ -46,7 +62,8 @@
 [data-p9a]{grid-template-columns:minmax(0,1fr);margin-top:10px}
 
 [data-panel]:has([data-p9s]){padding-inline:16px!important}
-[data-p9a] .gd-lnk{width:100%;min-height:44px;height:auto!important;justify-content:center;white-space:normal!important;text-align:center;padding:6px 12px!important;gap:8px!important;box-sizing:border-box;font-size:15px!important;font-weight:600;color:#0754a8!important;background:transparent!important;border:1px solid currentColor!important}
+[data-plhead=mobile]~[data-pre-vote] [data-pre-vote-sozd]{display:grid!important}
+:is([data-p9a],[data-plhead=mobile]~[data-pre-vote] [data-pre-vote-sozd]) .gd-lnk{width:100%;min-height:44px;height:auto!important;justify-content:center;white-space:normal!important;text-align:center;padding:6px 12px!important;gap:8px!important;box-sizing:border-box;font-size:15px!important;font-weight:600;color:#0754a8!important;background:transparent!important;border:1px solid currentColor!important}
 [data-p9a=dark] .gd-lnk{color:#81bfff!important}
 [data-p9a] a::before{content:"";width:19px;height:19px;background:currentColor;flex:none;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3h7v7M21 3 10 14M10 5H4v15h15v-6'/%3E%3C/svg%3E") center/contain no-repeat}
 [data-p9a] button::before{content:"";width:19px;height:19px;background:currentColor;flex:none;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3m-5 5 5-5 5 5M6 11H4v10h16V11h-2'/%3E%3C/svg%3E") center/contain no-repeat}

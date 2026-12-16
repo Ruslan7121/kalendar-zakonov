@@ -175,7 +175,7 @@ function NvModal({ onClose, c, m, k, children }: { onClose: () => void; c: strin
       <div aria-hidden data-gdrim="1" style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', pointerEvents: 'none', zIndex: 1, boxShadow: DK ? `inset 0 0 9px 0 ${nvMix(c, 45)}, inset 0 0 0 1.5px ${nvMix(c, 60)}` : `inset 0 0 5px 0 ${nvMix(c, 38)}, inset 0 0 0 1.5px ${nvMix(c, 58)}` }} />
     </div></div>, document.body);
 }
-function Donut({ v, size, center, sub, nw }: { v: number[]; size: number; center: string; sub?: string; nw?: boolean }) {
+function Donut({ v, size, center, sub, nw, result }: { v: number[]; size: number; center: string; sub?: string; nw?: boolean; result?: boolean }) {
   const t = useGrokTheme();
   const d = t.dataviz;
   const colors = SYS; void d;
@@ -186,14 +186,14 @@ function Donut({ v, size, center, sub, nw }: { v: number[]; size: number; center
   return (
     <svg viewBox="0 0 100 100" style={{ width: '100%', maxWidth: size, display: 'block', margin: '0 auto' }}>
       <title>{CATS.map((name, i) => `${name}: ${v[i]}`).join('\n')}</title>
-      <path d={arc(0, 0.99999)} style={{ fill: t.border.subtle }} />
+      {result !== undefined ? <g data-vround={result ? "" : "no"}><circle cx="50" cy="50" r="43" /><circle cx="50" cy="50" r="43" pathLength="100" strokeDasharray={v[0] >= sum ? undefined : (100 * v[0] / sum) + " 100"} opacity={v[0] ? undefined : 0} /></g> : <><path d={arc(0, 0.99999)} style={{ fill: t.border.subtle }} />
       {v.map((x, i) => {
         if (!x) return null;
         const a0 = off / sum;
         off += x;
         const a1 = Math.min(off / sum, 0.99999);
         return <path key={i} d={arc(a0, a1)} style={{ fill: colors[i] }} />;
-      })}
+      })}</>}
       <text x="50" y={sub ? (nw && sub === 'за' ? 48 : 50) : 55} textAnchor="middle" fontSize="16" fontWeight={600} style={{ fill: t.text.primary, fontFamily: t.font.family }}>{center}</text>
       {sub && <text x="50" y={nw && sub === 'за' ? 64 : 63} textAnchor="middle" fontSize={nw && sub === 'за' ? 11 : 8} fontWeight={nw && sub === 'за' ? 600 : 400} style={{ fill: t.text.secondary, fontFamily: t.font.family }}>{sub}</text>}
     </svg>
@@ -426,24 +426,26 @@ function ResList({ p, rs, m, ivo, setIvo, qn }: { p: any; rs: any[]; m: boolean;
   </div>;
 }
 
-function usePilotCopy(id: string) {
+function usePilotCopy(id?: string) {
   const [copy, setCopy] = useState<Awaited<ReturnType<typeof loadPlenaryPilotCopy>>>();
-  useEffect(() => { loadPlenaryPilotCopy(id).then(setCopy, () => {}); }, [id]);
+  useEffect(() => { if (id) loadPlenaryPilotCopy(id).then(setCopy, () => {}); }, [id]);
   return copy;
 }
 function PilotShort({ id, fallback }: { id: string; fallback: string }) {
   return usePilotCopy(id)?.short || fallback;
 }
-function PilotSummary({ vote, title, fallback }: { vote: Vote; title: string; fallback: string[] }) {
-  const copy = usePilotCopy(vote.id);
+function PlenarySummary({ id, no, title, text, audience, pairs, rejected, question }: { id?: string; no?: string; title: string; text: string[]; audience?: string; pairs?: [string, string][]; rejected?: boolean; question?: string | null }) {
+  const copy = usePilotCopy(id);
+  const paragraphs = copy?.sut || (audience && !text.includes(audience) ? text.length > 1 ? text.map((p, i) => i === 1 ? p + ' ' + audience : p) : text.concat(audience) : text);
+  const columns = copy?.comparison || (pairs?.length ? [['Что сейчас', pairs.map(x => x[0]).join('\n')], [rejected ? 'Что предлагалось' : 'Что предлагается', pairs.map(x => x[1]).join('\n')]] : []);
   return <>
     <div data-sec="sut" data-p9s="">
-      <details><summary>Суть законопроекта <b>№ {vote.doc}</b></summary><p>{title}</p></details>
-      {(copy?.sut || fallback).map(p => <p key={p}>{p}</p>)}
+      <details><summary>{no ? 'Суть законопроекта' : 'Суть'} <b>{no ? '№ ' + no : 'Официальное название'}</b></summary><p>{title}</p></details>
+      {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+      {question && <p data-voteq="1">{question}</p>}
     </div>
-    {copy && <div data-p9c="">
-      <div>{copy.label}</div>
-      <section>{copy.comparison.map(([label, p]) => <div key={label}><div>{label}</div><p>{p}</p></div>)}</section>
+    {columns.length > 0 && <div data-p9c=""><div>{copy?.label || 'Что меняется'}</div>
+      <section>{columns.map(([label, p]) => <div key={label}><div>{label}</div><p>{p}</p></div>)}</section>
     </div>}
   </>;
 }
@@ -455,7 +457,7 @@ function Panel({ v, m, day, inl, pilotTitle }: { v: Vote; m?: boolean; day: stri
   const inf = INFO[billNo(v.doc) || ''] || {};
   const yo = (x: any) => typeof x === 'string' ? x.replace(/ё/g, 'е').replace(/Ё/g, 'Е') : x;
   const title = yo(fullT(b, pl.title, inf.t, v.full));
-  const pilot = pilotTitle ? plenaryPilot(m, day, v) : undefined;
+  const modern = !!m && pilotTitle !== undefined;
   const rw = readWord(v.reading);
   const dt = new Date(+day.slice(6, 10), +day.slice(3, 5) - 1, +day.slice(0, 2));
   const tot = v.total[0];
@@ -531,15 +533,15 @@ function Panel({ v, m, day, inl, pilotTitle }: { v: Vote; m?: boolean; day: stri
     const hG = { ...h, fontSize: 12, marginBottom: 6 } as any; /* 14.11.2026: заголовки блоков — синие и жирные, как было */
     const vtG = VT[v.id] ? <span data-vtime="1" style={{ fontSize: 11.5, color: t.text.tertiary, fontVariantNumeric: 'tabular-nums' }}>Время голосования: {VT[v.id]}</span> : null;
     const vq = !isResDoc(v.doc) ? voteQ(v) : null;
-    const sutB = pilot ? <PilotSummary key={v.id} vote={v} title={pilotTitle || title} fallback={sut0.concat(ctx.who ? yo(ctx.who) : [])} /> : (sut0.length > 0 || ctx.who || vq) ? ((sut0.length > 0 || ctx.who || vq) && <div data-sec="sut" style={{ ...box, display: 'flex', flexDirection: 'column', gap: 12 }}>{sut0.length > 0 && <div><div style={hG}>Суть</div>{sut0.map((p, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{p}</p>)}</div>}{ctx.who && <div><div style={hG}>{"Кого коснётся"}</div><p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(ctx.who)}</p></div>}{ctx.bs && <div><div style={hG}>Что сейчас</div>{ctx.bs.map((r, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(r[0])}</p>)}</div>}{ctx.bs && <div><div style={hG}>Что предлагалось изменить</div>{ctx.bs.map((r, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(r[1])}</p>)}</div>}{vq && <div data-voteq="1"><div style={hG}>Вопрос голосования</div><p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{vq}</p></div>}</div>) : null;
-    const totB = <div data-sec="vote" style={{ ...box, display: 'flex', flexDirection: 'column', gap: 6 }}><div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}><div style={{ ...hG, marginBottom: 0 }}>Итоги голосования</div>{vtG}</div><div style={{ display: 'flex', alignItems: 'center', gap: 16 }}><div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>{CATn.map((n, i) => <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}><span style={{ width: 9, height: 9, borderRadius: 9, background: SYS[i], flexShrink: 0 }} /><span style={{ flex: 1, color: i === 3 ? t.text.secondary : t.text.primary }}>{n}</span><b style={{ fontVariantNumeric: 'tabular-nums', color: SYS[i] }}>{v.total[i]}</b></div>)}</div><div style={{ width: m ? 76 : 96, flexShrink: 0 }}><Donut v={v.total} size={m ? 76 : 96} center={String(tot)} sub={rjm ? 'за откл.' : 'за'} nw={nw} /></div></div></div>;
-    const frB = v.fr ? <div data-sec="fr" style={box}><div style={{ ...hG, marginBottom: 8 }}>По фракциям</div><div style={{ display: 'grid', gridTemplateColumns: m ? 'repeat(3, minmax(0, 1fr))' : 'repeat(6, minmax(0, 1fr))', gap: m ? '18px 6px' : '12px 6px' }}>{F.map((f) => { const fv = v.fr![f].v; const p = pos(fv); return <div key={f} data-frv={f + ':' + fv.join(',')} style={{ textAlign: 'center', minWidth: 0 }}><div style={{ fontSize: 15, fontWeight: 700, color: t.text.primary }}>{f}</div><div style={{ fontSize: 12, color: t.text.tertiary }}>({v.fr![f].size})</div><div style={{ width: 68, margin: '6px auto 0' }}><Donut v={fv} size={68} center={pZa(fv)} nw={nw} /></div><div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 6, fontFamily: t.font.mono, fontSize: 12.5, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{fv.map((x, i) => <span key={i} style={{ color: SYS[i] }}>{x}</span>)}</div></div>; })}</div></div> : <div style={{ ...box, fontSize: 13, color: t.text.secondary }}>Разбивки по фракциям в источнике нет — показан только общий итог.</div>;
+    const sutB = modern ? <PlenarySummary key={v.id} id={plenaryPilot(m, day, v) ? v.id : undefined} no={b && !isResDoc(v.doc) ? b : undefined} title={pilotTitle || title} text={sut0} audience={yo(ctx.who)} pairs={ctx.bs} rejected={!v.ok || rjm} question={vq} /> : (sut0.length > 0 || ctx.who || vq) ? ((sut0.length > 0 || ctx.who || vq) && <div data-sec="sut" style={{ ...box, display: 'flex', flexDirection: 'column', gap: 12 }}>{sut0.length > 0 && <div><div style={hG}>Суть</div>{sut0.map((p, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{p}</p>)}</div>}{ctx.who && <div><div style={hG}>{"Кого коснётся"}</div><p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(ctx.who)}</p></div>}{ctx.bs && <div><div style={hG}>Что сейчас</div>{ctx.bs.map((r, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(r[0])}</p>)}</div>}{ctx.bs && <div><div style={hG}>Что предлагалось изменить</div>{ctx.bs.map((r, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(r[1])}</p>)}</div>}{vq && <div data-voteq="1"><div style={hG}>Вопрос голосования</div><p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{vq}</p></div>}</div>) : null;
+    const totB = <div data-sec="vote" style={{ ...box, display: 'flex', flexDirection: 'column', gap: 6 }}><div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}><div style={{ ...hG, marginBottom: 0 }}>Итоги голосования</div>{vtG}</div><div style={{ display: 'flex', alignItems: 'center', gap: 16 }}><div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>{CATn.map((n, i) => <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}><span style={{ width: 9, height: 9, borderRadius: 9, background: SYS[i], flexShrink: 0 }} /><span style={{ flex: 1, color: i === 3 ? t.text.secondary : t.text.primary }}>{n}</span><b style={{ fontVariantNumeric: 'tabular-nums', color: SYS[i] }}>{v.total[i]}</b></div>)}</div><div style={{ width: m ? 76 : 96, flexShrink: 0 }}><Donut v={v.total} size={m ? 76 : 96} center={String(tot)} sub={rjm ? 'за откл.' : 'за'} nw={nw} result={modern ? v.ok && !rjm : undefined} /></div></div></div>;
+    const frB = v.fr ? <div data-sec="fr" style={box}><div style={{ ...hG, marginBottom: 8 }}>По фракциям</div><div style={{ display: 'grid', gridTemplateColumns: m ? 'repeat(3, minmax(0, 1fr))' : 'repeat(6, minmax(0, 1fr))', gap: m ? '18px 6px' : '12px 6px' }}>{F.map((f) => { const fv = v.fr![f].v; const p = pos(fv); return <div key={f} data-frv={f + ':' + fv.join(',')} data-vframe={modern ? "" : undefined} style={{ textAlign: 'center', minWidth: 0 }}><div style={{ fontSize: 15, fontWeight: 700, color: t.text.primary }}>{f}</div><div style={{ fontSize: 12, color: t.text.tertiary }}>({v.fr![f].size})</div><div style={{ width: 68, margin: '6px auto 0' }}><Donut v={fv} size={68} center={pZa(fv)} nw={nw} result={modern ? v.ok && !rjm : undefined} /></div><div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 6, fontFamily: t.font.mono, fontSize: 12.5, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{fv.map((x, i) => <span key={i} style={{ color: SYS[i] }}>{x}</span>)}</div></div>; })}</div></div> : <div style={{ ...box, fontSize: 13, color: t.text.secondary }}>Разбивки по фракциям в источнике нет — показан только общий итог.</div>;
     const lkS = { display: 'inline-flex', alignItems: 'center', gap: 4, height: 28, padding: '0 11px', borderRadius: 14, border: 'none', background: DK ? '#2F3642' : '#DFE6F0', fontFamily: t.font.family, fontSize: 13, color: t.text.accent, textDecoration: 'none', whiteSpace: 'nowrap', cursor: 'pointer' } as any;
     const passN = pass.filter(([, x]) => x).map(([k, x]) => { const mm = typeof k === 'string' && x === '\u00a0' ? k.match(/^(Инициаторы?)\s+—\s+(.+)$/) : null; return mm ? [mm[1], mm[2].charAt(0).toUpperCase() + mm[2].slice(1)] : [k, x]; }) as [string, any][];
     const docB = <div data-sec="docs" style={{ ...box, display: 'flex', flexDirection: 'column', gap: 4 }}>{passN.map(([k, x], pi) => <div key={k} style={{ marginTop: pi ? 14 : 0 }}><div style={{ ...hG, marginBottom: 2 }}>{k}</div><p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.45, color: t.text.primary }}>{x}</p></div>)}{(() => { /* 15.11.2026: кнопки — столбиком: «Поделиться», «Сохранить карточку», «Законопроект», «Текст», «Голосование № …»; «Сохранить карточку» раскрывает картинки и прокручивает окно к ним */
-      const lks = links.filter((l) => l.title !== 'Все голосования по законопроекту').map((l, i) => <a key={i} className="gd-lnk" href={l.href} style={lkS}>{/^Текст/.test(l.title) ? 'Текст' : l.title}{!pilot && ' ↗'}</a>);
+      const lks = links.filter((l) => l.title !== 'Все голосования по законопроекту').map((l, i) => <a key={i} className="gd-lnk" href={l.href} style={lkS}>{/^Текст/.test(l.title) ? 'Текст' : l.title}{!modern && ' ↗'}</a>);
       const saveB = !m ? <button type="button" data-shimg="1" aria-expanded={shw} onClick={(e) => { e.stopPropagation(); const nx = !shw; setShw(nx); if (nx) { const go = () => { const el = document.querySelector('[data-gdscroll] [data-shvote]') as HTMLElement | null; if (el) el.scrollIntoView({ behavior: RMO() ? 'auto' : 'smooth', block: 'start' }); return el; }; let n = 0; const tick = () => { const el = document.querySelector('[data-gdscroll] [data-shvote]'); if (el && el.querySelector('img')) { go(); return; } if (++n < 30) setTimeout(tick, 100); }; setTimeout(() => { go(); setTimeout(tick, 100); }, 420); } /* после раскрытия (0,32 с) прокручиваем к блоку картинок; когда картинки нарисуются (до 3 с), доводим еще раз */ }} style={lkS}>Сохранить карточку {shw ? '▴' : '▾'}</button> : null;
-      return m ? <div data-p9a={pilot ? (DK ? "dark" : "light") : undefined} style={pilot ? undefined : { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>{lks}<ShareBtn day={day} id={v.id} m={!!m} lk={lkS} /></div>
+      return m ? <div data-p9a={modern ? (DK ? "dark" : "light") : undefined} style={modern ? undefined : { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>{lks}<ShareBtn day={day} id={v.id} m={!!m} lk={lkS} /></div>
         : <div data-cardbtns="1" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, marginTop: 8 }}><ShareBtn day={day} id={v.id} m={!!m} lk={lkS} />{saveB}{lks}</div>; })()}</div>;
     /* 14.11.2026: картинки карточки для соцсетей — как было: на телефоне сразу под карточкой, на компьютере по кнопке «Сохранить карточку» */
     const imgB = m ? <ShareVote v={v} day={day} m /> : <Exp on={shw}>{() => <ShareVote v={v} day={day} />}</Exp>;
@@ -758,7 +760,7 @@ function Track({ b, rd, m, ok, plan, nv }: { b: string; rd?: string; m: boolean;
     {tr.src && <div style={{ marginTop: 6, fontSize: 12, color: t.text.tertiary }}>Источник: {tr.src}</div>}
   </div>;
 }
-function PreVote({ b, rd, day, m, nr }: { b: string; rd?: string; day?: string; m: boolean; nr?: boolean }) { /* 18.11.2026: nr — вопрос повестки, по которому голосования не было: те же блоки, что у принятых и отклоненных (суть, кого коснется, что сейчас / что предлагалось, путь закона, инициатор, комитет, ссылки), вместо итогов — пометка */
+function PreVote({ b, rd, day, m, nr, mobileTitle }: { b: string; rd?: string; day?: string; m: boolean; nr?: boolean; mobileTitle?: string }) { /* 18.11.2026: nr — вопрос повестки, по которому голосования не было: те же блоки, что у принятых и отклоненных (суть, кого коснется, что сейчас / что предлагалось, путь закона, инициатор, комитет, ссылки), вместо итогов — пометка */
   const t = useGrokTheme();
   const yo = (x: any) => typeof x === 'string' ? x.replace(/ё/g, 'е').replace(/Ё/g, 'Е') : x;
   const bp = BP[b] || {};
@@ -777,7 +779,7 @@ function PreVote({ b, rd, day, m, nr }: { b: string; rd?: string; day?: string; 
   const h = { fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' as const, color: (DK ? '#409CFF' : 'rgb(10,100,214)'), marginBottom: 4 } as const;
   return (
     <div data-pre-vote="1" className="gd-anim" style={{ padding: m ? '10px 10px 12px' : '14px 16px 16px', background: t.bg.subtle, borderBottom: `1px solid ${t.border.subtle}` }}>
-      {(sut.length > 0 || who || bsr.length > 0) && <div style={{ ...box, display: 'flex', flexDirection: 'column', gap: m ? 12 : 16 }}>{sut.length > 0 && <div><div style={h}>Суть</div>{sut.map((p, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{p}</p>)}</div>}{who && <div><div style={h}>Кого коснётся</div><p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{who}</p></div>}{bsr.length > 0 && <div><div style={h}>Что сейчас</div>{bsr.map((r, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(r[0])}</p>)}</div>}{bsr.length > 0 && <div><div style={h}>Что предлагалось изменить</div>{bsr.map((r, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(r[1])}</p>)}</div>}</div>}
+      {mobileTitle !== undefined ? <PlenarySummary no={isResDoc(b) ? undefined : b} title={mobileTitle} text={sut} audience={who} pairs={bsr} /> : (sut.length > 0 || who || bsr.length > 0) && <div style={{ ...box, display: 'flex', flexDirection: 'column', gap: m ? 12 : 16 }}>{sut.length > 0 && <div><div style={h}>Суть</div>{sut.map((p, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{p}</p>)}</div>}{who && <div><div style={h}>Кого коснётся</div><p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{who}</p></div>}{bsr.length > 0 && <div><div style={h}>Что сейчас</div>{bsr.map((r, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(r[0])}</p>)}</div>}{bsr.length > 0 && <div><div style={h}>Что предлагалось изменить</div>{bsr.map((r, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(r[1])}</p>)}</div>}</div>}
       {nr && <div data-pre-vote-nr="1" style={{ ...box, marginTop: 12, display: 'flex', flexDirection: 'column', gap: 2 }}><div style={h}>Итоги голосования</div><p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.secondary }}>Вопрос стоял в повестке{day ? ` ${day.slice(0, 5)}` : ''}, голосования по нему не было.</p></div>}
       {hasTrack && <Track b={b} m={!!m} plan={readStage(rd || '') >= 0 ? { rd, day } : undefined} />}
       {(!!iniVal || !!com) && <div style={{ ...box, display: 'flex', flexDirection: 'column', gap: m ? 12 : 16, marginTop: hasTrack || sut.length > 0 || !!who ? 12 : 0 }}>{!!iniVal && <div data-pre-vote-ini="1"><div style={h}>Инициатор</div><div style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{iniVal}</div></div>}{!!com && <div data-pre-vote-com="1"><div style={h}>Ответственный комитет</div><p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{com}</p></div>}</div>}
@@ -1622,9 +1624,34 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
         const rc = b.v.ok ? INK[0] : INK[1]; const za = b.v.total[0] || 0;
         return <BillTile key={b.x[0]} attr={{ 'data-itile': '1' }} rc={rc} za={za} ty={b.ty || undefined} onClick={go} title={agFull(b.x)} star={!NOFAV && FAVS.has(billNo(b.x[0]) || b.x[0])} name={agShort(b.x[0], b.x[1], b.d)} meta={`${b.d.slice(0, 5)} · за: ${FRO.filter((f) => { const z = b.v.fr && b.v.fr[f]; return z && z.v[0] > z.size / 2; }).join(', ') || '—'}`} />; })}</div>
       {false ? <button onClick={() => setAll(!all)} style={{ minHeight: 42, borderRadius: 12, border: `1px solid ${t.text.accent}`, background: 'transparent', color: t.text.accent, fontFamily: t.font.family, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>{all ? 'Свернуть' : `Показать все (${list.length})`}</button> : null}</>;
-  const modal = (() => { const b: any = op && byNo[op]; if (!b) { const nb: any = op && nrRaw.find((z: any) => z.x[0] === op); if (!nb) return null; const nx = nb.x; const ntags = ZTAG[nx[0]] ? <ZTags k={nx[0]} /> : null;
-      return <NvModal onClose={() => setOp(null)} c={t.text.tertiary} m={m} k={nx[0]}><div data-iv="1" data-ivk={nb.d + nx[0]}><div data-ivs="1" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: m ? '10px 48px 8px 14px' : '16px 56px 10px 18px' }}><NvBadge t="—" c={t.text.tertiary} size={56} /><div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}><span style={{ fontFamily: t.font.mono, fontSize: 13, color: t.text.accent }}>{nx[0]}</span>{billNo(nx[0]) && <FavStar bill={billNo(nx[0])!} />}{nb.ty && <span style={nvPill(nvStg(nb.ty))}>{nb.ty}</span>}</div><span style={{ fontSize: m ? 17 : 19, fontWeight: 700, lineHeight: 1.25, color: t.text.primary, overflowWrap: 'anywhere' }}>{agShort(nx[0], nx[1], nb.d)}</span></div></div>{(nx[4] || ZTAG[nx[0]]) && <div style={{ padding: m ? '0 14px 8px' : '0 18px 10px', fontSize: 14, overflowWrap: 'anywhere' } as any}>{nx[4] && <span style={{ color: t.text.secondary }}>{agFull(nx)}</span>}{ntags}</div>}<PreVote b={billNo(nx[0]) || nx[0]} rd={nx[2] || undefined} day={nb.d} m={m} nr /></div></NvModal>; } const x = b.x, v2 = b.v, rc2 = v2.ok ? INK[0] : INK[1]; const pilot = plenaryPilot(m, b.d, v2); /* то же окно карточки, что в календаре */
-      return <NvModal onClose={() => setOp(null)} c={rc2} m={m} k={x[0]}><div data-iv="1" data-ivk={b.d + x[0]}><div data-ivs="1" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: m ? '10px 48px 8px 14px' : '16px 56px 10px 18px' }}>{pilot ? <span data-p9v={v2.ok ? 'ok' : 'no'} style={{ borderColor: rc2 }}>{Math.round(v2.total[0] / 4.5)} %<small>за</small></span> : <NvRing n={String(v2.total[0] || 0)} p={(v2.total[0] || 0) / 4.5} c={rc2} size={56} />}<div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>{!pilot && <span style={{ fontFamily: t.font.mono, fontSize: 13, color: t.text.accent }}>{x[0]}</span>}{billNo(x[0]) && <FavStar bill={billNo(x[0])!} />}{b.ty && <span data-ivty="1" style={nvPill(nvStg(b.ty))}>{b.ty}</span>}{/* 18.11.2026 (решение владельца): справа от чтения — зеленая «принят» или красная «отклонен» */ v2 && <span data-ivres={v2.ok ? 'ok' : 'no'} style={nvPill(rc2)}>{v2.ok ? 'принят' : 'отклонен'}</span>}</div><span style={{ fontSize: m && !pilot ? 17 : 19, fontWeight: 700, lineHeight: 1.25, color: t.text.primary, overflowWrap: 'anywhere' }}>{pilot ? <PilotShort key={v2.id} id={v2.id} fallback={agShort(x[0], x[1], b.d)} /> : agShort(x[0], x[1], b.d)}</span></div></div>{(x[4] || ZTAG[x[0]]) && <div style={{ padding: m ? '0 14px 8px' : '0 18px 10px', fontSize: 14, overflowWrap: 'anywhere' } as any}>{!pilot && x[4] && <span style={{ color: t.text.secondary }}>{agFull(x)}</span>}{ZTAG[x[0]] ? <ZTags outline={!!pilot} k={x[0]} /> : null}</div>}<VoteSw bn={x[0]} d={b.bv[0]} m={m} /><Panel v={v2} m={m} day={b.bv[0]} pilotTitle={pilot ? agFull(x) : undefined} inl /></div></NvModal>; })();
+  const modal = (() => {
+    if (!op) return null;
+    const voted = byNo[op], rec = voted || nrRaw.find(z => z.x[0] === op);
+    if (!rec) return null;
+    const { x, d, ty } = rec, v: Vote | undefined = voted?.v;
+    const bn = billNo(x[0]), full = agFull(x) || x[1], accepted = v && v.ok && !rejMot(v);
+    const rc = v ? INK[(m ? accepted : v.ok) ? 0 : 1] : t.text.tertiary;
+    const short = agShort(x[0], x[1], d);
+    const name = m && bn && !isResDoc(x[0])
+      ? short === full ? 'Законопроект' : !/^(Предлаг|Проект)/.test(short) && (!v || !accepted || /^[12]/.test(v.reading))
+        ? (v && !accepted ? 'Предлагалось: ' : 'Проект: ') + short : short : short;
+    const heading = plenaryPilot(m, d, v || null) ? <PilotShort key={v!.id} id={v!.id} fallback={name} /> : name;
+    return <NvModal onClose={() => setOp(null)} c={rc} m={m} k={x[0]}>
+      <div data-iv="1" data-ivk={d + x[0]}><div data-ivs="1" data-plhead={m ? "mobile" : "wide"}>
+        {!v ? <NvBadge t="—" c={rc} size={56} /> : m ? <span data-p9v={accepted ? 'ok' : 'no'} style={{ borderColor: rc }}><span>{Math.round(v.total[0] / 4.5)}<span>%</span></span><small data-rejection={rejMot(v) ? "" : undefined}>{rejMot(v) ? 'за откл.' : 'за'}</small></span> : <NvRing n={String(v.total[0] || 0)} p={(v.total[0] || 0) / 4.5} c={rc} size={56} />}
+        <div>
+          <div>
+            {!m && <span style={{ fontFamily: t.font.mono, fontSize: 13, color: t.text.accent }}>{x[0]}</span>}
+            {bn && <FavStar bill={bn} />}{ty && <span data-ivty="1" style={nvPill(nvStg(ty))}>{ty}</span>}
+            {v && <span data-ivres={(m ? accepted : v.ok) ? 'ok' : 'no'} style={nvPill(rc)}>{(m ? accepted : v.ok) ? 'принят' : 'отклонен'}</span>}
+          </div><span data-plplanned={m && !v ? "" : undefined}>{heading}</span>
+        </div>
+      </div>
+      {(x[4] || ZTAG[x[0]]) && <div style={{ padding: m ? '0 14px 8px' : '0 18px 10px', fontSize: 14, overflowWrap: 'anywhere' }}>{!m && x[4] && <span style={{ color: t.text.secondary }}>{agFull(x)}</span>}{ZTAG[x[0]] && <ZTags outline={m} k={x[0]} />}</div>}
+      {v ? <><VoteSw bn={x[0]} d={d} m={m} /><Panel v={v} m={m} day={d} inl pilotTitle={m ? full : undefined} /></> : <PreVote b={bn || x[0]} rd={x[2] || undefined} day={d} m={m} nr mobileTitle={m ? full : undefined} />}
+      </div>
+    </NvModal>;
+  })();
   const whyRec = (CAL.p as any[]).find((p: any) => p.d === todayS);
   const whyNext = (() => { let b: string | null = null; for (const p of CAL.p as any[]) { if (!p || p.s === 'off' || p.s === 'cancelled') continue; if (+pd(p.d) <= +pd(todayS)) continue; if (!b || +pd(p.d) < +pd(b)) b = p.d; } return b; })();
   const whyWait = !todayVotes && !!whyRec && (whyRec.why && whyRec.why.k === 'w' || (!whyRec.why && ['confirmed', 'expected', 'held'].includes(whyRec.s)));
