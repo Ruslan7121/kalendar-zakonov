@@ -1,4 +1,4 @@
-// «»» ведёт на крайний день с данными. «Почему?» открывает окно. На целевом дне кнопка выключена.
+// Стрелка вправо на крайнем дне открывает статус голосований. «?» открывает справку.
 // Без Playwright/WebKit — SKIP (при GD_REQUIRE_WEBKIT=1 — падает). Запуск: node tests/js/test_why.browser.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -47,6 +47,35 @@ async function openAt(iso) {
     colorScheme: 'light',
   });
   await page.clock.install({ time: new Date(iso) });
+  if (iso.startsWith('2026-12-16')) {
+    // Снимок до публикации: новые данные 16 декабря не должны менять этот сценарий.
+    const day = '16.12.2026';
+    await page.addInitScript((d) => {
+      let g;
+      Object.defineProperty(globalThis, '__GDX', {
+        configurable: true,
+        get: () => g,
+        set: (value) => {
+          g = value;
+          g.M.DAYS = g.M.DAYS.filter((x) => x !== d);
+          g.M.BDAYS = g.M.BDAYS.filter((x) => x !== d);
+        },
+      });
+    }, day);
+    await page.route(/\/data\/(?:core\.|m-2026-12(?:-v)?\.)/, async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+      if (data.HOT?.DATA) delete data.HOT.DATA[day];
+      if (data.DATA) delete data.DATA[day];
+      for (const record of [...(data.CAL?.p || []), ...(data['CAL.p'] || [])]) {
+        if (record.d === day) {
+          record.s = 'confirmed';
+          delete record.why;
+        }
+      }
+      await route.fulfill({ response, json: data });
+    });
+  }
   await page.goto(SITE.BASE + '/?tab=i', { waitUntil: 'load' });
   assert.ok(await until(page, () => !!document.querySelector('[data-immode]'), 15000), 'нет выбора периода');
   await sleep(400);
@@ -81,17 +110,13 @@ try {
     assert.equal(await page.locator('[data-imjump]').innerText(), 'Крайнее заседание');
     assert.equal(await page.locator('[data-imjump]').getAttribute('aria-hidden'), 'true');
     assert.ok(await page.locator('[data-imjump]').isDisabled());
-    assert.match(await page.locator('[data-swipe] [data-whynote]').innerText(), /11\s*декабря,\s*голосований нет/);
-    assert.equal(
-      await page.locator('[data-swipe] [data-whynote]').evaluate((el) => getComputedStyle(el).borderTopWidth),
-      '0px',
-      'у заметки осталась рамка',
-    );
+    assert.equal(await page.locator('[data-swipe] [data-whynote]').count(), 0);
+    assert.equal(await page.locator('[data-imnext]').getAttribute('aria-haspopup'), 'dialog');
     const hBills = await page.locator('[data-vhead]').evaluate((el) => el.getBoundingClientRect().height);
     const hCap = await rowH(page, 'im');
     const lab0 = await page.locator('[data-imlabel]').innerText();
-    await page.locator('[data-swipe] [data-whyopen]').click();
-    assert.ok(await until(page, () => !!document.querySelector('[data-why]')), '«Почему?» не открыло окно');
+    await page.locator('[data-imnext]').click();
+    assert.ok(await until(page, () => !!document.querySelector('[data-why]')), 'Правая стрелка не открыла окно');
     assert.equal(
       await page.locator('[data-why]').evaluate((el) => getComputedStyle(el).borderTopWidth),
       '1px',
@@ -181,7 +206,7 @@ try {
   // 12.12.2026 — абзац про отмену 10 декабря уже не показывается
   {
     const page = await openAt('2026-12-12T12:00:00+03:00');
-    await page.locator('[data-swipe] [data-whyopen]').click();
+    await page.locator('[data-imnext]').click();
     assert.ok(await until(page, () => !!document.querySelector('[data-why]')), '12.12: окно не открылось');
     assert.equal(await page.locator('[data-whyprev]').count(), 0, '12.12: абзац про вчера еще на экране');
     await page.close();
@@ -190,7 +215,29 @@ try {
   // свой заголовок и текст, без «Следующее заседание». Высота шапки не прыгает, когда заметка есть и когда её нет.
   {
     const page = await openAt('2026-12-16T12:00:00+03:00');
-    assert.match(await page.locator('[data-swipe] [data-whynote]').innerText(), /голосований пока нет/);
+    assert.equal(await page.locator('[data-swipe] [data-whynote]').count(), 0);
+    const summary = page.locator('[data-plenary-summary]');
+    assert.equal(await summary.locator('h2').innerText(), 'Итоги заседания Госдумы');
+    assert.equal(await summary.locator('[data-ifr]').count(), 1);
+    assert.equal(await summary.locator('[data-itot]').count(), 1);
+    assert.equal(await summary.locator('[data-itile]').count(), 0);
+    assert.equal(await summary.locator('[data-vhead]').evaluate((e) => getComputedStyle(e).borderBottomWidth), '0px');
+    await summary.locator('[data-billq]').click();
+    const guide = page.getByRole('dialog', { name: 'О разделе' });
+    await guide
+      .getByText(
+        'Здесь показано, какие законопроекты Госдума рассмотрела в выбранный день и как по ним голосовали депутаты.',
+      )
+      .waitFor();
+    assert.deepEqual(await guide.locator('h3').allTextContents(), [
+      'Что такое Госдума?',
+      'Что такое законопроект?',
+      'Когда проходят заседания?',
+    ]);
+    assert.equal(await guide.getByText('Голосования ещё не загружены').count(), 0);
+    await guide.getByRole('button', { name: 'Закрыть' }).click();
+    await guide.waitFor({ state: 'hidden' });
+    const selected = await page.locator('[data-imlabel]').innerText();
     const headOf = () => page.locator('[data-swipe] [data-vhead]').evaluate((el) => el.getBoundingClientRect().height);
     const todayHead = await headOf();
     const todayRow = await rowH(page, 'im');
@@ -212,7 +259,7 @@ try {
     );
     await page.locator('[data-imjump]').click();
     await sleep(250);
-    await page.locator('[data-swipe] [data-whyopen]').click();
+    await page.locator('[data-imnext]').click();
     assert.ok(
       await until(
         page,
@@ -232,7 +279,10 @@ try {
       'Результаты голосований появятся на сайте после 22:00 по Москве.',
     );
     assert.equal(await page.locator('[data-whynext]').count(), 0, 'в этот день не нужна строка следующего заседания');
-    assert.equal(await page.locator('[data-whyclose]').last().innerText(), 'Закрыть');
+    assert.equal(await page.locator('[data-whyclose]').count(), 1);
+    await page.locator('[data-whyclose]').click();
+    assert.equal(await page.locator('[data-imlabel]').innerText(), selected);
+    assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-imnext')), true);
     await page.close();
   }
   async function openOrg(iso) {
@@ -333,22 +383,18 @@ try {
     });
     await page.clock.install({ time: new Date('2026-12-11T12:00:00+03:00') });
     await page.goto(SITE.BASE + '/?tab=i', { waitUntil: 'load' });
-    assert.ok(await until(page, () => !!document.querySelector('[data-swipe] [data-whynote]'), 15000));
+    assert.ok(await until(page, () => !!document.querySelector('[data-plenary-summary]'), 15000));
     const theme = page.getByRole('button', { name: 'Темная тема' });
     if (await theme.count()) {
       await theme.click();
       await sleep(200);
     }
-    assert.equal(
-      await page.locator('[data-swipe] [data-whynote]').evaluate((el) => getComputedStyle(el).borderTopWidth),
-      '0px',
-      'в темной теме у заметки осталась рамка',
-    );
+    assert.equal(await page.locator('[data-swipe] [data-whynote]').count(), 0);
     const accent = await page
       .locator('[data-guidebtn]')
       .first()
       .evaluate((el) => getComputedStyle(el).borderTopColor);
-    await page.locator('[data-whyopen]').click();
+    await page.locator('[data-imnext]').click();
     assert.ok(await until(page, () => !!document.querySelector('[data-why]')));
     assert.equal(await page.locator('[data-why]').evaluate((el) => getComputedStyle(el).borderTopColor), accent);
     await page.locator('[data-whyclose]').last().click();
@@ -439,7 +485,7 @@ try {
     assert.equal(seq[0], seq[seq.length - 1], 'пленарка: дата сменилась после первой отрисовки: ' + seq.join(' → '));
     assert.ok(!/^6 декабря/.test(seq[0]), 'пленарка открылась на пустом сегодня: ' + seq.join(' → '));
   }
-  console.log('OK test_why.browser: «»», заметка и окна голосований и органов');
+  console.log('OK test_why.browser: выбор даты, рамка итогов, справка и окна голосований и органов');
 } finally {
   await browser.close();
   SITE.close();
