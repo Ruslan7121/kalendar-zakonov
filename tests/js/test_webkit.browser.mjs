@@ -99,6 +99,45 @@ try {
   };
   const focused = (p, sel) => p.evaluate((s) => document.activeElement === document.querySelector(s), sel);
 
+  // Поиск по меткам не меняет сами фильтры, в том числе когда выбранная метка скрыта запросом.
+  {
+    const p = await open('/?tab=l');
+    await p.locator('[data-zbar-open]:visible').first().click();
+    const fields = p.locator('[data-tag-search] input');
+    await fields.first().waitFor();
+    chk((await fields.count()) === 3, 'Видны три поля поиска по меткам');
+    const total = p.locator('[data-zapply]');
+    const before = await total.innerText();
+    await fields.first().fill('СЕМ');
+    const family = p.locator('[data-zgroup=w] [data-zv="Семьи с детьми"]');
+    await family.locator('mark').waitFor();
+    chk(await focused(p, '[data-tag-search=w] input'), 'Фокус остался в поле поиска меток');
+    chk((await total.innerText()) === before, 'При вводе запроса число законов не меняется');
+    await family.click();
+    await p.waitForSelector('[data-zgroup=w] [data-group-reset]');
+    const selected = await total.innerText();
+    await fields.first().fill('нет такой метки');
+    await fields.nth(1).fill('жильё');
+    await p.waitForSelector('[data-zgroup=t] mark');
+    chk(
+      (await p.locator('[data-zgroup=w] [role=status]').count()) === 1 && (await total.innerText()) === selected,
+      'Независимый поиск по всем меткам с учётом е и ё',
+    );
+    await p.locator('[data-tag-search=w] button').click();
+    await p.waitForSelector('[data-zgroup=w] [data-chip=on]');
+    chk(
+      (await fields.nth(1).inputValue()) === 'жильё' && (await total.innerText()) === selected,
+      'Очистка сохраняет выбор и другие запросы',
+    );
+    await p.locator('[data-zreset]').click();
+    chk(
+      (await fields.nth(1).inputValue()) === '' && (await total.innerText()) === before,
+      'Сброс очищает запросы и выбор',
+    );
+    chk(!p.__errs.length, 'Поиск меток без ошибок WebKit');
+    await p.close();
+  }
+
   // The active button must not paint a second tile over the animated selection.
   {
     const p = await open('/?tab=l');
