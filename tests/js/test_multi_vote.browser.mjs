@@ -141,8 +141,7 @@ const check = (tag, r, c, v, mobile, fails) => {
   const cp = chip(v);
   if (cp && r.ty !== cp) fails.push(`${tag}: значок чтения «${r.ty}», ждали «${cp}» (${v.reading})`);
   const accepted = v.ok && (!mobile || !T.rejMot(v));
-  if (r.res !== (accepted ? 'ok' : 'no'))
-    fails.push(`${tag}: неверный итог голосования «${r.res}»`);
+  if (r.res !== (accepted ? 'ok' : 'no')) fails.push(`${tag}: неверный итог голосования «${r.res}»`);
   if (mobile) {
     if (r.badge !== Math.round(v.total[0] / 4.5) + '%' || r.head.includes(c.bn) || !r.summary)
       fails.push(`${tag}: мобильная карточка не показывает новый процент и раскрываемый номер`);
