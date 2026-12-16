@@ -116,7 +116,7 @@ function BillTile({ rc, za, ty, name, meta, nr, onClick, title, attr, star }: { 
 function NvBadge({ t, c, size }: { t: string; c: string; size?: number }) { const z = size || 46; return <span aria-hidden style={{ width: z, height: z, borderRadius: '50%', flex: 'none', boxSizing: 'border-box', border: `4px solid ${c}`, display: 'grid', placeItems: 'center', background: DK ? '#20252E' : '#FFFFFF' }}><span style={{ fontSize: t.length > 4 ? 8.5 : 11, fontWeight: 700, lineHeight: 1.05, textAlign: 'center', maxWidth: z - 12, overflowWrap: 'anywhere' }}>{t}</span></span>; }
 /* 14.11.2026: кружок с датой в окне закона — число и месяц на двух строках («26» / «ноября») */
 function NvDate({ d, c, calendar }: { d: Date; c: string; calendar?: boolean }) { const mo = MON[d.getMonth()]; return <span aria-hidden style={{ width: 64, height: 64, borderRadius: calendar ? 14 : '50%', flex: 'none', boxSizing: 'border-box', border: `${calendar ? 2 : 4}px solid ${c}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: DK ? '#20252E' : '#FFFFFF', lineHeight: 1 }}><span style={{ fontSize: 19, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{d.getDate()}</span><span style={{ fontSize: mo.length > 6 ? 9 : 10, fontWeight: 600, marginTop: 2 }}>{mo}</span></span>; }
-function NvModal({ onClose, c, m, k, children }: { onClose: () => void; c: string; m?: boolean; k?: string; children: any }) {
+function NvModal({ onClose, c, m, k, children, topTools }: { onClose: () => void; c: string; m?: boolean; k?: string; children: any; topTools?: boolean }) {
   const t = useGrokTheme(); const cl = useRef(onClose); cl.current = onClose;
   /* 14.11.2026: лист на телефоне тянется вниз за ползунок (и за любое место, пока содержимое прокручено к началу): всё окно плавно уходит вниз
      вслед за пальцем, фон светлеет; отпустил ниже трети высоты или быстрым движением — окно уезжает и закрывается, иначе возвращается.
@@ -149,28 +149,38 @@ function NvModal({ onClose, c, m, k, children }: { onClose: () => void; c: strin
   useEscape(true, () => dismiss());
   useEffect(() => { const pop = () => cl.current(); window.addEventListener('popstate', pop); const po = document.body.style.overflow; const de = document.documentElement; const pg = de.style.overflowY; const pp = document.body.style.paddingRight; const sw = Math.max(0, window.innerWidth - de.clientWidth); /* 16.11.2026: полоса прокрутки (на компьютере видна всегда, html{overflow-y:scroll}) прячется под окном — отступ того же размера, чтобы страница сзади не сдвигалась */ /* 18.11.2026: на телефоне overflow:hidden на html/body ломает position:sticky в Safari (шапка уезжает вверх, пока открыта карточка) — там страницу удерживает запрет касаний вне карточки (отдельный эффект ниже) */ if (!m) { de.style.overflowY = 'hidden'; document.body.style.overflow = 'hidden'; if (sw) document.body.style.paddingRight = sw + 'px'; } let pushed = false; let pu = ''; try { history.pushState({ ...(history.state || {}), gdm: 1 }, ''); pushed = true; pu = location.href; } catch (e) { /* история недоступна */ } return () => { window.removeEventListener('popstate', pop); document.body.style.overflow = po; document.body.style.paddingRight = pp; de.style.overflowY = pg; /* закрытие окна возвращает историю на шаг назад, только если адрес за время открытия не менялся (иначе фильтры/поиск потеряли бы новый адрес) */ if (pushed) setTimeout(() => { try { if (history.state && history.state.gdm) { if (location.href === pu) { const sr = history.scrollRestoration; const sy = window.scrollY; try { history.scrollRestoration = 'manual'; } catch (e) { /* нет */ } history.back(); setTimeout(() => { if (Math.abs(window.scrollY - sy) > 2) window.scrollTo(0, sy); try { history.scrollRestoration = sr; } catch (e) { /* нет */ } }, 120); } else history.replaceState({ ...history.state, gdm: 0 }, '', location.href); } } catch (e) { /* история недоступна */ } }, 200); /* задержка: сначала успевает обновиться адрес поиска/фильтров */ }; }, []);
   /* 17.11.2026: пока карточка открыта, страница сзади не листается (на iPhone overflow:hidden этого не делает): касание вне прокручиваемой части карточки не двигает страницу */
-  useEffect(() => { const tm = (e: TouchEvent) => { const el = e.target as Element | null; if (el && el.closest && el.closest('[data-gdscroll]')) return; if (e.cancelable) e.preventDefault(); }; document.addEventListener('touchmove', tm, { passive: false }); return () => document.removeEventListener('touchmove', tm); }, []);
+  useEffect(() => { const tm = (e: TouchEvent) => { const el = e.target as Element | null; if (el && el.closest && el.closest('[data-gdscroll],[data-guide]')) return; if (e.cancelable) e.preventDefault(); }; document.addEventListener('touchmove', tm, { passive: false }); return () => document.removeEventListener('touchmove', tm); }, []);
   /* 18.11.2026: на телефоне пока открыта карточка, шапка («Календарь законов», поиск, «Фильтры») остается видна: окно начинается под ней */
   // The sheet is portalled to body. Keep the visible header and the rest of the app inactive.
   useLayoutEffect(() => {
     const app = document.getElementById('root');
     if (!app || app.inert) return;
     const previous = document.activeElement;
-    app.inert = true;
+    let allowed = topTools ? app.querySelector('[data-mtop] [data-guidebtn]')?.parentElement : null;
+    const locks: HTMLElement[] = [];
+    if (allowed) {
+      for (; allowed && allowed !== app; allowed = allowed.parentElement) {
+        for (const el of allowed.parentElement?.children || [])
+          if (el !== allowed && el instanceof HTMLElement && !el.inert) locks.push(el);
+      }
+      const nav = document.querySelector<HTMLElement>('[data-mnav]');
+      if (nav && !nav.inert) locks.push(nav);
+    } else locks.push(app);
+    for (const el of locks) el.inert = true;
     return () => {
-      app.inert = false;
+      for (const el of locks) el.inert = false;
       if (previous instanceof HTMLElement && previous.matches('button,[role=button]') && previous.isConnected)
         previous.focus({ preventScroll: true });
     };
   }, []);
   const [hb, setHb] = useState(0); useLayoutEffect(() => { if (!m) return; const h = document.querySelector('[data-gdbar]') as HTMLElement | null; if (h) { const r = h.getBoundingClientRect(); if (r.bottom > 40 && r.bottom < window.innerHeight * 0.45) setHb(Math.round(r.bottom)); } }, [m]);
   const pad = m ? (hb ? '8px 10px calc(10px + env(safe-area-inset-bottom, 0px))' : 'max(30px, env(safe-area-inset-top, 0px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 6px)) 10px calc(10px + env(safe-area-inset-bottom, 0px))') : 24;
-  return createPortal(<div data-gdmodal="1" onClick={() => dismiss()} style={{ position: 'fixed', top: m && hb ? hb : 0, left: 0, right: 0, bottom: 0, zIndex: 300, display: 'flex', alignItems: m ? 'flex-end' : 'center', justifyContent: 'center', padding: pad, boxSizing: 'border-box', fontFamily: t.font.family, color: t.text.primary }}>
-    <div ref={bd} aria-hidden style={{ position: 'absolute', inset: 0, background: 'rgba(8,12,18,.4)', animation: m && !RMO() ? CARD_FADE : undefined }} />
-    <div ref={fr} data-gdwin={k || '1'} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className={m ? undefined : 'gd-anim'} style={{ animation: m && !RMO() ? CARD_UP : undefined, position: 'relative', width: '100%', maxWidth: m ? undefined : 920, maxHeight: m ? '100%' : 'calc(100vh - 48px)', display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 18, willChange: m ? 'transform' : undefined, userSelect: 'text', WebkitUserSelect: 'text', WebkitTouchCallout: 'default', background: t.bg.base, boxShadow: DK ? `0 0 22px 2px ${nvMix(c, 30)}, 0 24px 60px rgba(0,0,0,.35)` : `0 24px 60px rgba(0,0,0,.16)` } as any}>
-      {m && <div data-gdgrab="1" aria-hidden style={{ flex: '0 0 auto', height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'none', cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none' } as any}><div style={{ width: 40, height: 5, borderRadius: 3, background: t.border.default }} /></div>}
-      <button type="button" data-gdclose="1" aria-label="Закрыть" onClick={() => dismiss()} style={{ position: 'absolute', top: m ? 10 : 12, right: 12, zIndex: 2, width: 32, height: 32, borderRadius: 16, border: 'none', background: 'transparent', color: t.text.secondary, fontSize: 22, lineHeight: 1, cursor: 'pointer' }}>×</button>
-      <div ref={wr} data-gdscroll="1" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'none', WebkitOverflowScrolling: 'touch' } as any}>{children}</div>
+  return createPortal(<div data-gdmodal="1" onClick={() => dismiss()} style={{ top: m && hb ? hb : 0, alignItems: m ? 'flex-end' : 'center', padding: pad, fontFamily: t.font.family, color: t.text.primary }}>
+    <div ref={bd} data-gdshade="" aria-hidden style={{ animation: m && !RMO() ? CARD_FADE : undefined }} />
+    <div ref={fr} data-gdwin={k || '1'} role="dialog" aria-modal={!topTools} aria-label={topTools ? 'Карточка голосования' : undefined} onClick={(e) => e.stopPropagation()} className={m ? undefined : 'gd-anim'} style={{ animation: m && !RMO() ? CARD_UP : undefined, maxWidth: m ? undefined : 920, maxHeight: m ? '100%' : 'calc(100vh - 48px)', willChange: m ? 'transform' : undefined, background: t.bg.base, boxShadow: DK ? `0 0 22px 2px ${nvMix(c, 30)}, 0 24px 60px rgba(0,0,0,.35)` : `0 24px 60px rgba(0,0,0,.16)` } as any}>
+      {m && <div data-gdgrab="1" aria-hidden><div style={{ background: t.border.default }} /></div>}
+      <button type="button" data-gdclose="1" aria-label="Закрыть" onClick={() => dismiss()} style={{ top: m ? 10 : 12, color: t.text.secondary }}>×</button>
+      <div ref={wr} data-gdscroll="1">{children}</div>
       {/* 15.11.2026: рамка и свечение — отдельным слоем поверх содержимого: при прокрутке блоки уходят под рамку, а не рисуются поверх нее */}
       <div aria-hidden data-gdrim="1" style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', pointerEvents: 'none', zIndex: 1, boxShadow: DK ? `inset 0 0 9px 0 ${nvMix(c, 45)}, inset 0 0 0 1.5px ${nvMix(c, 60)}` : `inset 0 0 5px 0 ${nvMix(c, 38)}, inset 0 0 0 1.5px ${nvMix(c, 58)}` }} />
     </div></div>, document.body);
@@ -1636,7 +1646,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
       ? short === full ? 'Законопроект' : !/^(Предлаг|Проект)/.test(short) && (!v || !accepted || /^[12]/.test(v.reading))
         ? (v && !accepted ? 'Предлагалось: ' : 'Проект: ') + short : short : short;
     const heading = plenaryPilot(m, d, v || null) ? <PilotShort key={v!.id} id={v!.id} fallback={name} /> : name;
-    return <NvModal onClose={() => setOp(null)} c={rc} m={m} k={x[0]}>
+    return <NvModal onClose={() => setOp(null)} c={rc} m={m} k={x[0]} topTools={m}>
       <div data-iv="1" data-ivk={d + x[0]}><div data-ivs="1" data-plhead={m ? "mobile" : "wide"}>
         {!v ? <NvBadge t="—" c={rc} size={56} /> : m ? <span data-p9v={accepted ? 'ok' : 'no'} style={{ borderColor: rc }}><span>{Math.round(v.total[0] / 4.5)}<span>%</span></span><small data-rejection={rejMot(v) ? "" : undefined}>{rejMot(v) ? 'за откл.' : 'за'}</small></span> : <NvRing n={String(v.total[0] || 0)} p={(v.total[0] || 0) / 4.5} c={rc} size={56} />}
         <div>
