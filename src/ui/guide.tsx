@@ -764,23 +764,18 @@ function ghost(t: any): CSSProperties {
   };
 }
 
-const BILL_ABOUT = [
-  'Законопроект — проект федерального закона, внесенный в Госдуму. Пока его не приняли и он не вступил в силу, это не закон. Здесь показано, как по нему голосовали депутаты Госдумы в выбранный день.',
-  'Госдума — палата парламента России. В ней 450 депутатов. Они работают на заседаниях в Москве и встречаются с избирателями в регионах.',
-  'Между заседаниями законопроекты готовят комитеты: обсуждают текст и решают, выносить ли его на голосование.',
-];
 const BILL_RULES = [
-  'Голосования проходят во вторник, среду и четверг.',
-  'В понедельник и пятницу заседаний палаты нет: работают комитеты.',
-  'Одна неделя месяца — региональная. Часто это первая неделя. В этот период депутаты встречаются с избирателями в регионах, голосований нет.',
+  'Во вторник, среду и четверг проходят пленарные заседания и голосования.',
+  'В понедельник и пятницу работают комитеты.',
+  'Одну неделю в месяц депутаты работают с избирателями в регионах. В эту неделю пленарных голосований нет.',
 ];
 
-/* Знак «?» у заголовка «Законопроекты»: коротко, что это и когда Дума голосует (статья 40 Регламента).
-   Окно — как панель «Фильтры»: свечение кромки, выезд снизу, отступ от края экрана (в Telegram низ не обрезается). */
+/* Краткая справка в рамке итогов, отдельно от статуса голосований. */
 export function BillQ({ t, m }: { t: any; m?: boolean }) {
   const [on, setOn] = useState(false);
   const dark = t?.bg?.base === '#1C1C1E';
   const accent = t?.text?.accent || (dark ? '#409CFF' : '#0A66D6');
+  const trigger = useRef<HTMLButtonElement | null>(null);
   const fr = useRef<HTMLDivElement | null>(null);
   const bd = useRef<HTMLDivElement | null>(null);
   const busy = useRef(false);
@@ -790,11 +785,13 @@ export function BillQ({ t, m }: { t: any; m?: boolean }) {
     playCardOut(fr.current, bd.current, !!m, () => {
       busy.current = false;
       setOn(false);
+      trigger.current?.focus({ preventScroll: true });
     });
   };
   useBgLock(on, true);
   useEffect(() => {
     if (!on) return;
+    fr.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
@@ -810,19 +807,23 @@ export function BillQ({ t, m }: { t: any; m?: boolean }) {
       <button
         type="button"
         data-billq="1"
-        aria-label="Что такое законопроекты"
-        title="Что такое законопроекты"
+        ref={trigger}
+        aria-haspopup="dialog"
+        aria-label="О разделе"
+        title="О разделе"
         onClick={(e) => {
           e.stopPropagation();
           setOn(true);
         }}
         style={{
-          width: 26,
-          height: 26,
+          width: 44,
+          height: 44,
+          display: 'grid',
+          placeItems: 'center',
           flex: 'none',
           border: 0,
           borderRadius: '50%',
-          background: t?.fill?.accentSubtle || (dark ? '#14365C' : '#DDE9FD'),
+          background: 'transparent',
           color: accent,
           font: 'inherit',
           fontSize: 16,
@@ -832,7 +833,19 @@ export function BillQ({ t, m }: { t: any; m?: boolean }) {
           padding: 0,
         }}
       >
-        ?
+        <span
+          aria-hidden="true"
+          style={{
+            display: 'grid',
+            placeItems: 'center',
+            width: 23,
+            height: 23,
+            border: `1px solid ${nvMix(accent, 65)}`,
+            borderRadius: '50%',
+          }}
+        >
+          ?
+        </span>
       </button>
       {on &&
         createPortal(
@@ -853,6 +866,7 @@ export function BillQ({ t, m }: { t: any; m?: boolean }) {
               ref={fr}
               className={m ? 'gd-sheet' : 'gd-anim'}
               role="dialog"
+              tabIndex={-1}
               aria-modal="true"
               aria-labelledby="bill-about-title"
               style={{
@@ -893,19 +907,30 @@ export function BillQ({ t, m }: { t: any; m?: boolean }) {
             >
               <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, padding: '14px 16px 6px' }}>
                 <div id="bill-about-title" style={{ flex: 1, fontSize: 17, fontWeight: 700, lineHeight: 1.25 }}>
-                  Законопроекты
+                  О разделе
                 </div>
                 <button type="button" onClick={shut} style={ghost(t)}>
-                  Назад
+                  Закрыть
                 </button>
               </div>
               <div style={{ overflowY: 'auto', flex: '1 1 auto', minHeight: 0, padding: '4px 16px 20px' }}>
-                {BILL_ABOUT.map((p) => (
-                  <p key={p.slice(0, 24)} style={{ margin: '0 0 12px' }}>
-                    {p}
-                  </p>
-                ))}
-                <p style={{ margin: '0 0 12px' }}>Статья 40 Регламента Госдумы:</p>
+                <p style={{ margin: '0 0 12px' }}>
+                  Здесь показано, какие законопроекты Госдума рассмотрела в выбранный день и как по ним голосовали
+                  депутаты.
+                </p>
+                <h3 style={{ fontSize: 15, margin: '0 0 4px' }}>Что такое Госдума?</h3>
+                <p style={{ margin: '0 0 12px' }}>
+                  Госдума — палата парламента России. В ней 450 депутатов. Они работают на заседаниях в Москве и
+                  встречаются с избирателями в регионах.
+                </p>
+                <h3 style={{ fontSize: 15, margin: '0 0 4px' }}>Что такое законопроект?</h3>
+                <p style={{ margin: '0 0 12px' }}>
+                  Это проект федерального закона, внесённый в Госдуму. Даже если депутаты проголосовали за проект, это
+                  ещё не значит, что закон вступил в силу. Между заседаниями комитеты готовят законопроекты: обсуждают
+                  текст и решают, выносить ли его на голосование.
+                </p>
+                <h3 style={{ fontSize: 15, margin: '0 0 4px' }}>Когда проходят заседания?</h3>
+                <p style={{ margin: '0 0 6px' }}>По обычному графику (статья 40 Регламента Госдумы):</p>
                 <ul style={{ margin: 0, padding: '0 0 0 18px' }}>
                   {BILL_RULES.map((p) => (
                     <li key={p.slice(0, 24)} style={{ margin: '0 0 8px' }}>
