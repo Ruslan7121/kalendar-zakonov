@@ -11,6 +11,9 @@
 <link rel="preload" href="fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/golos-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style id="kz-interface">
+/* Keep the mobile vote close button outside the scroll area. */
+[data-gdwin]:has(>[data-gdscroll]>[data-iv])>[data-gdgrab]{height:44px!important;align-items:flex-start!important;padding-top:8px;box-sizing:border-box}
+[data-gdwin]:has(>[data-gdscroll]>[data-iv])>[data-gdgrab]+[data-gdclose]{top:0!important;right:6px!important;width:44px!important;height:44px!important}
 [data-p9v]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:none;width:64px;height:64px;box-sizing:border-box;border:2px solid;border-radius:14px;background:transparent;font-size:19px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 [data-p9v] small{font-size:11px;font-weight:650;line-height:1}
 @media (max-width:759px){

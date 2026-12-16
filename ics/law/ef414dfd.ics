@@ -9,7 +9,7 @@ X-WR-CALNAME:Почта сможет привлекать подрядч
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-ef414dfd@kalendar-zakonov
-DTSTAMP:20261216T060800Z
+DTSTAMP:20261216T070353Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Почта сможет привл
