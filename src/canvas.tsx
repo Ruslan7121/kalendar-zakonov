@@ -1799,7 +1799,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
                 }
               }
               setFxp((p) => ({...p,[gi]:!p[gi]}));
-            }} style={{ marginTop: 8, background: DK ? '#25405e' : '#d3e6ff', color: DK ? '#76baff' : '#075fbf' }}>{fxp[gi] ? 'Свернуть' : 'Ещё '+OMPL(vs.length - shownT.length, ['метка', 'метки', 'меток'])}</button>}
+            }} style={{ marginTop: 8, background: DK ? '#343f50' : '#edf5ff', color: DK ? '#77baff' : '#075bb5' }}>{fxp[gi] ? 'Свернуть' : 'Ещё '+OMPL(vs.length - shownT.length, ['метка', 'метки', 'меток'])}</button>}
           </div>; })}<div style={{ height: 4 }} /></div>
         <div style={{ padding: 12, flexShrink: 0 }}><button type="button" data-ifapply="" disabled={showWait} onClick={() => iShut()} style={{ background: t.text.accent }}>{showWait ? 'Загружаем архив…' : 'Показать ' + OMPL(sel.length + nrL.length, ['вопрос', 'вопроса', 'вопросов'])}</button></div>
       </div></>, document.body)}

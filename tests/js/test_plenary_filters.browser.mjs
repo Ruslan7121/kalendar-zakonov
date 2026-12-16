@@ -36,7 +36,7 @@ try {
       hasTouch: true,
       isMobile: true,
       reducedMotion: 'reduce',
-      colorScheme: 'dark',
+      colorScheme: width === 320 ? 'light' : 'dark',
       timezoneId: 'Europe/Moscow',
     });
     const errors = [];
@@ -97,6 +97,29 @@ try {
       const x = pane.locator('[data-ifmore="' + i + '"]');
       assert.equal(await x.count(), 1);
       assert(await visibleButton(x), 'cropped more button ' + i);
+      const buttonLook = await x.evaluate((e) => {
+        const chip = e.closest('[data-igroup]').querySelector('[data-chip]');
+        const style = getComputedStyle(e),
+          reference = getComputedStyle(chip);
+        return [
+          style.borderRadius === reference.borderRadius,
+          style.paddingInline === reference.paddingInline,
+          style.fontSize === reference.fontSize,
+          style.whiteSpace,
+          style.borderColor,
+          style.backgroundColor,
+          style.color,
+        ];
+      });
+      assert.deepEqual(buttonLook, [
+        true,
+        true,
+        true,
+        'nowrap',
+        'rgb(50, 133, 223)',
+        width === 320 ? 'rgb(237, 245, 255)' : 'rgb(52, 63, 80)',
+        width === 320 ? 'rgb(7, 91, 181)' : 'rgb(119, 186, 255)',
+      ]);
       await x.click();
       assert.equal(await x.getAttribute('aria-expanded'), 'true');
       assert(await visibleButton(x), 'cropped collapse button ' + i);
@@ -106,15 +129,18 @@ try {
     for (const i of [0, 1, 2]) {
       const f = pane.locator('[data-iqtag' + i + ']');
       await f.tap();
-      await p.evaluate(([h, t]) => window.setTestKeyboard(h, t), [height - 330, 78]);
+      const keyboardHeight = height - 330;
+      const pan = i === 0 ? 0 : 78;
+      await p.evaluate(([h, t]) => window.setTestKeyboard(h, t), [keyboardHeight, pan]);
       await p.waitForFunction(() => document.documentElement.hasAttribute('data-filter-kb'));
       let focused = await geom();
-      for (let n = 0; n < 15 && Math.abs(focused.y - 78 - before.header) > 1; n++) {
+      for (let n = 0; n < 15 && Math.abs(focused.y - pan - 8) > 1; n++) {
         await p.waitForTimeout(33);
         focused = await geom();
       }
-      assert(Math.abs(focused.y - 78 - before.header) <= 1, JSON.stringify(focused));
-      assert(focused.bottom <= height - 330 + 78 - 9, JSON.stringify(focused));
+      assert(Math.abs(focused.y - pan - 8) <= 1, JSON.stringify(focused));
+      assert(Math.abs(focused.bottom - (keyboardHeight + pan - 8)) <= 1, JSON.stringify(focused));
+      assert(focused.bottom - focused.y >= keyboardHeight - 18, JSON.stringify(focused));
       assert.equal(focused.scroll, before.scroll);
       await p.waitForFunction(
         (i) => {
@@ -130,9 +156,13 @@ try {
       await f.fill(i === 1 ? 'налог' : 'тест');
       assert.equal(await f.inputValue(), i === 1 ? 'налог' : 'тест');
       await f.press('Enter');
+      // Enter is also sent before Safari finishes dismissing its keyboard.
+      assert(Math.abs((await geom()).y - pan - 8) <= 1);
       await p.evaluate(() => window.setTestKeyboard(null, 0));
       await p.waitForFunction(() => !document.documentElement.hasAttribute('data-filter-kb'));
-      assert(Math.abs((await geom()).y - before.y) <= 1);
+      const restored = await geom();
+      assert(Math.abs(restored.y - before.y) <= 1);
+      assert(Math.abs(restored.bottom - before.bottom) <= 1);
     }
     await pane.locator('[data-zclose]').click();
     await pane.waitFor({ state: 'detached' });

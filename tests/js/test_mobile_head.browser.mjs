@@ -295,6 +295,16 @@ try {
   );
   /* Итоги: два месяца суммируются */
   await open('i', '[data-iq]');
+  chk(
+    await ev(`(() => {
+      const scroller = document.querySelector('[data-tab="i"] > [data-swscroll][data-swipe]');
+      if (!scroller) return false;
+      const css = getComputedStyle(scroller);
+      return parseFloat(css.paddingInlineEnd) >= 10 && css.overflowY === 'auto' &&
+        css.scrollbarWidth !== 'none' && scroller.scrollWidth <= scroller.clientWidth;
+    })()`),
+    'Итоги: нет отступа для полосы прокрутки либо изменилась прокрутка',
+  );
   /* 21.11.2026: период — на странице (единый PeriodHead), в «Фильтрах» его нет */
   chk(await ev(CLICK('[data-ifopen]')), 'Итоги: нет кнопки «Фильтры»');
   for (let i = 0; i < 60 && !(await ev(`!!document.querySelector('[data-ifapply]:enabled')`)); i++) await sleep(100);
