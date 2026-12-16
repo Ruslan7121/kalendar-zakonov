@@ -26,6 +26,7 @@
 [data-plhead]>div{min-width:0;display:flex;flex-direction:column;gap:4px}
 [data-plhead]>div>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 [data-plhead]>div>span{font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+[data-plhead=mobile]>div>span{hyphens:auto;-webkit-hyphens:auto}
 [data-plhead] [data-plplanned]{font-size:17px}
 [data-p9v] small[data-rejection]{font-size:12px}
 /* Keep the mobile vote close button outside the scroll area. */
@@ -37,9 +38,9 @@
 [data-p9v]>span>span{margin-left:1.3px}
 [data-p9v] small{font-size:18px;font-weight:650;line-height:1}
 [data-p9v] small:not(:only-child){white-space:nowrap}
-[data-vround] circle{fill:none;stroke:light-dark(#c5cad3,#555b65);stroke-width:10}
-[data-vround] circle+circle{stroke:light-dark(#34c759,#30d158);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
-[data-vround=no] circle+circle{stroke:light-dark(#ff3b30,#ff453a)}
+[data-vround] circle{fill:none;stroke:light-dark(#c5cad3,#555b65);stroke-width:1.25}
+[data-vround] circle:last-child{stroke:light-dark(#34c759,#30d158);stroke-width:7;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+[data-vround=no] circle:last-child{stroke:light-dark(#ff3b30,#ff453a)}
 [data-vframe]{border:1.5px solid light-dark(#9a9aa1,#8e8e93);border-radius:9px;padding:6px 3px}
 [data-vframe] svg{max-width:100%}
 @media(max-width:350px){[data-vframe]>div:last-child{gap:3px!important}}
@@ -54,7 +55,9 @@
   [data-ivs]:has(>[data-p9v]){padding-bottom:12px!important}
 }
 
-[data-p9v=ok]{color:#279525;color:light-dark(#279525,#70e58c)}[data-p9v=no]{color:#a62720;color:light-dark(#a62720,#ff8179)}
+[data-mobile-pages] [data-imlabel]{font-size:18px!important}
+[data-mobile-pages] [data-imjump]{height:21px!important}
+[data-plhead=mobile]~[data-pre-vote]:has([data-p9s]){padding-inline:16px!important}
 [data-p9s],[data-p9c]{padding:16px;min-width:0;overflow-wrap:anywhere;border-radius:14px;background:#edf1f7;background:light-dark(#edf1f7,#262c37);box-shadow:inset 0 0 0 1px #dce3ee;box-shadow:inset 0 0 0 1px light-dark(#dce3ee,#353c49)}
 [data-p9s] p{margin:10px 0 0;font-size:16px;line-height:1.65}
 [data-p9s] details p{margin:5px 0 9px;font-size:15px;font-style:italic}

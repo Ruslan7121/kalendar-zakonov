@@ -109,7 +109,7 @@ function NvRing({ n, p, c, size }: { n: string; p: number; c: string; size?: num
 function BillTile({ rc, za, ty, name, meta, nr, onClick, title, attr, star }: { rc?: string; za?: number | null; ty?: string; name: any; meta?: any; nr?: boolean; onClick: () => void; title?: string; attr?: any; star?: boolean }) { const t = useGrokTheme();
   const plen = attr?.['data-itile'] === '1';
   const stage = /^1/.test(ty || '') ? 1 : /^2/.test(ty || '') ? 2 : /^3/.test(ty || '') ? 3 : 0;
-  const gold = DK ? '#FFD60A' : '#806400';
+  const gold = DK || attr?.['data-imtile'] ? '#FFD60A' : '#806400';
   return <div {...attr} className="gd-rw" role="button" tabIndex={0} onClick={onClick} onKeyDown={(k: any) => { if (k.target === k.currentTarget && (k.key === 'Enter' || k.key === ' ')) { k.preventDefault(); onClick(); } }} title={meta ? [title, meta].filter(Boolean).join(' · ') : title} style={{ ...nvTile(nr ? undefined : rc, plen), ...(nr ? { border: `1px dashed ${DK ? t.border.default : 'rgba(0,0,0,.5)'}` /* 18.11.2026: на светлом фоне пунктир темнее — был почти не виден */, background: 'transparent', boxShadow: 'none' } : {}), position: 'relative', height: '100%', ...(plen ? { minWidth: 0, boxSizing: 'border-box' } : {}), display: 'flex', flexDirection: 'column', alignItems: 'stretch', textAlign: 'left', gap: 6, padding: plen ? '9px 8px' : 12, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>
     <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>{ty ? <span style={plen && stage ? { ...nvPill(gold), background: stage === 1 ? 'transparent' : stage === 2 ? nvMix(gold, 25) : gold, border: `1px solid ${gold}`, color: stage === 3 ? (DK ? '#1A1E25' : '#FFFFFF') : gold } : nvPill(nvStg(ty))}>{ty}</span> : nr ? <span style={{ display: 'inline-flex', alignItems: 'center', height: 22, padding: '0 9px', borderRadius: 9999, border: `1px solid ${t.border.default}`, color: t.text.secondary, fontSize: 11.5, fontWeight: 600 }}>в повестке</span> : <span />}{za != null && rc ? plen ? <span style={{ fontSize: 15, lineHeight: 1.15, fontWeight: 600, color: rc, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>за <span style={{ fontWeight: 650 }}>{Math.round(za / 4.5)}%</span></span> : <NvRing n={String(za)} p={za / 4.5} c={rc} size={34} /> : null}</span>
     <span lang={plen ? 'ru' : undefined} style={{ fontSize: 15, lineHeight: 1.4, fontWeight: plen ? t.weight.semibold : 600, color: nr ? t.text.secondary : t.text.primary, overflowWrap: 'anywhere', ...(plen ? { minWidth: 0, maxWidth: '100%', boxSizing: 'border-box', whiteSpace: 'normal', wordBreak: 'normal', hyphens: 'auto', WebkitHyphens: 'auto' } : {}), ...(plen && star ? { paddingBottom: 18 } : {}) }}>{name}</span>{star && plen ? <span data-mystar="1" aria-label="В избранном" title="В избранном" style={{ position: 'absolute', right: 8, bottom: 9, color: gold, lineHeight: 0 }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.2l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 18.3l-5.9 3.1 1.13-6.58-4.78-4.66 6.6-.96L12 3.2z" /></svg></span> : star ? <span data-mystar="1" style={{ alignSelf: 'flex-start', fontSize: 11, fontWeight: 700, color: t.text.accent, background: nvMix(t.text.accent, 16), borderRadius: 9999, padding: '1px 8px' }}>★ Для вас</span> : null}</div>; }
@@ -196,7 +196,7 @@ function Donut({ v, size, center, sub, nw, result }: { v: number[]; size: number
   return (
     <svg viewBox="0 0 100 100" style={{ width: '100%', maxWidth: size, display: 'block', margin: '0 auto' }}>
       <title>{CATS.map((name, i) => `${name}: ${v[i]}`).join('\n')}</title>
-      {result !== undefined ? <g data-vround={result ? "" : "no"}><circle cx="50" cy="50" r="43" /><circle cx="50" cy="50" r="43" pathLength="100" strokeDasharray={v[0] >= sum ? undefined : (100 * v[0] / sum) + " 100"} opacity={v[0] ? undefined : 0} /></g> : <><path d={arc(0, 0.99999)} style={{ fill: t.border.subtle }} />
+      {result !== undefined ? <g data-vround={result ? "" : "no"}><circle cx="50" cy="50" r="38" /><circle cx="50" cy="50" r="48" /><circle cx="50" cy="50" r="43" pathLength="100" strokeDasharray={v[0] >= sum ? undefined : (100 * v[0] / sum) + " 100"} opacity={v[0] ? undefined : 0} /></g> : <><path d={arc(0, 0.99999)} style={{ fill: t.border.subtle }} />
       {v.map((x, i) => {
         if (!x) return null;
         const a0 = off / sum;
@@ -205,7 +205,7 @@ function Donut({ v, size, center, sub, nw, result }: { v: number[]; size: number
         return <path key={i} d={arc(a0, a1)} style={{ fill: colors[i] }} />;
       })}</>}
       <text x="50" y={sub ? (nw && sub === 'за' ? 48 : 50) : 55} textAnchor="middle" fontSize="16" fontWeight={600} style={{ fill: t.text.primary, fontFamily: t.font.family }}>{center}</text>
-      {sub && <text x="50" y={nw && sub === 'за' ? 64 : 63} textAnchor="middle" fontSize={nw && sub === 'за' ? 11 : 8} fontWeight={nw && sub === 'за' ? 600 : 400} style={{ fill: t.text.secondary, fontFamily: t.font.family }}>{sub}</text>}
+      {sub && <text x="50" y={nw && sub === 'за' ? 64 : 63} textAnchor="middle" fontSize={nw && sub === 'за' ? 11 : 8} fontWeight={result !== undefined ? 700 : nw && sub === 'за' ? 600 : 400} style={{ fill: result !== undefined ? t.text.primary : t.text.secondary, fontFamily: t.font.family }}>{sub}</text>}
     </svg>
   );
 }
@@ -1630,9 +1630,9 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
   const totFix = <div data-itot="1" style={{ display: 'flex', gap: 8 }}>{box(sel.length + nrL.length, 'всего', t.text.primary, 'all')}{box(okL.length, 'принято', INK[0], 'ok')}{box(noL.length, 'отклонено', INK[1], 'no')}{nrL.length > 0 && box(nrL.length, 'не рассм.', t.text.secondary, 'nr')}</div>;
   const totRow = sel.length + nrL.length > 0 ? <div data-itot="1" style={{ display: 'flex', gap: 8, maxWidth: m ? undefined : 560 }}>{box(sel.length + nrL.length, 'всего', t.text.primary, 'all')}{box(okL.length, 'принято', INK[0], 'ok')}{box(noL.length, 'отклонено', INK[1], 'no')}{nrL.length > 0 && box(nrL.length, 'не рассм.', t.text.secondary, 'nr')}</div> : null;
   const tilesB = <><div style={{ display: 'grid', gridTemplateColumns: `repeat(${m ? 2 : 4}, minmax(0, 1fr))`, gap: 10 }}>{shown.map((b: any) => { const go = () => setOp(b.x[0]);
-        if (b.nr) return <BillTile key={b.x[0]} attr={{ 'data-itile': '1', 'data-inr': '1' }} nr ty={b.ty || undefined} onClick={go} title={agFull(b.x)} name={agShort(b.x[0], b.x[1], b.d)} meta={`${b.d.slice(0, 5)} · голосования не было`} star={!NOFAV && FAVS.has(billNo(b.x[0]) || b.x[0])} />;
+        if (b.nr) return <BillTile key={b.x[0]} attr={{ 'data-itile': '1', 'data-imtile': m || undefined, 'data-inr': '1' }} nr ty={b.ty || undefined} onClick={go} title={agFull(b.x)} name={agShort(b.x[0], b.x[1], b.d)} meta={`${b.d.slice(0, 5)} · голосования не было`} star={!NOFAV && FAVS.has(billNo(b.x[0]) || b.x[0])} />;
         const rc = b.v.ok ? INK[0] : INK[1]; const za = b.v.total[0] || 0;
-        return <BillTile key={b.x[0]} attr={{ 'data-itile': '1' }} rc={rc} za={za} ty={b.ty || undefined} onClick={go} title={agFull(b.x)} star={!NOFAV && FAVS.has(billNo(b.x[0]) || b.x[0])} name={agShort(b.x[0], b.x[1], b.d)} meta={`${b.d.slice(0, 5)} · за: ${FRO.filter((f) => { const z = b.v.fr && b.v.fr[f]; return z && z.v[0] > z.size / 2; }).join(', ') || '—'}`} />; })}</div>
+        return <BillTile key={b.x[0]} attr={{ 'data-itile': '1', 'data-imtile': m || undefined }} rc={rc} za={za} ty={b.ty || undefined} onClick={go} title={agFull(b.x)} star={!NOFAV && FAVS.has(billNo(b.x[0]) || b.x[0])} name={agShort(b.x[0], b.x[1], b.d)} meta={`${b.d.slice(0, 5)} · за: ${FRO.filter((f) => { const z = b.v.fr && b.v.fr[f]; return z && z.v[0] > z.size / 2; }).join(', ') || '—'}`} />; })}</div>
       {false ? <button onClick={() => setAll(!all)} style={{ minHeight: 42, borderRadius: 12, border: `1px solid ${t.text.accent}`, background: 'transparent', color: t.text.accent, fontFamily: t.font.family, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>{all ? 'Свернуть' : `Показать все (${list.length})`}</button> : null}</>;
   const modal = (() => {
     if (!op) return null;
@@ -1648,16 +1648,16 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
     const heading = plenaryPilot(m, d, v || null) ? <PilotShort key={v!.id} id={v!.id} fallback={name} /> : name;
     return <NvModal onClose={() => setOp(null)} c={rc} m={m} k={x[0]} topTools={m}>
       <div data-iv="1" data-ivk={d + x[0]}><div data-ivs="1" data-plhead={m ? "mobile" : "wide"}>
-        {!v ? <NvBadge t="—" c={rc} size={56} /> : m ? <span data-p9v={accepted ? 'ok' : 'no'} style={{ borderColor: rc }}><span>{Math.round(v.total[0] / 4.5)}<span>%</span></span><small data-rejection={rejMot(v) ? "" : undefined}>{rejMot(v) ? 'за откл.' : 'за'}</small></span> : <NvRing n={String(v.total[0] || 0)} p={(v.total[0] || 0) / 4.5} c={rc} size={56} />}
+        {!v ? <NvBadge t="—" c={rc} size={56} /> : m ? <span data-p9v={accepted ? 'ok' : 'no'} style={{ color: rc }}><span>{Math.round(v.total[0] / 4.5)}<span>%</span></span><small data-rejection={rejMot(v) ? "" : undefined}>{rejMot(v) ? 'за откл.' : 'за'}</small></span> : <NvRing n={String(v.total[0] || 0)} p={(v.total[0] || 0) / 4.5} c={rc} size={56} />}
         <div>
           <div>
             {!m && <span style={{ fontFamily: t.font.mono, fontSize: 13, color: t.text.accent }}>{x[0]}</span>}
-            {bn && <FavStar bill={bn} />}{ty && <span data-ivty="1" style={nvPill(nvStg(ty))}>{ty}</span>}
+            {bn && <FavStar bill={bn} />}{ty && <span data-ivty="1" style={nvPill(m && !DK && /^[123]/.test(ty) ? '#FFD60A' : nvStg(ty))}>{ty}</span>}
             {v && <span data-ivres={(m ? accepted : v.ok) ? 'ok' : 'no'} style={nvPill(rc)}>{(m ? accepted : v.ok) ? 'принят' : 'отклонен'}</span>}
-          </div><span data-plplanned={m && !v ? "" : undefined}>{heading}</span>
+          </div><span lang={m ? 'ru' : undefined} data-plplanned={m && !v ? "" : undefined}>{heading}</span>
         </div>
       </div>
-      {(x[4] || ZTAG[x[0]]) && <div style={{ padding: m ? '0 14px 8px' : '0 18px 10px', fontSize: 14, overflowWrap: 'anywhere' }}>{!m && x[4] && <span style={{ color: t.text.secondary }}>{agFull(x)}</span>}{ZTAG[x[0]] && <ZTags outline={m} k={x[0]} />}</div>}
+      {(x[4] || ZTAG[x[0]]) && <div style={{ padding: m ? '0 16px 8px' : '0 18px 10px', fontSize: 14, overflowWrap: 'anywhere' }}>{!m && x[4] && <span style={{ color: t.text.secondary }}>{agFull(x)}</span>}{ZTAG[x[0]] && <ZTags outline={m} k={x[0]} />}</div>}
       {v ? <><VoteSw bn={x[0]} d={d} m={m} /><Panel v={v} m={m} day={d} inl pilotTitle={m ? full : undefined} /></> : <PreVote b={bn || x[0]} rd={x[2] || undefined} day={d} m={m} nr mobileTitle={m ? full : undefined} />}
       </div>
     </NvModal>;
