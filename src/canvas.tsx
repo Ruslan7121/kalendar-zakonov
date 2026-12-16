@@ -1646,16 +1646,18 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
       ? short === full ? 'Законопроект' : !/^(Предлаг|Проект)/.test(short) && (!v || !accepted || /^[12]/.test(v.reading))
         ? (v && !accepted ? 'Предлагалось: ' : 'Проект: ') + short : short : short;
     const heading = plenaryPilot(m, d, v || null) ? <PilotShort key={v!.id} id={v!.id} fallback={name} /> : name;
+    const headTitle = <span data-pltitle="" lang={m ? 'ru' : undefined} data-plplanned={m && !v ? "" : undefined}>{heading}</span>;
     return <NvModal onClose={() => setOp(null)} c={rc} m={m} k={x[0]} topTools={m}>
       <div data-iv="1" data-ivk={d + x[0]}><div data-ivs="1" data-plhead={m ? "mobile" : "wide"}>
         {!v ? <NvBadge t="—" c={rc} size={56} /> : m ? <span data-p9v={accepted ? 'ok' : 'no'} style={{ color: rc }}><span>{Math.round(v.total[0] / 4.5)}<span>%</span></span><small data-rejection={rejMot(v) ? "" : undefined}>{rejMot(v) ? 'за откл.' : 'за'}</small></span> : <NvRing n={String(v.total[0] || 0)} p={(v.total[0] || 0) / 4.5} c={rc} size={56} />}
         <div>
-          <span data-pltitle="" lang={m ? 'ru' : undefined} data-plplanned={m && !v ? "" : undefined}>{heading}</span>
+          {m && headTitle}
           <div data-plmarks="">
             {!m && <span style={{ fontFamily: t.font.mono, fontSize: 13, color: t.text.accent }}>{x[0]}</span>}
             {bn && <FavStar bill={bn} />}{ty && <span data-ivty="1" data-sread={m && !DK && /^[123]/.test(ty) ? ty[0] : undefined} style={nvPill(nvStg(ty))}>{ty}</span>}
             {v && <span data-ivres={(m ? accepted : v.ok) ? 'ok' : 'no'} style={nvPill(rc)}>{(m ? accepted : v.ok) ? 'принят' : 'отклонен'}</span>}
           </div>
+          {!m && headTitle}
         </div>
       </div>
       {(x[4] || ZTAG[x[0]]) && <div style={{ padding: m ? '0 16px 8px' : '0 18px 10px', fontSize: 14, overflowWrap: 'anywhere' }}>{!m && x[4] && <span style={{ color: t.text.secondary }}>{agFull(x)}</span>}{ZTAG[x[0]] && <ZTags outline={m} k={x[0]} />}</div>}
