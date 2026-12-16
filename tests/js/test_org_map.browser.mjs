@@ -800,8 +800,20 @@ try {
       );
       await click(p, '[data-myfab]');
       await sleep(600);
-      const n1 = await ev(p.s, `document.querySelectorAll('[data-itile]').length`);
-      chk(n1 <= n0, `включённый набор не сузил список: ${n0} → ${n1}`);
+      if (W.mobile) {
+        // Набор переключает выдачу с одного дня на весь архив, поэтому число карточек может вырасти.
+        chk(
+          await until(
+            p.s,
+            `!!document.querySelector('[data-iarchive] [data-immonth]') && !!document.querySelector('[data-iarchive] [data-itile]')`,
+            10000,
+          ),
+          'включённый набор не показал архив с группировкой по месяцам',
+        );
+      } else {
+        const n1 = await ev(p.s, `document.querySelectorAll('[data-itile]').length`);
+        chk(n1 <= n0, `включённый набор не сузил список: ${n0} → ${n1}`);
+      }
       chk(
         await ev(p.s, `!document.querySelector('[data-itile] [data-mystar]')`),
         'звезда появилась без добавления в избранное',
