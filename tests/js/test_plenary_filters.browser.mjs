@@ -1,0 +1,157 @@
+// Проверяем мобильную панель фильтров и поиск по архиву «Пленарных заседаний».
+// Экранную клавиатуру iPhone в headless WebKit имитируем событиями visualViewport.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { siteServer } from './site_server.mjs';
+import { ROOT } from './load_canvas.mjs';
+
+const req = createRequire(import.meta.url);
+let playwright;
+for (const dir of [process.env.PW_NODE_PATH, ROOT, '/opt/node-tools/node_modules'].filter(Boolean)) {
+  try {
+    playwright = req(req.resolve('playwright', { paths: [dir] }));
+    break;
+  } catch {}
+}
+const skip = (why) => {
+  if (process.env.GD_REQUIRE_WEBKIT === '1') throw new Error('WebKit: ' + why);
+  console.log('SKIP test_plenary_filters.browser: ' + why);
+  process.exit(0);
+};
+if (!playwright) skip('нет playwright');
+let b;
+try {
+  b = await playwright.webkit.launch();
+} catch (e) {
+  skip('WebKit не запускается: ' + String(e.message).split('\n')[0]);
+}
+const site = await siteServer();
+try {
+  for (const [width, height] of [
+    [320, 667],
+    [390, 844],
+  ]) {
+    const p = await b.newPage({
+      viewport: { width, height },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: 'reduce',
+      colorScheme: 'dark',
+      timezoneId: 'Europe/Moscow',
+    });
+    const errors = [];
+    p.on('pageerror', (e) => {
+      if (!/access control checks/.test(e.message)) errors.push(e.message);
+    });
+    await p.addInitScript(() => {
+      const original = window.visualViewport;
+      const viewport = new EventTarget();
+      let next = null;
+      Object.defineProperties(viewport, {
+        height: { get: () => next?.height ?? original.height },
+        offsetTop: { get: () => next?.top ?? original.offsetTop },
+        scale: { get: () => original.scale },
+      });
+      Object.defineProperty(window, 'visualViewport', { value: viewport });
+      window.setTestKeyboard = (height, top) => {
+        next = height === null ? null : { height, top };
+        viewport.dispatchEvent(new Event('resize'));
+        viewport.dispatchEvent(new Event('scroll'));
+      };
+    });
+    await p.goto(site.BASE + '/?tab=i', { waitUntil: 'domcontentloaded' });
+    await p.locator('[data-ifopen]').click();
+    const pane = p.locator('[data-ifpanel]');
+    await pane.locator('[data-ifmore="0"]').waitFor({ timeout: 30000 });
+    const geom = () =>
+      pane.evaluate((e) => ({
+        y: e.getBoundingClientRect().top,
+        bottom: e.getBoundingClientRect().bottom,
+        header: +getComputedStyle(document.documentElement).getPropertyValue('--gd-top').replace('px', ''),
+        scroll: window.scrollY,
+        top: getComputedStyle(e).top,
+        transform: getComputedStyle(e).transform,
+        animation: getComputedStyle(e).animation,
+        outer: e.outerHTML.slice(0, 450),
+        visual: visualViewport.height,
+        keyboard: document.documentElement.hasAttribute('data-filter-kb'),
+        visualHeightStyle: document.documentElement.style.getPropertyValue('--gd-vh'),
+        visualTopStyle: document.documentElement.style.getPropertyValue('--gd-vtop'),
+      }));
+    const before = await geom();
+    assert(Math.abs(before.y - before.header) <= 1, JSON.stringify(before));
+    const visibleButton = async (button) => {
+      await button.scrollIntoViewIfNeeded();
+      return button.evaluate((e) => {
+        const r = e.getBoundingClientRect(),
+          parent = e.closest('[data-ifbody]').getBoundingClientRect();
+        return (
+          r.height >= 34 &&
+          r.top >= parent.top - 1 &&
+          r.bottom <= parent.bottom + 1 &&
+          e === document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+        );
+      });
+    };
+    for (const i of [0, 1, 2]) {
+      const x = pane.locator('[data-ifmore="' + i + '"]');
+      assert.equal(await x.count(), 1);
+      assert(await visibleButton(x), 'cropped more button ' + i);
+      await x.click();
+      assert.equal(await x.getAttribute('aria-expanded'), 'true');
+      assert(await visibleButton(x), 'cropped collapse button ' + i);
+      await x.click();
+      assert.equal(await x.getAttribute('aria-expanded'), 'false');
+    }
+    for (const i of [0, 1, 2]) {
+      const f = pane.locator('[data-iqtag' + i + ']');
+      await f.tap();
+      await p.evaluate(([h, t]) => window.setTestKeyboard(h, t), [height - 330, 78]);
+      await p.waitForFunction(() => document.documentElement.hasAttribute('data-filter-kb'));
+      let focused = await geom();
+      for (let n = 0; n < 15 && Math.abs(focused.y - 78 - before.header) > 1; n++) {
+        await p.waitForTimeout(33);
+        focused = await geom();
+      }
+      assert(Math.abs(focused.y - 78 - before.header) <= 1, JSON.stringify(focused));
+      assert(focused.bottom <= height - 330 + 78 - 9, JSON.stringify(focused));
+      assert.equal(focused.scroll, before.scroll);
+      await p.waitForFunction(
+        (i) => {
+          const e = document.querySelector('[data-iqtag' + i + ']');
+          if (!e || document.activeElement !== e) return false;
+          const r = e.getBoundingClientRect(),
+            parent = e.closest('[data-ifbody]').getBoundingClientRect();
+          return r.top >= parent.top - 1 && r.bottom <= parent.bottom + 1;
+        },
+        i,
+        { timeout: 4500 },
+      );
+      await f.fill(i === 1 ? 'налог' : 'тест');
+      assert.equal(await f.inputValue(), i === 1 ? 'налог' : 'тест');
+      await f.press('Enter');
+      await p.evaluate(() => window.setTestKeyboard(null, 0));
+      await p.waitForFunction(() => !document.documentElement.hasAttribute('data-filter-kb'));
+      assert(Math.abs((await geom()).y - before.y) <= 1);
+    }
+    await pane.locator('[data-zclose]').click();
+    await pane.waitFor({ state: 'detached' });
+    const q = p.locator('[data-iq]');
+    await q.fill('налог');
+    await q.press('Enter');
+    const months = p.locator('[data-immonth]');
+    await months.nth(1).waitFor({ timeout: 30000 });
+    assert.equal(await months.nth(1).evaluate((e) => getComputedStyle(e).fontSize), '22px');
+    assert.equal(await months.nth(1).evaluate((e) => getComputedStyle(e.querySelector('span')).fontSize), '15px');
+    assert.equal(await months.nth(1).evaluate((e) => getComputedStyle(e).marginTop), '10px');
+    assert.deepEqual(errors, []);
+    console.log(
+      width + '×' + height,
+      'mobile WebKit: controls, all 3 search focus fields, simulated keyboard pan/open/close, archive typography pass',
+    );
+    await p.close();
+  }
+} finally {
+  await b.close();
+  site.close();
+}

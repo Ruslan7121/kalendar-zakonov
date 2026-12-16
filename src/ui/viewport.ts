@@ -33,6 +33,9 @@ export function useViewport(on: boolean) {
     let baseW = window.innerWidth;
     const timers: any[] = [];
     const clearTimers = () => timers.splice(0).forEach(clearTimeout);
+    let filterKeyboard = false;
+    let filterScrollTimer: ReturnType<typeof setTimeout> | undefined;
+    let filterViewportHeight = vv?.height ?? base;
     const update = () => {
       const h = window.innerHeight;
       if (window.innerWidth !== baseW) {
@@ -54,6 +57,34 @@ export function useViewport(on: boolean) {
       de.style.setProperty('--gd-kbo', Math.round(offset) + 'px');
       if (closing && !focused && h >= base - 2 && (!vv || Math.abs(vv.offsetTop) <= 2)) closing = false;
       const kb = focused || closing;
+      // Safari can pan the visual viewport rather than resize the layout viewport.
+      const visualTop = vv && vv.scale <= 1.01 ? Math.max(0, vv.offsetTop) : 0;
+      const filterField = document.activeElement?.closest('[data-ifind]');
+      const visibleHeight = vv?.height ?? h;
+      // Stay anchored during keyboard dismissal too, even on Safari where innerHeight never shrank.
+      filterKeyboard =
+        (!vv || vv.scale <= 1.01) &&
+        (!!filterField || filterKeyboard) &&
+        (filterViewportHeight - visibleHeight >= KB_GAP || visualTop > 2);
+      if (!filterField && !filterKeyboard) filterViewportHeight = visibleHeight;
+      de.style.setProperty('--gd-vtop', Math.round(visualTop) + 'px');
+      de.toggleAttribute('data-filter-kb', filterKeyboard);
+      clearTimeout(filterScrollTimer);
+      if (filterKeyboard && filterField) {
+        const reveal = () => {
+          if (!filterField.contains(document.activeElement)) return;
+          const scroller = filterField.closest<HTMLElement>('[data-ifbody]');
+          if (!scroller) return;
+          const field = filterField.getBoundingClientRect();
+          const view = scroller.getBoundingClientRect();
+          // Reveal the focused field without scrolling the page or moving the sheet.
+          if (field.top < view.top + 8) scroller.scrollTop += field.top - view.top - 8;
+          else if (field.bottom > view.bottom - 8) scroller.scrollTop += field.bottom - view.bottom + 8;
+        };
+        reveal();
+        // Safari can apply its native focus scrolling after the viewport event.
+        filterScrollTimer = setTimeout(reveal, 160);
+      }
       de.style.setProperty('--gd-kb', kb ? '1' : '0');
       if (kb) de.setAttribute('data-kb', '1');
       else de.removeAttribute('data-kb');
@@ -129,6 +160,9 @@ export function useViewport(on: boolean) {
       } catch (e) {
         /* Telegram недоступен */
       }
+      clearTimeout(filterScrollTimer);
+      de.removeAttribute('data-filter-kb');
+      de.style.removeProperty('--gd-vtop');
       de.removeAttribute('data-kb');
       de.removeAttribute('data-kbf');
       de.style.removeProperty('--gd-kb');

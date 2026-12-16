@@ -95,21 +95,28 @@ export function attachTabSwipe(zone, host) {
   let animating = false;
   let token = 0;
   let queued = null;
+  let peekPage = null;
   const html = document.documentElement;
 
   const swiping = (on) => html.toggleAttribute('data-swiping', on);
 
   const markPeek = (key) => {
-    zone.querySelectorAll('[data-swpeek]').forEach((el) => {
-      el.removeAttribute('data-swpeek');
-      if (!el.hasAttribute('data-swipe')) el.setAttribute('data-swwarm', '1');
-    });
-    if (!key) return;
-    const page = host.page(key);
-    if (page && !page.hasAttribute('data-swipe')) {
-      page.style.visibility = 'visible';
-      page.removeAttribute('data-swwarm');
-      page.setAttribute('data-swpeek', '1');
+    const page = key ? host.page(key) : null;
+    const next = page && !page.hasAttribute('data-swipe') ? page : null;
+    // Не переключаем CSS-состояние соседнего слоя на каждом кадре движения.
+    if (next === peekPage) return;
+    if (peekPage) {
+      peekPage.removeAttribute('data-swpeek');
+      if (!peekPage.hasAttribute('data-swipe')) {
+        peekPage.setAttribute('data-swwarm', '1');
+        peekPage.style.visibility = '';
+      }
+    }
+    peekPage = next;
+    if (peekPage) {
+      peekPage.style.visibility = 'visible';
+      peekPage.removeAttribute('data-swwarm');
+      peekPage.setAttribute('data-swpeek', '1');
     }
   };
 
@@ -152,7 +159,10 @@ export function attachTabSwipe(zone, host) {
       animating = false;
       swiping(false);
       delete html.dataset.navtarget;
-      zone.querySelectorAll('[data-swpeek]').forEach((el) => el.removeAttribute('data-swpeek'));
+      const prevPeek = peekPage;
+      peekPage = null;
+      prevPeek?.removeAttribute('data-swpeek');
+      if (prevPeek && !prevPeek.hasAttribute('data-swipe')) prevPeek.setAttribute('data-swwarm', '1');
       const keep = commitKey || cur;
       zone.querySelectorAll('[data-swscroll]').forEach((el) => {
         const tab = el.closest('[data-tab]')?.getAttribute('data-tab');
@@ -315,6 +325,7 @@ export function attachTabSwipe(zone, host) {
       token++;
       if (raf) cancelAnimationFrame(raf);
       swiping(false);
+      markPeek(null);
       zone.removeEventListener('touchstart', onStart, true);
       zone.removeEventListener('touchmove', onMove, true);
       zone.removeEventListener('touchend', onEnd, true);

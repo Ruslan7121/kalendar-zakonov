@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
 import { loadCanvas, ROOT } from './load_canvas.mjs';
@@ -160,6 +161,15 @@ console.log(`  по одному месяцу: ${tot} голосований п�
   assert.equal(r.G.S.HOT.DATA[hot.d], O.DATA[hot.d]);
   const sid = Object.keys(hot.SHORT)[0];
   assert.equal(r.T.SHORT[sid], O.SHORT[sid], 'короткое название последнего дня не в core');
+  const rt = await loadSite({ dataDir: dd, names: ['billType', 'RSTAT'] });
+  const named = hot.DATA[hot.d]
+    .split('\n')
+    .map((line) => line.split('|'))
+    .find(([, bn, , stage]) => /^\d+-\d+$/.test(bn) && /^[123]-е(?:$| )/.test(stage));
+  assert.ok(named, 'в последнем пленарном дне нет тестового голосования по чтению');
+  const [, bn] = named;
+  assert.match(rt.T.billType(bn, hot.d, '', ''), /^[123]-е чтение/);
+  assert.equal(rt.T.RSTAT[bn + hot.d], 1, 'чтение берется не из голосования в HOT');
   console.log(`  последний день ${hot.d} в core, в DATA его нет до загрузки месяца`);
 }
 
@@ -263,8 +273,9 @@ for (const [n, m] of Object.entries(MARKS)) {
   assert.ok(m && m.length > 10, `нет образца ${n}`);
   assert.ok(!js.includes(m), `в app.js остались встроенные данные ${n}: «${m.slice(0, 60)}»`);
 }
-// UI changes add a small amount of code; archive exclusion is checked above.
-assert.ok(sz < 708000, `app.js ${sz} байт — данные снова встроены? (было 1 733 631)`);
+// Мобильные жесты и редактор наборов меняют размер кода; архив по-прежнему проверяется отдельно.
+assert.ok(gzipSync(js, { level: 9 }).length < 216000, 'размер сжатого app.js вырос');
+assert.ok(sz < 710000, `app.js ${sz} байт — данные снова встроены? (было 1 733 631)`);
 const ds = fs.readdirSync(dd).map((f) => [f, fs.statSync(path.join(dd, f)).size]);
 console.log(`  app.js ${sz} байт (до пункта 10: 1 733 631); data: ${ds.map(([f, s]) => `${f} ${s}`).join(', ')}`);
 fs.rmSync(tmp, { recursive: true, force: true });

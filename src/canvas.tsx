@@ -126,25 +126,80 @@ function NvModal({ onClose, c, m, k, children, topTools }: { onClose: () => void
   const shut = useRef(false); const dismiss = () => { if (shut.current) return; shut.current = true; playCardOut(fr.current, bd.current, !!m, () => cl.current()); };
   useEffect(() => {
     const f0 = fr.current; const w0 = wr.current; if (!m || !f0 || !w0) return; const f: HTMLDivElement = f0; const w: HTMLDivElement = w0;
-    /* плавность: положение обновляется раз в кадр (requestAnimationFrame), скорость считается по последним ~80 мс,
-       жест из содержимого начинается только если браузер ещё не начал собственную прокрутку (touchmove можно отменить) */
-    let st: { y0: number; x0: number; on: boolean; dy: number; pts: [number, number][]; grab: boolean } | null = null; let raf = 0; let want = 0;
-    const paint = () => { raf = 0; f.style.transform = want ? `translate3d(0, ${want}px, 0)` : ''; const b = bd.current; if (b) b.style.opacity = String(Math.max(0, 1 - want / Math.max(1, f.offsetHeight))); };
-    const put = (dy: number, ms: number) => { if (raf) { cancelAnimationFrame(raf); raf = 0; } const tr = ms ? `transform ${ms}ms cubic-bezier(.22,.9,.3,1)` : 'none'; f.style.transition = tr; const b = bd.current; if (b) b.style.transition = ms ? `opacity ${ms}ms ease-out` : 'none'; want = dy; if (ms) paint(); else raf = requestAnimationFrame(paint); };
-    const ts = (e: TouchEvent) => { if (shut.current || e.touches.length !== 1) return; const tg = e.target as HTMLElement; const grab = !!(tg && tg.closest && tg.closest('[data-gdgrab]')); if (!grab && w.scrollTop > 0) return; const sl = window.getSelection && window.getSelection(); if (!grab && sl && String(sl).length) return; const y = e.touches[0].clientY; st = { y0: y, x0: e.touches[0].clientX, on: false, dy: 0, pts: [[Date.now(), y]], grab }; };
-    const tm = (e: TouchEvent) => { const d = st; if (!d) return; const y = e.touches[0].clientY; const dy = y - d.y0; const dx = Math.abs(e.touches[0].clientX - d.x0);
-      if (!d.on) { if (!e.cancelable) { st = null; return; } if (dy > 4 && dy > dx && (d.grab || w.scrollTop <= 0)) { d.on = true; d.y0 = y - 1; } else if (dy < -3 || dx > 10) { st = null; return; } else { if (d.grab) e.preventDefault(); return; } }
-      if (e.cancelable) e.preventDefault(); const now = Date.now(); d.pts.push([now, y]); while (d.pts.length > 2 && now - d.pts[0][0] > 80) d.pts.shift(); d.dy = Math.max(0, y - d.y0); put(d.dy, 0); };
-    const te = () => { const d = st; st = null; if (!d || !d.on) return; const h = f.offsetHeight; const p0 = d.pts[0], p1 = d.pts[d.pts.length - 1]; const v = p1 && p0 && p1[0] > p0[0] ? (p1[1] - p0[1]) / (p1[0] - p0[0]) : 0;
-      if (d.dy > h * 0.3 || (v > 0.5 && d.dy > 24)) { shut.current = true; const rest = h + 40 - d.dy; const ms = Math.round(Math.min(320, Math.max(160, v > 0.2 ? rest / v : 280))); put(h + 40, ms); setTimeout(() => cl.current(), ms); } else put(0, 260); };
-    /* 21.11.2026: «назад» одинаков везде — свайп от левого края окна вправо закрывает окно (как свайп в ленте органа, Esc и «Назад» Telegram) */
-    let ex: { x: number; y: number; dx: number } | null = null;
-    const es = (e: TouchEvent) => { if (shut.current || e.touches.length !== 1) return; const q = e.touches[0]; const r = f.getBoundingClientRect(); ex = q.clientX - r.left < 26 ? { x: q.clientX, y: q.clientY, dx: 0 } : null; };
-    const em = (e: TouchEvent) => { const a = ex; if (!a) return; const q = e.touches[0]; const dx = q.clientX - a.x, dy = q.clientY - a.y; if (dx > 10 && dx > Math.abs(dy) * 1.5) { a.dx = dx; f.style.transition = 'none'; f.style.transform = `translate3d(${Math.min(dx, 120)}px, 0, 0)`; } };
-    const ee = () => { const a = ex; ex = null; if (!a) return; if (a.dx > 90 && !shut.current) dismiss(); else if (a.dx) { f.style.transition = 'transform .2s'; f.style.transform = ''; } };
-    f.addEventListener('touchstart', es, { passive: true }); f.addEventListener('touchmove', em, { passive: true }); f.addEventListener('touchend', ee); f.addEventListener('touchcancel', ee);
-    f.addEventListener('touchstart', ts, { passive: true }); f.addEventListener('touchmove', tm, { passive: false }); f.addEventListener('touchend', te); f.addEventListener('touchcancel', te);
-    return () => { if (raf) cancelAnimationFrame(raf); f.removeEventListener('touchstart', ts); f.removeEventListener('touchmove', tm); f.removeEventListener('touchend', te); f.removeEventListener('touchcancel', te); f.removeEventListener('touchstart', es); f.removeEventListener('touchmove', em); f.removeEventListener('touchend', ee); f.removeEventListener('touchcancel', ee); };
+    // Один жест на окно: вниз с ручки или в начале текста; от левого края вправо — назад.
+    let drag: { x: number; y: number; id: number; at: number; grip: boolean; down: boolean; edge: boolean; axis: '' | 'x' | 'y'; d: number; v: number; time: number } | null = null;
+    let raf = 0, timer = 0, height = 1;
+    const shade = bd.current;
+    const paint = (x: number, y: number) => {
+      f.style.transform = x || y ? `translate3d(${x}px,${y}px,0)` : '';
+      if (shade) shade.style.opacity = y ? String(Math.max(0, 1 - y / height)) : '';
+    };
+    const clearFrame = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
+    const settle = (d: number, close = false) => {
+      clearFrame();
+      const ms = RMO() ? 0 : close ? 220 : 180;
+      f.style.transition = ms ? `transform ${ms}ms cubic-bezier(.22,.9,.3,1)` : 'none';
+      if (shade) shade.style.transition = ms ? `opacity ${ms}ms ease-out` : 'none';
+      paint(0, close ? d : 0);
+      if (close) {
+        shut.current = true;
+        if (ms) timer = window.setTimeout(() => cl.current(), ms);
+        else cl.current();
+      }
+    };
+    const start = (e: TouchEvent) => {
+      if (shut.current || e.touches.length !== 1) { if (drag?.axis) settle(0); drag = null; return; }
+      const target = e.target instanceof Element ? e.target : null;
+      if (!target || target.closest('button,a,input,textarea,select,[role=button],[data-hscroll],.gd-hs')) return;
+      const q = e.touches[0], grip = !!target.closest('[data-gdgrab]');
+      const down = grip || (w.scrollTop <= 1 && !String(window.getSelection() || ''));
+      const edge = q.clientX - f.getBoundingClientRect().left < 26;
+      if (!down && !edge) return;
+      height = Math.max(1, f.offsetHeight);
+      drag = { x: q.clientX, y: q.clientY, id: q.identifier, at: performance.now(), grip, down, edge, axis: '', d: 0, v: 0, time: 0 };
+    };
+    const move = (e: TouchEvent) => {
+      const g = drag, q = e.touches[0];
+      if (!g || !q || q.identifier !== g.id || e.touches.length !== 1) return;
+      const x = q.clientX - g.x, y = q.clientY - g.y;
+      if (!g.axis) {
+        if (g.down && y >= 2 && y > Math.abs(x) * 1.15 && (g.grip || (e.cancelable && w.scrollTop <= 1))) g.axis = 'y';
+        else if (g.edge && x > 9 && x > Math.abs(y) * 1.5) g.axis = 'x';
+        else { if (y < -3 || (Math.abs(x) > 10 && !g.edge) || (!e.cancelable && !g.grip && y > 4)) drag = null; return; }
+        f.style.animation = 'none';
+        f.style.transition = 'none';
+        if (shade) { shade.style.animation = 'none'; shade.style.transition = 'none'; }
+      }
+      if (e.cancelable) e.preventDefault();
+      const now = performance.now(), d = Math.max(0, g.axis === 'y' ? y : x);
+      g.v = (d - g.d) / Math.max(8, now - (g.time || g.at)); g.d = d; g.time = now;
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (g.axis === 'y') paint(0, g.d);
+        else paint(Math.min(120, g.d), 0);
+      });
+    };
+    const finish = (e: TouchEvent) => {
+      const g = drag; drag = null;
+      if (!g?.axis) return;
+      if (e.type === 'touchcancel') { settle(0); return; }
+      const traveled = g.axis === 'y' ? g.d >= Math.min(88, height * .2) || (g.d >= 44 && g.v > .45 && performance.now() - g.time < 110) : g.d > 90;
+      // Если Safari объединил несколько движений, последний кадр мог еще не отрисоваться.
+      if (g.axis === 'y') paint(0, g.d);
+      if (g.axis === 'x' && traveled) { clearFrame(); dismiss(); }
+      else settle(height + 40, traveled);
+    };
+    f.addEventListener('touchstart', start, { passive: true });
+    f.addEventListener('touchmove', move, { passive: false });
+    f.addEventListener('touchend', finish);
+    f.addEventListener('touchcancel', finish);
+    return () => {
+      clearFrame(); clearTimeout(timer);
+      f.removeEventListener('touchstart', start);
+      f.removeEventListener('touchmove', move);
+      f.removeEventListener('touchend', finish);
+      f.removeEventListener('touchcancel', finish);
+    };
   }, [m]);
   useEscape(true, () => dismiss());
   useEffect(() => { const pop = () => cl.current(); window.addEventListener('popstate', pop); const po = document.body.style.overflow; const de = document.documentElement; const pg = de.style.overflowY; const pp = document.body.style.paddingRight; const sw = Math.max(0, window.innerWidth - de.clientWidth); /* 16.11.2026: полоса прокрутки (на компьютере видна всегда, html{overflow-y:scroll}) прячется под окном — отступ того же размера, чтобы страница сзади не сдвигалась */ /* 18.11.2026: на телефоне overflow:hidden на html/body ломает position:sticky в Safari (шапка уезжает вверх, пока открыта карточка) — там страницу удерживает запрет касаний вне карточки (отдельный эффект ниже) */ if (!m) { de.style.overflowY = 'hidden'; document.body.style.overflow = 'hidden'; if (sw) document.body.style.paddingRight = sw + 'px'; } let pushed = false; let pu = ''; try { history.pushState({ ...(history.state || {}), gdm: 1 }, ''); pushed = true; pu = location.href; } catch (e) { /* история недоступна */ } return () => { window.removeEventListener('popstate', pop); document.body.style.overflow = po; document.body.style.paddingRight = pp; de.style.overflowY = pg; /* закрытие окна возвращает историю на шаг назад, только если адрес за время открытия не менялся (иначе фильтры/поиск потеряли бы новый адрес) */ if (pushed) setTimeout(() => { try { if (history.state && history.state.gdm) { if (location.href === pu) { const sr = history.scrollRestoration; const sy = window.scrollY; try { history.scrollRestoration = 'manual'; } catch (e) { /* нет */ } history.back(); setTimeout(() => { if (Math.abs(window.scrollY - sy) > 2) window.scrollTo(0, sy); try { history.scrollRestoration = sr; } catch (e) { /* нет */ } }, 120); } else history.replaceState({ ...history.state, gdm: 0 }, '', location.href); } } catch (e) { /* история недоступна */ } }, 200); /* задержка: сначала успевает обновиться адрес поиска/фильтров */ }; }, []);
@@ -1679,7 +1734,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
     {!showWait && (sel.length || nrL.length ? <>
       {totRow}
       {Object.entries(archiveGroups).map(([key, entries]) => <section key={key} aria-label={lmname(key)}>
-        <div data-lmon={key} data-immonth="">{MONN[+key.slice(0,2)-1]} <span style={{fontSize:13,color:t.text.secondary,fontWeight:500}}>{key.slice(3)}</span></div>
+        <div data-lmon={key} data-immonth="">{MONN[+key.slice(0,2)-1]} <span style={{color:t.text.secondary,fontWeight:500}}>{key.slice(3)}</span></div>
         {renderTiles(entries)}
       </section>)}
       {!list.length && <EmptyState k="plen" icon="find" title="Нет результатов с таким итогом" text="Выберите другой итог голосования." btn="Показать все" onBtn={() => setRf('all')} />}
@@ -1722,7 +1777,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
     {showWait && !iWait?.err && <div style={{ fontSize: 13, color: t.text.tertiary, margin: '0 2px' }}>Данные догружаются…</div>}
     {iWait && iWait.err ? <GdWait st={iWait} t={t} /> : null}
     {fo && createPortal(<><div ref={iBd} onClick={() => iShut()} style={{ position: 'fixed', inset: 0, background: 'rgba(8,12,18,.4)', zIndex: 60, animation: m && !RMO() ? CARD_FADE : undefined }} />
-      <div data-filter-panel="" data-ifpanel="" ref={iFr} className="gd-sheet" role="dialog" aria-label="Фильтры итогов" style={{ animation: m && !RMO() ? CARD_UP : undefined, background: t.bg.base, boxShadow: `inset 0 0 9px 0 ${nvMix(t.text.accent, 45)}, inset 0 0 0 1.5px ${nvMix(t.text.accent, 60)}, 0 0 22px 2px ${nvMix(t.text.accent, 30)}, 0 24px 60px rgba(0,0,0,.3)`, fontFamily: t.font.family }}>
+      <div data-filter-panel="" data-ifpanel="" ref={iFr} className="gd-sheet" role="dialog" aria-label="Фильтры итогов" style={{ animation: m && !RMO() ? CARD_UP : 'none', background: t.bg.base, boxShadow: `inset 0 0 9px 0 ${nvMix(t.text.accent, 45)}, inset 0 0 0 1.5px ${nvMix(t.text.accent, 60)}, 0 0 22px 2px ${nvMix(t.text.accent, 30)}, 0 24px 60px rgba(0,0,0,.3)`, fontFamily: t.font.family }}>
         <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, padding: '14px 16px 6px' }}><b style={{ fontSize: 17, color: t.text.primary }}>Фильтры</b><span style={{ flex: 1 }} /><button type="button" onClick={() => { setZs([[], [], []]); setFilterNeedles({}); setFxp({}); setPeriodTags(false); setAll(false); setRf('all'); }} data-reset="">Сбросить</button><button type="button" data-zclose="1" aria-label="Закрыть" onClick={() => iShut()} style={{ marginLeft: 6, width: m ? 44 : 32, height: m ? 44 : 32, border: 'none', borderRadius: m ? 22 : 16, background: 'transparent', color: t.text.secondary, fontSize: m ? 28 : 22, lineHeight: 1, cursor: 'pointer', flex: 'none' }}>×</button></div>
         <div data-ifbody="" style={{ overflowY: 'auto', flex: '1 1 auto', minHeight: 0, padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>{showWait ? (iWait?.err ? <GdWait st={iWait} t={t} /> : <div role="status">Загружаем архив…</div>) : ([[0, 'Для кого'], [1, 'Тема'], [2, 'Что меняется']] as [number, string][]).map(([gi, gl]) => { const c = cntG(gi);
           for (const row of nrRaw) { if (iq.trim() && !matchesAgenda(row)) continue; if (myAny() && !nSel && !zN() && !myOk(row.g)) continue; for (const tag of row.g[gi] || []) c[tag] = (c[tag] || 0) + Number(okG(row, gi)); }
@@ -1735,7 +1790,14 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
             <div data-ifind="" style={{ marginBottom: 8 }}><MSBox v={needle} k={'iqtag'+gi} group={gl} set={(v) => setFilterNeedles((p) => ({ ...p, [gi]: v }))} /></div>
             <div data-itags="1" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{shownT.length ? shownT.map((v) => { const on = zs[gi].includes(v); const off = zOff(c[v] ?? 0, on); return <ZChip key={v} t={t} on={on} pressed={on} off={off} l={v} n={c[v]} onClick={() => tog(gi, v)} />; }) : <span style={{ fontSize: 13, color: t.text.tertiary }}>Нет меток для этого запроса</span>}</div>
             {!needle.trim() && (vs.length > shownT.length || fxp[gi]) && <button type="button" data-zall={gi} data-ifmore={gi} aria-expanded={!!fxp[gi]} onClick={(e) => {
-              if (fxp[gi]) e.currentTarget.closest('[data-igroup]')?.firstElementChild?.scrollIntoView({ block: 'nearest' });
+              if (fxp[gi]) {
+                const group = e.currentTarget.closest('[data-igroup]');
+                const scroller = group?.closest<HTMLElement>('[data-ifbody]');
+                if (group && scroller) {
+                  const offset = group.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+                  if (offset < 0) scroller.scrollTop += offset - 8;
+                }
+              }
               setFxp((p) => ({...p,[gi]:!p[gi]}));
             }} style={{ marginTop: 8, background: DK ? '#25405e' : '#d3e6ff', color: DK ? '#76baff' : '#075fbf' }}>{fxp[gi] ? 'Свернуть' : 'Ещё '+OMPL(vs.length - shownT.length, ['метка', 'метки', 'меток'])}</button>}
           </div>; })}<div style={{ height: 4 }} /></div>
@@ -1805,7 +1867,7 @@ function billVote(bn: string, pref?: string): [string, string] | null {
   return null;
 }
 function VoteSw({ bn, d, m }: { bn: string; d: string; m?: boolean }) {
-  const t = useGrokTheme(); useVsel(); const vs = voteIndex.byBill(DATA[d], bn).filter((z) => !/таб\./.test(z.reading || '')); /* 20.11.2026 (владелец): в переключателе только чтения (1-е, 2-е, 3-е), без голосований по таблицам поправок */ if (vs.length < 2) return null; const cur = billVote(bn, d); const sel = cur ? cur[1] : '';
+  const t = useGrokTheme(); useVsel(); const vs = voteIndex.byBill(dayRaw(d), bn).filter((z) => !/таб\./.test(z.reading || '')); /* 20.11.2026 (владелец): в переключателе только чтения (1-е, 2-е, 3-е), без голосований по таблицам поправок */ if (vs.length < 2) return null; const cur = billVote(bn, d); const sel = cur ? cur[1] : '';
   return <div data-vsw={d + '|' + bn} onClick={(e: any) => e.stopPropagation()} style={{ padding: m ? '8px 14px 10px' : '10px 18px 12px' }}><div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: t.text.tertiary, marginBottom: 6 }}>Голосования за день: {vs.length}</div>
     <div role="tablist" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{vs.map((z) => { const on = z.id === sel; return <button key={z.id} type="button" role="tab" aria-selected={on} data-vid={z.id} onClick={(e: any) => { e.stopPropagation(); setVsel(d, bn, z.id); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 30, padding: '0 10px', borderRadius: 9999, border: `1px solid ${on ? t.text.accent : t.border.default}`, background: on ? t.fill.accentSubtle : t.bg.base, color: on ? t.text.accent : t.text.secondary, fontFamily: t.font.family, fontSize: 13, fontWeight: on ? 600 : 500, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' } as any}><span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 9999, flexShrink: 0, background: z.ok ? INK[0] : INK[1] }} />{voteLbl(z.reading)}{VT[z.id] ? <span style={{ color: t.text.tertiary, fontWeight: 400 }}>{VT[z.id].slice(0, 5)}</span> : null}</button>; })}</div></div>;
 }
@@ -1814,9 +1876,9 @@ function billType(bn: string, day: string, agenda: string, full: string): string
     RSTAT[bn + day] = source;
     return label;
   };
-  const votes = voteIndex.byBill(DATA[day], bn);
-  const selected = billVote(bn, day);
-  const vote = selected && votes.find((v) => v.id === selected[1]);
+  // День в core (HOT) доступен до загрузки архива; метка берется из того же голосования, что плитка.
+  const votes = voteIndex.byBill(dayRaw(day), bn);
+  const vote = selectedVote(votes, VSEL[day + '|' + bn] || (DLD === day ? PIN : ''));
   const reading = vote && RD[normRead(vote.reading || '')];
   if (reading && reading !== 'ратификация') return record(1, reading);
   for (const candidate of votes) {
@@ -2125,25 +2187,30 @@ function myTagRows(): { g: [string[], string[], string[]] }[] {
 function MySheet({ m, onClose }: { m: boolean; onClose: () => void }) {
   const t = useGrokTheme(); const my = useMY(); const dk = t.kind === 'dark'; const rows = useMemo(myTagRows, [findGen]);
   const [d, setD] = useState<{ w: string[]; t: string[]; c: string[] }>({ w: [], t: [], c: [] });
+  const [eid, setEid] = useState('');
   const nd = d.w.length + d.t.length + d.c.length;
   const editing = !!(MYEDIT && my.sets.some((x) => x.id === MYEDIT));
-  const dup = nd > 0 && my.sets.some((x) => x.id !== MYEDIT && mySame(x, d));
-  const full = !editing && my.sets.length >= MY_MAX && nd > 0;
-  useEffect(() => { myScheduleDraft(d); return () => myCancelDraft(); }, [d.w.join('\u0001'), d.t.join('\u0001'), d.c.join('\u0001')]);
-  const stat = dup ? 'Такой набор уже есть' : full ? `Сохранено ${MY_MAX} наборов — больше нельзя` : nd && TG && MYST === 'ok' ? 'Набор в боте' : nd && TG && myNetDown() ? 'Связь с ботом недоступна — откроется бот и заберёт список' : nd ? 'Набор сохраняется сам' : 'Выберите метки — набор сохранится сам и появится в боте';
+  const dup = nd > 0 && my.sets.some((x) => x.id !== (eid || MYEDIT) && mySame(x, d));
+  const full = !eid && !editing && my.sets.length >= MY_MAX && nd > 0;
+  useEffect(() => { if (!eid) myScheduleDraft(d); return myCancelDraft; }, [eid, d.w.join('\u0001'), d.t.join('\u0001'), d.c.join('\u0001')]);
+  const clear = () => { MYEDIT = null; setEid(''); setD({ w: [], t: [], c: [] }); };
+  const edit = (x: MySet) => { myCancelDraft(); if (!eid) myCommitDraft(d); MYEDIT = null; setEid(x.id); setD({ w: x.w, t: x.t, c: x.c }); };
+  const save = () => { if (!nd || dup) return; setMY({ sets: MY.sets.map((x) => x.id === eid ? { ...x, ...d } : x) }); clear(); };
+  const stat = dup ? 'Такой набор уже есть' : eid ? 'Изменения сохранятся после нажатия «Сохранить»' : full ? `Сохранено ${MY_MAX} наборов — больше нельзя` : nd && TG && MYST === 'ok' ? 'Набор в боте' : nd && TG && myNetDown() ? 'Связь с ботом недоступна — откроется бот и заберёт список' : nd ? 'Набор сохраняется сам' : 'Выберите метки — набор сохранится сам и появится в боте';
   const available = useMemo(() => countTags(rows, d), [rows, d]);
   const grp = (k: 'w' | 't' | 'c', l: string) => { const vs = (ZG.find((z) => z[0] === k) || ['', '', []])[2] as string[]; return <div data-mygrp={k} style={{ ...nvBlk(), padding: '10px 12px', marginBottom: 10 }}><div style={{ fontSize: 13, fontWeight: 600, color: t.text.secondary, marginBottom: 8 }}>{l}{d[k].length > 0 && <span style={{ color: t.text.accent }}> · {d[k].length}</span>}</div><div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{vs.map((v) => { const on = d[k].includes(v); const off = zOff(available.get(k, v), on); return <ZChip key={v} t={t} zk={k} on={on} pressed={on} off={off} l={v} onClick={() => { setD({ ...d, [k]: on ? d[k].filter((x) => x !== v) : [...d[k], v] }); }} />; })}</div></div>; };
   const sw = (k: 'vote' | 'new' | 'soon' | 'quiet', l: string, sub?: string) => <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderTop: `1px solid ${t.border.subtle}` }}><span style={{ flex: 1, fontSize: 14.5, lineHeight: 1.35, color: t.text.primary }}>{l}{sub && <span style={{ display: 'block', fontSize: 12.5, color: t.text.tertiary }}>{sub}</span>}</span><MySw on={my.n[k]} label={l} attr={{ 'data-mynot': k }} onClick={() => setMY({ n: { [k]: !my.n[k] } as any })} /></div>;
   const tin = (k: 'qs' | 'qe') => <input type="time" data-myq={k} aria-label={k === 'qs' ? 'Тихие часы: с' : 'Тихие часы: до'} value={my.n[k]} onChange={(e) => { const v = e.target.value; if (/^\d\d:\d\d$/.test(v)) setMY({ n: { [k]: v } as any }); }} style={{ height: 36, padding: '0 8px', borderRadius: 10, border: `1px solid ${t.border.default}`, background: t.bg.base, color: t.text.primary, font: 'inherit', fontSize: 15, colorScheme: dk ? 'dark' : 'light' } as any} />;
-  return <NvModal onClose={onClose} c={t.text.accent} m={m} k="my"><div data-mysheet="1" style={{ padding: m ? '4px 14px 16px' : '16px 18px 18px' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 40px 10px 2px' }}><b style={{ fontSize: 19, color: t.text.primary }}>★ Мои интересы</b><span style={{ flex: 1 }} /><button type="button" data-myreset="1" disabled={!nd} onClick={() => { myCancelDraft(); myCommitDraft(d); MYEDIT = null; setD({ w: [], t: [], c: [] }); }} style={{ border: 'none', background: 'transparent', color: nd ? t.text.accent : t.text.tertiary, font: 'inherit', fontSize: 14, cursor: nd ? 'pointer' : 'default' }}>{nd ? 'Ещё набор' : 'Сбросить'}</button></div>
+  return <NvModal onClose={onClose} c={t.text.accent} m={m} k="my"><div data-mysheet="1" onClickCapture={m ? topFeedback : undefined} style={{ padding: m ? '4px 14px 16px' : '16px 18px 18px' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 40px 10px 2px' }}><b style={{ fontSize: 19, color: t.text.primary }}>★ Мои интересы</b><span style={{ flex: 1 }} /><button type="button" data-myreset="1" data-reset={m ? "" : undefined} disabled={!nd} onClick={() => { myCancelDraft(); if (eid) { setD({ w: [], t: [], c: [] }); return; } myCommitDraft(d); clear(); }} style={{ border: 'none', background: 'transparent', color: nd ? t.text.accent : t.text.tertiary, font: 'inherit', fontSize: 14, cursor: nd ? 'pointer' : 'default' }}>{nd && !eid ? 'Ещё набор' : 'Сбросить'}</button></div>
     {my.sets.length > 0 && <div data-mysaved="1" style={{ ...nvBlk(), padding: '6px 12px', marginBottom: 12 }}><div style={{ fontSize: 13, fontWeight: 600, color: t.text.secondary, padding: '4px 0 2px' }}>Сохранённые наборы · {my.sets.length} из {MY_MAX}</div>
-      {my.sets.map((x, i) => <div key={x.id} data-mysrow={i + 1} data-myson={x.on ? '1' : '0'} onClick={() => mySetOn(i, !x.on)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: i ? `1px solid ${t.border.subtle}` : 'none', cursor: 'pointer' }}><span style={{ flex: 'none', width: 22, height: 22, borderRadius: 11, background: x.on ? t.text.accent : t.border.default, color: x.on ? (dk ? '#04101F' : '#FFFFFF') : t.text.secondary, fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span><span style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.35, color: x.on ? t.text.primary : t.text.secondary, overflowWrap: 'anywhere' }}>{myLabel(x)}</span><span onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flex: 'none' }}><MySw on={x.on} label={`Набор ${i + 1}: ${myLabel(x)}`} attr={{ 'data-myset': String(i + 1) }} onClick={() => mySetOn(i, !x.on)} /></span><button type="button" data-mydel={i + 1} aria-label={`Удалить набор ${i + 1}`} onClick={(e) => { e.stopPropagation(); if (MYEDIT === x.id) { myCancelDraft(); MYEDIT = null; setD({ w: [], t: [], c: [] }); } setMY({ sets: my.sets.filter((y) => y.id !== x.id) }); }} style={{ flex: 'none', width: 32, height: 32, borderRadius: 16, border: 'none', background: 'transparent', color: t.text.tertiary, fontSize: 20, lineHeight: 1, cursor: 'pointer' }}>×</button></div>)}
+      {my.sets.map((x, i) => <div key={x.id} data-mysrow={i + 1} data-myson={x.on ? '1' : '0'} onClick={() => mySetOn(i, !x.on)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: i ? `1px solid ${t.border.subtle}` : 'none', cursor: 'pointer' }}><span style={{ flex: 'none', width: 22, height: 22, borderRadius: 11, background: x.on ? t.text.accent : t.border.default, color: x.on ? (dk ? '#04101F' : '#FFFFFF') : t.text.secondary, fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span><span style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.35, color: x.on ? t.text.primary : t.text.secondary, overflowWrap: 'anywhere' }}>{myLabel(x)}</span><span onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flex: 'none' }}><MySw on={x.on} label={`Набор ${i + 1}: ${myLabel(x)}`} attr={{ 'data-myset': String(i + 1) }} onClick={() => mySetOn(i, !x.on)} /></span>{m && <button type="button" data-myrowedit="" aria-label={`Изменить набор ${i + 1}`} aria-pressed={eid === x.id} onClick={(e) => { e.stopPropagation(); edit(x); }}>✎</button>}<button type="button" data-mydel={i + 1} aria-label={`Удалить набор ${i + 1}`} onClick={(e) => { e.stopPropagation(); if (eid === x.id || MYEDIT === x.id) { myCancelDraft(); clear(); } setMY({ sets: my.sets.filter((y) => y.id !== x.id) }); }} style={{ flex: 'none', width: 32, height: 32, borderRadius: 16, border: 'none', background: 'transparent', color: t.text.tertiary, fontSize: 20, lineHeight: 1, cursor: 'pointer' }}>×</button></div>)}
     </div>}
-    <div style={{ fontSize: 13.5, fontWeight: 600, color: t.text.primary, margin: '2px 2px 8px' }}>{my.sets.length ? 'Новый набор' : 'Выберите метки — набор сохранится сам'}</div>
+    <div style={{ fontSize: 13.5, fontWeight: 600, color: t.text.primary, margin: '2px 2px 8px' }}>{eid ? 'Редактирование набора' : my.sets.length ? 'Новый набор' : 'Выберите метки — набор сохранится сам'}</div>
     {grp('w', 'Для кого')}{grp('t', 'Тема')}{grp('c', 'Что меняется')}
     {nd > 0 && <div data-mydraft="1" style={{ fontSize: 13, color: t.text.secondary, margin: '0 2px 10px', lineHeight: 1.4 }}>{myLabel(d)}</div>}
     <div data-mystat="1" data-mybot={MYST} style={{ fontSize: 13.5, color: dup || full || (nd && TG && myNetDown()) ? t.text.accent : t.text.secondary, margin: '0 2px 12px', lineHeight: 1.4 }}>{stat}</div>
+    {eid && <div data-myactions=""><button type="button" onClick={clear}>Отмена</button><button type="button" disabled={!nd || dup} onClick={save}>Сохранить</button></div>}
     {NOTIF_UI && <div style={{ ...nvBlk(), padding: '10px 12px', marginBottom: 10 }} data-mynotif="1"><div style={{ fontSize: 13, fontWeight: 600, color: t.text.secondary, marginBottom: 4 }}>Уведомления в Telegram</div>
       {!TG ? <div style={{ fontSize: 14, lineHeight: 1.45, color: t.text.secondary, padding: '4px 0 6px' }}>Сообщения приходят в Telegram. Откройте приложение в боте и включите их здесь.<div style={{ marginTop: 8 }}><a href={TG_APP} target="_blank" rel="noopener" style={{ color: t.text.accent, fontWeight: 600 }}>Открыть в Telegram ↗</a></div></div>
       : <>{sw('vote', 'Результат рассмотрения законопроекта', 'В каком чтении рассматривали, о чём он и итог: карточка законопроекта приходит в бот')}{sw('new', 'Новый закон в «Вступают в силу»', 'Когда закон с вашими метками добавлен в ленту: дата вступления в силу и суть')}{sw('soon', 'Закон вступает в силу завтра')}{sw('quiet', 'Тихие часы', 'В это время сообщения не приходят')}{my.n.quiet && <div data-myqrow="1" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 0 8px', fontSize: 14, color: t.text.secondary }}>с {tin('qs')} до {tin('qe')}<span style={{ fontSize: 12.5, color: t.text.tertiary }}>по вашему времени</span></div>}

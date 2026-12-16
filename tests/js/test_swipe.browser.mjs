@@ -95,6 +95,14 @@ try {
   })();
   assert.equal(ready, true, 'соседняя вкладка не смонтирована до жеста');
 
+  await ev(
+    s,
+    `(() => {
+    window.__kzPeekWrites = 0;
+    new MutationObserver((records) => { window.__kzPeekWrites += records.length; })
+      .observe(document.querySelector('[data-swclip]'), { subtree: true, attributes: true, attributeFilter: ['data-swpeek', 'data-swwarm'] });
+  })()`,
+  );
   const before = await ev(
     s,
     `({ paints: window.__kzPaints || 0, x: getComputedStyle(document.querySelector('[data-swlayer][data-tab="i"]')).transform })`,
@@ -114,12 +122,14 @@ try {
     paints: window.__kzPaints || 0,
     swiping: document.documentElement.hasAttribute('data-swiping'),
     peek: !!document.querySelector('[data-swpeek]'),
+    peekWrites: window.__kzPeekWrites,
     x: getComputedStyle(document.querySelector('[data-swlayer][data-tab="l"]')).transform
   })`,
   );
   assert.equal(mid.paints, before.paints, 'во время touchmove был коммит React: ' + JSON.stringify(mid));
   assert.equal(mid.swiping, true, 'жест не пометил html[data-swiping]');
   assert.equal(mid.peek, true, 'входящая страница не помечена data-swpeek');
+  assert.equal(mid.peekWrites, 2, 'жест переключает видимость одного и того же слоя повторно');
   assert.notEqual(mid.x, 'none', 'слой не сдвинулся');
   await cmd('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, s);
   await sleep(500);
