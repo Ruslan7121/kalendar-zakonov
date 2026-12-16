@@ -1,6 +1,6 @@
 // Окно «Сегодня голосований нет» — карточка по центру.
 // Кромка как у панели «Фильтры»: синее свечение, без серой рамки.
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { CSSProperties, ReactNode } from 'react';
 import { useEscape } from './layers';
@@ -134,6 +134,7 @@ export function WhyToday({
   kind,
   off,
   latest,
+  compact,
   onClose,
 }: {
   t: any;
@@ -144,10 +145,14 @@ export function WhyToday({
   kind?: 'v' | 'o';
   off?: boolean;
   latest?: string;
+  compact?: boolean;
   onClose: () => void;
 }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
   useEscape(true, onClose);
   useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (compact) closeRef.current?.focus({ preventScroll: true });
     const y = window.scrollY;
     const html = document.documentElement;
     const body = document.body;
@@ -183,8 +188,9 @@ export function WhyToday({
       body.style.right = prev.right;
       body.style.width = prev.width;
       window.scrollTo(0, y);
+      if (compact) opener?.focus({ preventScroll: true });
     };
-  }, []);
+  }, [compact]);
   const org = kind === 'o';
   const waiting = !org && !!(wait || (why && why.k === 'w'));
   const text = org
@@ -276,7 +282,7 @@ export function WhyToday({
             >
               {title}
             </div>
-            <button type="button" data-whyclose="1" onClick={onClose} style={ghost}>
+            <button type="button" ref={closeRef} data-whyclose="1" onClick={onClose} style={ghost}>
               Закрыть
             </button>
           </div>
@@ -312,26 +318,28 @@ export function WhyToday({
               Следующее заседание: <b>{nextLabel}</b>
             </p>
           ) : null}
-          <button
-            type="button"
-            data-whyclose="1"
-            onClick={onClose}
-            style={{
-              width: '100%',
-              minHeight: 52,
-              marginTop: 16,
-              border: 'none',
-              borderRadius: 14,
-              background: ACCENT,
-              color: '#fff',
-              font: 'inherit',
-              fontSize: 16,
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            Закрыть
-          </button>
+          {!compact && (
+            <button
+              type="button"
+              data-whyclose="1"
+              onClick={onClose}
+              style={{
+                width: '100%',
+                minHeight: 52,
+                marginTop: 16,
+                border: 'none',
+                borderRadius: 14,
+                background: ACCENT,
+                color: '#fff',
+                font: 'inherit',
+                fontSize: 16,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              Закрыть
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -69,7 +69,100 @@ export function zHit(rows: { g?: ZTrip }[], sel: ZSel, k: string, v: string): nu
 export function zOff(n: number | null | undefined, on: boolean, ready = true): boolean {
   return !!ready && !on && n === 0;
 }
-export function ZChip({ on, l, onClick, x, t, n, zk, pressed, none, off }: any) {
+export function TagSearch({
+  group,
+  label,
+  value,
+  change,
+  dark,
+}: {
+  group: string;
+  label: string;
+  value: string;
+  change: (value: string) => void;
+  dark: boolean;
+}) {
+  const input = React.useRef<HTMLInputElement>(null);
+  return (
+    <div
+      data-ifind=""
+      data-tag-search={group}
+      style={{ background: dark ? '#191e27' : '#fff', color: dark ? '#b0b5bf' : '#596274' }}
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        fill="none"
+        strokeWidth="2"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="10.5" cy="10.5" r="7.5" />
+        <path d="m16.5 16.5 4.5 4.5" />
+      </svg>
+      <input
+        type="search"
+        ref={input}
+        placeholder="Найти метку"
+        aria-label={'Поиск по меткам «' + label + '»'}
+        autoComplete="off"
+        spellCheck={false}
+        enterKeyHint="search"
+        value={value}
+        onChange={(e) => change(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key === 'Escape' && value) {
+            e.preventDefault();
+            e.stopPropagation();
+            change('');
+          }
+        }}
+      />
+      {value && (
+        <button
+          type="button"
+          aria-label={'Очистить поиск в группе «' + label + '»'}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            change('');
+            input.current?.focus();
+          }}
+        >
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function tagLabel(label: string, query: string) {
+  const start = normQ(label).indexOf(query);
+  if (start < 0) return label;
+  const end = start + query.length;
+  return (
+    <span data-tag-label="">
+      {label.slice(0, start)}
+      <mark>{label.slice(start, end)}</mark>
+      {label.slice(end)}
+    </span>
+  );
+}
+
+export function ZChip({ on, l, onClick, x, t, n, zk, pressed, none, off, query }: any) {
   return (
     <button
       type="button"
@@ -105,7 +198,7 @@ export function ZChip({ on, l, onClick, x, t, n, zk, pressed, none, off }: any) 
         boxSizing: 'border-box',
       }}
     >
-      {l}
+      {query ? tagLabel(l, query) : l}
       {n != null && (
         <span
           aria-label={`карточек: ${n}`}

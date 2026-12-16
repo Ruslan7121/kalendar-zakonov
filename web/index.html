@@ -37,6 +37,7 @@ html{overflow-y:scroll}@media(max-width:700px){html{overflow-y:auto}}html,body{m
 [data-ifpanel]{--if-top:var(--gd-top,110px);--if-bottom:calc(10px + env(safe-area-inset-bottom,0px));position:fixed;top:var(--if-top);left:10px;right:10px;height:max(0px,calc(var(--gd-vh,100dvh) - var(--if-top) - var(--if-bottom)));border-radius:18px;overflow:hidden;z-index:61;display:flex;flex-direction:column}
 /* С клавиатурой используем всю видимую область Safari, даже если браузер ее сдвинул. */
 html[data-filter-kb] [data-ifpanel]{--if-top:8px;--if-bottom:8px;top:calc(var(--gd-vtop,0px) + var(--if-top))}
+html[data-filter-kb] [data-law-filters]{top:calc(var(--gd-vtop,0px) + 8px);bottom:auto!important;height:calc(var(--gd-vh,100dvh) - 16px)!important;max-height:none!important}
 [data-ifbody]{overscroll-behavior:contain;scroll-padding-block:8px}
 [data-ifbody]>[data-igroup]{flex:none;min-width:0}
 [data-ifpanel] [data-ifmore]{width:max-content;max-width:100%;min-height:34px;padding:4px 12px;border:1px solid #3285df;border-radius:17px;font:500 14px "Golos Text",sans-serif;white-space:nowrap;text-align:center;touch-action:manipulation}
@@ -156,6 +157,14 @@ html[data-filter-kb] [data-ifpanel]{--if-top:8px;--if-bottom:8px;top:calc(var(--
 [data-calorg]{margin-bottom:14px!important}
 :is([data-zgroup],[data-igroup],[data-nsrcs],[data-calorg],[data-icol])>div:first-child{display:flex;align-items:center!important;min-height:30px;gap:6px}
 [data-nsrcs]>div:first-child{justify-content:space-between}
+[data-tag-search]{display:flex;align-items:center;gap:7px;height:38px;box-sizing:border-box;padding-left:10px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:11px;margin-bottom:10px}
+[data-tag-search]:focus-within,[data-tag-search]:has(input:not(:placeholder-shown)){color:var(--kz-accent)!important;border-color:currentColor}
+[data-tag-search] input{appearance:none;min-width:0;flex:1;width:0;height:100%;padding:0;border:none;outline:none;background:transparent;font:inherit;font-size:16px;color:CanvasText}
+[data-tag-search] input::placeholder{color:inherit;opacity:.63;font-size:14px}
+[data-tag-search] input::-webkit-search-cancel-button{display:none}
+[data-tag-search] button{display:grid;place-items:center;width:36px;height:36px;background:none;color:inherit;border:none;padding:0;cursor:pointer}
+[data-filter-panel] [data-chip]>[data-tag-label]{text-align:left;overflow-wrap:anywhere;min-width:0}
+[data-tag-label] mark{background:rgba(85,166,255,.28);border-radius:3px;color:inherit}
 [data-zall]{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:18px;min-height:34px;padding:4px 12px;font:600 13px "Golos Text",sans-serif;cursor:pointer;white-space:nowrap}
 [data-reset],[data-ireset],[data-group-reset]{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #3285df!important;color:#3285df!important;background:transparent!important;box-shadow:none!important;font:500 13px "Golos Text",sans-serif;border-radius:10px;padding:0 9px;height:32px;cursor:pointer}
 [data-group-reset]{padding:0;width:28px;height:28px;flex:none}
