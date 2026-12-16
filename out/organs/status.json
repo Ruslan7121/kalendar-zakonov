@@ -1,5 +1,5 @@
 {
- "run": "16.12.2026 19:57 МСК",
+ "run": "16.12.2026 20:19 МСК",
  "window": [
   "09.12.2026",
   "16.12.2026"
@@ -83,8 +83,8 @@
   },
   "mintrud_docs": {
    "url": "https://mintrud.gov.ru/document/rss",
-   "status": "ok",
-   "n": 62
+   "status": "blocked:нет соединения (curl 6)",
+   "n": 0
   },
   "mintrud_news": {
    "url": "https://mintrud.gov.ru/news/news/list",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 13,
+ "new": 0,
  "total": 1864
 }
