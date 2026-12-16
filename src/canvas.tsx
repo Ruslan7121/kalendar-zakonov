@@ -1599,8 +1599,9 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
   const pp = P.find((x) => x[0] === per)!;
   /* 22.11.2026: поиск ищет по всему архиву, а не только по выбранному периоду */
   /* 04.12.2026: на открытии грузим только месяцы выбранного периода. Раньше страница ждала весь архив (ноябрь ~2,8 МБ и октябрь ~1,4 МБ) и из‑за этого долго открывалась. Весь архив — только у поиска и фильтров. */
-  // Ссылка набора из бота сохраняет свой период; ручные фильтры ищут по архиву.
-  const archiveView = m && (!!iq.trim() || (!periodTags && nSel > 0));
+  // Явные метки по-прежнему главнее сохраненных наборов; ссылка бота сохраняет свой период.
+  const myFilter = !nSel && !zN() && myAny();
+  const archiveView = m && (!!iq.trim() || myFilter || (!periodTags && nSel > 0));
   const sAll = !!iq.trim() || archiveView || (m && fo && !periodTags);
   const iMs: string[] | null = sAll ? null : per === 'y' ? ((GDX && GDX.M.months) || []).filter((k: string) => yS.includes(+k.slice(3))) : per === 'm' ? mkS : per === 'w' ? (() => { const o: string[] = []; for (let d = new Date(mon); d <= sun; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) { const k = `${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; if (!o.includes(k)) o.push(k); } return o; })() : [...new Set((pdy && pdy.length ? pdy : dS).map((k: string) => k.slice(3)))];
   /* 05.12.2026: пленарные и новости берут лёгкий файл месяца (без документов органов). Полный ноябрь ~2,7 МБ вешал телефон. Поиск по-прежнему ждёт весь архив. */
@@ -1615,7 +1616,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
       byNo[x[0]] = { x, d: p.d, bv, v, g: ZTAG[x[0]] || [[], [], []], ty: billType(x[0], p.d, x[2] || '', x[4] || x[1] || '') }; } }
   const matchesBill = wordMatcher(iq);
   const matchesAgenda = (b: any) => { const p = BP[b.x[0]]; return matchesBill([b.x[0], b.x[1], b.x[4], agShort(b.x[0], b.x[1]), ...(p?.sut || []), p?.who].join(' ')); };
-  const L0 = Object.values(byNo).filter((b: any) => !myAny() || nSel > 0 || zN() > 0 || myOk(b.g)); const L = iq.trim() ? L0.filter(matchesAgenda) : L0; const okG = (b: any, skip: number) => [0, 1, 2].every((i) => i === skip || !zs[i].length || zs[i].some((v) => (b.g[i] || []).includes(v)));
+  const L0 = Object.values(byNo).filter((b: any) => !myFilter || myOk(b.g)); const L = iq.trim() ? L0.filter(matchesAgenda) : L0; const okG = (b: any, skip: number) => [0, 1, 2].every((i) => i === skip || !zs[i].length || zs[i].some((v) => (b.g[i] || []).includes(v)));
   const cnt: Record<string, number> = {}; L.filter((b: any) => okG(b, g)).forEach((b: any) => (b.g[g] || []).forEach((v: string) => { cnt[v] = (cnt[v] || 0) + 1; })); zs[g].forEach((v) => { cnt[v] = cnt[v] || 0; });
   // Состав и порядок меток зависят от периода и поиска, числа — от других групп.
   const cntG = (gi: number) => {
@@ -1632,7 +1633,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
   /* 18.11.2026: вопросы повестки дней периода, по которым голосования не было («Не рассматривались») */
   const nrRaw: any[] = []; { const seenN: Record<string, boolean> = {}; for (const p of plenP) { const dd = pd(p.d); if (!DAYS.includes(p.d)) continue; if (!sAll) { if (dd < pp[2] || dd > pp[3]) continue; if (per === 'w' && !wkOk(dd)) continue; if (per === 'd' && !dS.includes(p.d)) continue; if (per === 'm' && !mkS.includes(p.d.slice(3))) continue; if (per === 'y' && !yS.includes(+p.d.slice(6))) continue; }
     for (const x of p.a || []) { if (!billNo(x[0]) || seenN[x[0]] || byNo[x[0]] || billVote(x[0], p.d)) continue; seenN[x[0]] = true; nrRaw.push({ x, d: p.d, nr: true, g: ZTAG[x[0]] || [[], [], []], ty: billType(x[0], p.d, x[2] || '', x[4] || x[1] || '') }); } } }
-  const nrL = (iq.trim() ? nrRaw.filter(matchesAgenda) : nrRaw).filter((b: any) => okG(b, -1) && (!myAny() || nSel > 0 || zN() > 0 || myOk(b.g)));
+  const nrL = (iq.trim() ? nrRaw.filter(matchesAgenda) : nrRaw).filter((b: any) => okG(b, -1) && (!myFilter || myOk(b.g)));
   const list = rf === 'ok' ? okL : rf === 'no' ? noL : rf === 'nr' ? nrL : [...okL, ...noL, ...nrL]; const anyZ = zs.some((x: string[]) => x.length > 0); /* 15.11.2026: при выбранных метках показываем все законопроекты сразу, без «Показать все» */ const shown = list; /* 16.11.2026: все законопроекты периода сразу, без «Показать все» (решение владельца) */ void all; void anyZ;
   const seg = (items: [string, string][], cur: string, set: (k: string) => void) => <div role="tablist" style={{ display: 'flex', padding: 3, gap: 2, borderRadius: 10, background: t.bg.subtle, border: `1px solid ${t.border.subtle}`, maxWidth: m ? undefined : 560 }}>{items.map(([k, l]) => <button key={k} role="tab" aria-selected={cur === k} onClick={() => set(k)} style={{ flex: 1, minWidth: 0, minHeight: 38, border: 'none', borderRadius: 8, cursor: 'pointer', fontFamily: t.font.family, fontSize: m ? 13.5 : 14, whiteSpace: 'nowrap', padding: m ? '0 2px' : undefined, letterSpacing: m ? '-0.01em' : undefined, fontWeight: cur === k ? t.weight.semibold : t.weight.regular, background: cur === k ? t.bg.base : 'transparent', color: t.text.primary, boxShadow: cur === k ? `0 1px 3px ${t.border.default}` : 'none' }}>{l}</button>)}</div>;
   const hh = { fontSize: 13, fontWeight: 700, color: t.text.secondary, margin: '6px 2px 0' } as any;
@@ -1672,7 +1673,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
   const nearV = (() => { let b: string | null = null; DL.forEach((k) => { const d = pd(k); if (!(d >= pp[2] && d <= pp[3]) && (!b || Math.abs(+d - +pp[2]) < Math.abs(+pd(b) - +pp[2]))) b = k; }); return b as string | null; })();
   const dlab = (k: string) => { const d = pd(k); return `${d.getDate()} ${MON[d.getMonth()]}`; };
   const emptyI = (tags: boolean) => iq.trim() ? <EmptyState k="plen" icon="find" title="Ничего не найдено" text={`По запросу «${iq.trim()}» ничего не найдено во всём архиве. Попробуйте другие слова.`} btn="Очистить поиск" onBtn={() => setIq('')} />
-    : tags ? <EmptyState k="plen" icon="find" title="По выбранным меткам ничего нет" text={sAll ? 'Во всём архиве нет законопроектов с таким сочетанием меток.' : 'За выбранный период нет законопроектов с таким сочетанием меток.'} btn="Сбросить метки" onBtn={() => { setZs([[], [], []]); phReset(); }} />
+    : tags ? <EmptyState k="plen" icon="find" title="По выбранным меткам ничего нет" text={sAll ? 'Во всём архиве нет законопроектов с таким сочетанием меток.' : 'За выбранный период нет законопроектов с таким сочетанием меток.'} btn="Сбросить метки" onBtn={() => { if (myFilter) myAllOn(false); else setZs([[], [], []]); phReset(); }} />
     : per === 'd' && dS.length === 1 ? <EmptyState k="plen" icon="bars" title="В этот день голосований нет" text={nearV ? `Госдума голосует не каждый день. Ближайший день с голосованиями: ${WDF[pd(nearV).getDay()]}, ${dlab(nearV)}.` : 'Голосований пока нет.'} btn={nearV ? `Открыть ${dlab(nearV)}` : undefined} onBtn={() => { if (nearV) { setPdy([nearV]); phReset(); } }} />
     : <EmptyState k="plen" icon="bars" title="За этот период голосований нет" text="Выберите другой период или вернитесь к последнему дню с голосованиями." btn="К последнему дню" onBtn={phGoJump} />;
   const perInfo = <div style={{ fontSize: 13, color: t.text.tertiary, margin: '0 2px' }}>{pp[4]} · законопроектов: {sel.length}{nrL.length ? ` · не рассматривались: ${nrL.length}` : ''}{showWait ? ' · данные догружаются…' : ''}</div>;
@@ -1728,7 +1729,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
   if (archiveView) for (const item of [...shown].sort((a, b) => +pd(b.d) - +pd(a.d))) (archiveGroups[item.d.slice(3)] ??= []).push(item);
   const archiveResults = <div data-iarchive="">
     <div data-iarhdr="" style={{color:t.text.secondary}}>
-      <span style={{fontWeight:600}}>Весь период</span>
+      <span style={{fontWeight:600}}>{myFilter ? 'Мои интересы · весь период' : 'Весь период'}</span>
       {!showWait && <span role="status">Найдено: {sel.length + nrL.length}</span>}
     </div>
     {!showWait && (sel.length || nrL.length ? <>
@@ -1738,7 +1739,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
         {renderTiles(entries)}
       </section>)}
       {!list.length && <EmptyState k="plen" icon="find" title="Нет результатов с таким итогом" text="Выберите другой итог голосования." btn="Показать все" onBtn={() => setRf('all')} />}
-    </> : emptyI(nSel > 0))}
+    </> : emptyI(nSel > 0 || myFilter))}
   </div>;
   const whyRec = (CAL.p as any[]).find((p: any) => p.d === todayS);
   const whyNext = (() => { let b: string | null = null; for (const p of CAL.p as any[]) { if (!p || p.s === 'off' || p.s === 'cancelled') continue; if (+pd(p.d) <= +pd(todayS)) continue; if (!b || +pd(p.d) < +pd(b)) b = p.d; } return b; })();
@@ -1780,7 +1781,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
       <div data-filter-panel="" data-ifpanel="" ref={iFr} className="gd-sheet" role="dialog" aria-label="Фильтры итогов" style={{ animation: m && !RMO() ? CARD_UP : 'none', background: t.bg.base, boxShadow: `inset 0 0 9px 0 ${nvMix(t.text.accent, 45)}, inset 0 0 0 1.5px ${nvMix(t.text.accent, 60)}, 0 0 22px 2px ${nvMix(t.text.accent, 30)}, 0 24px 60px rgba(0,0,0,.3)`, fontFamily: t.font.family }}>
         <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, padding: '14px 16px 6px' }}><b style={{ fontSize: 17, color: t.text.primary }}>Фильтры</b><span style={{ flex: 1 }} /><button type="button" onClick={() => { setZs([[], [], []]); setFilterNeedles({}); setFxp({}); setPeriodTags(false); setAll(false); setRf('all'); }} data-reset="">Сбросить</button><button type="button" data-zclose="1" aria-label="Закрыть" onClick={() => iShut()} style={{ marginLeft: 6, width: m ? 44 : 32, height: m ? 44 : 32, border: 'none', borderRadius: m ? 22 : 16, background: 'transparent', color: t.text.secondary, fontSize: m ? 28 : 22, lineHeight: 1, cursor: 'pointer', flex: 'none' }}>×</button></div>
         <div data-ifbody="" style={{ overflowY: 'auto', flex: '1 1 auto', minHeight: 0, padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>{showWait ? (iWait?.err ? <GdWait st={iWait} t={t} /> : <div role="status">Загружаем архив…</div>) : ([[0, 'Для кого'], [1, 'Тема'], [2, 'Что меняется']] as [number, string][]).map(([gi, gl]) => { const c = cntG(gi);
-          for (const row of nrRaw) { if (iq.trim() && !matchesAgenda(row)) continue; if (myAny() && !nSel && !zN() && !myOk(row.g)) continue; for (const tag of row.g[gi] || []) c[tag] = (c[tag] || 0) + Number(okG(row, gi)); }
+          for (const row of nrRaw) { if (iq.trim() && !matchesAgenda(row)) continue; if (myFilter && !myOk(row.g)) continue; for (const tag of row.g[gi] || []) c[tag] = (c[tag] || 0) + Number(okG(row, gi)); }
           const vs = Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b, 'ru'));
           const needle = filterNeedles[gi] || '';
           const hits = needle.trim() ? vs.filter(wordMatcher(needle)) : vs;

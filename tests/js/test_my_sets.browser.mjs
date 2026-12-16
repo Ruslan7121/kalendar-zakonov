@@ -328,6 +328,17 @@ try {
       'бейдж не 2',
     );
     const nAB = await settle(p);
+    if (W.mobile) {
+      const months = await ev(
+        p.s,
+        `[...document.querySelectorAll('[data-iarchive] [data-immonth]')].map(e => e.getAttribute('data-lmon'))`,
+      );
+      chk(months?.includes('11.2026') && months?.includes('12.2026'), 'наборы не ищут по всем месяцам');
+      chk(
+        months?.every((m, i) => !i || m.slice(3) + m.slice(0, 2) < months[i - 1].slice(3) + months[i - 1].slice(0, 2)),
+        'группы месяцев в наборе не идут от новых к старым',
+      );
+    }
     await click(p, '[data-myset="2"]'); // только набор 1 (A)
     const nA = await settle(p);
     chk(
@@ -357,7 +368,9 @@ try {
       '«Все» не выключил наборы',
     );
     chk(nOff === n0, `без наборов список не вернулся: ${n0} → ${nOff}`);
-    chk(nA < n0 && nB <= n0 && nA > 0, `наборы не сузили список: всего ${n0}, A ${nA}, B ${nB}`);
+    chk(nA > 0 && nB > 0, `наборы не дали результаты: A ${nA}, B ${nB}`);
+    if (!W.mobile) chk(nA < n0 && nB <= n0, `на компьютере наборы не сузили период: всего ${n0}, A ${nA}, B ${nB}`);
+    else chk(await ev(p.s, `!document.querySelector('[data-iarchive]')`), 'без наборов остался архивный режим');
     chk(
       nAll === nAB && nAll >= nA && nAll >= nB && nAll <= nA + nB,
       `«ИЛИ» между наборами нарушено: A ${nA}, B ${nB}, оба ${nAll}/${nAB}`,
