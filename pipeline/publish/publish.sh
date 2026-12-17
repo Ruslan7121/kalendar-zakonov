@@ -82,8 +82,12 @@ same_inputs() {
 }
 
 # A workflow_run can complete after another push. Only publish exactly the tested revision.
-if [ "${GITHUB_EVENT_NAME:-}" = workflow_run ] && [ "$DRY" = 0 ]; then
+tested="${PUBLISH_TESTED_SHA:-}"
+if [ "${GITHUB_EVENT_NAME:-}" = workflow_run ]; then
   tested=$(node -p "require(process.env.GITHUB_EVENT_PATH).workflow_run.head_sha")
+fi
+if [ -n "$tested" ] && [ "$DRY" = 0 ]; then
+  [[ "$tested" =~ ^[0-9a-f]{40}$ ]] || die "некорректный SHA проверенной версии"
   same_inputs "$tested" "$SRC_SHA" && same_inputs "$tested" "$REMOTE/$SRCB" || {
     echo "publish.sh: main изменился после тестов $tested, ожидаем проверку новой версии"
     exit 0
@@ -185,7 +189,7 @@ PUB_SHA=$(git rev-parse HEAD)
 # без --force. Если параллельно выложились новости (data/live.json) и push не fast-forward, до 3 раз подтягиваем свежую ветку
 # и переносим свой коммит поверх нее (файлы разные, конфликта нет); иначе — ошибка
 for try in 1 2 3; do
-  if [ "${GITHUB_EVENT_NAME:-}" = workflow_run ]; then
+  if [ -n "$tested" ]; then
     git fetch -q "$REMOTE" "$SRCB"
     same_inputs "$SRC_SHA" FETCH_HEAD || { echo "publish.sh: за время сборки main обновился, пропуск"; exit 0; }
   fi

@@ -646,6 +646,52 @@ try {
     rep.push('Telegram, окно осталось низким: панель у нижнего края экрана');
   }
 
+  // Light theme is tested independently, with clean browser storage.
+  {
+    const light = await browser.newContext({
+      ...pw.devices['iPhone 13'],
+      colorScheme: 'light',
+      locale: 'ru-RU',
+      timezoneId: 'Europe/Moscow',
+    });
+    try {
+      const page = await light.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => {
+        if (!/access control checks/.test(e.message)) errors.push(e.message);
+      });
+      for (const [key, selector] of [
+        ['l', '[data-lq]'],
+        ['i', '[data-iq]'],
+        ['c', '[data-cq]'],
+        ['d', '[data-nq]'],
+      ]) {
+        await page.goto(SITE.BASE + '/?tab=' + key, { waitUntil: 'load' });
+        await page.waitForSelector(selector, { timeout: 15000 });
+        chk(
+          (await page.locator('[data-theme-switch]').first().getAttribute('aria-label')) === 'Темная тема',
+          'Светлая тема не применена: ' + key,
+        );
+        chk(
+          await page.evaluate(
+            () =>
+              matchMedia('(prefers-color-scheme: light)').matches &&
+              document.documentElement.scrollWidth <= innerWidth + 1,
+          ),
+          'Светлая тема, вкладка ' + key + ': горизонтальная прокрутка или неверная системная тема',
+        );
+        chk(
+          (await page.locator('[data-recovery],[data-gd-load=err]').count()) === 0,
+          'Светлая тема: ошибка загрузки ' + key,
+        );
+      }
+      chk(errors.length === 0, 'Светлая тема: ' + errors.slice(0, 2).join(' | '));
+      rep.push('светлая тема: 4 вкладки без ошибок и горизонтального скролла');
+    } finally {
+      await light.close();
+    }
+  }
+
   // 8. стек слоев: Escape закрывает только верхний слой (документ → лента органа → карта)
   {
     const p = await open('/?tab=c');

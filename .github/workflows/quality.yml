@@ -1,0 +1,38 @@
+name: Quality report
+on:
+  pull_request:
+    branches: [main]
+    paths: ['src/**', 'web/**', 'pipeline/merge/**', 'package*.json', 'lighthouserc.json', 'pipeline/tools/quality_summary.py', '.github/workflows/quality.yml']
+  push:
+    branches: [main]
+    paths: ['src/**', 'web/**', 'pipeline/merge/**', 'package*.json', 'lighthouserc.json', 'pipeline/tools/quality_summary.py', '.github/workflows/quality.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Lighthouse (baseline, warnings only)
+        run: npx --yes @lhci/cli@0.17.0 autorun
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: out/lighthouse/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Сводка Lighthouse
+        if: always()
+        run: python3 pipeline/tools/quality_summary.py --lighthouse out/lighthouse/manifest.json >> "$GITHUB_STEP_SUMMARY"
