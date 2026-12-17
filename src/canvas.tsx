@@ -329,7 +329,11 @@ function ResList({ p, rs, m, ivo, setIvo, qn }: { p: any; rs: any[]; m: boolean;
   </div>;
 }
 
-function Panel({ v, m, day, inl, pilotTitle }: { v: Vote; m?: boolean; day: string; inl?: boolean; pilotTitle?: string }) {
+type VotePanelProps = { v: Vote; m?: boolean; day: string; inl?: boolean; pilotTitle?: string };
+function Panel(props: VotePanelProps) {
+  return <Recovery label="результаты голосования" reset={props.day + ':' + (props.v?.id || '')}><VotePanelBody {...props} /></Recovery>;
+}
+function VotePanelBody({ v, m, day, inl, pilotTitle }: VotePanelProps) {
   const t = useGrokTheme();
   const b = billNo(v.doc);
   const tx = b ? TX[b] : undefined;
@@ -916,7 +920,11 @@ function OrgNews({ o, items, m, cur, setCur }: { o: string; items: any[]; m?: bo
 /* 14.11.2026: единый вид окон по образцу окна законопроекта — заголовки 12px синие жирные, ссылки-пилюли без рамки */
 
 const OH = () => ({ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' as const, color: (DK ? '#409CFF' : 'rgb(10,100,214)'), marginBottom: 4 }) as const;
-function OrgItem({ x, m, noOrg }: { x: any; m?: boolean; noOrg?: boolean }) { /* 19.11.2026: noOrg — плитка под капсулой органа: орган не повторяется справа от плашки вида (в окне документа — остаётся) */
+type OrgItemProps = { x: any; m?: boolean; noOrg?: boolean };
+function OrgItem(props: OrgItemProps) {
+  return <Recovery label="документ" reset={String(props.x?.u || '')}><OrgItemBody {...props} /></Recovery>;
+}
+function OrgItemBody({ x, m, noOrg }: OrgItemProps) { /* 19.11.2026: noOrg — плитка под капсулой органа: орган не повторяется справа от плашки вида (в окне документа — остаётся) */
   const t = useGrokTheme(); const [op, setOp] = useState(false);
   const dl: string[][] = x.dl || []; const no = orgNo(x); const kind = x.sfi ? '' : x.kind || x.k || x.ty; const sutP = orgSut(x); const sutO = sutP.length > 0; /* 19.11.2026: «Суть» — только по тексту документа (абзацы через пустую строку); служебная строка о регистрации и опубликовании (x.x) — в блок «Документ и даты» */
   const p15 = { margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary } as const; const h = NVH(); const box = OBOX(t, m);
@@ -967,7 +975,11 @@ const omStep = (step: number) => {
     : new Date(date.getFullYear() + step, 0, 1);
   if (next) setOMS({ ds: [], ms: [], ys: [], ws: [], cur: next });
 };
-function OrgDocWin({ x, m, onClose }: { x: any; m?: boolean; onClose: () => void }) {
+type OrgDocWinProps = { x: any; m?: boolean; onClose: () => void };
+function OrgDocWin(props: OrgDocWinProps) {
+  return <Recovery label="документ" reset={String(props.x?.u || '')} onDismiss={props.onClose}><OrgDocWinBody {...props} /></Recovery>;
+}
+function OrgDocWinBody({ x, m, onClose }: OrgDocWinProps) {
   const t = useGrokTheme(); const oc = orgCol(x.o, DK); const sutP = orgSut(x); const who = orgWho(x); const no = orgNo(x); const kind = omKind(x);
   const h = NVH(); const blk = { ...nvBlk(), padding: m ? '10px 12px' : '12px 14px' } as any; const p15 = { margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary } as const; const host = String(x.u || '').replace(/^https?:\/\//, '').split('/')[0];
   return <NvModal onClose={onClose} c={oc} m={m} k="orgdoc"><div data-orgdocwin="1">
