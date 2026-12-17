@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
 export { useState, useMemo, useRef, useEffect, useLayoutEffect };
 export { createPortal, flushSync } from 'react-dom';
-const T = {
+export const T = {
   bg: { base: '#FFFFFF', subtle: '#F4F4F6' },
   border: { default: '#D9D9DE', subtle: '#E8E8EC' },
   fill: { accentSubtle: '#E8F0FE' },

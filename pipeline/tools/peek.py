@@ -40,13 +40,19 @@ def line_json(prefix):
 
 def cmd_map(_):
     out = []
-    for i, ln in enumerate(open(UI, encoding='utf-8'), 1):
-        m = re.match(r'(?:export )?(?:async )?function (\w+)', ln) or re.match(
-            r'(?:export )?const ([A-Z][A-Za-z0-9_]*)\b', ln
-        )
-        if m:
-            out.append(f'{m.group(1)}:{i}')
-    print(', '.join(out))
+    folder = os.path.join(ROOT, 'src', 'ui')
+    paths = [UI] + [os.path.join(folder, f) for f in sorted(os.listdir(folder)) if f.endswith(('.tsx', '.ts', '.mjs'))]
+    for file in paths:
+        entries = []
+        for i, ln in enumerate(open(file, encoding='utf-8'), 1):
+            m = re.match(r'(?:export )?(?:async )?function (\w+)', ln) or re.match(
+                r'(?:export )?const ([A-Z][A-Za-z0-9_]*)\b', ln
+            )
+            if m:
+                entries.append(f'{m.group(1)}:{i}')
+        if entries:
+            out.append(os.path.relpath(file, ROOT) + ' — ' + ', '.join(entries))
+    print('\n'.join(out))
 
 
 def cmd_find(a):

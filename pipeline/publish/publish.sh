@@ -71,6 +71,15 @@ if [ $DRY -eq 0 ]; then
   git merge-base --is-ancestor "$SRC_SHA" "$REMOTE/$SRCB" || die "коммит $SRC_SHORT ещё не отправлен в $REMOTE/$SRCB — сначала git push"
 fi
 
+# A workflow_run can complete after another push. Only publish exactly the tested revision.
+if [ "${GITHUB_EVENT_NAME:-}" = workflow_run ] && [ "$DRY" = 0 ]; then
+  tested=$(node -p "require(process.env.GITHUB_EVENT_PATH).workflow_run.head_sha")
+  [ "$tested" = "$SRC_SHA" ] && [ "$tested" = "$(git rev-parse "$REMOTE/$SRCB")" ] || {
+    echo "publish.sh: main изменился после тестов $tested, ожидаем проверку новой версии"
+    exit 0
+  }
+fi
+
 # 2. сборка (П6: сначала проверка схемы данных — битые данные не публикуются)
 node pipeline/check/validate_data.mjs >/dev/null || die "данные не прошли проверку схемы (out/logs/validate_data.txt)"
 bash web/build.sh >/dev/null
@@ -161,6 +170,10 @@ PUB_SHA=$(git rev-parse HEAD)
 # без --force. Если параллельно выложились новости (data/live.json) и push не fast-forward, до 3 раз подтягиваем свежую ветку
 # и переносим свой коммит поверх нее (файлы разные, конфликта нет); иначе — ошибка
 for try in 1 2 3; do
+  if [ "${GITHUB_EVENT_NAME:-}" = workflow_run ]; then
+    latest=$(git ls-remote --exit-code "$REMOTE" "refs/heads/$SRCB" | cut -f1)
+    [ "$latest" = "$SRC_SHA" ] || { echo "publish.sh: за время сборки main обновился, пропуск"; exit 0; }
+  fi
   git push -q "$REMOTE" "HEAD:refs/heads/$BRANCH" && break
   [ "$try" = 3 ] && die "push в $BRANCH отклонен после 3 попыток"
   echo "publish.sh: push отклонен (попытка $try), подтягиваю $BRANCH и повторяю" >&2

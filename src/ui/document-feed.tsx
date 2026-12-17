@@ -1,3 +1,4 @@
+import { Recovery } from './recovery';
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { OMD, OMMN, OMWD, orgDayKey, orgCol, omKind, orgNo, omTitle } from './orgs';
 import { nvPill } from './nv';
@@ -80,7 +81,9 @@ const DayCards = memo(function DayCards({ rows, limit, ...appearance }: Appearan
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {rows.slice(0, limit).map((item, index) => (
-        <DocumentButton key={item.o + item.u + item.d + ':' + index} item={item} {...appearance} />
+        <Recovery label="документ" key={item.o + item.u + item.d + ':' + index}>
+          <DocumentButton item={item} {...appearance} />
+        </Recovery>
       ))}
     </div>
   );

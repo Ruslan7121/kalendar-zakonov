@@ -83,6 +83,15 @@ assert.match(
   /чужом месяце/,
 );
 assert.match(
+  bad('дубль закона', (d) =>
+    changeFile(d, 'core.json', (j) => {
+      const rows = Object.values(j.LAWS.months).find((a) => a.length);
+      rows.push(rows[0]);
+    }),
+  ),
+  /повтор закона/,
+);
+assert.match(
   bad('источник закона', (d) =>
     changeFile(d, 'core.json', (j) => {
       Object.values(j.LAWS.months).flat()[0].src = [{ u: 'https://example.com/' }];

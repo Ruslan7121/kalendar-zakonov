@@ -94,6 +94,7 @@ export function attachTabSwipe(zone, host) {
   let pendingKey = null;
   let animating = false;
   let token = 0;
+  let fallbackTimer;
   let queued = null;
   let peekPage = null;
   const html = document.documentElement;
@@ -149,6 +150,7 @@ export function attachTabSwipe(zone, host) {
   };
 
   const finish = (commitKey, dir, x, incomingKey = commitKey) => {
+    clearTimeout(fallbackTimer);
     const id = ++token;
     const cur = host.current();
     const reduced = host.reduced();
@@ -191,7 +193,7 @@ export function attachTabSwipe(zone, host) {
     const moving = incoming || active;
     const anim = moving?.getAnimations?.().find((item) => item.transitionProperty === 'transform');
     if (anim) anim.finished.then(done, done);
-    else setTimeout(done, ms + 40);
+    else fallbackTimer = setTimeout(done, ms + 40);
   };
 
   const go = (key) => {
@@ -322,6 +324,7 @@ export function attachTabSwipe(zone, host) {
   return {
     go,
     destroy() {
+      clearTimeout(fallbackTimer);
       token++;
       if (raf) cancelAnimationFrame(raf);
       swiping(false);

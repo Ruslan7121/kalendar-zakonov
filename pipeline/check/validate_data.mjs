@@ -204,6 +204,7 @@ each('TRACK', (k, v) => {
 for (const [k, g] of Object.entries(CORE.ZTAG || {}))
   if (!(Array.isArray(g) && g.length === 3 && g.every((a) => Array.isArray(a) && a.every((x) => isStr(x) && x.trim()))))
     E(`ZTAG[${k}]`, 'нужно [[для кого], [тема], [что меняется]]');
+const lawKeys = new Set();
 for (const [mk, a] of Object.entries((CORE.LAWS && CORE.LAWS.months) || {}))
   (a || []).forEach((x, i) => {
     const w = `LAWS[${mk}#${i}]`;
@@ -211,6 +212,9 @@ for (const [mk, a] of Object.entries((CORE.LAWS && CORE.LAWS.months) || {}))
     else if (x.d.slice(3) !== mk) E(w, 'дата закона не соответствует месяцу');
     if (!Array.isArray(x.src) || !x.src.some((source) => isOff(source?.u))) E(w, 'нет официального источника закона');
     if (!isStr(x.title) || !x.title.trim()) E(w, 'нет title');
+    const key = JSON.stringify([x.d, x.law, x.title]);
+    if (lawKeys.has(key)) E(w, 'повтор закона с теми же датой, реквизитами и заголовком');
+    lawKeys.add(key);
     if (!isStr(x.law) || !x.law.trim()) E(w, 'нет law');
   });
 if (!ids.size) E('DATA', 'нет ни одного голосования');

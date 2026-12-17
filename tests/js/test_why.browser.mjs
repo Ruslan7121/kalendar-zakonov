@@ -66,7 +66,17 @@ async function openAt(iso) {
       const response = await route.fetch();
       const data = await response.json();
       if (data.HOT?.DATA) delete data.HOT.DATA[day];
-      if (data.DATA) delete data.DATA[day];
+      if (data.DATA) {
+        delete data.DATA[day];
+        // The simulated archive has one less day. Reproduce its build-time inventory too.
+        const key = route.request().url().includes('-12-v.') ? 'v:12.2026' : '12.2026';
+        await page.evaluate(
+          ([month, count]) => {
+            window.__GDX.M.blocks[month].DATA = count;
+          },
+          [key, Object.keys(data.DATA).length],
+        );
+      }
       for (const record of [...(data.CAL?.p || []), ...(data['CAL.p'] || [])]) {
         if (record.d === day) {
           record.s = 'confirmed';
@@ -299,6 +309,9 @@ try {
       const response = await route.fetch();
       const month = await response.json();
       month.ORG = month.ORG.filter((item) => Number(item.d.slice(0, 2)) <= 10);
+      await page.evaluate((count) => {
+        window.__GDX.M.blocks['12.2026'].ORG = count;
+      }, month.ORG.length);
       await route.fulfill({ response, json: month });
     });
     await page.goto(SITE.BASE + '/?tab=c', { waitUntil: 'load' });

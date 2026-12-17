@@ -43,10 +43,20 @@ try {
   assert.match(G.err['11.2026'], /ORG/);
   assert.ok(!G.has('11.2026'));
   assert.equal(G.S.DATA['01.11.2026'], undefined);
-  globalThis.fetch = goodFetch;
+  for (const body of [{ unrelated: 1 }, { ORG: [] }, { ORG: [{ d: '31.02.2026' }] }]) {
+    globalThis.fetch = async () => ({ ok: true, json: async () => body });
+    G.retry(['11.2026']);
+    await need(G, ['11.2026']);
+    assert.ok(!G.has('11.2026'));
+    assert.match(G.err['11.2026'], /повреждён/);
+    assert.equal(G.S.DATA['01.11.2026'], undefined);
+  }
+  let tries = 0;
+  globalThis.fetch = async (...args) => (++tries === 1 ? { ok: false, status: 503 } : goodFetch(...args));
   G.retry(['11.2026']);
   await need(G, ['11.2026']);
   assert.ok(G.has('11.2026'));
+  assert.equal(tries, 2);
   assert.equal(G.err['11.2026'], undefined);
   let calls = 0;
   const first = { u: 'a', o: 'gd', t: 'Заголовок', d: '01.01.2025' };

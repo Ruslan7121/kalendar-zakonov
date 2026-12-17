@@ -6,6 +6,11 @@
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "strict": false,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "alwaysStrict": true,
+    "strictBindCallApply": true,
+    "strictFunctionTypes": true,
     "noEmit": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
@@ -15,5 +20,5 @@
     "baseUrl": ".",
     "paths": { "grok/canvas": ["web/grok-canvas.tsx"] }
   },
-  "files": ["src/canvas.tsx", "web/gdx.ts", "web/grok-canvas.tsx"]
+  "files": ["src/canvas.tsx", "web/gdx.ts", "web/grok-canvas.tsx", "web/main.tsx"]
 }

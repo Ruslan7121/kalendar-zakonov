@@ -8,9 +8,11 @@
 // GDX.err[месяц], экран показывает ошибку и «Повторить», а не пустой календарь.
 import { initialMonths } from './initial-months';
 import { createLiveNews } from './live';
+import { checkData } from './check-data';
 import M0 from './gen/manifest.json';
 
 type Man = {
+  blocks: Record<string, Record<string, number>>;
   months: string[];
   file: Record<string, string>;
   DAYS: string[];
@@ -62,24 +64,26 @@ export function upd(): Promise<boolean> {
     return Promise.resolve(false);
   }
 }
-async function getJSON(f: string) {
-  const r = await fetch(base() + f, {
-    cache: 'default',
-    signal: typeof AbortSignal !== 'undefined' ? AbortSignal.timeout?.(30000) : undefined,
-  });
+async function request(f: string, retry = false): Promise<Response> {
+  try {
+    const r = await fetch(base() + f, {
+      cache: retry ? 'reload' : 'default',
+      signal: typeof AbortSignal !== 'undefined' ? AbortSignal.timeout?.(retry ? 10000 : 15000) : undefined,
+    });
+    if (retry || ![502, 503, 504].includes(r.status)) return r;
+  } catch (error) {
+    if (retry || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw error;
+  }
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  return request(f, true);
+}
+async function getJSON(f: string, key: string) {
+  const r = await request(f);
   if (r.status === 404 && (await upd())) await new Promise(() => {}); // страница уже перезагружается на свежую сборку
   if (!r.ok) throw new Error(`data/${f}: HTTP ${r.status}`);
   try {
     const value = await r.json();
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('ожидался объект');
-    if (f !== M.file.core) {
-      // До слияния проверяем все блоки, чтобы не оставить полузагруженный месяц.
-      if (!Object.keys(value).length) throw new Error('пустой месяц');
-      for (const key of M.split.arr) if (key in value && !Array.isArray(value[key])) throw new Error(key);
-      for (const key of [...M.split.day, ...M.split.bill])
-        if (key in value && (!value[key] || typeof value[key] !== 'object' || Array.isArray(value[key])))
-          throw new Error(key);
-    }
+    checkData(value, key, M);
     return value;
   } catch (e) {
     throw new Error(`data/${f}: файл повреждён (${(e as Error).message})`);
@@ -101,7 +105,8 @@ function merge(mk: string, J: any) {
     }
   for (const n of M.split.bill) if (J[n]) Object.assign(S[n], J[n]);
   for (const p of M.split.arr) {
-    if (p in J) (chunks[p] = chunks[p] || {})[mi] = J[p] || [];
+    if (!(p in J)) continue;
+    (chunks[p] = chunks[p] || {})[mi] = J[p] || [];
     const a = arrRef(p);
     const c: Record<string, number> = {};
     a.length = 0;
@@ -129,7 +134,7 @@ function load(mk: string): Promise<void> {
   const file = M.file[mk] || M.file[realMk(mk)];
   if (!file) return Promise.resolve();
   if (!busy[mk])
-    busy[mk] = getJSON(file)
+    busy[mk] = getJSON(file, M.file[mk] ? mk : realMk(mk))
       .then((J) => {
         const real = realMk(mk);
         // Полный месяц уже влит — лёгкий файл не затирает ORG пустым массивом.
@@ -155,6 +160,11 @@ function load(mk: string): Promise<void> {
   return busy[mk];
 }
 function prefetch(ms: string[]) {
+  const network =
+    typeof navigator === 'undefined'
+      ? undefined
+      : (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (network?.saveData || network?.effectiveType?.includes('2g')) return;
   const nb = new Set<string>();
   ms.forEach((k) => {
     const i = M.months.indexOf(realMk(k));
@@ -215,7 +225,9 @@ export function firstMonths(loc: { search: string; hash: string }, now = new Dat
   return initialMonths(M, loc, now).map(realMk);
 }
 export async function boot(): Promise<void> {
-  const core = await getJSON(M.file.core); // без общего файла сайт не работает — ошибку покажет main.tsx
+  const core = await getJSON(M.file.core, 'core'); // без общего файла сайт не работает — ошибку покажет main.tsx
+  for (const field of ['ko', 'ord', 'cnt', 'ZW', 'ZT', 'ZC', 'ORGN', 'guide'])
+    Reflect.set(M, field, core.lookup[field]);
   for (const n of M.split.core) S[n] = core[n];
   for (const n of [...M.split.day, ...M.split.bill]) S[n] = core[n] || {};
   S.CAL = core.CAL;

@@ -58,11 +58,12 @@ function browserData(archive) {
   return (
     [
       '// Сгенерировано split_data.mjs. Загрузчик уже выполнил boot().',
-      'const loader = (globalThis as any).__GDX;',
+      'type Archive = typeof import("../../src/data");',
+      'const loader = (globalThis as any).__GDX as { S: Archive; M: Archive };',
       `export const { ${NAMES.join(', ')} } = loader.S;`,
       `export const { ${INDEX.join(', ')} } = loader.M;`,
-      ...LABELS.map((key) => `export const ${key} = ${JSON.stringify(archive[key])};`),
-      `export const AUTOZ = [${rules.join(',')}];`,
+      `export const { ${LABELS.join(', ')} } = loader.M;`,
+      `export const AUTOZ: Archive["AUTOZ"] = [${rules.join(',')}];`,
     ].join('\n') + '\n'
   );
 }
@@ -88,6 +89,7 @@ export async function split(file = CANVAS) {
   const bindings = browserData(archive);
   const app = fs
     .readFileSync(path.join(ROOT, 'src', 'canvas.tsx'), 'utf8')
+    .replaceAll("from './pages/", "from '../../src/pages/")
     .replaceAll("from './ui/", "from '../../src/ui/")
     .replaceAll("from './data-merge'", "from '../../src/data-merge'");
   const T = j(Object.fromEntries([...NAMES, ...INDEX].map((key) => [key, archive[key]])));
@@ -221,27 +223,43 @@ export async function split(file = CANVAS) {
     cnt,
     split: { day: DAYREC, bill: BILLREC, arr: Object.keys(ARR), core: CORE },
   };
-  return { app, bindings, idx, files, T };
+  return { app, bindings, idx, files, T, labels: Object.fromEntries(LABELS.map((k) => [k, archive[k]])) };
 }
 
 async function main() {
   const a = process.argv.slice(2);
   const dist = a.includes('--dist') ? a[a.indexOf('--dist') + 1] : null;
   const check = a.includes('--check');
-  const { app, bindings, idx, files } = await split();
+  const { app, bindings, idx, files, labels } = await split();
   const DD = DATA_DIR;
   const want = { 'index.json': JSON.stringify(idx, null, 1) + '\n' };
   for (const [k, s] of Object.entries(files)) want[idx.file[k]] = s;
   // код сайта и оглавление для сборки (web/gen в git не идёт)
   const G = path.join(ROOT, 'web', 'gen');
   fs.mkdirSync(G, { recursive: true });
+  // Browser-only lookup tables travel as JSON. Keep the canonical archive and its hashes unchanged.
+  const { ko, ord, cnt, hash, ...startup } = idx;
+  const guide = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/content/guide.json'), 'utf8'));
+  files.core = dump({ ...JSON.parse(files.core), lookup: { ko, ord, cnt, ...labels, guide } });
+  const coreHash = h10(files.core);
   const pub = (k) =>
     k === 'core'
-      ? `core.${idx.hash.core}.json`
+      ? `core.${coreHash}.json`
       : k.startsWith('v:')
-        ? `m-${mkFile(k.slice(2))}-v.${idx.hash[k]}.json`
-        : `m-${mkFile(k)}.${idx.hash[k]}.json`;
-  const man = { ...idx, file: Object.fromEntries(Object.keys(files).map((k) => [k, pub(k)])) };
+        ? `m-${mkFile(k.slice(2))}-v.${hash[k]}.json`
+        : `m-${mkFile(k)}.${hash[k]}.json`;
+  const blocks = Object.fromEntries(
+    Object.entries(files).map(([k, json]) => [
+      k,
+      Object.fromEntries(
+        Object.entries(JSON.parse(json)).map(([name, value]) => [
+          name,
+          Array.isArray(value) ? value.length : value && typeof value === 'object' ? Object.keys(value).length : -1,
+        ]),
+      ),
+    ]),
+  );
+  const man = { ...startup, blocks, file: Object.fromEntries(Object.keys(files).map((k) => [k, pub(k)])) };
   fs.writeFileSync(path.join(G, 'data.ts'), bindings);
   fs.writeFileSync(path.join(G, 'app.tsx'), app);
   fs.writeFileSync(path.join(G, 'manifest.json'), JSON.stringify(man));
