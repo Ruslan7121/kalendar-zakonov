@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - name: npm install (react, esbuild — версии закреплены в package.json)
+      - name: npm ci (версии закреплены в package-lock.json)
         run: npm ci --no-audit --no-fund
       # 22.11.2026: проверка стиля — ESLint (скрипты .mjs), Prettier (код сайта и скрипты), ruff (Python); версии закреплены
       - name: Установка ruff

@@ -32,6 +32,8 @@ export function useViewport(on: boolean) {
     let base = window.innerHeight; // полная высота окна без клавиатуры
     let baseW = window.innerWidth;
     const timers: any[] = [];
+    let blurTimer: ReturnType<typeof setTimeout> | undefined;
+    let focusProbe: ReturnType<typeof setTimeout> | undefined;
     const clearTimers = () => timers.splice(0).forEach(clearTimeout);
     let filterKeyboard = false;
     let filterScrollTimer: ReturnType<typeof setTimeout> | undefined;
@@ -104,6 +106,25 @@ export function useViewport(on: boolean) {
         ),
       );
     };
+    const closeFocus = () => {
+      if (!focused || isTextInput(document.activeElement)) return;
+      focused = false;
+      closing = true;
+      clearTimeout(focusProbe);
+      clearTimeout(blurTimer);
+      update();
+      recheck();
+    };
+    const watchFocus = () => {
+      clearTimeout(focusProbe);
+      if (!focused) return;
+      // WebKit may remove or blur a focused input without delivering focusout.
+      // Probe only while typing; never leave toolbar visibility tied to a stale focus flag.
+      focusProbe = setTimeout(() => {
+        if (!isTextInput(document.activeElement)) closeFocus();
+        else watchFocus();
+      }, 150);
+    };
     const onKeyDown = (e: any) => {
       if (e.key === 'Enter' && isTextInput(e.target)) softClose = true;
     };
@@ -114,16 +135,14 @@ export function useViewport(on: boolean) {
       closing = false;
       softClose = false;
       clearTimers();
+      clearTimeout(blurTimer);
       update();
+      watchFocus();
     };
     const onFocusOut = () => {
-      setTimeout(() => {
-        if (isTextInput(document.activeElement)) return;
-        focused = false;
-        closing = true;
-        update();
-        recheck();
-      }, 60);
+      if (!focused) return;
+      clearTimeout(blurTimer);
+      blurTimer = setTimeout(closeFocus, 60);
     };
     update();
     if (vv) {
@@ -132,8 +151,9 @@ export function useViewport(on: boolean) {
     }
     window.addEventListener('resize', update);
     document.addEventListener('keydown', onKeyDown, true);
-    document.addEventListener('focusin', onFocusIn);
-    document.addEventListener('focusout', onFocusOut);
+    document.addEventListener('focusin', onFocusIn, true);
+    document.addEventListener('focusout', onFocusOut, true);
+    if (isTextInput(document.activeElement)) onFocusIn({ target: document.activeElement });
     // события Telegram: окно мини-приложения изменило высоту или безопасные зоны
     const tgEvents = ['viewportChanged', 'safeAreaChanged', 'contentSafeAreaChanged'];
     const tgHandler = () => {
@@ -152,9 +172,11 @@ export function useViewport(on: boolean) {
       }
       window.removeEventListener('resize', update);
       document.removeEventListener('keydown', onKeyDown, true);
-      document.removeEventListener('focusin', onFocusIn);
-      document.removeEventListener('focusout', onFocusOut);
+      document.removeEventListener('focusin', onFocusIn, true);
+      document.removeEventListener('focusout', onFocusOut, true);
       clearTimers();
+      clearTimeout(blurTimer);
+      clearTimeout(focusProbe);
       try {
         tgEvents.forEach((n) => tg && tg.offEvent && tg.offEvent(n, tgHandler));
       } catch (e) {

@@ -47,7 +47,7 @@ jobs:
           node-version: '22'
       - name: Зависимости
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           # 19.11.2026: тексты новых документов органов (сканы PDF publication.pravo.gov.ru) — pdftotext и tesseract rus
           sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-rus >/dev/null || echo 'tesseract не установлен — тексты сканов будут отмечены fail'
           mkdir -p "$GD_DUMA/lists" "$GD_DUMA/bills" "$GD_DUMA/days"
