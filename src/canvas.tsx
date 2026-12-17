@@ -1,6 +1,7 @@
 import {isOfficialSource} from './ui/sources.mjs';
 import {groupAgencies} from './pages/agencies/groups';
 import { SearchResults, groupSearchResults } from './pages/agencies/search-results';
+import { indexCalendarDays, memoizeMonthEvents, type CalendarPlenaryDay } from './pages/agencies/calendar-index';
 import {groupLaws,lawArchive} from './pages/laws/timeline';
 import {agendaPeriod} from './pages/plenary/period';
 import {cacheByDay} from './pages/news/day-cache';
@@ -1869,9 +1870,8 @@ function Calendar({ m, openDay: openDay0, openVote, cm, setCm, day, cq }: { cq?:
   /* П2 (12.11.2026): плановое событие — день сегодня или впереди, голосований/повестки еще нет; показывается пунктиром «ожидается» */
   const plan = (x: any) => !!x && x.s !== 'cancelled' && !(DATA[x.d] || '').trim() && pd(x.d) >= pd(today);
   const gPlan = (x: any) => !!x && pd(x[0]) >= pd(today) && !(GOVA[x[0]] || []).length;
-  const P: Record<string, any> = Object.fromEntries(CAL.p.map((x: any) => [x.d, x]));
-  const G: Record<string, any> = Object.fromEntries(CAL.g.map((x: any) => [x[0], x]));
-  const OG: Record<string, any[]> = {}; const OGNT: Record<string, any[]> = {}; ORG.forEach((x: any) => { if (orgPub(x)) (OG[x.d] = OG[x.d] || []).push(x); else if (orgNoText(x)) (OGNT[x.d] = OGNT[x.d] || []).push(x); });
+  const { plenaryByDay, governmentByDay, publishedByDay, missingTextByDay } = useMemo(
+    () => indexCalendarDays<CalendarPlenaryDay, string[], any>(CAL.p, CAL.g, ORG, (row) => row[0], orgPub, orgNoText), [findGen]);
   const wk = (d: Date) => { const x = CAL.w.find((w: any) => pd(w[0]) <= d && d <= pd(w[1])); return x ? x[2] : null; };
   const dk = t.kind ? t.kind === 'dark' : DK;
   const blue = t.text.accent, green = dk ? '#3CCB9C' : '#009E73', amber = dk ? '#F2B53A' : '#E69F00'; const SELC = dk ? '#C4A5FF' : '#6A3FD1', SELB = dk ? 'rgba(160,120,255,0.24)' : 'rgba(110,60,220,0.13)'; const neu = 'rgba(120,120,128,0.10)', reg = neu, regD = dk ? '#E58BC2' : '#CC5A9E', comD = dk ? '#9AA7C7' : '#6B7A99', grey = t.text.tertiary;
@@ -1881,7 +1881,7 @@ function Calendar({ m, openDay: openDay0, openVote, cm, setCm, day, cq }: { cq?:
   const ck = calCk;
   const cks = useMemo(() => calCks(), []);
   const cell = (d: Date, inM: boolean, wl?: boolean) => {
-    const s = fd(d); const gdOn = cof('gd'); const p0 = P[s]; const p = p0 && p0.s !== 'off' ? p0 : undefined; const g = cof('gov') ? G[s] : undefined; const og0 = (OG[s] || []).filter((x: any) => cof(x.o)); const og = og0.length ? og0 : undefined; const has = DAYS.includes(s); const w = wk(d); const isT = s === today;
+    const s = fd(d); const gdOn = cof('gd'); const p0 = plenaryByDay[s]; const p = p0 && p0.s !== 'off' ? p0 : undefined; const g = cof('gov') ? governmentByDay[s] : undefined; const og0 = (publishedByDay[s] || []).filter((x: any) => cof(x.o)); const og = og0.length ? og0 : undefined; const has = DAYS.includes(s); const w = wk(d); const isT = s === today;
     const isS = sd === s; const click: (() => void) | undefined = () => { setSd(isS ? null : s); setEx(null); if (!isS) requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-evh]') as HTMLElement | null; if (!el) return; const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gd-top')) || 0) * GZ; const dy = el.getBoundingClientRect().top - off - 8; if (dy > 0 || (!m && dy < -3)) scrollByDelta(dy, 'smooth'); })); };
     const bud = p && (!!BUDP[s] || (p.a || []).some((a: any) => /^Федеральный бюджет/.test(a[1] || '')));
     /* П12 (12.11.2026): насыщенность дня — голосования, документы органов, заседания; чем больше, тем плотнее подсветка клетки */
@@ -1947,11 +1947,11 @@ function Calendar({ m, openDay: openDay0, openVote, cm, setCm, day, cq }: { cq?:
   const isCur = cm === ck(now); const inM = (d: string, e?: string) => ck(pd(d)) === cm || (!!e && ck(pd(e)) === cm);
   const nk = (k: string) => ck(new Date(+k.slice(3), +k.slice(0, 2), 1));
   const lim = (() => { const x = new Date(now.getFullYear(), now.getMonth(), now.getDate()); let n = 0; while (n < 2) { x.setDate(x.getDate() + 1); if (x.getDay() % 6 !== 0) n++; } return x; })();
-  const evOf = (mk: string): any[] => { const cur = mk === ck(now); const okD = (d: string, e?: string) => { const a = pd(d); if (a > lim) return false; return ck(a) === mk || (!!e && ck(pd(e)) === mk) || (cur && a > now); }; return [
+  const evOf = useMemo(() => memoizeMonthEvents((mk: string): any[] => { const cur = mk === ck(now); const okD = (d: string, e?: string) => { const a = pd(d); if (a > lim) return false; return ck(a) === mk || (!!e && ck(pd(e)) === mk) || (cur && a > now); }; return [
     ...CAL.p.filter((p: any) => p.s !== 'off' && cof('gd') && okD(p.d)).map((p: any) => ({ d: p.d, k: 'p', p })),
     ...CAL.g.filter((g: any) => cof('gov') && okD(g[0])).map((g: any) => ({ d: g[0], k: 'g', g })),
-    ...Object.keys(OG).filter((d) => okD(d)).flatMap((d) => ORGKG.map((og) => ({ d, k: 'o', og, o: OG[d].filter((x: any) => x.o === og && cof(og)) }))).filter((e: any) => e.o.length),
-  ].filter((e: any) => mk === ck(now) || ck(pd(e.d)) === mk || e.k === 'r').sort((a, b) => +pd(b.d) - +pd(a.d) || (a.k === 'r' ? -1 : b.k === 'r' ? 1 : 0)); };
+    ...Object.keys(publishedByDay).filter((d) => okD(d)).flatMap((d) => ORGKG.map((og) => ({ d, k: 'o', og, o: publishedByDay[d].filter((x: any) => x.o === og && cof(og)) }))).filter((e: any) => e.o.length),
+  ].filter((e: any) => mk === ck(now) || ck(pd(e.d)) === mk || e.k === 'r').sort((a, b) => +pd(b.d) - +pd(a.d) || (a.k === 'r' ? -1 : b.k === 'r' ? 1 : 0)); }), [findGen, COF, today, publishedByDay]);
   const tchip = (ty: string) => ty ? <span style={{ display: 'inline-flex', alignItems: 'center', padding: '2px 8px', borderRadius: 9999, fontSize: 12, fontWeight: 600, lineHeight: 1.4, whiteSpace: 'nowrap', background: t.bg.subtle, color: t.text.secondary, border: `1px solid ${t.border.subtle}` }}>{ty}</span> : null;
   const pill = (txt: string, c: string, dashed?: boolean) => <span style={{ fontSize: 12, padding: '1px 8px', borderRadius: 10, border: `1px ${dashed ? 'dashed' : 'solid'} ${c}`, color: c, whiteSpace: 'nowrap' }}>{txt}</span>;
   const evList = (mk: string, dv?: boolean, om?: boolean, selected?: any[]) => { const ev = (selected || evOf(mk).filter(evHit)).filter((e: any) => dv || !sd || (e.k === 'r' ? pd(e.w[0]) <= pd(sd) && pd(sd) <= pd(e.w[1]) : e.d === sd)).map((e: any) => (e.k === 'o' && (qn || fon) ? { ...e, o: e.o.filter(oq).filter((x: any) => !fon || zOkG(otg(x))) } : e)); if ((dv || om) && !ev.length) return null; return <div key={'e' + mk + (dv ? '' : om ? '|om' : '|' + (sd || ''))} /* 16.11.2026: без анимации появления — список дней не «опускается» при открытии календаря */ style={{ flex: m ? '1 1 100%' : '1 1 22rem', minWidth: 0 }}>
@@ -2047,8 +2047,8 @@ function Calendar({ m, openDay: openDay0, openVote, cm, setCm, day, cq }: { cq?:
           const auto = !!qn || fon || osub; /* 16.11.2026: выбран не каждый орган — дни раскрыты, все подряд */
           const svc = (s: string): [string, string, string][] => []; /* 12.11.2026: блоки «Работа в комитетах» / «Работа в регионах» убраны */
           const real = ev.filter((e: any) => e.k !== 'r' && !(e.k === 'p' && plan(e.p)) && !(e.k === 'g' && gPlan(e.g))); /* 16.11.2026: строки «ожидается» в списке не нужны (решение владельца) — запланированное видно только отметкой в сетке */
-          const ntOf = (s: string) => (OGNT[s] || []).filter((x: any) => cof(x.o));
-          const ds: string[] = sd ? [sd] : Array.from(new Set<string>([...real.map((e: any) => e.d), ...Object.keys(OGNT).filter((d) => ntOf(d).length)])).sort((a, b) => +pd(b) - +pd(a));
+          const ntOf = (s: string) => (missingTextByDay[s] || []).filter((x: any) => cof(x.o));
+          const ds: string[] = sd ? [sd] : Array.from(new Set<string>([...real.map((e: any) => e.d), ...Object.keys(missingTextByDay).filter((d) => ntOf(d).length)])).sort((a, b) => +pd(b) - +pd(a));
           const days = ds.map((s) => ({ s, es: real.filter((e: any) => e.d === s), sv: svc(s) })).filter((x) => x.es.length > 0 || ntOf(x.s).length > 0 || (!!sd && x.sv.length > 0));
           if (!days.length) return ev.length ? <div style={{ ...card(t), padding: '14px 16px', color: t.text.secondary }}>{auto ? 'Ничего не найдено' : sd ? 'В этот день событий нет' : 'Событий нет'}</div> : null;
           const dOn = (s: string) => (s in dyo ? dyo[s] : auto || !!sd); /* 14.11.2026: выбранный в календаре день открыт сразу, со всеми органами */
