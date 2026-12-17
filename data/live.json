@@ -1,5 +1,5 @@
 {
-"upd": "17.12.2026 21:26",
+"upd": "17.12.2026 21:50",
 "status": {
 "gd": "ok n=30 pages=2",
 "gov": "ok n=20",
@@ -13,6 +13,13 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "minfin",
+"d": "17.12.2026",
+"tm": "21:35",
+"t": "Антон Силуанов: Республика Татарстан сохраняет устойчивость бюджета и наращивает возможности для развития",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40831-anton_siluanov_respublika_tatarstan_sokhranyaet_ustoichivost_byudzheta_i_narashchivaet_vozmozhnosti_dlya_razvitiya"
+},
 {
 "o": "gov",
 "d": "17.12.2026",
