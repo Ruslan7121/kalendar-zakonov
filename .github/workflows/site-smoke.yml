@@ -1,0 +1,27 @@
+name: Published site smoke check
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: [deploy]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: published-site-smoke
+  cancel-in-progress: true
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Проверить живую сборку
+        run: |
+          set -o pipefail
+          python3 pipeline/tools/site_smoke.py | tee -a "$GITHUB_STEP_SUMMARY"
