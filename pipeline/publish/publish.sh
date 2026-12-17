@@ -71,13 +71,24 @@ if [ $DRY -eq 0 ]; then
   git merge-base --is-ancestor "$SRC_SHA" "$REMOTE/$SRCB" || die "коммит $SRC_SHORT ещё не отправлен в $REMOTE/$SRCB — сначала git push"
 fi
 
+# The collector may commit diagnostics without triggering a new tests run.
+same_inputs() {
+  git merge-base --is-ancestor "$1" "$2" &&
+    git diff --quiet "$1" "$2" -- . ':(exclude)out/raw/days/*.json' ':(exclude)out/organs/status.json'
+}
+
 # A workflow_run can complete after another push. Only publish exactly the tested revision.
 if [ "${GITHUB_EVENT_NAME:-}" = workflow_run ] && [ "$DRY" = 0 ]; then
   tested=$(node -p "require(process.env.GITHUB_EVENT_PATH).workflow_run.head_sha")
-  [ "$tested" = "$SRC_SHA" ] && [ "$tested" = "$(git rev-parse "$REMOTE/$SRCB")" ] || {
+  same_inputs "$tested" "$SRC_SHA" && same_inputs "$tested" "$REMOTE/$SRCB" || {
     echo "publish.sh: main изменился после тестов $tested, ожидаем проверку новой версии"
     exit 0
   }
+  if [ "$tested" != "$SRC_SHA" ]; then
+    git switch --detach "$tested"
+    SRC_SHA=$tested
+    SRC_SHORT=$(git rev-parse --short HEAD)
+  fi
 fi
 
 # 2. сборка (П6: сначала проверка схемы данных — битые данные не публикуются)
@@ -171,8 +182,8 @@ PUB_SHA=$(git rev-parse HEAD)
 # и переносим свой коммит поверх нее (файлы разные, конфликта нет); иначе — ошибка
 for try in 1 2 3; do
   if [ "${GITHUB_EVENT_NAME:-}" = workflow_run ]; then
-    latest=$(git ls-remote --exit-code "$REMOTE" "refs/heads/$SRCB" | cut -f1)
-    [ "$latest" = "$SRC_SHA" ] || { echo "publish.sh: за время сборки main обновился, пропуск"; exit 0; }
+    git fetch -q "$REMOTE" "$SRCB"
+    same_inputs "$SRC_SHA" FETCH_HEAD || { echo "publish.sh: за время сборки main обновился, пропуск"; exit 0; }
   fi
   git push -q "$REMOTE" "HEAD:refs/heads/$BRANCH" && break
   [ "$try" = 3 ] && die "push в $BRANCH отклонен после 3 попыток"
