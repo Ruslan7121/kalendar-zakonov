@@ -28,6 +28,24 @@
   "u": "http://publication.pravo.gov.ru/document/0001202612170002"
  },
  {
+  "id": "mintrud:https://mintrud.gov.ru/docs/mintrud/orders/3281#17.12.2026",
+  "o": "mintrud",
+  "d": "17.12.2026",
+  "ty": "решение",
+  "k": "Приказ",
+  "t": "Приказ № 558 от 27.12.2026: Об утверждении плана проведения проверок и контроля деятельности подведомственных Министерству труда и социальной защиты Российской Федерации федеральных государственных учреждений на 2027 год",
+  "u": "https://mintrud.gov.ru/docs/mintrud/orders/3281"
+ },
+ {
+  "id": "mintrud:https://mintrud.gov.ru/employment/425#17.12.2026",
+  "o": "mintrud",
+  "d": "17.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Кадровые центры будут получать больше данных о высвобождаемых работниках",
+  "u": "https://mintrud.gov.ru/employment/425"
+ },
+ {
   "id": "minfin:http://publication.pravo.gov.ru/document/0001202612170006#17.12.2026",
   "o": "minfin",
   "d": "17.12.2026",
@@ -59,6 +77,15 @@
   "u": "http://publication.pravo.gov.ru/document/0001202612170005",
   "tf": "Приказ № 171н от 09.11.2026: Об утверждении Положения об оплате труда работников федерального казенного учреждения \"Государственное учреждение по эксплуатации административных зданий и дачного хозяйства Министерства финансов Российской Федерации\" по основному виду экономической деятельности: \"Управление эксплуатацией жилого фонда за вознаграждение или на договорной основе",
   "x": "Зарегистрирован Минюстом 16.12.2026 № 89665"
+ },
+ {
+  "id": "minfin:https://minfin.gov.ru/ru/press-center/?id_4=40830-vitse-premer__ministr_finansov_anton_siluanov_stal_gostem_programmy_vecher_s_vladimirom_solovevym_na_tk_rossiya_1#17.12.2026",
+  "o": "minfin",
+  "d": "17.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Вице-премьер – Министр финансов Антон Силуанов стал гостем программы «Вечер с Владимиром Соловьевым» на ТК «Россия 1»",
+  "u": "https://minfin.gov.ru/ru/press-center/?id_4=40830-vitse-premer__ministr_finansov_anton_siluanov_stal_gostem_programmy_vecher_s_vladimirom_solovevym_na_tk_rossiya_1"
  },
  {
   "id": "pres:http://publication.pravo.gov.ru/document/0001202612160018#16.12.2026",
