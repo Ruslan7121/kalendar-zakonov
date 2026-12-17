@@ -13,9 +13,9 @@ votes_day.py ДЕНЬ (DATA) или calendar_update.py + cal_merge.py (CAL).
 (--to). Сегодняшний день без DATA — «ещё не собран», не пропуск (если только официальный список уже не показывает голосования).
 
 Что считается пропуском (код выхода 1):
-  DATA  · vote.duma.gov.ru (days/<день>.json или --online) показывает голосования, а в DATA их нет / меньше;
+  DATA  · vote.duma.gov.ru (days/<день>.json или --online) показывает голосования, а в DATA не хватает номеров или есть противоречие с отметкой об отсутствии голосований;
         · день в CAL.p со статусом held/confirmed уже прошёл, а в DATA голосований нет и нет подтверждения «голосований не было»;
-        · прошедший рабочий день без ключа в DATA и без официального подтверждения, что голосований не было
+        · прошедший рабочий день без строк голосований в DATA и без официального подтверждения, что голосований не было
           (подтверждение: NV в canvas, days/<день>.json с novotes=1 или «ничего не найдено» на vote.duma.gov.ru при --online).
   CAL   · рабочий день не покрыт ни одной неделей CAL.w (тип недели неизвестен);
         · в день есть голосования (DATA или официальный список), а записи CAL.p нет.
@@ -31,11 +31,12 @@ votes_day.py ДЕНЬ (DATA) или calendar_update.py + cal_merge.py (CAL).
 Код выхода: 0 — пропусков нет, 1 — есть пропуски DATA/CAL, 2 — canvas не прочитан.
 """
 
-import sys, os, re, json, argparse, datetime as dt
+import sys, os, re, json, argparse, tempfile, datetime as dt
 
 sys.path[:0] = [
     os.path.dirname(os.path.abspath(__file__)),
     os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib'),
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'collect'),
 ]
 import common as C
 
@@ -80,7 +81,7 @@ def is_working(d, skip=()):
     return d.weekday() < 5 and (d.day, d.month) not in HOLIDAYS and fdate(d) not in skip
 
 
-def load_canvas(src):
+def load_canvas(src, vote_ids=None):
     """→ data{день: число строк голосований (0 — пустой ключ)}, nv{день}, cal{w,p,g}."""
     data = {}
     i = src.find('const DATA')
@@ -92,6 +93,8 @@ def load_canvas(src):
     for m in re.finditer(r"^DATA\['(\d\d\.\d\d\.\d{4})'\] =", src, re.M):
         data[m.group(1)] = 0
     for v in C.votes(src):
+        if vote_ids is not None:
+            vote_ids.setdefault(v[0], set()).add(v[1])
         data[v[0]] = data.get(v[0], 0) + 1
     nv = set()
     k = src.find('const NV: Record<string, any> = ')
@@ -112,12 +115,26 @@ def official_day(day, online, state):
     p = os.path.join(DAYS_DIR, f'{day}.json')
     if os.path.exists(p):
         try:
-            j = json.load(open(p))
-            if j.get('novotes'):
-                return {'src': p, 'n': 0, 'none': True}
-            return {'src': p, 'n': len(j.get('votes', [])) + len(j.get('gaps', [])), 'none': False}
-        except Exception:
-            pass
+            with open(p, encoding='utf-8') as f:
+                record = json.load(f)
+            if not isinstance(record, dict) or record.get('date') != day:
+                raise ValueError('неверная дата')
+            votes, gaps = record.get('votes', []), record.get('gaps', [])
+            if not isinstance(votes, list) or not isinstance(gaps, list):
+                raise ValueError('неверный список голосований')
+            # votes_day.py includes a vote in both lists when only the faction breakdown is missing.
+            ids = set()
+            for row in votes + gaps:
+                if not isinstance(row, dict) or not re.fullmatch('[0-9]+', str(row.get('id'))):
+                    raise ValueError('нет номера голосования')
+                ids.add(str(row['id']))
+            none = record.get('novotes') == 1
+            if none == bool(ids):
+                raise ValueError('список не согласован с отметкой об отсутствии голосований')
+            return {'src': p, 'n': len(ids), 'ids': sorted(ids), 'none': none}
+        except (OSError, ValueError) as exc:
+            if not online:
+                return {'src': p, 'n': None, 'none': False, 'err': f'не проверено: ошибка файла дня ({exc})'}
     if not online:
         return None
     if state.get('down'):
@@ -130,21 +147,28 @@ def official_day(day, online, state):
     import votes_day as V
 
     url = f'{V.BASE}/?from={day}&to={day}'
-    out = f'/tmp/gap_check_{day}.html'
-    h = open(out, errors='ignore').read() if C.fetch(url, out, int(os.environ.get('GAP_FETCH_DEADLINE', '60'))) else ''
+    h = ''
+    with tempfile.TemporaryDirectory(prefix='gap-check-') as folder:
+        out = os.path.join(folder, 'day.html')
+        if C.fetch(url, out, int(os.environ.get('GAP_FETCH_DEADLINE', '60'))):
+            with open(out, errors='ignore') as page:
+                h = page.read()
     if not h or ('date-head' not in h and 'ничего не найдено' not in h):
         state['down'] = True
         C.log('gap_check_fail.log', f'{day} список дня недоступен: {url}')
         return {'src': url, 'n': None, 'none': False, 'err': f'не проверено: источник недоступен ({url})'}
     rows, maxp, empty = V.parse_list(h)
-    rows = [r for r in rows if r['day'] == day]
     if empty and not rows:
         return {'src': url, 'n': 0, 'none': True}
+    rows = [r for r in rows if r['day'] == day]
+    if not rows:
+        return {'src': url, 'n': None, 'none': False, 'err': 'не проверено: список дня не распознан'}
     return {'src': url, 'n': len(rows) if maxp == 1 else None, 'pages': maxp, 'none': False}
 
 
 def check(src, d_from=None, d_to=None, online=False, skip=(), today=None):
-    data, nv, cal = load_canvas(src)
+    vote_ids = {}
+    data, nv, cal = load_canvas(src, vote_ids)
     today = today or moscow_today()
     P = {p['d']: p for p in cal.get('p', [])}
     G = {x[0] for x in cal.get('g', [])}
@@ -173,7 +197,14 @@ def check(src, d_from=None, d_to=None, online=False, skip=(), today=None):
         has_off_votes = bool(off and not off.get('none') and not off.get('err'))
         gd, gc, info = [], [], []
         # DATA
-        if has_off_votes and (n or 0) < (off['n'] or 1):
+        if off and off.get('err'):
+            warn.append(f'{s}: {off["err"]}')
+        missing = sorted(set(off.get('ids', [])) - vote_ids.get(s, set())) if off else []
+        if confirmed_none and (n or has_off_votes):
+            gd.append('отметка «голосований не было» противоречит списку голосований — проверить источник')
+        if missing:
+            gd.append(f'vote.duma.gov.ru: в DATA нет номеров ({len(missing)}): {", ".join(missing)} → votes_day.py {s}')
+        elif has_off_votes and (n or 0) < (off['n'] or 1):
             gd.append(
                 f'vote.duma.gov.ru: голосований {off["n"] if off["n"] is not None else "есть (страниц: %s)" % off.get("pages")}, в DATA {n or 0}{" (сегодня: заседание может ещё идти)" if is_today else ""} → votes_day.py {s}'
             )
@@ -182,9 +213,9 @@ def check(src, d_from=None, d_to=None, online=False, skip=(), today=None):
                 f'CAL.p: заседание ({p.get("s")}), а в DATA голосований нет'
                 + (f'; {off["err"]}' if off and off.get('err') else ' → votes_day.py ' + s)
             )
-        elif not is_today and not in_data and not confirmed_none:
+        elif not is_today and not n and not confirmed_none:
             gd.append(
-                'нет DATA и нет официального подтверждения, что голосований не было'
+                'нет записей DATA и нет официального подтверждения, что голосований не было'
                 + (
                     f'; {off["err"]}'
                     if off and off.get('err')
@@ -193,7 +224,7 @@ def check(src, d_from=None, d_to=None, online=False, skip=(), today=None):
             )
         if is_today and not in_data and not has_off_votes:
             info.append('сегодня: DATA ещё не собран (не пропуск)')
-        if confirmed_none and not in_data:
+        if confirmed_none and not in_data and not has_off_votes:
             info.append('голосований не было (официально), ключа DATA нет — так и задумано')
         # CAL
         if wk is None and not p:
