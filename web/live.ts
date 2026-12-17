@@ -1,4 +1,4 @@
-type NewsItem = { u: string; t: string; o: string; d: string; tm?: string; x?: string; b?: string[] };
+import { normU, type LiveNewsItem as NewsItem } from '../src/pages/news/source-index';
 
 function sameItem(a: NewsItem, b: NewsItem) {
   return (
@@ -56,17 +56,23 @@ export function createLiveNews(base: () => string, notify: () => void) {
       if (!J.items.every(validItem)) return;
       const seen = new Set<string>();
       const items: NewsItem[] = J.items.filter((item: NewsItem) => {
-        if (seen.has(item.u)) return false;
-        seen.add(item.u);
+        const key = normU(item.u);
+        if (seen.has(key)) return false;
+        seen.add(key);
         return true;
       });
       const changed = items.length !== live.items.length || items.some((x, i) => !sameItem(x, live.items[i]));
       live.upd = J.upd || '';
       if (changed) {
-        const had = new Set(live.items.map((x) => x.u));
-
-        for (const url of live.fresh) if (!seen.has(url)) live.fresh.delete(url);
-        if (live.base) for (const x of items) if (!had.has(x.u)) live.fresh.add(x.u);
+        const had = new Set(live.items.map((x) => normU(x.u)));
+        const fresh = new Set(Array.from(live.fresh, normU));
+        // Keep the notification if only the link spelling changed.
+        live.fresh.clear();
+        if (live.base)
+          for (const x of items) {
+            const key = normU(x.u);
+            if (fresh.has(key) || !had.has(key)) live.fresh.add(x.u);
+          }
         live.items = items;
         notify();
       }
