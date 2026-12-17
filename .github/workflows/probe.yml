@@ -18,7 +18,7 @@ jobs:
       ORGANS_PROXY: '1'  # 18.11.2026: как в organs/news — сайты министерств с серверов GitHub закрыты, берем через RU-прокси
       GD_DUMA: ${{ github.workspace }}/../duma
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
