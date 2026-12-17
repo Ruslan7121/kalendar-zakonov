@@ -51,6 +51,16 @@ jobs:
           # 19.11.2026: тексты новых документов органов (сканы PDF publication.pravo.gov.ru) — pdftotext и tesseract rus
           sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-rus >/dev/null || echo 'tesseract не установлен — тексты сканов будут отмечены fail'
           mkdir -p "$GD_DUMA/lists" "$GD_DUMA/bills" "$GD_DUMA/days"
+      - name: Chrome
+        run: |
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          test -n "$CHROME" && "$CHROME" --version
+          echo "CHROME=$CHROME" >> "$GITHUB_ENV"
+      # 22.11.2026: WebKit (движок Safari/Telegram на iPhone) для tests/js/test_webkit.browser.mjs; версия Playwright закреплена
+      - name: WebKit (Playwright)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps webkit
       - name: Кэш конвейера (списки RU-прокси)
         uses: actions/cache@v5
         with:
