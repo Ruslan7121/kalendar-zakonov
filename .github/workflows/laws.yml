@@ -63,6 +63,18 @@ jobs:
       - name: Проверка схемы данных
         if: ${{ !inputs.only_check }}
         run: node pipeline/check/validate_data.mjs
+      - name: Chrome
+        if: ${{ !inputs.only_check }}
+        run: |
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          test -n "$CHROME" && "$CHROME" --version
+          echo "CHROME=$CHROME" >> "$GITHUB_ENV"
+      # 22.11.2026: WebKit (движок Safari/Telegram на iPhone) для tests/js/test_webkit.browser.mjs; версия Playwright закреплена
+      - name: WebKit (Playwright)
+        if: ${{ !inputs.only_check }}
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps webkit
       - name: Проверка типов и тесты
         if: ${{ !inputs.only_check }}
         id: tests
