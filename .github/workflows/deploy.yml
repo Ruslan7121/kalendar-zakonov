@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: deploy-gh-pages
   cancel-in-progress: false
@@ -29,8 +30,21 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
+          cache: npm
       - name: npm install (react, esbuild — версии закреплены в package.json)
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+      - name: Подтвердить проверенную версию для ручного запуска
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA="$(git rev-parse HEAD)"
+          STATE="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs" -f head_sha="$SHA" -f branch=main -f per_page=10 --jq '.workflow_runs[0].conclusion // ""')"
+          if [ "$STATE" != success ]; then
+            echo "::error::Сначала успешно запустите tests для этого коммита main."
+            exit 1
+          fi
+          echo "PUBLISH_TESTED_SHA=$SHA" >> "$GITHUB_ENV"
       - name: Автор коммита в gh-pages
         run: |
           git config user.name "github-actions[bot]"

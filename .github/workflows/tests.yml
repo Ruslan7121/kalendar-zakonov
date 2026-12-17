@@ -29,8 +29,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
+          cache: npm
       - name: npm install (react, esbuild — версии закреплены в package.json)
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       # 22.11.2026: проверка стиля — ESLint (скрипты .mjs), Prettier (код сайта и скрипты), ruff (Python); версии закреплены
       - name: Установка ruff
         run: pip install -q -r requirements-dev.txt
@@ -48,4 +49,20 @@ jobs:
           npx playwright install --with-deps webkit
       # 19.11.2026: pipeline/check/ci_tests.sh — проверка типов и тесты; код 3 («тексты не готовы»: SHORT, «Суть», метки) — предупреждение, не ошибка
       - name: Проверка типов и тесты (pipeline/check/ci_tests.sh)
+        id: suite
         run: bash pipeline/check/ci_tests.sh; rc=$?; [ $rc = 0 ] || [ $rc = 3 ]
+      - name: Краткий отчет о качестве
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.suite.outcome }}
+          TEST_OK: ${{ steps.suite.outputs.ok }}
+          TEXTS_PENDING: ${{ steps.suite.outputs.texts }}
+        run: |
+          python3 pipeline/tools/quality_summary.py "$RUNNER_TEMP/ci_tests.log" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-log
+          path: ${{ runner.temp }}/ci_tests.log
+          if-no-files-found: ignore
+          retention-days: 14
