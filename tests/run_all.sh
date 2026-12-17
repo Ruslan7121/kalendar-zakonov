@@ -10,7 +10,7 @@ export GD_ROOT="${GD_ROOT_TEST:-$(mktemp -d /tmp/gd-test-root.XXXXXX)}"; mkdir -
 # Workflow daily и organs при коде 3 коммитят и публикуют данные, при коде 1 — коммитят только сырые данные и не публикуют.
 fail=0; texts=0; run() { echo "== $*"; "$@"; local rc=$?; [ $rc = 0 ] && return; if [ $rc = 3 ]; then echo "TEXTS: $*"; texts=1; else echo "FAIL: $*"; fail=1; fi; }
 for t in tests/python/test_*.py; do run python3 "$t"; done
-[ -d node_modules ] || npm install --no-audit --no-fund
+[ -x node_modules/.bin/esbuild ] || npm ci --no-audit --no-fund || exit 1
 # пункт 10: data/*.json совпадают с src/data.ts; заодно пишется web/gen/ (код сайта без данных), его собирают тесты сайта
 run node pipeline/merge/split_data.mjs --check
 for t in tests/js/test_*.mjs; do
