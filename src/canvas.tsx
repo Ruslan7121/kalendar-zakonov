@@ -1,3 +1,4 @@
+import {isOfficialSource} from './ui/sources.mjs';
 import {groupAgencies} from './pages/agencies/groups';
 import {groupLaws,lawArchive} from './pages/laws/timeline';
 import {agendaPeriod} from './pages/plenary/period';
@@ -29,10 +30,10 @@ import { LIGHT, DARK, SYS_L, SYS_D, INK_L, INK_D, SYS, INK, Exp, DKCSS } from '.
 import { TG, TG_APP, STATS_URL, NOTIF_UI, tgShare, tgLinkVote, ON_SITE, SITE, myStartPack, BOT_TG } from './ui/telegram';
 import { THO0, F, FNAME, gdMk } from './ui/loader';
 import { NV_STG, nvMix, nvPill, RMO, OBOX, OBODY, CARD_UP, CARD_FADE, playCardOut, useBgLock } from './ui/nv';
-import { MON, pendTxt, MONN, dayLabel, FMT, CATS, T300, CATS_S, WORD, pZa, pos, isOff, billNo, normRead, QS, PIN, shareLink, SHARE_PV, DEP, DEP7, INI_ADD, iniInfo, FT, ftScan, FFULL, rejMot, voteQ, REJ_CATS, REJ_CATS_S, READW, readWord, setOMS, useOMS, TRL, tagSlug, SRCS, pd, fd, calCk, AGSH, VSEL, VSUB, setVsel, useVsel, voteLbl, RD, RSTAT, URLF, stuckFrame, pinCorners, PinSpacer, GEN0, GEN1, GEN2, calGenie } from './ui/misc';
+import { MON, pendTxt, MONN, dayLabel, FMT, CATS, T300, CATS_S, WORD, pZa, pos, billNo, normRead, QS, PIN, shareLink, SHARE_PV, DEP, DEP7, INI_ADD, iniInfo, FT, ftScan, FFULL, rejMot, voteQ, REJ_CATS, REJ_CATS_S, READW, readWord, setOMS, useOMS, TRL, tagSlug, SRCS, pd, fd, calCk, AGSH, VSEL, VSUB, setVsel, useVsel, voteLbl, RD, RSTAT, URLF, stuckFrame, pinCorners, PinSpacer, GEN0, GEN1, GEN2, calGenie } from './ui/misc';
 import { ORGI, ORGNM, OMZ, OrgMark, WDN, NEWSU, newsOnly, NSRC, NItem, ORGTY, orgSut, orgWho, orgIsDoc, orgHasTexts, orgNoText, orgNo, OMD, OMF, OMA, OMMON, OMWD, OMMN, OMMI, OMPL, OMKN, OMKP, omKind, omKP, OMNOM, omCut, omLegal, OMTC, omTitle, omTitle0, OMM, OMS, OML, omMkD, omRng, OMPER, WDF, EMI, WD7, PHItem, KPL, orgKinds, FRO, useHSlot, COLS, RES_SKIP, BUDP, ORGK, ORGKG, ORGG, ORGGS, ORGGO, ORGC, ORGGC, grpCol, orgCol, CARDS, WDS, WDL } from './ui/orgs';
 import { TRK, readStage, splitTag, Rep, MH, FSub, parseFull, svTop, scrollPar, svScroller, svPin, svBack, useFloat } from './ui/sv';
-import { LCUR, lawId, lawSearch, isAct, lawLinks, lawShare, lmname, MPR, plz } from './ui/laws';
+import { LCUR, lawId, lawSearch, lawLinks, lawShare, lmname, MPR, plz } from './ui/laws';
 import { hlq, ZL, FAV_KEY, FL, lawNo, STAR_Y, NOFAV, zKeyR, qHit, gaTxt, GroupReset, TagSearch, ZChip, COK, COL, MYK, MyN, MyS, MySet, MY_MAX, MYL, normQ, FPill, zMatch, countTags, zHit, zOff } from './ui/filters';
 import { rowMatcher, wordMatcher, indexDocs, incrementalIndex } from './ui/find';
 import { useEscape } from './ui/layers';
@@ -793,12 +794,12 @@ function newsItems(d: string): NItem[] {
   ([['gd', fs['Госдума'] || []], ['gov', fs['Правительство'] || []]] as [string, FSub[]][]).forEach(([o, subs]) => subs.forEach(([h, it]) => it.forEach(([x, u]) => {
     const [tg, tx] = /Главное|Постановления|Законопроекты/.test(h) ? splitTag(x) : [null, x];
     out.push({ o, sec: /^Главное/.test(h) ? '' : h, tag: tg, text: tx, sub: '', u: u || '' }); })));
-  ORGK.forEach((o) => newsOrg(o, d).forEach((x: any) => out.push({ o, sec: '', tag: null, text: x.st || x.t || '', sub: orgSut(x)[0] || x.x || '', u: x.u && isOff(x.u) ? x.u : '' })));
+  ORGK.forEach((o) => newsOrg(o, d).forEach((x: any) => out.push({ o, sec: '', tag: null, text: x.st || x.t || '', sub: orgSut(x)[0] || x.x || '', u: x.u && isOfficialSource(x.u) ? x.u : '' })));
   return mergeDayNews(d,out,liveNewsIndex(liveAll()),liveFresh(),calUrls());
 }
 /* 16.11.2026: лента для календаря — orgs: выбранные в «Фильтрах» органы, новости и документы всех дней подряд (без нажатия на день);
    only: один день (новости под событиями выбранного дня — так и в понедельник, когда у Госдумы и Правительства заседаний нет, видно, что было) */
-const orgDocs = (d: string, orgs: string[]): NItem[] => ORG.filter((x: any) => orgPub(x) && x.d === d && orgs.includes(x.o)).map((x: any) => ({ o: x.o, sec: '', tag: x.k || x.ty || null, text: x.st || x.t || '', sub: orgSut(x)[0] || x.x || '', u: x.u && isOff(x.u) ? x.u : '' }));
+const orgDocs = (d: string, orgs: string[]): NItem[] => ORG.filter((x: any) => orgPub(x) && x.d === d && orgs.includes(x.o)).map((x: any) => ({ o: x.o, sec: '', tag: x.k || x.ty || null, text: x.st || x.t || '', sub: orgSut(x)[0] || x.x || '', u: x.u && isOfficialSource(x.u) ? x.u : '' }));
 
 function NewsFeed({ m, peek, months, more, focus, orgs, only }: { m: boolean; peek?: boolean; months: string[]; more: null | (() => void); focus?: string; orgs?: string[]; only?: string }) {
   const t = useGrokTheme(); const dataVersion=useGDV(); const dk = t.kind === 'dark'; if (orgs && !only) gdNeed(months);
@@ -2013,7 +2014,7 @@ function Calendar({ m, openDay: openDay0, openVote, cm, setCm, day, cq }: { cq?:
                 <span data-plen="1" style={{ fontSize: 15, fontWeight: nd ? t.weight.semibold : undefined }}>{nd ? 'Пленарное заседание' : 'Пленарное заседание Госдумы'}</span>
                 {p.s !== 'expected' && p.s !== 'cancelled' && p.d === today ? pill('сегодня', blue) : null}{p.s === 'cancelled' ? <span data-cancel="1">{pill('отменено', amber)}</span> : null}
                 {plan(p) ? <span data-plan="1">{pill('ожидается', t.text.secondary, true)}</span> : null}
-                {BUDP[p.d] && (isOff(BUDP[p.d][1]) ? <a href={BUDP[p.d][1]} onClick={(k) => k.stopPropagation()} style={{ textDecoration: 'none' }}>{pill(BUDP[p.d][0], amber)}</a> : pill(BUDP[p.d][0], amber))}
+                {BUDP[p.d] && (isOfficialSource(BUDP[p.d][1]) ? <a href={BUDP[p.d][1]} onClick={(k) => k.stopPropagation()} style={{ textDecoration: 'none' }}>{pill(BUDP[p.d][0], amber)}</a> : pill(BUDP[p.d][0], amber))}
                 <span style={{ flex: '1 1 auto' }} />
                 <span style={{ fontSize: 13, color: nA ? t.text.accent : t.text.tertiary }}>{nA ? (nd ? (on ? '▾' : '▸') : `${a.length ? `${nd ? '' : 'Повестка: '}${wN(a.length, ZPW)}` : ''}${a.length && rs.length ? ' · ' : ''}${rs.length ? wN(rs.length, PSW) : ''}${!qn && !fon && !m && DATA[p.d] ? ` · ${plv(DATA[p.d].split('\n').filter(Boolean).length)}` : ''} ${on ? '▾' : '▸'}`) : fon && (p.a || []).length ? 'нет совпадений' : (pd(p.d) < pd(today) ? 'повестка недоступна' : 'повестка еще не опубликована')}</span>
                 {!nA && pd(p.d) < pd(today) && DAYS.includes(p.d) && <button onClick={(k) => { k.stopPropagation(); openDay(p.d); }} style={{ border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', fontSize: 13, color: t.text.accent, fontFamily: t.font.family }}>Сводка дня ›</button>}
@@ -2093,7 +2094,7 @@ function Calendar({ m, openDay: openDay0, openVote, cm, setCm, day, cq }: { cq?:
                     const sub = k === 'sf' && SFM[s] ? ((String(SFM[s].t).match(/(\d+)-е заседание/) || [])[1] ? `${String(SFM[s].t).match(/(\d+)-е заседание/)![1]}-е заседание` : '') : k === 'gov' ? [ek.some((e: any) => e.k === 'g') ? 'заседание' : '', orgKinds(ek.filter((e: any) => e.k === 'o'))].filter(Boolean).join(' · ') : orgKinds(ek);
                     return <div key={k} data-dayorg={k} style={{ display: 'flex', flexDirection: 'column', gap: 8, '--gd-dh': 'calc(var(--gd-gh, 0px) + var(--gd-ol, 0px))', '--gd-dho': 'calc(var(--gd-gh, 0px) + var(--gd-ol, 0px))' } as any /* 19.11.2026: всё закреплённое внутри органа (вкладки, шапки) — ниже строки группы и капсулы органа */}>
                       {/* 19.11.2026: подпись органа — всегда, у каждого органа группы (и у Госдумы в «Парламенте», и у единственного органа группы, например Минтранс) */ <div data-orglbl={k} ref={(el: any) => { if (el && el.parentElement) el.parentElement.style.setProperty('--gd-ol', el.offsetHeight + 'px'); }} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '2px 2px 2px', position: 'sticky', top: 'calc(var(--gd-top, 0px) + var(--gd-gh, 0px) - 1px)', zIndex: 4, background: t.bg.base, boxShadow: `0 -6px 0 0 ${t.bg.base}` } as any /* 19.11.2026: капсула органа прилипает под строкой группы, пока на экране его карточки; следующая сменяет её */}><span aria-hidden style={{ flex: 1, height: 1, background: t.border.default }} /><span data-orgcap="1" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 14px', borderRadius: 9999, fontSize: m ? 15 : 14, fontWeight: t.weight.semibold, color: t.text.primary, background: nvMix(orgCol(k, dk), 16), border: `1px solid ${nvMix(orgCol(k, dk), 50)}` }}>{k === 'sf' && SFM[s] && !sub ? SFM[s].t : CON[k]}{sub && k === 'sf' ? <span data-orgsub="1" style={{ fontWeight: 400, color: t.text.secondary }}>· {sub}</span> : null}{ge && pill(ge.g[1].replace(/^Заседание Правительства \(2026 год, (№\d+)\).*$/, '$1'), green)}</span><span aria-hidden style={{ flex: 1, height: 1, background: t.border.default }} /></div>}
-                      {k === 'gd' && BUDP[s] && <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginLeft: 4 }}>{pill(BUDP[s][0], amber)}{isOff(BUDP[s][1]) && <a href={BUDP[s][1]} style={{ textDecoration: 'none' }}>{pill(BUDP[s][0] + ' ↗', amber)}</a>}</div>}
+                      {k === 'gd' && BUDP[s] && <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginLeft: 4 }}>{pill(BUDP[s][0], amber)}{isOfficialSource(BUDP[s][1]) && <a href={BUDP[s][1]} style={{ textDecoration: 'none' }}>{pill(BUDP[s][0] + ' ↗', amber)}</a>}</div>}
                       {k === 'gd' ? <>{ek.map((e: any) => one(e, true, false, true))}{sv.map(([c, l, r]) => <div key={c} data-daysvc={c} style={{ ...card(t), boxShadow: 'none', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 10px', minHeight: 44, padding: '10px 14px', boxSizing: 'border-box', fontSize: 15, color: t.text.primary }}><span style={{ fontWeight: t.weight.semibold }}>{l}</span>{r && <span style={{ fontVariantNumeric: 'tabular-nums', color: t.text.secondary }}>{r}</span>}<span style={{ flex: '1 1 auto' }} />{pill('по распорядку', c === 'r' ? regD : comD, true)}</div>)}</> : ek.map((e: any) => one(e, true, true))}
                     </div>; })}
                 </div>}</Exp>}

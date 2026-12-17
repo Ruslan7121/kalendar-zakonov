@@ -10,7 +10,7 @@
 //   ics/plenary.ics         — календарь (.ics): пленарные заседания Госдумы — сегодняшние и будущие (с 15.11.2026); если будущих нет — последнее (27.11.2026).
 //   sitemap.xml, robots.txt
 // Только данные из data/*.json; если поля нет — оно не выводится. Запуск: node web/extras.mjs [каталог] (по умолчанию web/dist).
-import { isOff, isAct, lawSearch, lawId } from '../src/ui/sources.mjs';
+import { isOfficialSource, isOfficialActUrl, lawSearch, lawId } from '../src/ui/sources.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -508,7 +508,8 @@ const ics = (name, evs) =>
     'END:VCALENDAR',
   ].join('\r\n') + '\r\n';
 const lawSrc = (x) =>
-  ((x.src || []).find((l) => l && isAct(l.u)) || (x.src || []).find((l) => l && isOff(l.u)) || {}).u ||
+  ((x.src || []).find((l) => l && isOfficialActUrl(l.u)) || (x.src || []).find((l) => l && isOfficialSource(l.u)) || {})
+    .u ||
   lawSearch(x) ||
   'http://publication.pravo.gov.ru/';
 const LAWL = Object.values(LAWS.months || {})
@@ -542,7 +543,7 @@ for (const x of LAWL) {
   const id = lawId(x);
   const url = `${SITE}law/${id}/`;
   const src = lawSrc(x);
-  const act = isAct(src);
+  const act = isOfficialActUrl(src);
   const tags = (x.tg || [])
     .flatMap((g, gi) =>
       (g || []).map(
@@ -552,7 +553,7 @@ for (const x of LAWL) {
     )
     .join('');
   const more = (x.src || [])
-    .filter((l) => l && isOff(l.u) && l.u !== src)
+    .filter((l) => l && isOfficialSource(l.u) && l.u !== src)
     .map((l) => `<a href="${esc(l.u)}" rel="noopener">${esc(l.t || l.u)}</a>`)
     .join(' · ');
   /* 15.11.2026: страница закона — ссылка «Поделиться» с превью; человека сразу переводит в карточку закона на сайте */

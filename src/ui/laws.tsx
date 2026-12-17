@@ -1,7 +1,7 @@
 // Законы «Вступают в силу»: идентификаторы, ссылки, поиск.
 // Вынесено из src/canvas.tsx (рефакторинг 22.11.2026): код не зависит от данных сайта.
-import { isAct, isOff, lawId, lawSearch } from './sources.mjs';
-export { isAct, lawId, lawSearch };
+import { isOfficialActUrl, isOfficialSource, lawId, lawSearch } from './sources.mjs';
+export { lawId, lawSearch };
 import { MONN } from './misc';
 import { SITE } from './telegram';
 
@@ -10,9 +10,9 @@ export const LCUR = (() => {
   return `${String(n.getMonth() + 1).padStart(2, '0')}.${n.getFullYear()}`;
 })();
 export const lawLinks = (x: any): { t: string; u: string }[] => {
-  const off = (x.src || []).filter((l: any) => l && isOff(l.u));
-  const act = off.find((l: any) => isAct(l.u));
-  if (act) return [{ t: 'Официальный текст', u: act.u }, ...off.filter((l: any) => !isAct(l.u))];
+  const off = (x.src || []).filter((l: any) => l && isOfficialSource(l.u));
+  const act = off.find((l: any) => isOfficialActUrl(l.u));
+  if (act) return [{ t: 'Официальный текст', u: act.u }, ...off.filter((l: any) => !isOfficialActUrl(l.u))];
   if (off.length) return off;
   const q = lawSearch(x);
   return q ? [{ t: 'Найти официальный текст', u: q }] : [];

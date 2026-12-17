@@ -60,7 +60,6 @@ export function pos(v: number[]) {
   return { pct: `${Math.round((v[m] / s) * 100)}%`, word: WORD[m] };
 }
 /* 14.11.2026: только официальные источники (правило проекта): *.gov.ru (Госдума, СФ, pravo.gov.ru, министерства), kremlin.ru, government.ru, cbr.ru */
-export { isOff } from './sources.mjs';
 export function billNo(doc: string) {
   const m = doc.match(/(\d+-\d+)/);
   return m ? m[1] : null;

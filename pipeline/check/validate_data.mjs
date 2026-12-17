@@ -4,7 +4,7 @@
 // publish.sh останавливается, тест tests/js/test_schema.mjs падает. Только проверка: ничего не исправляет.
 // Запуск: node pipeline/check/validate_data.mjs [каталог data] (по умолчанию data/ клона)
 import { createHash } from 'node:crypto';
-import { isOff } from '../../src/ui/sources.mjs';
+import { isOfficialSource } from '../../src/ui/sources.mjs';
 import { onDocumentMap } from '../../src/ui/documents.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -153,7 +153,7 @@ for (const [mk, J] of Object.entries(months)) {
     if (seen.has(identity)) E(w, 'дубль документа');
     seen.add(identity);
     if (!isStr(o.t) || !o.t.trim()) E(w, 'нет заголовка t');
-    if (!isOff(o.u)) E(w, `ссылка «${o.u}»`);
+    if (!isOfficialSource(o.u)) E(w, `ссылка «${o.u}»`);
     // 19.11.2026: «Суть» документа органа — строка (абзацы через пустую строку) или массив абзацев; служебная строка о регистрации/опубликовании — не «Суть»
     if (o.sut !== undefined && !(isStr(o.sut) || (Array.isArray(o.sut) && o.sut.every(isStr)))) E(w, 'sut — не строки');
     if (isStr(o.sut) && /^(Зарегистрирован|Опубликован)\S*\s/.test(o.sut.trim()))
@@ -210,7 +210,8 @@ for (const [mk, a] of Object.entries((CORE.LAWS && CORE.LAWS.months) || {}))
     const w = `LAWS[${mk}#${i}]`;
     if (!okDate(x.d)) E(w, `дата «${x.d}»`);
     else if (x.d.slice(3) !== mk) E(w, 'дата закона не соответствует месяцу');
-    if (!Array.isArray(x.src) || !x.src.some((source) => isOff(source?.u))) E(w, 'нет официального источника закона');
+    if (!Array.isArray(x.src) || !x.src.some((source) => isOfficialSource(source?.u)))
+      E(w, 'нет официального источника закона');
     if (!isStr(x.title) || !x.title.trim()) E(w, 'нет title');
     const key = JSON.stringify([x.d, x.law, x.title]);
     if (lawKeys.has(key)) E(w, 'повтор закона с теми же датой, реквизитами и заголовком');

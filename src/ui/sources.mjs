@@ -7,14 +7,14 @@ function sourceUrl(value) {
     return null;
   }
 }
-export function isOff(value) {
+export function isOfficialSource(value) {
   const host = sourceUrl(value)?.hostname.replace(/^www\./, '');
   return (
     !!host &&
     (host.endsWith('.gov.ru') || ['kremlin.ru', 'government.ru', 'cbr.ru', 'xn--b1aew.xn--p1ai'].includes(host))
   );
 }
-export function isAct(value) {
+export function isOfficialActUrl(value) {
   const url = sourceUrl(value);
   if (!url) return false;
   const host = url.hostname.replace(/^www\./, '');
