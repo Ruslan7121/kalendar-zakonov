@@ -1,5 +1,5 @@
 {
- "run": "17.12.2026 10:08 МСК",
+ "run": "17.12.2026 13:13 МСК",
  "window": [
   "10.12.2026",
   "17.12.2026"
@@ -69,7 +69,7 @@
   "foiv_daily": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&periodType=daily",
    "status": "ok",
-   "n": 0
+   "n": 1
   },
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
@@ -127,5 +127,5 @@
   }
  },
  "new": 0,
- "total": 1865
+ "total": 1866
 }
