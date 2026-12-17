@@ -9,7 +9,7 @@
 | 3. Структура | `npm ci`, npm-cache в tests/deploy, Dependabot | Зависимости обновляются через PR, автоматического merge нет. |
 | 4. Производительность | `npm run measure`, workflow Quality report, Lighthouse | Lighthouse дает лабораторный базовый замер; пороги сначала предупреждают, не блокируют сбор данных. |
 | 5. Браузеры | Chrome и WebKit, четыре вкладки в светлой и темной теме | WebKit на Linux не равен физическому iPhone или Telegram. |
-| 6. Живой сайт | Published site smoke check: каждые 6 часов и после deploy | Проверяет согласованность index/version/JS/core, не собирает персональные данные; не заменяет мониторинг ошибок посетителей. |
+| 6. Живой сайт | Published site smoke check: каждые 6 часов и после deploy | Проверяет согласованность index/version/JS и хеши всех файлов данных по месяцам, не собирает персональные данные; не заменяет мониторинг ошибок посетителей. |
 | 7. Выпуск | tests → deploy, проверка точного SHA для ручного deploy, `publish.sh --restore SHA --dry-run` | Ручной deploy требует успешного tests на текущем SHA. Сборники daily/organs остаются в собственном проверяемом конвейере. |
 | 8. Отчет | GitHub Actions Summary, артефакты test-log и lighthouse-report | Отсутствующий лог/замер явно отмечается как неподтвержденный. |
 
@@ -36,5 +36,5 @@
 
 - `npm ci` → `npm run check:style` → `npm run typecheck` → `npm test`.
 - `npm run build` → `npx --yes @lhci/cli@0.17.0 autorun` (требуется рабочий Chromium/Chrome).
-- `python3 pipeline/tools/site_smoke.py` — проверка публичной сборки.
+- `python3 pipeline/tools/site_smoke.py` — проверка публичной сборки и всех ее файлов данных с контрольными суммами (live.json обновляется отдельно).
 - `python3 pipeline/tools/agent_context.py overview` — краткий контекст для ИИ.

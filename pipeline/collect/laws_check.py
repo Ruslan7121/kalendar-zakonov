@@ -4,6 +4,7 @@
 Скачивает подборки (адреса — аргументы; кроме них — подборки, на которые ссылаются скачанные страницы), выписывает из текста
 номера законов «№ N-ФЗ» и сравнивает с LAWS в src/data.ts. Печатает: каких законов из подборки нет на сайте и каких законов
 сайта нет в подборке. Данные не меняет — это отчет для ручного дополнения (тексты «Суть» пишутся по официальным источникам).
+Код 2 — хотя бы одна подборка не проверена. Совпадение номера или слов не доказывает совпадение даты вступления в силу.
 Запуск: python3 laws_check.py URL [URL ...]
 """
 
@@ -100,6 +101,26 @@ def body_text(html):
     return t
 
 
+def parse_digest(html):
+    heading = re.search(r'(?is)<h1[^>]*>(.*?)</h1>', html)
+    title = C.text(heading.group(1)).strip() if heading else ''
+    if not re.search(r'закон\w* вступа\w* в силу', title, re.I):
+        raise ValueError('не распознана подборка законов Госдумы')
+    found, items = laws_in(body_text(html)), items_in(html)
+    if not found and not items:
+        raise ValueError('в подборке не распознаны номера и пункты')
+    return title, found, items
+
+
+def source_summary(loaded, failed, pending):
+    if not loaded:
+        return 'ИТОГО: ни одна подборка не проверена; полнота законов неизвестна.', 2
+    status = f'Подборок проверено: {loaded}; недоступно/не распознано: {failed}; осталось: {pending}.'
+    if failed or pending:
+        return status + ' Сверка неполная, вывод о полноте делать нельзя.', 2
+    return status + ' Результаты — только кандидаты для сверки дат и реквизитов.', 0
+
+
 def main(urls):
     src = C.read_canvas()
     i = src.index('const LAWS: any = ') + len('const LAWS: any = ')
@@ -130,28 +151,41 @@ def main(urls):
     ]
     miss_items = []
     queue, seen, total = list(urls), set(), {}
+    loaded = failed = 0
     while queue and len(seen) < 8:
         u = queue.pop(0)
         if u in seen:
             continue
         seen.add(u)
+        if not re.fullmatch(r'https?://(?:www\.)?duma\.gov\.ru/news/\d+/?', u):
+            failed += 1
+            print(f'=== {u}: неофициальный адрес подборки')
+            continue
         h = os.path.join(DIR, re.sub(r'\W+', '_', u)[-50:] + '.html')
         if not C.fetch(u, h, 90):
+            failed += 1
             print(f'=== {u}: не загрузилась')
             continue
-        html = open(h, errors='ignore').read()
-        title = (re.search(r'(?is)<title[^>]*>(.*?)</title>', html) or [None, ''])[1]
-        found = laws_in(body_text(html))
-        print(f'=== {u}\n    {C.text(title).strip()}\n    законов в подборке: {len(found)}')
+        with open(h, errors='ignore') as f:
+            html = f.read()
+        try:
+            title, found, its = parse_digest(html)
+        except ValueError as exc:
+            failed += 1
+            print(f'=== {u}: {exc}')
+            continue
+        loaded += 1
+        print(f'=== {u}\n    {title}\n    законов в подборке: {len(found)}')
         for n, ctx in found.items():
-            print(f'    {"есть на сайте" if n in site else "НЕТ НА САЙТЕ"}: № {n} — {ctx[-200:]}')
+            print(
+                f'    {"номер есть на сайте (сверить дату)" if n in site else "НОМЕР НЕ НАЙДЕН НА САЙТЕ"}: № {n} — {ctx[-200:]}'
+            )
         total.update(found)
-        its = items_in(html)
         print(f'    пунктов подборки (подзаголовки): {len(its)}')
         for it in its:
             k, t = best(it, sitew)
             print(
-                f'    {"есть" if k >= 0.34 else "НЕТ НА САЙТЕ?"} ({k:.2f}): {it[:120]}'
+                f'    {"похоже" if k >= 0.34 else "НЕТ НА САЙТЕ?"} ({k:.2f}): {it[:120]}'
                 + (f'  ≈ {t[:80]}' if k >= 0.34 else '')
             )
             if k < 0.34:
@@ -161,16 +195,21 @@ def main(urls):
             if v not in seen and re.search(r'в (октябре|ноябре|декабре)', t):
                 queue.append(v)
                 print(f'    → подборка: {t} {v}')
+    summary, rc = source_summary(loaded, failed, len(set(queue) - seen))
+    print(summary)
+    if not loaded:
+        return rc
     print(
         f'\nПункты подборок без похожего закона на сайте ({len(miss_items)}), проверить вручную по официальному тексту:'
     )
     [print('   ', m) for m in miss_items]
     miss = [n for n in total if n not in site]
-    print(f'\nИТОГО: в подборках {len(total)} законов, нет на сайте {len(miss)}: {", ".join(miss) or "—"}')
+    print(f'\nВ ПРОВЕРЕННЫХ подборках {len(total)} номеров, не найдены на сайте {len(miss)}: {", ".join(miss) or "—"}')
     extra = [f'№ {n}: {"; ".join(v)}' for n, v in site.items() if n not in total]
     print(f'Законы сайта, которых нет в скачанных подборках ({len(extra)}; для сентября и декабря — ожидаемо):')
     [print('   ', e) for e in extra]
+    return rc
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or ['http://duma.gov.ru/news/64396/'])
+    sys.exit(main(sys.argv[1:] or ['http://duma.gov.ru/news/64396/']))

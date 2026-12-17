@@ -1,5 +1,6 @@
 """Read-only check of published static site coherence, without user tracking."""
 
+from concurrent.futures import ThreadPoolExecutor
 import argparse
 import hashlib
 import json
@@ -10,7 +11,7 @@ from urllib.request import Request, urlopen
 
 SITE = 'https://ruslan7121.github.io/kalendar-zakonov/'
 ASSET = re.compile(r'app\.([a-f0-9]{10})\.js')
-CORE = re.compile(rb'core\.([a-f0-9]{10})\.json')
+DATA_ASSET = re.compile(rb'(core|m-[0-9]{4}-[0-9]{2}(?:-v)?)\.([a-f0-9]{10})\.json')
 
 
 def fetch(base, path):
@@ -38,15 +39,32 @@ def verify(read):
     script = read(js)
     if hashlib.sha256(script).hexdigest()[:10] != match.group(1):
         raise ValueError('JS не соответствует своему хешу')
-    core_files = set(CORE.findall(script))
-    if len(core_files) != 1:
-        raise ValueError('Не найден однозначный файл core в бандле')
-    core_hash = next(iter(core_files)).decode('ascii')
-    core = read('data/core.' + core_hash + '.json')
-    if hashlib.sha256(core).hexdigest()[:10] != core_hash:
-        raise ValueError('core.json не соответствует своему хешу')
-    if not isinstance(json.loads(core), dict):
-        raise ValueError('core.json не является объектом')
+    # All immutable data assets are named in the compiled manifest.
+    files = {}
+    for key, digest in set(DATA_ASSET.findall(script)):
+        key, digest = key.decode('ascii'), digest.decode('ascii')
+        if key in files and files[key] != digest:
+            raise ValueError(f'В сборке несколько версий {key}.json')
+        files[key] = digest
+    if 'core' not in files or not any(key.startswith('m-') for key in files):
+        raise ValueError('Не найден core или архив по месяцам в сборке')
+
+    def verify_data(item):
+        key, digest = item
+        path = f'data/{key}.{digest}.json'
+        content = read(path)
+        if hashlib.sha256(content).hexdigest()[:10] != digest:
+            raise ValueError(f'{path}: контрольная сумма не совпадает')
+        try:
+            data = json.loads(content)
+        except (ValueError, UnicodeError) as exc:
+            raise ValueError(f'{path}: невалидный JSON') from exc
+        if not isinstance(data, dict):
+            raise ValueError(f'{path}: JSON не является объектом')
+
+    # Bound concurrent requests so that all months fit the smoke workflow timeout.
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        list(executor.map(verify_data, sorted(files.items())))
     return js
 
 
@@ -59,7 +77,7 @@ def main():
     for attempt in range(1, args.attempts + 1):
         try:
             version = verify(lambda path: fetch(base, path))
-            print(f'Живой сайт: OK, {version}; index, version, JS и core согласованы')
+            print(f'Живой сайт: OK, {version}; index, version, JS и все файлы архива согласованы')
             return 0
         except (OSError, ValueError, TypeError) as exc:
             print(f'Попытка {attempt}/{args.attempts}: {exc}')

@@ -2,6 +2,9 @@
 """14.11.2026: pipeline/collect/laws_src.py — разбор реквизитов закона, ссылок из поиска kremlin.ru и проверка страницы акта.
 Страница считается нужной только при совпадении и номера, и даты подписания; неофициальные ссылки не считаются официальными."""
 
+from contextlib import redirect_stdout
+from io import StringIO
+from unittest.mock import patch
 import os, sys
 
 sys.path[:0] = [
@@ -99,3 +102,49 @@ _site = [
 ]
 assert K.best(_its[0], _site)[0] >= 0.34 and K.best(_its[1], _site)[0] < 0.34
 print('OK test_laws_check: пункты подборки и сопоставление по словам')
+
+# A blocked or unrecognized digest must never be reported as a complete comparison.
+assert K.source_summary(0, 1, 0)[1] == 2
+assert 'неизвестна' in K.source_summary(0, 1, 0)[0]
+assert K.source_summary(1, 1, 0)[1] == 2
+assert K.source_summary(1, 0, 1)[1] == 2
+assert K.source_summary(1, 0, 0)[1] == 0
+assert K.parse_digest(_h)[2] == _its
+for invalid in [
+    '<h1>Access denied</h1>',
+    '<title>Какие законы вступают в силу в ноябре</title>',
+    '<h1>Какие законы вступают в силу в ноябре</h1>',
+]:
+    try:
+        K.parse_digest(invalid)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('invalid digest was accepted')
+print('OK test_laws_check: недоступная или неполная подборка отмечена явно')
+
+
+with (
+    patch.object(K.C, 'read_canvas', return_value='const LAWS: any = {"months":{}};\n'),
+    patch.object(K.C, 'fetch', return_value=False),
+    redirect_stdout(StringIO()) as report,
+):
+    assert K.main(['http://duma.gov.ru/news/64396/']) == 2
+assert 'ни одна подборка не проверена' in report.getvalue()
+assert 'не найдены на сайте 0' not in report.getvalue()
+
+# Never mix the date of one law with the number of another, or delete a link
+# based on a generic error heading that does not identify the document.
+key = [('425-ФЗ', '28.11.2025')]
+assert L.verify_page(own, key)[0] == 'ok'
+assert L.verify_page(side, key)[0] == 'wrong'
+assert L.verify_page('<title>Федеральные законы — поиск</title>', key)[0] == 'nofetch'
+ambiguous = '<title>Федеральный закон от 12.02.1998 № 28-ФЗ • Президент России</title><h1>Федеральный закон от 28.11.2025 № 425-ФЗ</h1>'
+assert L.verify_page(ambiguous, key)[0] == 'nofetch'
+other = (
+    '<h1>Федеральный закон от 28.11.2024 № 425-ФЗ о внесении изменений в Федеральный закон от 28.11.2025 № 426-ФЗ</h1>'
+)
+assert not L.page_ok(other, '425-ФЗ', '28.11.2025')
+assert not L.page_ok(other, '426-ФЗ', '28.11.2025')
+assert L.matches('Федеральный закон № 425-ФЗ от 28.11.2025', *key[0])
+print('OK test_laws_src: заголовки без однозначных реквизитов не приводят к удалению ссылки')
