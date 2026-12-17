@@ -1,5 +1,5 @@
 {
-"upd": "17.12.2026 18:03",
+"upd": "17.12.2026 18:25",
 "status": {
 "gd": "ok n=30 pages=2",
 "gov": "ok n=20",
@@ -7,12 +7,19 @@
 "cbr": "ok n=16",
 "cbr_event": "ok n=100",
 "minfin": "ok n=18",
-"mintrud": "blocked:нет соединения (curl 6)",
+"mintrud": "ok n=12",
 "minjust": "ok n=20",
 "minzdrav": "ok n=10",
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "cbr",
+"d": "17.12.2026",
+"tm": "18:11",
+"t": "Банк России планирует ввести единую форму КИД для страхового рынка",
+"u": "https://www.cbr.ru/press/event/?id=33079"
+},
 {
 "o": "gov",
 "d": "17.12.2026",
