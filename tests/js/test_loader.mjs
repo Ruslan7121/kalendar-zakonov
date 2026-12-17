@@ -94,6 +94,19 @@ try {
   await poll();
   assert.equal(G.live.items.length, 1);
   assert.equal(G.live.fresh.size, 0);
+  const news = { ...first, u: 'https://www.duma.gov.ru/news/123/' };
+  const equivalent = { ...news, u: 'http://duma.gov.ru/news/123' };
+  payload = { items: [news, equivalent] };
+  await poll();
+  assert.equal(G.live.items.length, 1);
+  assert.deepEqual([...G.live.fresh], [news.u]);
+  payload = { items: [equivalent] };
+  await poll();
+  assert.deepEqual([...G.live.fresh], [equivalent.u]);
+  G.ackLive();
+  payload = { items: [news] };
+  await poll();
+  assert.equal(G.live.fresh.size, 0);
 } finally {
   globalThis.fetch = originalFetch;
   fs.rmSync(dir, { recursive: true, force: true });
