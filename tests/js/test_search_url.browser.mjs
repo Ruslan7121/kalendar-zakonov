@@ -237,9 +237,14 @@ try {
         'параметры фильтров применены вместе со ссылкой «Поделиться»',
       );
       chk(await ev(p.s, TYPE('форели')), 'нет строки поиска');
-      await sleep(500);
+      // Ждём именно смену адреса: debounce и загрузка архива могут пересечься.
+      const updated = await until(
+        p.s,
+        `(() => { const l = ${LOC}; return l.includes('q=форели') && !/[?&](d|v)=/.test(l); })()`,
+        3000,
+      );
       const L = await ev(p.s, LOC);
-      chk(L.includes('q=форели') && !/[?&](d|v)=/.test(L), `после ввода адрес ${L}`);
+      chk(updated && L.includes('q=форели') && !/[?&](d|v)=/.test(L), `после ввода адрес ${L}`);
       rep.push(tag(`share+лишние: ${ok ? 'карточка открыта' : 'НЕТ'} ${JSON.stringify(m)}; после ввода ${L}`));
       await p.close();
     }
