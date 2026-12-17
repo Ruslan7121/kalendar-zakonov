@@ -1,10 +1,10 @@
 {
- "run": "17.12.2026 23:03 МСК",
+ "run": "18.12.2026 01:20 МСК",
  "window": [
-  "10.12.2026",
-  "17.12.2026"
+  "11.12.2026",
+  "18.12.2026"
  ],
- "ahead_to": "20.12.2026",
+ "ahead_to": "21.12.2026",
  "sources": {
   "pres_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=president",
@@ -14,7 +14,7 @@
   "gov_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=government",
    "status": "ok",
-   "n": 200
+   "n": 100
   },
   "economy_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&SignatoryAuthorityId=59ad7c35-7d14-424e-b305-f964615734bd",
@@ -69,7 +69,7 @@
   "foiv_daily": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&periodType=daily",
    "status": "ok",
-   "n": 1
+   "n": 0
   },
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
@@ -83,8 +83,8 @@
   },
   "mintrud_docs": {
    "url": "https://mintrud.gov.ru/document/rss",
-   "status": "ok",
-   "n": 62
+   "status": "blocked:нет соединения (curl 6)",
+   "n": 0
   },
   "mintrud_news": {
    "url": "https://mintrud.gov.ru/news/news/list",
