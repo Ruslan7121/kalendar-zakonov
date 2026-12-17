@@ -8,7 +8,7 @@ X-WR-CALNAME:Эксперимент с гостевыми домами р
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-0b3fdb9a@kalendar-zakonov
-DTSTAMP:20261217T054649Z
+DTSTAMP:20261217T060619Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Эксперимент с гост
