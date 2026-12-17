@@ -4,6 +4,7 @@
   "description": "Календарь законов: заседания, голосования и акты органов власти по официальным источникам",
   "scripts": {
     "build": "bash web/build.sh",
+    "measure": "node tests/js/test_performance.browser.mjs",
     "serve": "python3 -m http.server 8000 --directory web/dist",
     "test": "bash tests/run_all.sh",
     "typecheck": "node pipeline/merge/split_data.mjs --check >/dev/null && tsc -p tsconfig.json",

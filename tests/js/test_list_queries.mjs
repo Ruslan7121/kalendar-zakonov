@@ -11,6 +11,7 @@ const T = await loadCanvas([
   'ZC',
   'groupFeed',
   'indexDocs',
+  'incrementalIndex',
   'rowMatcher',
   'wordMatcher',
 ]);
@@ -74,3 +75,12 @@ for (const group of feed.groups)
   );
 assert.equal(T.groupFeed(docs, 'Все').size, docs.length);
 console.log('OK test_list_queries');
+
+const lazy = T.incrementalIndex(['title'], ['Москва', 'Омск'], (title, i) => ({ id: String(i), title }));
+const cancel = lazy.warm();
+cancel();
+assert.deepEqual(
+  Array.from(lazy.read().search('Омск'), (x) => x.id),
+  ['1'],
+);
+assert.equal(lazy.read().documentCount, 2);

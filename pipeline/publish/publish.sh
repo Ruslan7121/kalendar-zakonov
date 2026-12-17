@@ -27,6 +27,10 @@ SITE=${PUBLISH_SITE:-https://ruslan7121.github.io/kalendar-zakonov/}
 BRANCH=gh-pages
 REMOTE=origin
 
+if [ "${1:-}" = --restore ]; then
+  shift
+  exec bash "$(dirname "$0")/restore.sh" "$@"
+fi
 DRY=0; MSG=""
 # 16.11.2026: --live ФАЙЛ — оперативные новости (pipeline/collect/news_live.py): в gh-pages меняется только data/live.json, сайт не пересобирается.
 # Источник данных не main, а сам файл; при гонке с другой выкладкой (push не fast-forward) — до 3 повторов поверх свежего gh-pages.

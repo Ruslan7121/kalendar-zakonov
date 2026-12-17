@@ -33,7 +33,7 @@ import { ORGI, ORGNM, OMZ, OrgMark, WDN, NEWSU, newsOnly, NSRC, NItem, ORGTY, or
 import { TRK, readStage, splitTag, Rep, MH, FSub, parseFull, svTop, scrollPar, svScroller, svPin, svBack, useFloat } from './ui/sv';
 import { LCUR, lawId, lawSearch, isAct, lawLinks, lawShare, lmname, MPR, plz } from './ui/laws';
 import { hlq, ZL, FAV_KEY, FL, lawNo, STAR_Y, NOFAV, zKeyR, qHit, gaTxt, GroupReset, TagSearch, ZChip, COK, COL, MYK, MyN, MyS, MySet, MY_MAX, MYL, normQ, FPill, zMatch, countTags, zHit, zOff } from './ui/filters';
-import { rowMatcher, wordMatcher, indexDocs } from './ui/find';
+import { rowMatcher, wordMatcher, indexDocs, incrementalIndex } from './ui/find';
 import { useEscape } from './ui/layers';
 import { useViewport } from './ui/viewport';
 import { Guide, GuideBtn, BillQ } from './ui/guide';
@@ -1531,12 +1531,19 @@ function oTxt(x: any): string { const c = oTxtMemo.get(x); if (c !== undefined) 
    Индекс органов собирается при открытии «Работы госорганов», до первой буквы: иначе первый запрос замирает на сборке. */
 let findGen = 0;
 const findAt: Record<string, number> = {};
-let orgMs: any = null; let billMs: any = null; let resMs: any = null; let govMs: any = null; let lawMs: any = null;
+let orgMs: ReturnType<typeof incrementalIndex> | null = null; let billMs: any = null; let resMs: any = null; let govMs: any = null; let lawMs: any = null;
 const orgIds = new WeakMap<object, string>(); const billIds = new WeakMap<object, string>(); const resIds = new WeakMap<object, string>(); const govIds = new WeakMap<object, string>();
 const lawBySig = new Map<string, string>();
 const lawSig = (x: any) => [x.d, x.title, x.law].join('\n');
 const txtOf = (v: any) => (typeof v === 'string' ? v : Array.isArray(v) ? v.filter((z) => typeof z === 'string').join('\n') : '');
-function orgIndex() { if (orgMs && findAt.org === findGen) return orgMs; const docs: Record<string, string>[] = []; let n = 0; for (const x of ORG) { const id = 'o' + n++; orgIds.set(x, id); const who = typeof x.who === 'string' ? x.who : Array.isArray(x.who) ? x.who.filter((z: any) => typeof z === 'string').join(' ') : ''; docs.push({ id, title: [omTitle(x), x.ti, x.t, x.st, x.no, x.full, x.tf, x.kind, x.k, x.ty, x.stt, CON[x.o] || ''].filter((z) => typeof z === 'string' && z).join(' '), sut: orgSut(x).join('\n'), who, extra: typeof x.x === 'string' ? x.x : '' }); } orgMs = indexDocs(['title', 'sut', 'who', 'extra'], docs); findAt.org = findGen; return orgMs; }
+function agencySearch() {
+  if(!orgMs)orgMs=incrementalIndex(['title','sut','who','extra'], ORG, (x:any,n:number)=>{
+    const id='o'+n;
+    orgIds.set(x, id); const who = typeof x.who === 'string' ? x.who : Array.isArray(x.who) ? x.who.filter((z: any) => typeof z === 'string').join(' ') : ''; return { id, title: [omTitle(x), x.ti, x.t, x.st, x.no, x.full, x.tf, x.kind, x.k, x.ty, x.stt, CON[x.o] || ''].filter((z) => typeof z === 'string' && z).join(' '), sut: orgSut(x).join('\n'), who, extra: typeof x.x === 'string' ? x.x : '' };
+  });
+  return orgMs;
+}
+function orgIndex(){return agencySearch().read();}
 function billIndex() { if (billMs && findAt.bill === findGen) return billMs; const docs: Record<string, string>[] = []; let n = 0; for (const p of CAL.p) for (const x of p.a || []) { const id = 'b' + n++; billIds.set(x, id); docs.push({ id, text: bTxt(x) }); } billMs = indexDocs(['text'], docs); findAt.bill = findGen; return billMs; }
 function resIndex() { if (resMs && findAt.res === findGen) return resMs; const docs: Record<string, string>[] = []; let n = 0; for (const p of CAL.p) for (const g of p.r || []) { const id = 'r' + n++; resIds.set(g, id); docs.push({ id, text: rTxt(g) }); } resMs = indexDocs(['text'], docs); findAt.res = findGen; return resMs; }
 function govIndex() { if (govMs && findAt.gov === findGen) return govMs; const docs: Record<string, string>[] = []; let n = 0; for (const d of Object.keys(GOVA)) for (const x of GOVA[d] || []) { const id = 'g' + n++; govIds.set(x, id); docs.push({ id, text: gaTxt(x) }); } govMs = indexDocs(['text'], docs); findAt.gov = findGen; return govMs; }
@@ -1549,8 +1556,6 @@ function useWarmSearch(){
   },[]);
 }
 
-let orgWatch = false; let orgArm = 0;
-function touchOrgIndex() { if (!orgWatch || orgArm) return; const run = () => { orgArm = 0; if (orgWatch) orgIndex(); }; const w = typeof window !== 'undefined' ? window : null; orgArm = w && w.requestAnimationFrame ? w.requestAnimationFrame(run) : setTimeout(run, 16) as unknown as number; }
 const orgFound = rowMatcher(orgIndex, (row: object) => orgIds.get(row));
 const billFound = rowMatcher(billIndex, (row: object) => billIds.get(row));
 const resFound = rowMatcher(resIndex, (row: object) => resIds.get(row));
@@ -2171,7 +2176,7 @@ function CalFab({ t, on }: { t: any; on: boolean }) {
 }
 
 /* Кэши по всем дням (agShort, plainBill, fullT) пересчитываются после подгрузки месяца. */
-if (GDX) GDX.onMerge = () => { voteIndex.clear(); documentIndex = null; shortTitles = null; PLB = null; ftDone = false; PEND = calcPend(); findGen++; orgMs=billMs=resMs=govMs=null; touchOrgIndex(); };
+if (GDX) GDX.onMerge = () => { voteIndex.clear(); documentIndex = null; shortTitles = null; PLB = null; ftDone = false; PEND = calcPend(); findGen++; orgMs=billMs=resMs=govMs=null; };
 function CalendarApp() {
   const plv = (n: number) => { const a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? 'голосование' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'голосования' : 'голосований'}`; };
   if (typeof window !== 'undefined') (window as unknown as { __kzPaints?: number }).__kzPaints = ((window as unknown as { __kzPaints?: number }).__kzPaints || 0) + 1;
@@ -2205,9 +2210,7 @@ function CalendarApp() {
   const Z = 1; GZ = Z;
   /* 15.11.2026: при запуске без параметров открывается «Вступают в силу» (решение владельца); ?tab=c — календарь */
   const [mode, setMode] = useState<'d' | 'c' | 'l' | 'i'>(QS && QS.get('tab') === 'l' ? 'l' : QS && QS.get('tab') === 'i' ? 'i' : QS && QS.get('tab') === 'c' ? 'c' : DLK || IDF || (QS && QS.get('v') && QS.get('d') && !QS.get('tab') && DAYS.includes(QS.get('d')!)) ? 'i' : QS && QS.get('tab') === 'd' ? 'd' : (QS && ['q', 'w', 't', 'c', 'org', 'd'].some((k) => QS.has(k))) ? 'c' : 'l');
-  /* 03.12.2026: индекс MiniSearch для органов готов до первого запроса. Архив всех месяцев — только когда есть поиск или фильтр, иначе страница висит на скачивании. */
-  orgWatch = mode === 'c';
-  useLayoutEffect(() => { if (mode === 'c') orgIndex(); }, [mode, dv]);
+  useEffect(() => mode==='c' ? agencySearch().warm() : undefined, [mode,findGen]);
   /* 21.11.2026: «Работа госорганов» — карта органов (по умолчанию) или «По дням»; ссылки ?d=, ?v=, ?view=days открывают «По дням» */
   const [cview, setCview] = useState<'map' | 'days'>(() => (IORG ? 'map' : (QS && (QS.get('view') === 'days' || QS.get('d') || QS.get('v') || QS.get('w') || QS.get('t') || QS.get('c')) || DLK ? 'days' : 'map')));
   const [lq, setLq] = useState('');
@@ -2219,16 +2222,12 @@ function CalendarApp() {
   const pm = useRef(mode); useEffect(() => { if (pm.current === mode) return; pm.current = mode; setQ(''); setLq(''); setCq(''); setCqIn(''); clearTimeout(cqT.current); try { window.dispatchEvent(new Event('gd-search-reset')); } catch (e) {} }, [mode]);
   useEffect(() => { const h = () => { if (CSNAP) setMode('c'); }; window.addEventListener('popstate', h); return () => window.removeEventListener('popstate', h); }, []);
   const [view, setView] = useState<'v' | 's'>(PIN && QS && QS.get('d') === day ? 'v' : COUNT[day] ? 'v' : 's');
-  const [topH, setTopH] = useState(0);
-  const [hid, setHid] = useState(true); /* 16.11.2026: свой заголовок сразу, общий h1 скрыт стилем ниже — при открытии ничего не подпрыгивает */
-  useMemo(() => setTimeout(() => { const h = Array.from(document.querySelectorAll('h1')).find((e) => (e.textContent || '').trim() === 'Календарь законов') as HTMLElement | undefined; if (!h) { setHid(false); return; } h.style.display = 'none'; setHid(true); }, 0), [m]);
-  const ro2 = useRef<any>(null);
+  const hid = true; // Page renders the default heading, hidden by main>h1 in the calendar stylesheet.
   const modeR = useRef<string>('c'); modeR.current = mode;
-  const setTop = (h:number) => document.documentElement.style.setProperty('--gd-top', h+'px');
-  const bar = (el: HTMLDivElement | null) => {
-    if (!el || ro2.current || typeof ResizeObserver === 'undefined') return;
-    ro2.current = new ResizeObserver(() => { const h = Math.round(el.offsetHeight); setTopH((p) => (p === h ? p : h)); setTop(h); });
-    ro2.current.observe(el);
+  const setTop = (height:number) => {
+    const style=document.documentElement.style;
+    const value=height+'px';
+    if(style.getPropertyValue('--gd-top')!==value)style.setProperty('--gd-top',value);
   };
   // main уже с нулевым верхним padding. Шапка не должна обновлять React-состояние при измерении этого же отступа.
   /* 16.11.2026: клавиатура прячется, когда список листают пальцем вверх или вниз */
@@ -2289,11 +2288,14 @@ function CalendarApp() {
   useLayoutEffect(() => {
     const el=barEl.current;
     if(!el)return;
-    setTop(el.offsetHeight);
+    const measureHeader=()=>setTop(el.offsetHeight);
+    measureHeader();
+    const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(measureHeader);
+    observer?.observe(el);
     const shadow=()=>{const on=String((pageScroller()?.scrollTop ?? lawViewport()?.scrollTop ?? window.scrollY)>4); if(el.dataset.shadow!==on)el.dataset.shadow=on;};
     let raf=0; const schedule=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;shadow();});};
     shadow();window.addEventListener('scroll',schedule,{passive:true,capture:true});
-    return ()=>{window.removeEventListener('scroll',schedule,true);cancelAnimationFrame(raf);};
+    return ()=>{observer?.disconnect();window.removeEventListener('scroll',schedule,true);cancelAnimationFrame(raf);};
   },[m,mode]);
 
   const go = (d: string, keep?: boolean) => { if (!keep) { CSNAP = null; setCmk(calCk(new Date())); } setDay(d); setOpen(null); setDd(false); setView(COUNT[d] ? 'v' : 's'); if (box.current) box.current.scrollTop = 0; if (m && box.current && box.current.getBoundingClientRect().top < 0) window.scrollTo(0, 0); };
@@ -2421,7 +2423,7 @@ function CalendarApp() {
       <div ref={measure} style={{ width: '100%', height: 0 }} />
       <div style={{ zoom: String(Z), color: t.text.primary, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', height: m ? '100dvh' : undefined, minHeight: m ? 0 : '100vh', paddingBottom: m ? 'var(--law-nav, 72px)' : 0 }}>
       {/* 16.11.2026: на телефоне название и кнопка темы — в закрепленной шапке вместе с вкладками (data-mtop) */}
-      <div data-gdbar="1" onClickCapture={topFeedback} ref={(el) => { barEl.current = el; bar(el); }} style={{ ...(m ? { position: 'sticky', top: 0, zIndex: 20, margin: 0, padding: `calc(10px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 0 8px` /* 16.11.2026: в Telegram на весь экран — ниже его кнопок; шапка начинается у самого верха — при прокрутке не сдвигается; отступы между строками одинаковые (8) */, background: DK ? '#000000' : t.bg.base } : { position: 'sticky', top: 0, zIndex: 20, margin: 0, padding: '9px 0 8px', background: DK ? '#000000' : t.bg.base }), overflow:'visible', isolation:'auto', backdropFilter:'none', WebkitBackdropFilter:'none', transition:'box-shadow .16s' } as any}>
+      <div data-gdbar="1" onClickCapture={topFeedback} ref={barEl} style={{ ...(m ? { position: 'sticky', top: 0, zIndex: 20, margin: 0, padding: `calc(10px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 0 8px` /* 16.11.2026: в Telegram на весь экран — ниже его кнопок; шапка начинается у самого верха — при прокрутке не сдвигается; отступы между строками одинаковые (8) */, background: DK ? '#000000' : t.bg.base } : { position: 'sticky', top: 0, zIndex: 20, margin: 0, padding: '9px 0 8px', background: DK ? '#000000' : t.bg.base }), overflow:'visible', isolation:'auto', backdropFilter:'none', WebkitBackdropFilter:'none', transition:'box-shadow .16s' } as any}>
       {/* 12.11.2026: компоновка по макету владельца — на компьютере одна строка: название, вкладки, поиск, «Фильтры», тема; месяц — в колонке календаря */}
       {!m && <div data-gdtop="1" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}><div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'nowrap' /* 16.11.2026: в одну строку — поиск сужается, «Фильтры» и кнопка темы не переносятся */ }}>
         {hid && <div data-brand="" style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 'none', marginRight: 6 }}><CalendarMark /><div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2, color: t.text.primary, whiteSpace: 'nowrap' }}>Календарь законов</div></div>}

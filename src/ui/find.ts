@@ -68,3 +68,39 @@ export function wordMatcher(query: string) {
     return words.every((word) => haystack.includes(word));
   };
 }
+
+// Build in small slices outside transitions. A real query finishes only the remaining work.
+export function incrementalIndex<T>(
+  fields: string[],
+  rows: T[],
+  describe: (row: T, i: number) => Record<string, string>,
+) {
+  const index = indexDocs(fields, []);
+  let cursor = 0;
+  const advance = (limit: number) => {
+    const end = Math.min(cursor + limit, rows.length);
+    while (cursor < end) {
+      index.add(describe(rows[cursor], cursor));
+      cursor++;
+    }
+    return cursor === rows.length;
+  };
+  return {
+    read() {
+      advance(Infinity);
+      return index;
+    },
+    warm() {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const run = () => {
+        const start = performance.now();
+        do {
+          if (advance(4)) return;
+        } while (performance.now() - start < 4);
+        timer = setTimeout(run, 16);
+      };
+      if (cursor < rows.length) timer = setTimeout(run, 100);
+      return () => clearTimeout(timer);
+    },
+  };
+}

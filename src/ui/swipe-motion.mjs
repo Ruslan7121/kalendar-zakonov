@@ -149,12 +149,12 @@ export function attachTabSwipe(zone, host) {
     if (!raf) raf = requestAnimationFrame(paint);
   };
 
-  const finish = (commitKey, dir, x, incomingKey = commitKey) => {
+  const finish = (commitKey, dir, x, incomingKey = commitKey, tap = false) => {
     clearTimeout(fallbackTimer);
     const id = ++token;
     const cur = host.current();
     const reduced = host.reduced();
-    const ms = reduced ? 0 : settleMs(x, width);
+    const ms = reduced ? 0 : tap ? 190 : settleMs(x, width);
     animating = !reduced && !!host.layer(cur);
     const done = () => {
       if (id !== token) return;
@@ -218,7 +218,7 @@ export function attachTabSwipe(zone, host) {
     const id = token;
     requestAnimationFrame(() => {
       if (id !== token) return;
-      finish(key, dir, 0);
+      finish(key, dir, 0, key, true);
     });
   };
 
