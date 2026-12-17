@@ -1,5 +1,5 @@
 import type { NItem } from '../../ui/orgs';
-import { isOff } from '../../ui/sources.mjs';
+import { isOfficialSource } from '../../ui/sources.mjs';
 
 // Only equivalent URL spellings: preserve path case, parameters and fragments.
 export function normU(u: string): string {
@@ -65,7 +65,7 @@ export function mergeDayNews(
   const live: NItem[] = [];
   for (const item of [...(index.days.get(day) || [])].sort((a, b) => (b.tm || '').localeCompare(a.tm || ''))) {
     const url = normU(item.u);
-    if (seen.has(url) || calendar.has(url) || fresh.has(url) || !isOff(item.u)) continue;
+    if (seen.has(url) || calendar.has(url) || fresh.has(url) || !isOfficialSource(item.u)) continue;
     seen.add(url);
     live.push({
       o: item.o,

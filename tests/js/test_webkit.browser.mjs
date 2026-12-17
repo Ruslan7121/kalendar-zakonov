@@ -345,6 +345,27 @@ try {
       ),
       `вкладка ${t}: после поиска нижняя панель не на месте за 3 с`,
     );
+    if (t === 'c') {
+      // Deterministically reproduce a lost focusout: the input is no longer
+      // focused, but the viewport controller must recover on its own.
+      await p.tap(sel);
+      chk(await focused(p, sel), 'госорганы: повторный фокус поиска');
+      await p.evaluate(() => {
+        window.addEventListener('focusout', (e) => e.stopImmediatePropagation(), { capture: true, once: true });
+        document.activeElement.blur();
+      });
+      chk(
+        await until(
+          p,
+          () =>
+            document.activeElement?.tagName !== 'INPUT' &&
+            !document.documentElement.hasAttribute('data-kb') &&
+            !document.documentElement.hasAttribute('data-kbf'),
+          3000,
+        ),
+        'госорганы: пропущенный focusout оставил нижнюю панель скрытой',
+      );
+    }
     await p.close();
   }
   rep.push('4 вкладки: нет горизонтальной прокрутки и ошибок, фокус и нижняя панель при наборе');

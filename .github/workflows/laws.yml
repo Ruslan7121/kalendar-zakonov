@@ -36,7 +36,7 @@ jobs:
           node-version: '22'
       - name: Зависимости
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           mkdir -p "$GD_DUMA/lists" "$GD_DUMA/bills" "$GD_DUMA/days"
       - name: Кэш конвейера (списки прокси)
         uses: actions/cache@v5

@@ -5,10 +5,10 @@
 #   2) esbuild web/main.tsx (загрузчик web/gdx.ts + web/gen/app.tsx) → web/dist/app.js; web/index.html → web/dist/index.html.
 set -e
 cd "$(dirname "$0")/.."
-[ -d node_modules ] || npm install --no-audit --no-fund
+[ -x node_modules/.bin/esbuild ] || npm ci --no-audit --no-fund
 mkdir -p web/dist
 node pipeline/merge/split_data.mjs --dist web/dist
-npx esbuild web/main.tsx --bundle --minify --charset=utf8 --format=iife --jsx=automatic \
+./node_modules/.bin/esbuild web/main.tsx --bundle --minify --charset=utf8 --format=iife --jsx=automatic \
   --alias:grok/canvas=./web/grok-canvas.tsx --define:process.env.NODE_ENV='"production"' \
   --outfile=web/dist/app.js --log-level=warning
 cp web/index.html web/dist/index.html
