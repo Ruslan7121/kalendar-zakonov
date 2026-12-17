@@ -55,12 +55,9 @@ def verify(url, keys):
     os.makedirs(DBG, exist_ok=True)
     if not C.fetch(url, h, 60):
         return 'nofetch', ''
-    page = open(h, errors='ignore').read()
-    hs = [z for z in heads(page) if z.strip()]
-    if not hs or not re.search(r'закон', ' '.join(hs), re.I):
-        return 'nofetch', (hs or [''])[0][:160]  # не страница акта (заглушка, ошибка) — ссылку не трогаем
-    hd = hs[0][:160]
-    return ('ok' if any(page_ok(page, n, d) for n, d in keys) else 'wrong'), hd
+    with open(h, errors='ignore') as f:
+        page = f.read()
+    return verify_page(page, keys)
 
 
 def date_words(d):
@@ -81,7 +78,33 @@ def candidates(html):
 def matches(text, num, d):
     """Строка (заголовок акта) — нужный закон: есть номер «№ 425-ФЗ» и дата подписания."""
     t = re.sub(r'\s+', ' ', text)
-    return bool(re.search(r'№\s*' + re.escape(num) + r'(?!\d)', t)) and any(w in t for w in date_words(d))
+    date = '(?:' + '|'.join(re.escape(w) for w in date_words(d)) + r')(?!\d)(?:\s+г(?:ода|\.))?'
+    number = r'№\s*' + re.escape(num) + r'(?![\w-])'
+    return bool(re.search(rf'(?:{date}\s*{number}|{number}\s+от\s+{date})', t, re.I))
+
+
+def verify_page(page, keys):
+    """Do not remove a link merely because an error page has a generic heading."""
+    hs = [h for h in heads(page) if h.strip()]
+    hd = (hs or [''])[0][:160]
+    # Identify the act's own number/date at the beginning of an official heading.
+    # A title mentioning other laws in the amendment description is not evidence for those laws.
+    date = r'(?:\d{2}\.\d{2}\.\d{4}|\d{1,2}\s+[а-я]+\s+\d{4})(?:\s+г(?:ода|\.))?'
+    number = r'№\s*\d+-ФЗ(?![\w-])'
+    prefix = r'^Федеральный закон\s+'
+    ids = [
+        m.group(0)
+        for h in hs
+        if (m := re.match(prefix + rf'(?:от\s+{date}\s*{number}|{number}\s+от\s+{date})', h, re.I))
+    ]
+    if not ids or not keys:
+        return 'nofetch', hd
+    flags = [any(matches(identity, n, d) for n, d in keys) for identity in ids]
+    if all(flags):
+        return 'ok', hd
+    if any(flags):
+        return 'nofetch', hd  # contradictory headings
+    return 'wrong', hd
 
 
 def heads(html):
@@ -95,7 +118,7 @@ def heads(html):
 
 def page_ok(html, num, d):
     """Страница — нужный закон, только если номер и дата есть в одном из её заголовков."""
-    return any(matches(h, num, d) for h in heads(html))
+    return verify_page(html, [(num, d)])[0] == 'ok'
 
 
 def ranked(html, num, d):
@@ -198,7 +221,7 @@ def main(dry=False):
                 st, hd = verify(l['u'], keys) if keys else ('nofetch', '')
                 C.log(
                     'laws_src.log',
-                    f'{x["d"]} {law[:70]}: ссылка {l["u"]} — {"верна" if st == "ok" else "НЕ ТОТ ЗАКОН" if st == "wrong" else "не открылась, оставлена"}; заголовок: {hd}',
+                    f'{x["d"]} {law[:70]}: ссылка {l["u"]} — {"верна" if st == "ok" else "НЕ ТОТ ЗАКОН" if st == "wrong" else "не подтверждена, оставлена"}; заголовок: {hd}',
                 )
                 if st == 'wrong':
                     x['src'] = [z for z in x.get('src', []) if z.get('u') != l['u']]
