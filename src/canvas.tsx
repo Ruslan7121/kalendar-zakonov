@@ -1082,7 +1082,7 @@ let LACT = !!(QS && QS.get('tab') === 'l' && QS.get('view') === 'active');
 /* 04.12.2026: ?tab=l&lf=ДД.ММ.ГГГГ&lt=ДД.ММ.ГГГГ&fw=… (кнопка набора в боте на экране «Законы») — законы набора, которые вступают в силу в этот период (как считает бот); «Все даты» снимает ограничение */
 const LRNG: { f: string; t: string } | null = (() => { if (!QS || QS.get('tab') !== 'l') return null; const f = QS.get('lf') || '', e = QS.get('lt') || ''; const re = /^\d\d\.\d\d\.\d{4}$/; return re.test(f) && re.test(e) ? { f, t: e } : null; })();
 // Keep month tracking local so scrolling never rebuilds the document list.
-function LawMonth({peek,initial}:{peek?:boolean;initial:string}) {
+function LawMonth({initial}:{initial:string}) {
   const t=useGrokTheme();
   const [mk,select]=useState(initial);
   useChronology(true, select, LAWQ?.mk || (QS?.get('lm') && LMK0) || '');
@@ -1095,7 +1095,7 @@ function LawMonth({peek,initial}:{peek?:boolean;initial:string}) {
     {lcur && mk!==lcur && <button data-current-month="" onClick={()=>moveToLawMonth(lcur)}>Текущий месяц</button>}
   </div>;
 }
-const Laws=React.memo(function Laws({m,lq='',peek}:{m:boolean;dark:boolean;stamp:string;lq?:string;peek?:boolean}){
+const Laws=React.memo(function Laws({m,lq=''}:{m:boolean;dark:boolean;stamp:string;lq?:string}){
   const mk=LMK0;
   const t = useGrokTheme(); const selectedTags=useZS(); const interests=useMY(); const myA = myAny() && !zN() /* 04.12.2026: явные метки «Фильтров» (в том числе из ссылки набора бота) главнее включённых наборов «Моих интересов»: иначе набор из бота пересекался с другими включёнными наборами */; const zn = zN(); const [rng, setRng] = useState(LRNG); /* 15.11.2026: поиск и «Фильтры» — в верхней строке, как в календаре (App хранит строку поиска) */
   const now = new Date(); useWarmSearch();
@@ -1119,7 +1119,7 @@ const Laws=React.memo(function Laws({m,lq='',peek}:{m:boolean;dark:boolean;stamp
     {/* 15.11.2026: на телефоне поиск и «Фильтры» законов — в закрепленной верхней строке (CalendarApp, data-msearch) */}
     {(qn || zn > 0 || myA) && <div data-lfound="1" hidden={!!zn && !qn && !rng && !!items.length} style={{ fontSize: 13.5, color: t.text.secondary, margin: m ? '0 2px 10px' : '14px 2px 10px' }}>{items.length ? `Найдено: ${items.length} · ${rng ? `вступают в силу ${rng.f.slice(0, 5)}–${rng.t.slice(0, 5)}` : 'по всем месяцам'}` : 'Ничего не найдено'}{rng && <> · <button type="button" data-lrng="1" onClick={() => setRng(null)} style={{ border: 'none', background: 'transparent', padding: 0, color: t.text.accent, fontFamily: t.font.family, fontSize: 13.5, cursor: 'pointer' }}>Все даты</button></>}</div>}
     {actOn && <div data-lact="1" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: m ? '2px 0 6px' : '14px 0 10px' }}><span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700, color: t.text.primary }}>Вступили в силу и ближайшие 7 дней <span style={{ color: t.text.tertiary, fontVariantNumeric: 'tabular-nums' }}>· {items.length}</span></span><button type="button" data-lall="1" onClick={() => setAct(false)} style={{ height: 30, padding: '0 12px', borderRadius: 15, border: `1px solid ${t.text.accent}`, background: 'transparent', color: t.text.accent, fontFamily: t.font.family, fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>Все по месяцам</button></div>}
-    {normal && <LawMonth initial={mk} peek={peek} />}
+    {normal && <LawMonth initial={mk} />}
 
     {!items.length && !qn && !zn && !myA && <div style={{ ...card(t), padding: '16px 18px', color: t.text.secondary }}>Данных пока нет</div>}{!items.length && myA && !qn && !zn && <EmptyState k="laws" icon="find" title="По вашим наборам законов нет" text="Включите другие наборы или выключите «Мои интересы»." btn="Выключить наборы" onBtn={() => myAllOn(false)} />}
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -2340,7 +2340,7 @@ function CalendarApp() {
   /* 15.11.2026: листание вкладок на телефоне как страниц: шапка (вкладки, поиск, «Фильтры») неподвижна; под пальцем едет текущая
      страница, рядом сразу видна соседняя (paneFor), без затухания. Отпустили дальше порога или быстрым жестом — страницы доезжают,
      иначе возвращаются. Пока жест горизонтальный, вертикальная прокрутка не идет. */
-  const paneFor = (k: string, pk = false) => (k === 'l' ? <Laws m={m} dark={DK} stamp={new Date().toDateString()} lq={lawQuery} peek={pk} /> : k === 'i' ? <Itogi m={m} peek={pk} /> : k === 'c' ? <CPane m={m} cq={cq} v={cview} setV={setCview} days={<Calendar cq={cq} m={m} day={day} openVote={openHit} cm={cmk} setCm={setCmk} openDay={(d) => { setMode('d'); go(d, true); requestAnimationFrame(() => scrollPageTo(0)); }} />} /> : <>
+  const paneFor = (k: string, pk = false) => (k === 'l' ? <Laws m={m} dark={DK} stamp={new Date().toDateString()} lq={lawQuery} /> : k === 'i' ? <Itogi m={m} peek={pk} /> : k === 'c' ? <CPane m={m} cq={cq} v={cview} setV={setCview} days={<Calendar cq={cq} m={m} day={day} openVote={openHit} cm={cmk} setCm={setCmk} openDay={(d) => { setMode('d'); go(d, true); requestAnimationFrame(() => scrollPageTo(0)); }} />} /> : <>
 
       {showHits ? <div data-fav-view="1" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ fontSize: 14, color: t.text.secondary, padding: '0 2px', fontVariantNumeric: 'tabular-nums' }}>{FAV_ONLY && !qq ? 'Сохраненные: ' : 'Найдено: '}<b style={{ color: t.text.primary }}>{nHits}</b> {plv(nHits).replace(/^\d+ /, '')}{qq ? ' за все дни' : ''}</div>
@@ -2371,11 +2371,20 @@ function CalendarApp() {
   const navSel = useSelection(mode);
   const swipeApi = useRef<{ go: (key: string) => void }>({ go: (key) => goTab(key) });
   const commitRef = useRef<(key: string) => void>(() => {});
-  commitRef.current = (key) => startTransition(() => goTab(key));
-  const shown = m ? [mode, ...warm.filter((key) => key !== mode)] : [mode];
+  commitRef.current = (key) => flushSync(() => goTab(key));
+  // Keep adjacent lists mounted in DOM order so a return swipe reuses their scroll positions.
+  const shown = m ? TAB_ORDER.filter((key) => key === mode || warm.includes(key)) : [mode];
   useEffect(() => {
     if (!m) return;
-    const id = setTimeout(() => startTransition(() => setWarm((prev) => { const next = neighborsOf(mode); return prev.length === next.length && prev.every((item, i) => item === next[i]) ? prev : next; })), 0);
+    // Reuse an already prepared calendar across repeated l ↔ i transitions.
+    // Never load it on initial launch of l, and keep at most three settled tabs.
+    const id = setTimeout(() => startTransition(() => setWarm((prev) => {
+      const adjacent = neighborsOf(mode);
+      const next = TAB_ORDER.filter((key) =>
+        key === mode || adjacent.includes(key) || (mode === 'l' && key === 'c' && prev.includes(key))
+      );
+      return prev.length === next.length && prev.every((item, i) => item === next[i]) ? prev : next;
+    })), 0);
     return () => clearTimeout(id);
   }, [m, mode]);
   useEffect(() => {
@@ -2457,10 +2466,10 @@ function CalendarApp() {
         {(mode === 'c' || mode === 'l') && <div data-msearch="1" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: '1 1 0', minWidth: 0 }}>{mode === 'l' ? lbox : cbox}</div>{mode === 'l' ? <ZBar m={m} laws /> : <ZBar m={m} />}</div>}
         </div>}
       </div>
-      {gdOpen && <Guide t={t} m={m} tab={mode} onClose={() => setGdOpen(false)} />}{gdSt && <GdWait st={gdSt} t={t} />}<div data-swclip="1" data-mobile-pages={m ? "1" : undefined} data-lawpane={m && mode === 'l' ? '' : undefined} ref={clipR} style={{ display: gdSt ? 'none' : m ? 'block' : 'contents', position: 'relative', overflow: m ? 'hidden' : undefined, touchAction: m ? 'pan-y' : undefined, flex: m ? 1 : undefined, minHeight: m ? 0 : undefined } as any}>
+      {gdOpen && <Guide t={t} m={m} tab={mode} onClose={() => setGdOpen(false)} />}{gdSt && <GdWait st={gdSt} t={t} />}<div data-swclip="1" data-mobile-pages={m ? "1" : undefined} ref={clipR} style={{ display: gdSt ? 'none' : m ? 'block' : 'contents', position: 'relative', overflow: m ? 'hidden' : undefined, touchAction: m ? 'pan-y' : undefined, flex: m ? 1 : undefined, minHeight: m ? 0 : undefined } as any}>
         {m ? shown.map((key) => {
           const active = key === mode;
-          return <div key={key} data-swlayer="" data-tab={key} ref={(el) => { layers.current[key] = el; }} style={{ position: active ? 'relative' : 'absolute', top: 0, left: 0, right: 0, height: '100%', overflow: 'hidden', pointerEvents: active ? undefined : 'none' }}>
+          return <div key={key} data-swlayer="" data-tab={key} ref={(el) => { layers.current[key] = el; }} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '100%', overflow: 'hidden', pointerEvents: active ? undefined : 'none' }}>
             <div data-swscroll="" data-law-scroll={key === 'l' ? '' : undefined} data-swipe={active ? '1' : undefined} data-swwarm={active ? undefined : '1'} aria-hidden={active ? undefined : true} ref={(el) => { pages.current[key] = el; }} style={{ position: 'relative', height: '100%', overflowY: gdOpen && active ? 'hidden' : 'auto', overflowX: 'hidden', overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch', display: 'flex', flexDirection: 'column', visibility: active ? undefined : 'hidden' } as any}>
               <div style={{ flex: '1 0 auto' }}><Recovery label="раздел" reset={key}>{paneFor(key, !active)}</Recovery></div>
               {sourcesNode()}
