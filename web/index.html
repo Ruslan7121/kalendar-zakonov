@@ -243,6 +243,11 @@ html[data-swiping] [data-totop]>span,html[data-swiping] [data-calfab],html[data-
 [data-swclip]:has([data-swipe] [data-lfound]):not(:has([data-law-scroll])){flex:0 0 auto!important}
 [data-swclip]:has([data-swipe] [data-lfound]) + [data-srcfoot]{margin-top:0!important}
 [data-ltl]{display:flex;flex-direction:column;gap:10px;position:relative}
+[data-law-side]{display:flex;flex-direction:column;gap:10px;min-height:var(--law-half,0px)}
+[data-law-side=future]{justify-content:flex-end}
+[data-law-next]{align-self:center;min-height:44px;padding:0 16px;border:none;background:transparent;color:var(--kz-accent);font:inherit;font-weight:600;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){[data-law-page]{animation:lawMonthIn .16s ease-out}}
+@keyframes lawMonthIn{from{opacity:.85}}
 [data-lmon]{padding:8px 0 2px 59px;font-size:20px;line-height:1.4;font-weight:700}
 [data-lday]>div{min-width:0;display:grid;gap:10px}
 [data-lday]{display:grid;grid-template-columns:49px minmax(0,1fr);gap:10px;position:relative}

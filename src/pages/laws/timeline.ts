@@ -12,3 +12,35 @@ export function groupLaws<T extends Dated>(items: T[]) {
   const ds = Object.keys(byD).sort((a, b) => key(b).localeCompare(key(a)));
   return { byD, ds };
 }
+
+// Raw records are already shared with search and favourites. Only cache the
+// indexed rows for the selected month and its immediate neighbours.
+export function lawMonthWindow<T extends Dated>(months: Record<string, T[]>, keys: string[]) {
+  const build = (key: string) => {
+    const rows = lawArchive(months, [key]);
+    return { rows, groups: groupLaws(rows) };
+  };
+  const cache = new Map<string, ReturnType<typeof build>>();
+  function read(key: string) {
+    const hit = cache.get(key);
+    if (hit) return hit;
+    const page = build(key);
+    cache.set(key, page);
+    return page;
+  }
+  return (key: string) => {
+    const i = keys.indexOf(key);
+    const previous = keys[i - 1];
+    const next = keys[i + 1];
+    for (const k of cache.keys()) if (k !== key && k !== previous && k !== next) cache.delete(k);
+    return {
+      ...read(key),
+      previous,
+      next,
+      warm() {
+        if (previous) read(previous);
+        if (next) read(next);
+      },
+    };
+  };
+}
