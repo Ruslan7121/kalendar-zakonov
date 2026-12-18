@@ -184,6 +184,9 @@ try {
     ),
     'стрелка месяца смещается',
   );
+  chk(await ev("!document.querySelector('[data-ltoday]')"), 'В другом месяце не должно быть отметки «Сегодня»');
+  await ev(CLICK('[data-current-month]'));
+  await sleep(350);
   await ev(CLICK('[data-mnav] [role=tab]:nth-child(2)'));
   await sleep(900);
   await ev(`(() => {

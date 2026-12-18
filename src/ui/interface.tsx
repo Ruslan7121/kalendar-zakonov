@@ -135,59 +135,26 @@ export function returnToTodayOrTop() {
 function boundary() {
   return document.querySelector('[data-gdbar]')?.getBoundingClientRect().bottom || 0;
 }
-function readingLine() {
-  const top = boundary() + 50;
-  return top + Math.max(0, innerHeight - top - (document.querySelector('[data-mnav]')?.clientHeight || 0)) * 0.25;
-}
-// Keep short months reachable even when several separators fit above the reading line.
-// Each end of the feed gradually shifts the line to the corresponding viewport edge.
-function monthPosition(marker: Element) {
-  const top = boundary() + 50;
-  const pane = (marker.closest('[data-law-scroll]') as HTMLElement | null) || lawViewport();
-  const offset = marker.getBoundingClientRect().top + (pane?.scrollTop ?? window.scrollY) - top;
-  const end = pane ? pane.scrollHeight - pane.clientHeight : document.documentElement.scrollHeight - innerHeight;
-  const bottom = innerHeight - top - (document.querySelector('[data-mnav]')?.clientHeight || 0);
-  return Math.max(offset / 2, Math.min(offset - (readingLine() - top), (end + offset - bottom) / 2));
-}
-export function moveToLawMonth(month: string, animate = true) {
-  const target = document.querySelector('[data-lmon="' + month + '"]');
-  if (!target) return;
-  const scroller = (target.closest('[data-law-scroll]') as HTMLElement | null) || lawViewport() || window;
-  scroller.scrollTo({
-    top: monthPosition(target),
-    behavior: animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant',
-  });
-}
-export function useChronology(enabled: boolean, select: (key: string) => void, initial: string) {
-  const first = useRef(initial);
+// Month navigation replaces the rows, so no scroll listener is needed to infer the month.
+export function useLawPosition(month: string) {
   useLayoutEffect(() => {
-    if (!enabled) return;
-    const root = document.querySelector('[data-law-scroll] [data-ltl], [data-swipe] [data-ltl]');
+    const root = document.querySelector<HTMLElement>('[data-law-scroll] [data-ltl], [data-swipe] [data-ltl]');
     if (!root) return;
-    const pane = (root.closest('[data-law-scroll]') as HTMLElement | null) || lawViewport();
+    const pane = root.closest<HTMLElement>('[data-law-scroll]');
     const scroller = pane ?? window;
-    const markers = Array.from(root.querySelectorAll<HTMLElement>('[data-lmon]'));
-    let last = '',
-      frame = 0;
-    function update() {
-      frame = 0;
-      const y = (pane?.scrollTop ?? window.scrollY) + 1;
-      let lo = 0,
-        hi = markers.length;
-      while (lo < hi) {
-        const mid = (lo + hi) >> 1;
-        if (monthPosition(markers[mid]) <= y) lo = mid + 1;
-        else hi = mid;
-      }
-      const key = markers[Math.max(0, lo - 1)]?.dataset.lmon;
-      if (key && last !== key) {
-        last = key;
-        select(key);
-      }
+    const row = root.querySelector<HTMLElement>('[data-ltoday]');
+    if (!row) {
+      scroller.scrollTo({ top: 0, behavior: 'instant' });
+      return;
     }
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
+    const bar = (pane ?? document).querySelector<HTMLElement>('[data-lmonth]');
+    function fit() {
+      const bottom = document.querySelector('[data-mnav]')?.getBoundingClientRect().top ?? innerHeight;
+      const top = pane?.getBoundingClientRect().top ?? boundary();
+      const half = (bottom - top - (bar?.offsetHeight ?? 0) - (row?.offsetHeight ?? 0)) / 2;
+      root?.style.setProperty('--law-half', Math.max(0, half - 10) + 'px');
+    }
+    fit();
     const previous = history.scrollRestoration;
     history.scrollRestoration = 'manual';
     let alignFrame = 0;
@@ -202,10 +169,9 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
       if (
         !anchored ||
         document.hidden ||
-        document.querySelector('[role=dialog],[data-guide],input:focus,textarea:focus')
+        document.querySelector('[role=dialog],[data-guide],input:focus:not([data-lq]),textarea:focus')
       )
         return;
-      const row = root?.querySelector<HTMLElement>('[data-ltoday]');
       if (pane && row) {
         // Use layout coordinates, independent of WebKit's asynchronous visual scroll offset.
         const bottom = document.querySelector('[data-mnav]')?.getBoundingClientRect().top ?? innerHeight;
@@ -227,7 +193,6 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
         const distance = todayOffset();
         if (distance !== null && Math.abs(distance) >= 1) scroller.scrollBy({ top: distance, behavior: 'instant' });
       }
-      update();
     };
     const align = () => {
       cancelAnimationFrame(alignFrame);
@@ -238,7 +203,10 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     let measured = size();
     const observer = new ResizeObserver(() => {
       const next = size();
-      if (next !== measured) center();
+      if (next !== measured) {
+        fit();
+        center();
+      }
       measured = next;
     });
     observer.observe(root);
@@ -254,11 +222,11 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
       anchored = true;
       align();
     };
-    if (first.current) {
-      moveToLawMonth(first.current, false);
-      first.current = '';
-      update();
-    } else restore();
+    restore();
+    const resize = () => {
+      fit();
+      align();
+    };
     const inputs = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
     inputs.forEach((name) => window.addEventListener(name, stop, { passive: true, capture: true }));
     TG?.onEvent?.('viewportChanged', align);
@@ -268,10 +236,9 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
     // Telegram may restore a saved scroll offset after reporting its final size.
     const onScroll = () => {
       if (TG && anchored) align();
-      else schedule();
     };
-    scroller.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', schedule);
+    if (TG) scroller.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', resize);
     return () => {
       stop();
       observer.disconnect();
@@ -281,11 +248,10 @@ export function useChronology(enabled: boolean, select: (key: string) => void, i
       inputs.forEach((name) => window.removeEventListener(name, stop, true));
       window.removeEventListener('pageshow', pageshow);
       document.removeEventListener('visibilitychange', restore);
-      cancelAnimationFrame(frame);
       scroller.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', schedule);
+      window.removeEventListener('resize', resize);
     };
-  }, [enabled, select]);
+  }, [month]);
 }
 
 export const releaseStyle = (dark: boolean, base: string, accent: string) =>

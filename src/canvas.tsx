@@ -2,7 +2,7 @@ import {isOfficialSource} from './ui/sources.mjs';
 import {groupAgencies} from './pages/agencies/groups';
 import { SearchResults, groupSearchResults } from './pages/agencies/search-results';
 import { indexCalendarDays, memoizeMonthEvents, type CalendarPlenaryDay } from './pages/agencies/calendar-index';
-import {groupLaws,lawArchive} from './pages/laws/timeline';
+import {groupLaws,lawArchive,lawMonthWindow} from './pages/laws/timeline';
 import {agendaPeriod, sortFilterGroup} from './pages/plenary/period';
 import {cacheByDay} from './pages/news/day-cache';
 import {normU,calendarUrlIndex,createLiveNewsIndex,mergeDayNews} from './pages/news/source-index';
@@ -15,7 +15,7 @@ import {FAVS,useFavs,FavStar} from './ui/favorites';
 import {LawCard} from './ui/law-card';
 import { Recovery } from './ui/recovery';
 import { trackVisits } from './ui/visits.mjs';
-import { todayPosition, returnToTodayOrTop, lawViewport, pageScroller, scrollPageTo, scrollByDelta, themeChange, CalendarMark, DateArrow, useSelection, topFeedback, moveToLawMonth, useChronology, releaseStyle } from './ui/interface';
+import { todayPosition, returnToTodayOrTop, lawViewport, pageScroller, scrollPageTo, scrollByDelta, themeChange, CalendarMark, DateArrow, useSelection, topFeedback, useLawPosition, releaseStyle } from './ui/interface';
 import { groupFeed, DocumentFeed } from './ui/document-feed';
 import { createVoteIndex, selectedVote, type Vote } from './ui/votes';
 import { renderVoteCards } from './ui/vote-cards';
@@ -1071,46 +1071,67 @@ function CPane({ m, cq, days, v, setV }: { m: boolean; cq: string; days: any; v:
   </div>;
 }
 
-const LKEYS = Object.keys(LAWS.months).sort((a, b) => (a.slice(3) + a.slice(0, 2)).localeCompare(b.slice(3) + b.slice(0, 2)));
+const LKEYS = [...new Set([...Object.keys(LAWS.months), LCUR])].sort((a, b) => (a.slice(3) + a.slice(0, 2)).localeCompare(b.slice(3) + b.slice(0, 2)));
  /* 15.11.2026: страница закона с превью; открывшего переводит в карточку закона */
 const LAWQ: { mk: string; i: number } | null = (() => { const q = QS && QS.get('law'); if (!q) return null; for (const mk of LKEYS) { const i = (LAWS.months[mk] || []).findIndex((x: any) => lawId(x) === q); if (i >= 0) return { mk, i }; } return null; })();
-const LMK0 = (() => { if (LAWQ) return LAWQ.mk; const q = QS && QS.get('lm'); return q && LKEYS.includes(q) ? q : LKEYS.includes(LCUR) ? LCUR : LKEYS[0]; })();
+const LMK0 = (() => { if (LAWQ) return LAWQ.mk; const q = QS && QS.get('lm'); return q && LKEYS.includes(q) ? q : LCUR; })();
 
 const lwTop = () => { const bs = Array.from(document.querySelectorAll('[data-lcnt]')).map((e) => e.getBoundingClientRect().bottom).filter((b) => b > 0); return bs.length ? Math.min(...bs) : svTop() * GZ; };
 /* 03.12.2026: ?tab=l&view=active (кнопка «Законы вступают в силу» бота) — сразу перечень вступивших в силу и ближайших на 7 дней, без листания месяцев; «Все по месяцам» возвращает обычный вид */
 let LACT = !!(QS && QS.get('tab') === 'l' && QS.get('view') === 'active');
 /* 04.12.2026: ?tab=l&lf=ДД.ММ.ГГГГ&lt=ДД.ММ.ГГГГ&fw=… (кнопка набора в боте на экране «Законы») — законы набора, которые вступают в силу в этот период (как считает бот); «Все даты» снимает ограничение */
 const LRNG: { f: string; t: string } | null = (() => { if (!QS || QS.get('tab') !== 'l') return null; const f = QS.get('lf') || '', e = QS.get('lt') || ''; const re = /^\d\d\.\d\d\.\d{4}$/; return re.test(f) && re.test(e) ? { f, t: e } : null; })();
-// Keep month tracking local so scrolling never rebuilds the document list.
-function LawMonth({initial}:{initial:string}) {
+function LawMonth({mk,previous:lpv,next:lnx,select}:{mk:string;previous?:string;next?:string;select:(key:string)=>void}) {
   const t=useGrokTheme();
-  const [mk,select]=useState(initial);
-  useChronology(true, select, LAWQ?.mk || (QS?.get('lm') && LMK0) || '');
-  const li = LKEYS.indexOf(mk); const lpv = li > 0 ? LKEYS[li - 1] : null; const lnx = li >= 0 && li < LKEYS.length - 1 ? LKEYS[li + 1] : null; const lcur = LKEYS.includes(LCUR) ? LCUR : null;
+  useLawPosition(mk);
+  const start = useRef<{x:number;y:number}|null>(null);
+  const swipe = (e:React.TouchEvent) => {
+    const from=start.current;
+    start.current=null;
+    const to=e.changedTouches[0];
+    if (!from || !to || e.touches.length) return;
+    const dx=to.clientX-from.x;
+    if (Math.abs(dx)<48 || Math.abs(dx)<2*Math.abs(to.clientY-from.y)) return;
+    const key=dx<0?lnx:lpv;
+    if (key) select(key);
+  };
   const lnb = (dis: boolean) => ({ width: 44, height: 44, padding: 0, border: 'none', borderRadius: 12, background: 'transparent', color: t.text.secondary, fontSize: 30, lineHeight: 1, cursor: dis ? 'default' : 'pointer', opacity: dis ? 0.3 : 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } as any);
-  return <div onClickCapture={topFeedback} data-lmonth="1">
-    <button aria-label="Предыдущий месяц" disabled={!lpv} onClick={() => lpv && moveToLawMonth(lpv)} style={lnb(!lpv)}><DateArrow direction="back" /></button>
-    <span data-month-name="">{lmname(mk)}</span>
-    <button aria-label="Следующий месяц" disabled={!lnx} onClick={() => lnx && moveToLawMonth(lnx)} style={lnb(!lnx)}><DateArrow direction="next" /></button>
-    {lcur && mk!==lcur && <button data-current-month="" onClick={()=>moveToLawMonth(lcur)}>Текущий месяц</button>}
+  return <div onClickCapture={topFeedback} data-lmonth="1" data-noswipe="" style={{touchAction:'pan-y pinch-zoom'}}
+    onTouchStart={e=>{const p=e.touches[0]; start.current=e.touches.length===1 && p.clientX>20 && p.clientX<innerWidth-20 ? {x:p.clientX,y:p.clientY}:null;}}
+    onTouchCancel={()=>{start.current=null;}} onTouchEnd={swipe}>
+    <button aria-label="Предыдущий месяц" disabled={!lpv} onClick={() => lpv && select(lpv)} style={lnb(!lpv)}><DateArrow direction="back" /></button>
+    <span data-month-name="" aria-live="polite">{lmname(mk)}</span>
+    <button aria-label="Следующий месяц" disabled={!lnx} onClick={() => lnx && select(lnx)} style={lnb(!lnx)}><DateArrow direction="next" /></button>
+    {mk!==LCUR && <button data-current-month="" onClick={()=>select(LCUR)}>Текущий месяц</button>}
   </div>;
 }
 const Laws=React.memo(function Laws({m,lq=''}:{m:boolean;dark:boolean;stamp:string;lq?:string}){
-  const mk=LMK0;
+  const [mk,selectMonth]=useState(LMK0);
+  const getMonth=useMemo(()=>lawMonthWindow(LAWS.months,LKEYS),[]);
+  const month=useMemo(()=>getMonth(mk),[getMonth,mk]);
   const t = useGrokTheme(); const selectedTags=useZS(); const interests=useMY(); const myA = myAny() && !zN() /* 04.12.2026: явные метки «Фильтров» (в том числе из ссылки набора бота) главнее включённых наборов «Моих интересов»: иначе набор из бота пересекался с другими включёнными наборами */; const zn = zN(); const [rng, setRng] = useState(LRNG); /* 15.11.2026: поиск и «Фильтры» — в верхней строке, как в календаре (App хранит строку поиска) */
-  const now = new Date(); useWarmSearch();
+  const now = new Date();
   const [op, setOp] = useState<string | null>(LAWQ && LAWQ.mk === mk ? `${mk}#${LAWQ.i}` : QS && QS.get('lo') ? `${mk}#${QS.get('lo')}` : null);
   /* 15.11.2026: поиск по «Вступают в силу» — по названию, «Сути», «Кого коснется» и реквизитам, по всем месяцам сразу */
   const qn = normQ(lq.trim()); useEffect(() => { if (qn) setOp(null); }, [qn]);
   const [act, setAct0] = useState(LACT); const setAct = (v: boolean) => { LACT = v; setAct0(v); }; const actOn = act && !qn && !zn && !myA; const lim7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
-  const archive = useMemo(()=>lawArchive(LAWS.months,LKEYS),[]);
+  const normal = !qn && !zn && !myA && !actOn;
+  useEffect(()=>{
+    if(!normal) return;
+    if(typeof requestIdleCallback==='function'){
+      const id=requestIdleCallback(month.warm,{timeout:800});
+      return ()=>cancelIdleCallback(id);
+    }
+    const id=window.setTimeout(month.warm,120);
+    return ()=>window.clearTimeout(id);
+  },[month,normal]);
+  const archive = useMemo(()=>normal ? month.rows : lawArchive(LAWS.months,LKEYS),[normal,month]);
   const items = useMemo(()=>qn || zn || myA ? archive.filter((x: any) => { if (zn && !zOkG(x.tg)) return false; if (myA && !myOk(x.tg)) return false; if (rng && (+pd(x.d) < +pd(rng.f) || +pd(x.d) > +pd(rng.t))) return false; return lawFound(x, qn); })
     : actOn ? archive.filter((x) => +pd(x.d) <= +lim7) : archive,[archive,qn,selectedTags,interests,zn,myA,rng,actOn,+lim7]);
-  const normal = !qn && !zn && !myA && !actOn;
   useLayoutEffect(() => { if (!normal) scrollPageTo(0); }, [normal, qn, zn, myA]);
 
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const {byD,ds}=useMemo(()=>groupLaws(items),[items]);
+  const {byD,ds}=useMemo(()=>normal ? month.groups : groupLaws(items),[normal,month,items]);
 
   const past = (d: string) => pd(d) <= today;
 
@@ -1119,14 +1140,14 @@ const Laws=React.memo(function Laws({m,lq=''}:{m:boolean;dark:boolean;stamp:stri
     {/* 15.11.2026: на телефоне поиск и «Фильтры» законов — в закрепленной верхней строке (CalendarApp, data-msearch) */}
     {(qn || zn > 0 || myA) && <div data-lfound="1" hidden={!!zn && !qn && !rng && !!items.length} style={{ fontSize: 13.5, color: t.text.secondary, margin: m ? '0 2px 10px' : '14px 2px 10px' }}>{items.length ? `Найдено: ${items.length} · ${rng ? `вступают в силу ${rng.f.slice(0, 5)}–${rng.t.slice(0, 5)}` : 'по всем месяцам'}` : 'Ничего не найдено'}{rng && <> · <button type="button" data-lrng="1" onClick={() => setRng(null)} style={{ border: 'none', background: 'transparent', padding: 0, color: t.text.accent, fontFamily: t.font.family, fontSize: 13.5, cursor: 'pointer' }}>Все даты</button></>}</div>}
     {actOn && <div data-lact="1" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: m ? '2px 0 6px' : '14px 0 10px' }}><span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700, color: t.text.primary }}>Вступили в силу и ближайшие 7 дней <span style={{ color: t.text.tertiary, fontVariantNumeric: 'tabular-nums' }}>· {items.length}</span></span><button type="button" data-lall="1" onClick={() => setAct(false)} style={{ height: 30, padding: '0 12px', borderRadius: 15, border: `1px solid ${t.text.accent}`, background: 'transparent', color: t.text.accent, fontFamily: t.font.family, fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>Все по месяцам</button></div>}
-    {normal && <LawMonth initial={mk} />}
+    {normal && <LawMonth mk={mk} previous={month.previous} next={month.next} select={selectMonth} />}
 
     {!items.length && !qn && !zn && !myA && <div style={{ ...card(t), padding: '16px 18px', color: t.text.secondary }}>Данных пока нет</div>}{!items.length && myA && !qn && !zn && <EmptyState k="laws" icon="find" title="По вашим наборам законов нет" text="Включите другие наборы или выключите «Мои интересы»." btn="Выключить наборы" onBtn={() => myAllOn(false)} />}
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 
     {(() => { /* новый вид, экран 5: лента времени — выше будущие (синие, с отсчётом), отметка «сегодня», ниже уже действующие (зелёные) */
       const fut = ds.filter((d) => !past(d)); const pst = ds.filter(past);
-      const n0 = new Date(); const t0 = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()); const isNow = normal || actOn || mk === `${String(n0.getMonth() + 1).padStart(2, '0')}.${n0.getFullYear()}`;
+      const t0 = today; const isNow = !normal || mk === LCUR;
 
       const g3 = {display:'grid',gridTemplateColumns:'43px 10px minmax(0,1fr)',columnGap:0.5,alignItems:'center',position:'relative'} as const;
       const rows = (d:string) => byD[d].map(x=>{ const id=x.mk+'#'+x.i; return <Recovery key={id} label="закон" reset={qn}><LawCard x={x} on={op===id} m={m} qn={qn} day={+today} dark={DK} setOp={setOp} FavStar={FavStar} ZTags={ZTags}/></Recovery>; });
@@ -1134,11 +1155,11 @@ const Laws=React.memo(function Laws({m,lq=''}:{m:boolean;dark:boolean;stamp:stri
       const todayRow = isNow && !qn ? <div key="today" data-ltoday="1" style={g3}><span style={{ paddingRight:4,fontSize: 12, color: t.text.accent, fontVariantNumeric: 'tabular-nums', textAlign: 'right', whiteSpace: 'nowrap' }}>{!byD[OMF(t0)] && `${t0.getDate()} ${MON[t0.getMonth()].slice(0, 3)}`}</span><span aria-hidden style={{ width: 10, height: 10, borderRadius: 5, background: t.text.accent, boxShadow: `0 0 0 3px ${t.fill.accentSubtle}`, justifySelf: 'center', position: 'relative', zIndex: 1 }} /><span style={{ paddingLeft: 6, fontSize: 14, fontWeight: t.weight.semibold, color: t.text.accent }}>Сегодня</span></div> : null;
       const mkOf = (d: string) => d.slice(3);
       const monRow = (key: string) => <div key={'lm-'+key} data-lmon={key}>{MONN[+key.slice(0,2)-1]} <span style={{fontSize:13,color:t.text.secondary,fontWeight:500}}>{key.slice(3)}</span></div>;
-      const monthsWithLaws = new Set(ds.map(mkOf));
+      const monthsWithLaws = zn > 0 ? new Set(ds.map(mkOf)) : null;
       const seq: any[] = []; let prevM = '';
       const pushD = (d: string, extra?: any) => {
         const key = mkOf(d);
-        if ((normal || actOn || (zn > 0 && monthsWithLaws.has(key))) && key !== prevM) { seq.push(monRow(key)); prevM=key; }
+        if ((actOn || monthsWithLaws?.has(key)) && key !== prevM) { seq.push(monRow(key)); prevM=key; }
         if(extra){seq.push(extra);return;}
         const date=pd(d);
         seq.push(<div key={d} data-lday={d} style={{'--segment':past(d)?INK[0]:t.text.accent,'--offset':normal?'50px':'0px'} as React.CSSProperties}>
@@ -1146,10 +1167,21 @@ const Laws=React.memo(function Laws({m,lq=''}:{m:boolean;dark:boolean;stamp:stri
           <div>{rows(d)}</div>
         </div>);
       };
+      if (normal && month.next) {
+        const next=month.next;
+        seq.push(<button type="button" key="next" data-law-next="" onClick={()=>selectMonth(next)}>{lmname(next)} ↑</button>);
+      }
       fut.forEach((d) => pushD(d));
-      if (todayRow) pushD(`${String(t0.getDate()).padStart(2, '0')}.${String(t0.getMonth() + 1).padStart(2, '0')}.${t0.getFullYear()}`, todayRow);
+      if (normal && todayRow) {
+        const upcoming = seq.splice(0);
+        pst.forEach((d) => pushD(d));
+        return <div data-ltl="1" key={mk} data-law-page={mk}>
+          <div data-law-side="future">{upcoming}</div>{todayRow}<div data-law-side="past">{seq}</div>
+        </div>;
+      }
+      if (todayRow) pushD(OMF(t0), todayRow);
       pst.forEach((d) => pushD(d));
-      return <div data-ltl="1">{seq}</div>; })()}
+      return <div data-ltl="1" key={normal?mk:"archive"} data-law-page={normal?mk:undefined}>{seq}</div>; })()}
     </div>
   </div>;
 });
@@ -1570,14 +1602,6 @@ function billIndex() { if (billMs && findAt.bill === findGen) return billMs; con
 function resIndex() { if (resMs && findAt.res === findGen) return resMs; const docs: Record<string, string>[] = []; let n = 0; for (const p of CAL.p) for (const g of p.r || []) { const id = 'r' + n++; resIds.set(g, id); docs.push({ id, text: rTxt(g) }); } resMs = indexDocs(['text'], docs); findAt.res = findGen; return resMs; }
 function govIndex() { if (govMs && findAt.gov === findGen) return govMs; const docs: Record<string, string>[] = []; let n = 0; for (const d of Object.keys(GOVA)) for (const x of GOVA[d] || []) { const id = 'g' + n++; govIds.set(x, id); docs.push({ id, text: gaTxt(x) }); } govMs = indexDocs(['text'], docs); findAt.gov = findGen; return govMs; }
 function lawIndex() { if (lawMs) return lawMs; const docs: Record<string, string>[] = []; lawBySig.clear(); let n = 0; for (const k of LKEYS) for (const x of LAWS.months[k] || []) { const id = 'l' + n++; lawBySig.set(lawSig(x), id); docs.push({ id, title: txtOf(x.title), sut: txtOf(x.sut), who: txtOf(x.who), law: txtOf(x.law) }); } lawMs = indexDocs(['title', 'sut', 'who', 'law'], docs); return lawMs; }
-function useWarmSearch(){
-  useEffect(()=>{
-    if(lawMs||!window.requestIdleCallback)return;
-    const id=window.requestIdleCallback(deadline=>{if(deadline.timeRemaining()>20)lawIndex();});
-    return ()=>window.cancelIdleCallback(id);
-  },[]);
-}
-
 const orgFound = rowMatcher(orgIndex, (row: object) => orgIds.get(row));
 const billFound = rowMatcher(billIndex, (row: object) => billIds.get(row));
 const resFound = rowMatcher(resIndex, (row: object) => resIds.get(row));
