@@ -60,9 +60,16 @@ try {
       };
     });
     await p.goto(site.BASE + '/?tab=i', { waitUntil: 'domcontentloaded' });
+    const tiles = p.locator('[data-swipe] [data-itile]');
+    await tiles.first().waitFor();
+    const beforeFilters = await tiles.allTextContents();
     await p.locator('[data-ifopen]').click();
     const pane = p.locator('[data-ifpanel]');
     await pane.locator('[data-ifmore="0"]').waitFor({ timeout: 30000 });
+    await pane.locator('[data-ifapply]:enabled').waitFor();
+    const archiveTotal = Number((await pane.locator('[data-ifapply]').innerText()).match(/\d+/)?.[0]);
+    assert.ok(archiveTotal > beforeFilters.length, 'filter counts should cover more than the current day');
+    assert.deepEqual(await tiles.allTextContents(), beforeFilters, 'opening filters must preserve day tiles');
     const geom = () =>
       pane.evaluate((e) => ({
         y: e.getBoundingClientRect().top,
@@ -164,6 +171,7 @@ try {
       assert(Math.abs(restored.y - before.y) <= 1);
       assert(Math.abs(restored.bottom - before.bottom) <= 1);
     }
+    assert.deepEqual(await tiles.allTextContents(), beforeFilters, 'tag search must preserve day tiles');
     await pane.locator('[data-zclose]').click();
     await pane.waitFor({ state: 'detached' });
     const q = p.locator('[data-iq]');

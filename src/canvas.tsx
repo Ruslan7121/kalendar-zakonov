@@ -3,7 +3,7 @@ import {groupAgencies} from './pages/agencies/groups';
 import { SearchResults, groupSearchResults } from './pages/agencies/search-results';
 import { indexCalendarDays, memoizeMonthEvents, type CalendarPlenaryDay } from './pages/agencies/calendar-index';
 import {groupLaws,lawArchive} from './pages/laws/timeline';
-import {agendaPeriod} from './pages/plenary/period';
+import {agendaPeriod, mergedAgenda, archiveFilterSummary, sortFilterGroup} from './pages/plenary/period';
 import {cacheByDay} from './pages/news/day-cache';
 import {normU,calendarUrlIndex,createLiveNewsIndex,mergeDayNews} from './pages/news/source-index';
 import {DK,setPal,useGrokTheme,nvTile,nvBlk,NVH,NVLK,card,BLUE_,nvStg} from './ui/appearance';
@@ -1166,6 +1166,15 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
   const [whyOn, setWhyOn] = useState(false); /* 17.11.2026: списки дней, месяцев и лет свернуты, пока не нажать на период; повторное нажатие сворачивает */ const [iset] = useState(() => { const v = !peek && ISET && !ISETU ? ISET : null; if (v) ISETU = true; return v; }); const [per, setPer] = useState<'d' | 'w' | 'm' | 'y'>(iset ? (iset.per === 'd' && !iset.dd ? 'm' : (iset.per as any)) : 'd' /* 17.11.2026: при открытии «Пленарных заседаний» — последний день с голосованиями, а не неделя */); const [pmk, setPmk] = useState<string[]>(iset ? [iset.mk] : []); const [pyr, setPyr] = useState<number[]>([]); const [pdy, setPdy] = useState<string[] | null>(dld() ? [dld()!] : IDF ? [IDF.d] : iset && iset.per === 'd' && iset.dd ? [iset.dd] : null); const [pws, setPws] = useState<number[]>(() => { if (!iset || iset.per !== 'w') return [0]; /* неделя «сейчас» относительно последней недели с голосованиями */ const l = DAYS[DAYS.length - 1]; if (!l) return [0]; const ld0 = pd(l); const m0 = new Date(ld0.getFullYear(), ld0.getMonth(), ld0.getDate() - ((ld0.getDay() + 6) % 7)); const n0 = new Date(); const m1 = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() - ((n0.getDay() + 6) % 7)); return [Math.max(0, Math.round((+m1 - +m0) / 6048e5))]; }) /* 21.11.2026: смещение недели в неделях (0 — последняя неделя с голосованиями) */; const [iq, setIq] = useState(''); useEffect(() => { const h = () => setIq(''); window.addEventListener('gd-search-reset', h); return () => window.removeEventListener('gd-search-reset', h); }, []); /* 22.11.2026: при переходе на другую вкладку поиск сбрасывается */ const [g, setG] = useState(0); const [zs, setZs] = useState<string[][]>(iset ? iset.z.map((a) => a.slice()) : [[], [], []]); const [all, setAll] = useState(false); const [rf, setRf] = useState<'all' | 'ok' | 'no' | 'nr'>(IDF ? IDF.rf : 'all');
   /* 15.11.2026: несколько меток — внутри группы «или», между группами «и» (как «Фильтры»); ничего не выбрано — все законопроекты периода */
   const [periodTags, setPeriodTags] = useState(!!iset);
+  // Only the unfiltered mobile panel has a broader scope than the visible list.
+  // Reuse the summary on reopen and invalidate it when a month is merged.
+  const readFilterSummary = useMemo(() => {
+    let summary: ReturnType<typeof archiveFilterSummary> | undefined;
+    return () => summary ??= archiveFilterSummary(
+      mergedAgenda(CAL.p, GDX?.S?.HOT?.p || []),
+      DAYS, ZTAG, (number, day) => !!billVote(number, day)
+    );
+  }, [findGen]);
   const nSel = zs[0].length + zs[1].length + zs[2].length; const tog = (i: number, v: string) => { setPeriodTags(false); setZs(zs.map((a, j) => (j !== i ? a : a.includes(v) ? a.filter((z) => z !== v) : [...a, v]))); setAll(false); setRf('all'); };
   const clearGroup = (i: number) => { setPeriodTags(false); setZs(zs.map((a, j) => j === i ? [] : a)); };
   const last = DAYS[DAYS.length - 1];
@@ -1195,12 +1204,15 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
   // Явные метки по-прежнему главнее сохраненных наборов; ссылка бота сохраняет свой период.
   const myFilter = !nSel && !zN() && myAny();
   const archiveView = m && (!!iq.trim() || myFilter || (!periodTags && nSel > 0));
-  const sAll = !!iq.trim() || archiveView || (m && fo && !periodTags);
-  const iMs: string[] | null = sAll ? null : per === 'y' ? ((GDX && GDX.M.months) || []).filter((k: string) => yS.includes(+k.slice(3))) : per === 'm' ? mkS : per === 'w' ? (() => { const o: string[] = []; for (let d = new Date(mon); d <= sun; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) { const k = `${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; if (!o.includes(k)) o.push(k); } return o; })() : [...new Set((pdy && pdy.length ? pdy : dS).map((k: string) => k.slice(3)))];
+  const sAll = !!iq.trim() || archiveView;
+  const panelOnly = m && fo && !periodTags && !sAll;
+  const iMs: string[] | null = sAll || panelOnly ? null : per === 'y' ? ((GDX && GDX.M.months) || []).filter((k: string) => yS.includes(+k.slice(3))) : per === 'm' ? mkS : per === 'w' ? (() => { const o: string[] = []; for (let d = new Date(mon); d <= sun; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) { const k = `${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`; if (!o.includes(k)) o.push(k); } return o; })() : [...new Set((pdy && pdy.length ? pdy : dS).map((k: string) => k.slice(3)))];
   /* 05.12.2026: пленарные и новости берут лёгкий файл месяца (без документов органов). Полный ноябрь ~2,7 МБ вешал телефон. Поиск по-прежнему ждёт весь архив. */
   const iWait = peek ? null : gdNeed((iMs || GDX?.M?.months || []).map((k: string) => (GDX?.M?.file?.['v:' + k] ? 'v:' + k : k))); const ld0 = !iWait;
   /* 05.12.2026: последний день с голосованиями уже в core (GDX.S.HOT). Экран не ждёт файл месяца и не показывает пустое «Данные догружаются…». */
   const dayReady = per === 'd' && dS.every((d: string) => !!(DATA[d] || (GDX && GDX.S.HOT && GDX.S.HOT.DATA && GDX.S.HOT.DATA[d]))); const showWait = !ld0 && (sAll || !dayReady);
+  const panelWait = panelOnly ? !!iWait : showWait;
+  const summary = panelOnly && !panelWait ? readFilterSummary() : null;
   const byNo: Record<string, any> = {};
   const plenP=agendaPeriod(CAL.p,GDX?.S?.HOT?.p || [],sAll,per,pp[2],pp[3],wkOk,dS,mkS,yS);
   for (const p of plenP) { const dd = pd(p.d);
@@ -1227,6 +1239,15 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
   const nrRaw: any[] = []; { const seenN: Record<string, boolean> = {}; for (const p of plenP) { if (!DAYS.includes(p.d)) continue;
     for (const x of p.a || []) { if (!billNo(x[0]) || seenN[x[0]] || byNo[x[0]] || billVote(x[0], p.d)) continue; seenN[x[0]] = true; nrRaw.push({ x, d: p.d, nr: true, g: ZTAG[x[0]] || [[], [], []], ty: billType(x[0], p.d, x[2] || '', x[4] || x[1] || '') }); } } }
   const nrL = (iq.trim() ? nrRaw.filter(matchesAgenda) : nrRaw).filter((b: any) => okG(b, -1) && (!myFilter || myOk(b.g)));
+  const panelGroup = (gi: number) => {
+    if (summary) return summary.groups[gi];
+    const counts = cntG(gi);
+    for (const row of nrRaw) {
+      if ((iq.trim() && !matchesAgenda(row)) || (myFilter && !myOk(row.g))) continue;
+      for (const tag of row.g[gi] || []) counts[tag] = (counts[tag] || 0) + Number(okG(row, gi));
+    }
+    return sortFilterGroup(counts);
+  };
   const list = rf === 'ok' ? okL : rf === 'no' ? noL : rf === 'nr' ? nrL : [...okL, ...noL, ...nrL]; const anyZ = zs.some((x: string[]) => x.length > 0); /* 15.11.2026: при выбранных метках показываем все законопроекты сразу, без «Показать все» */ const shown = list; /* 16.11.2026: все законопроекты периода сразу, без «Показать все» (решение владельца) */ void all; void anyZ;
   const hh = { fontSize: 13, fontWeight: 700, color: t.text.secondary, margin: '6px 2px 0' } as any;
   /* 15.11.2026: «всего / принято / отклонено» — кнопки-фильтр списка (как вкладки дня); выбранная светится своим цветом, нажатие — вдавливание, как у плиток */
@@ -1372,9 +1393,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
     {fo && createPortal(<><div ref={iBd} onClick={() => iShut()} style={{ position: 'fixed', inset: 0, background: 'rgba(8,12,18,.4)', zIndex: 60, animation: m && !RMO() ? CARD_FADE : undefined }} />
       <div data-filter-panel="" data-ifpanel="" ref={iFr} className="gd-sheet" role="dialog" aria-label="Фильтры итогов" style={{ animation: m && !RMO() ? CARD_UP : 'none', background: t.bg.base, boxShadow: `inset 0 0 9px 0 ${nvMix(t.text.accent, 45)}, inset 0 0 0 1.5px ${nvMix(t.text.accent, 60)}, 0 0 22px 2px ${nvMix(t.text.accent, 30)}, 0 24px 60px rgba(0,0,0,.3)`, fontFamily: t.font.family }}>
         <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, padding: '14px 16px 6px' }}><b style={{ fontSize: 17, color: t.text.primary }}>Фильтры</b><span style={{ flex: 1 }} /><button type="button" onClick={() => { setZs([[], [], []]); setFilterNeedles({}); setFxp({}); setPeriodTags(false); setAll(false); setRf('all'); }} data-reset="">Сбросить</button><button type="button" data-zclose="1" aria-label="Закрыть" onClick={() => iShut()} style={{ marginLeft: 6, width: m ? 44 : 32, height: m ? 44 : 32, border: 'none', borderRadius: m ? 22 : 16, background: 'transparent', color: t.text.secondary, fontSize: m ? 28 : 22, lineHeight: 1, cursor: 'pointer', flex: 'none' }}>×</button></div>
-        <div data-ifbody="" style={{ overflowY: 'auto', flex: '1 1 auto', minHeight: 0, padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>{showWait ? (iWait?.err ? <GdWait st={iWait} t={t} /> : <div role="status">Загружаем архив…</div>) : ([[0, 'Для кого'], [1, 'Тема'], [2, 'Что меняется']] as [number, string][]).map(([gi, gl]) => { const c = cntG(gi);
-          for (const row of nrRaw) { if (iq.trim() && !matchesAgenda(row)) continue; if (myFilter && !myOk(row.g)) continue; for (const tag of row.g[gi] || []) c[tag] = (c[tag] || 0) + Number(okG(row, gi)); }
-          const vs = Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b, 'ru'));
+        <div data-ifbody="" style={{ overflowY: 'auto', flex: '1 1 auto', minHeight: 0, padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>{panelWait ? (iWait?.err ? <GdWait st={iWait} t={t} /> : <div role="status">Загружаем архив…</div>) : ([[0, 'Для кого'], [1, 'Тема'], [2, 'Что меняется']] as [number, string][]).map(([gi, gl]) => { const {counts: c, values: vs} = panelGroup(gi);
           const needle = filterNeedles[gi] || '';
           const hits = needle.trim() ? vs.filter(wordMatcher(needle)) : vs;
           const top = hits.slice(0, 6);
@@ -1394,7 +1413,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
               setFxp((p) => ({...p,[gi]:!p[gi]}));
             }} style={{ marginTop: 8, background: DK ? '#343f50' : '#edf5ff', color: DK ? '#77baff' : '#075bb5' }}>{fxp[gi] ? 'Свернуть' : 'Ещё '+OMPL(vs.length - shownT.length, ['метка', 'метки', 'меток'])}</button>}
           </div>; })}<div style={{ height: 4 }} /></div>
-        <div style={{ padding: 12, flexShrink: 0 }}><button type="button" data-ifapply="" disabled={showWait} onClick={() => iShut()} style={{ background: t.text.accent }}>{showWait ? 'Загружаем архив…' : 'Показать ' + OMPL(sel.length + nrL.length, ['вопрос', 'вопроса', 'вопросов'])}</button></div>
+        <div style={{ padding: 12, flexShrink: 0 }}><button type="button" data-ifapply="" disabled={panelWait} onClick={() => iShut()} style={{ background: t.text.accent }}>{panelWait ? 'Загружаем архив…' : 'Показать ' + OMPL(summary?.total ?? (sel.length + nrL.length), ['вопрос', 'вопроса', 'вопросов'])}</button></div>
       </div></>, document.body)}
     {archiveView ? archiveResults : L.length ? <>
       {summaryFrame(false)}
