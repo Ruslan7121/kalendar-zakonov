@@ -8,7 +8,7 @@ X-WR-CALNAME:Выплаты по страхованию жизни пол
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-b95490e9@kalendar-zakonov
-DTSTAMP:20261218T114348Z
+DTSTAMP:20261218T130431Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Выплаты по страхов
