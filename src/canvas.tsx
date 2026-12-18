@@ -1479,6 +1479,15 @@ function agShort(bn: string, raw: string, day?: string): string {
   const hot = GDX?.S?.HOT;
   const prior = day && day === hot?.d ? hot.priorTitles?.[bn] : undefined;
   const votes = day ? voteIndex.byBill(dayRaw(day), bn) : [];
+  // Новые карточки не подставляют официальный заголовок или SHORT другого заседания.
+  // Пока редакционный заголовок не готов, исходный текст доступен внутри карточки.
+  const editorialOnly = day && +pd(day) >= +pd('17.12.2026');
+  if (editorialOnly) {
+    const mainVote = votes.find((v) => !/таб\./.test(v.reading));
+    if (mainVote) return SHORT[mainVote.id] || 'Законопроект № ' + bill;
+    if (!votes.length) return AGSH[bn] || 'Законопроект № ' + bill;
+    return 'Законопроект № ' + bill;
+  }
   if (votes.length) {
     const named = votes.find((v) => SHORT[v.id] && !/таб\./.test(v.reading)) || votes.find((v) => SHORT[v.id]);
     return named ? SHORT[named.id] : prior || fullT(bill, INFO[bill]?.t) || raw;
