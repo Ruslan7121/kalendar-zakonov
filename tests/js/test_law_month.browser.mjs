@@ -71,8 +71,19 @@ try {
       await swipe(110);
       await check('12.2026');
       await centered();
-      await p.locator('[data-law-next]').click();
-      await check('01.2027');
+      const openFromTop = async (key) => {
+        await p.locator('[data-law-next]').click();
+        await check(key);
+        const earliest = months[key].map((law) => law.d).sort()[0];
+        const offset = await p
+          .locator('[data-lday="' + earliest + '"]')
+          .evaluate(
+            (day) =>
+              day.getBoundingClientRect().top - document.querySelector('[data-lmonth]').getBoundingClientRect().bottom,
+          );
+        assert(Math.abs(offset) <= 2, engine + ' ' + earliest + ' offset ' + offset);
+      };
+      await openFromTop('01.2027');
       await p.locator('[data-lmonth] [aria-label="Предыдущий месяц"]').click();
       await check('12.2026');
       await centered();
@@ -83,6 +94,14 @@ try {
         () => new Set([...document.querySelectorAll('[data-lo]')].map((e) => e.dataset.lo.split('#')[0])).size > 1,
       );
       await p.locator('[data-lq]').fill('');
+      await check('11.2026');
+      await openFromTop('12.2026');
+      await p.locator('[data-lq]').fill('налог');
+      await p.locator('[data-lfound]').waitFor();
+      await p.locator('[data-lq]').fill('');
+      await check('12.2026');
+      await centered();
+      await p.locator('[data-lmonth] [aria-label="Предыдущий месяц"]').click();
       await check('11.2026');
       await p.locator('[data-current-month]').click();
       await centered();

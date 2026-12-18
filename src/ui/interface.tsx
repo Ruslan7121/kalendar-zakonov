@@ -136,18 +136,30 @@ function boundary() {
   return document.querySelector('[data-gdbar]')?.getBoundingClientRect().bottom || 0;
 }
 // Month navigation replaces the rows, so no scroll listener is needed to infer the month.
-export function useLawPosition(month: string) {
+export function useLawPosition(month: string | null, select: (month: string) => void) {
+  const pending = useRef<string | null>(null);
   useLayoutEffect(() => {
+    if (!month) return;
     const root = document.querySelector<HTMLElement>('[data-law-scroll] [data-ltl], [data-swipe] [data-ltl]');
     if (!root) return;
     const pane = root.closest<HTMLElement>('[data-law-scroll]');
     const scroller = pane ?? window;
     const row = root.querySelector<HTMLElement>('[data-ltoday]');
+    const bar = (pane ?? document).querySelector<HTMLElement>('[data-lmonth]');
+    // Даты идут по убыванию. Переход из верхнего края ленты продолжаем с первой даты нового месяца.
+    const days = pending.current === month ? root.querySelectorAll<HTMLElement>('[data-lday]') : null;
+    pending.current = null;
+    const first = days?.[days.length - 1];
+    const showFirst = () => {
+      if (first && bar) {
+        const top = first.getBoundingClientRect().top - bar.getBoundingClientRect().bottom;
+        scroller.scrollBy({ top, behavior: 'instant' });
+      } else scroller.scrollTo({ top: 0, behavior: 'instant' });
+    };
     if (!row) {
-      scroller.scrollTo({ top: 0, behavior: 'instant' });
+      showFirst();
       return;
     }
-    const bar = (pane ?? document).querySelector<HTMLElement>('[data-lmonth]');
     function fit() {
       const bottom = document.querySelector('[data-mnav]')?.getBoundingClientRect().top ?? innerHeight;
       const top = pane?.getBoundingClientRect().top ?? boundary();
@@ -222,7 +234,8 @@ export function useLawPosition(month: string) {
       anchored = true;
       align();
     };
-    restore();
+    if (first) showFirst();
+    else restore();
     const resize = () => {
       fit();
       align();
@@ -252,6 +265,10 @@ export function useLawPosition(month: string) {
       window.removeEventListener('resize', resize);
     };
   }, [month]);
+  return (next: string) => {
+    pending.current = next;
+    select(next);
+  };
 }
 
 export const releaseStyle = (dark: boolean, base: string, accent: string) =>
