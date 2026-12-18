@@ -1444,12 +1444,15 @@ function agShort(bn: string, raw: string, day?: string): string {
   const bill = billNo(bn);
   if (!bill) return raw;
   // Для заседания приоритет у названия этого дня, даже если в другой день уже готово короткое.
+  const hot = GDX?.S?.HOT;
+  const prior = day && day === hot?.d ? hot.priorTitles?.[bn] : undefined;
   const votes = day ? voteIndex.byBill(dayRaw(day), bn) : [];
   if (votes.length) {
     const named = votes.find((v) => SHORT[v.id] && !/таб\./.test(v.reading)) || votes.find((v) => SHORT[v.id]);
-    return named ? SHORT[named.id] : fullT(bill, INFO[bill]?.t) || raw;
+    return named ? SHORT[named.id] : prior || fullT(bill, INFO[bill]?.t) || raw;
   }
   // Для пунктов без голосования нужен только заголовок. Доли фракций за весь архив не загружаем.
+  if (prior) return prior;
   if (!shortTitles) {
     shortTitles = new Map();
     for (const text of Object.values(DATA)) {
