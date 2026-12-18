@@ -1,5 +1,7 @@
 // 03.12.2026: недоступные метки тусклые и не выбираются («Мои интересы» и панель «Фильтры»).
 // 390×844 и 1280×800. Без Chrome — SKIP. SHOTS=<папка> — desktop/mobile-light/dark.png окна «Мои интересы».
+import { tagAvailability } from './tag_availability.mjs';
+import { loadCanvas } from './load_canvas.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -94,9 +96,7 @@ const until = async (s, x, ms = 20000) => {
 };
 
 const SHOTS = process.env.SHOTS || '';
-const WTAG = 'Семьи с детьми';
-const TOFF = 'Интернет и связь'; // 10.12.2026: было «Налоги», но с 09.12.2026 в данных есть «Семьи с детьми» + «Налоги» (налоговые льготы семьям)
-const TON = 'Пособия и выплаты';
+const { audience: WTAG, off: TOFF, on: TON } = tagAvailability(await loadCanvas(['LAWS', 'ZTAG', 'ZT']));
 const fails = [];
 const rep = [];
 
@@ -145,7 +145,7 @@ try {
       fs.writeFileSync(path.join(SHOTS, name), Buffer.from(data, 'base64'));
     };
 
-    // 1) «Мои интересы»: после выбора «Семьи с детьми» «Интернет и связь» тусклая и не выбирается, «Пособия и выплаты» — живая
+    // 1) «Мои интересы»: проверяем обе темы после выбора аудитории
     let p = await open('/');
     await ev(p.s, `localStorage.removeItem('kz_my_v1')`);
     await p.close();
@@ -182,7 +182,7 @@ try {
     }
     await p.close();
 
-    // 2) панель «Фильтры» на «Вступают в силу»: после выбора той же метки «Интернет и связь» тусклая
+    // 2) панель «Фильтры» на «Вступают в силу»: та же недоступная тема
     p = await open('/');
     chk(await until(p.s, `!!document.querySelector('[data-zbar-open]')`, 20000), 'нет кнопки «Фильтры»');
     await ev(p.s, `document.querySelector('[data-zbar-open]').click()`);
@@ -280,7 +280,7 @@ try {
     await p.close();
 
     if (SHOTS) {
-      // тёмная тема — снова «Мои интересы» с выбранной «Семьи с детьми»
+      // тёмная тема — снова «Мои интересы» с выбранной аудиторией
       const q = await open('/', true);
       await ev(q.s, `localStorage.removeItem('kz_my_v1')`);
       await until(q.s, `!!document.querySelector('[data-myfab]')`, 30000);

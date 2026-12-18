@@ -1,6 +1,7 @@
 // 03.12.2026: недоступные метки «Фильтров» и «Моих интересов» — по статистике всех карточек (ZTAG + LAWS).
 // Без сети и браузера: настоящий код src/canvas.tsx (tests/js/load_canvas.mjs).
 // Запуск: node tests/js/test_z_avail.mjs
+import { tagAvailability } from './tag_availability.mjs';
 import assert from 'node:assert/strict';
 import { loadCanvas } from './load_canvas.mjs';
 
@@ -71,22 +72,22 @@ for (const [i, k, cat] of [
   }
 }
 
-// 5) «Семьи с детьми» не встречается с «Интернет и связь» в текущих данных (с 09.12.2026 «Налоги» встречаются: налоговые льготы семьям) — и оживает, если добавить карточку
-const sel = { w: ['Семьи с детьми'], t: [], c: [] };
-const nTax = T.zHit(all, sel, 't', 'Интернет и связь');
-const nAid = T.zHit(all, sel, 't', 'Пособия и выплаты');
-assert.equal(nTax, 0, 'в данных появилось сочетание «Семьи с детьми» + «Интернет и связь» — поправьте ожидание теста');
-assert.ok(nAid > 0, '«Пособия и выплаты» должны встречаться с «Семьями с детьми»');
-assert.equal(T.zOff(nTax, false), true);
-assert.equal(T.zOff(nAid, false), false);
-const alive = all.concat([{ g: [['Семьи с детьми'], ['Интернет и связь'], ['Новая выплата или льгота']] }]);
-assert.equal(T.zHit(alive, sel, 't', 'Интернет и связь'), 1);
-assert.equal(T.zOff(T.zHit(alive, sel, 't', 'Интернет и связь'), false), false);
+// 5) Сверяем все темы с карточками и проверяем переход от нуля к одному совпадению.
+const { audience, counts, off } = tagAvailability(T);
+const sel = { w: [audience], t: [], c: [] };
+for (const [topic, expected] of counts) {
+  const n = T.zHit(all, sel, 't', topic);
+  assert.equal(n, expected, `${audience} + ${topic}`);
+  assert.equal(T.zOff(n, false), expected === 0);
+}
+const alive = all.concat([{ g: [[audience], [off], ['Новая выплата или льгота']] }]);
+assert.equal(T.zHit(alive, sel, 't', off), 1);
+assert.equal(T.zOff(T.zHit(alive, sel, 't', off), false), false);
 
 // 6) zOkG совпадает с zMatch по текущему ZS (пустой выбор — все карточки проходят)
 assert.equal(T.zOkG(all[0].g), T.zMatch(all[0].g, T.ZS));
 assert.equal(T.zOkG(undefined), true);
 
 console.log(
-  `OK test_z_avail: ${all.length} карточек, уникальных меток ${used[0].size}/${used[1].size}/${used[2].size}; «Семьи с детьми» + «Пособия и выплаты» ${nAid}`,
+  `OK test_z_avail: ${all.length} карточек, уникальных меток ${used[0].size}/${used[1].size}/${used[2].size}; проверено тем ${counts.size}`,
 );

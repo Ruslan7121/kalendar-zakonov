@@ -135,12 +135,27 @@ export async function split(file = CANVAS) {
       for (const k of keys) if (obj && Object.prototype.hasOwnProperty.call(obj, k)) o[k] = obj[k];
       return o;
     };
+    // Резервные заголовки последнего заседания не должны зависеть от загруженных месяцев.
+    const agenda = T.CAL.p.filter((x) => x.d === hotDay);
+    const bills = new Set(agenda.flatMap((p) => (p.a || []).map((a) => a[0])));
+    const priorTitles = {};
+    for (const day of [...T.DAYS].reverse()) {
+      if (day === hotDay) continue;
+      for (const line of (T.DATA[day] || '').split('\n')) {
+        const [id, doc, , reading] = line.split('|', 4);
+        if (bills.has(doc) && T.SHORT[id] && !/таб\./.test(reading)) {
+          priorTitles[doc] = T.SHORT[id];
+          bills.delete(doc);
+        }
+      }
+    }
     core.HOT = {
       d: hotDay,
       DATA: { [hotDay]: T.DATA[hotDay] },
       SHORT: pick(T.SHORT, ids),
       VT: pick(T.VT, ids),
-      p: T.CAL.p.filter((x) => x.d === hotDay),
+      p: agenda,
+      priorTitles,
     };
   }
   // записи о голосованиях/законопроектах: в месяц, где ключ встречается в данных месяца; в core — если он есть в общих данных или коде (или нигде)
