@@ -306,11 +306,14 @@ try {
     'Итоги: нет отступа для полосы прокрутки либо изменилась прокрутка',
   );
   /* 21.11.2026: период — на странице (единый PeriodHead), в «Фильтрах» его нет */
+  const dayTiles = `JSON.stringify([...document.querySelectorAll('[data-swipe] [data-itile]')].map(e => e.textContent))`;
+  const initialTiles = await ev(dayTiles);
   chk(await ev(CLICK('[data-ifopen]')), 'Итоги: нет кнопки «Фильтры»');
   for (let i = 0; i < 60 && !(await ev(`!!document.querySelector('[data-ifapply]:enabled')`)); i++) await sleep(100);
   chk(await ev(`!!document.querySelector('[data-ifapply]:enabled')`), 'Итоги: архив для фильтров не загрузился');
   chk(await ev(`!document.querySelector('[data-iperiod]')`), 'Итоги: период остался в «Фильтрах»');
   await sleep(400); // дождаться окончания подъёма панели
+  chk(initialTiles !== '[]' && initialTiles === (await ev(dayTiles)), 'Фильтры подменили список дня архивом');
   const filterReady = await ev(`(() => {
     const panel = document.querySelector('[data-ifpanel]');
     const bar = document.querySelector('[data-gdbar]');
