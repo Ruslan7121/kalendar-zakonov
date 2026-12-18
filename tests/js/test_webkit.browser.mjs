@@ -259,6 +259,7 @@ try {
                 const next = document.querySelector('[data-swpeek]');
                 const active = document.querySelector('[data-swipe]');
                 if (next) {
+                  if (incoming && incoming !== next) stable = false;
                   incoming = next;
                   height = next.offsetHeight;
                 }
@@ -280,7 +281,12 @@ try {
                 .querySelector('[data-mnavic="' + k + '"]')
                 .closest('button')
                 .click();
-              requestAnimationFrame(sample);
+              const prepared = document.querySelector('[data-swpeek]');
+              if (!prepared || prepared.closest('[data-tab]')?.dataset.tab !== k) stable = false;
+              requestAnimationFrame(() => {
+                if (document.querySelector('[data-swpeek]') !== prepared) stable = false;
+                sample();
+              });
             }),
           key,
         );

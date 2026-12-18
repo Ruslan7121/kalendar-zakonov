@@ -2370,10 +2370,12 @@ function CalendarApp() {
   const [warm, setWarm] = useState<string[]>([]);
   const navSel = useSelection(mode);
   const swipeApi = useRef<{ go: (key: string) => void }>({ go: (key) => goTab(key) });
+  // A pending neighbour update must not remove a tab selected during a quick second tap.
+  const [incomingTab, setIncomingTab] = useState<string | null>(null);
   const commitRef = useRef<(key: string) => void>(() => {});
-  commitRef.current = (key) => flushSync(() => goTab(key));
+  commitRef.current = (key) => flushSync(() => { setIncomingTab(null); goTab(key); });
   // Moving a mounted scroll pane in the DOM forces WebKit to repaint its layers.
-  const shown = m ? TAB_ORDER.filter((key) => key === mode || warm.includes(key)) : [mode];
+  const shown = m ? TAB_ORDER.filter((key) => key === mode || key === incomingTab || warm.includes(key)) : [mode];
   useEffect(() => {
     if (!m) return;
     // Reuse an already prepared calendar across repeated l ↔ i transitions.
@@ -2397,8 +2399,11 @@ function CalendarApp() {
       page: (key) => pages.current[key] || null,
       reduced: () => RMO(),
       onCommit: (key) => commitRef.current(key),
+      onCancel: () => setIncomingTab(null),
       onHighlight: (key) => paintNav(key),
-      prepare: (key) => { if (!pages.current[key]) flushSync(() => setWarm((prev) => prev.includes(key) ? prev : [...prev, key])); },
+      prepare: (key) => {
+        if (!pages.current[key] || !neighborsOf(modeR.current).includes(key)) flushSync(() => setIncomingTab(key));
+      },
     });
     swipeApi.current = ctl;
     return () => { ctl.destroy(); swipeApi.current = { go: (key) => goTab(key) }; };
