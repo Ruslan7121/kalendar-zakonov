@@ -757,12 +757,15 @@ export function calGenie(c: HTMLElement, out: boolean, done: () => void) {
   const end = () => {
     if (fin) return;
     fin = true;
+    clearTimeout(timer);
     done();
     a.cancel();
     cs.forEach((x) => x.cancel());
   };
+  // A throttled animation may deliver neither finish nor cancel before the next tap.
+  const timer = setTimeout(end, 720);
   if (out) {
     a.onfinish = end;
     a.oncancel = end;
-  } else setTimeout(end, 720);
+  }
 }

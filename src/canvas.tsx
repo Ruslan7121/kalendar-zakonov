@@ -2372,8 +2372,8 @@ function CalendarApp() {
   const swipeApi = useRef<{ go: (key: string) => void }>({ go: (key) => goTab(key) });
   const commitRef = useRef<(key: string) => void>(() => {});
   commitRef.current = (key) => flushSync(() => goTab(key));
-  // Keep adjacent lists mounted in DOM order so a return swipe reuses their scroll positions.
-  const shown = m ? TAB_ORDER.filter((key) => key === mode || warm.includes(key)) : [mode];
+  // Keep the active pane first for focus and source links. Stable keys preserve the adjacent lists.
+  const shown = m ? [mode, ...warm.filter((key) => key !== mode)] : [mode];
   useEffect(() => {
     if (!m) return;
     // Reuse an already prepared calendar across repeated l ↔ i transitions.
