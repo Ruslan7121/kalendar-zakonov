@@ -172,6 +172,7 @@ export function attachTabSwipe(zone, host) {
       });
       const next = queued;
       queued = null;
+      // The host commits synchronously after motion ends, before replaying a rapid tap.
       if (commitKey && commitKey !== cur) host.onCommit(commitKey);
       else host.onHighlight(cur);
       if (next && next !== (commitKey || cur)) go(next);
@@ -198,11 +199,12 @@ export function attachTabSwipe(zone, host) {
 
   const go = (key) => {
     const cur = host.current();
-    if (!key || key === cur) return;
+    if (!key) return;
     if (drag || animating) {
       queued = key;
       return;
     }
+    if (key === cur) return;
     host.prepare(key);
     const order = host.order();
     const dir = order.indexOf(key) > order.indexOf(host.current()) ? 1 : -1;
@@ -215,11 +217,9 @@ export function attachTabSwipe(zone, host) {
     html.dataset.navtarget = key;
     host.onHighlight(key);
     apply(0, key, 'none');
-    const id = token;
-    requestAnimationFrame(() => {
-      if (id !== token) return;
-      finish(key, dir, 0, key, true);
-    });
+    // Read the starting transform before applying the transition in the same frame.
+    translateX(host.layer(key));
+    finish(key, dir, 0, key, true);
   };
 
   const blocked = (target) => {
