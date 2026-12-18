@@ -1,6 +1,6 @@
 import React from 'react';
 
-type Props = { children: React.ReactNode; label: string; reset?: string; fatal?: boolean };
+type Props = { children: React.ReactNode; label: string; reset?: string; fatal?: boolean; onDismiss?: () => void };
 
 export class Recovery extends React.Component<Props, { failed: boolean }> {
   override state = { failed: false };
@@ -22,6 +22,11 @@ export class Recovery extends React.Component<Props, { failed: boolean }> {
         >
           {this.props.fatal ? 'Обновить страницу' : 'Повторить'}
         </button>
+        {this.props.onDismiss && (
+          <button type="button" style={{ minHeight: 44, marginInlineStart: 8 }} onClick={this.props.onDismiss}>
+            Закрыть
+          </button>
+        )}
       </div>
     );
   }

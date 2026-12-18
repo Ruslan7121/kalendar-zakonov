@@ -1,20 +1,10 @@
+import { Recovery } from './recovery';
 import { useGrokTheme, DK, nvTile, nvStg } from './appearance';
 import { nvPill, nvMix } from './nv';
 import { NvRing } from './common-controls';
 import { useState, useEffect } from 'grok/canvas';
 import { loadPlenaryPilotCopy } from './plenary-pilot';
-export function BillTile({
-  rc,
-  za,
-  ty,
-  name,
-  meta,
-  nr,
-  onClick,
-  title,
-  attr,
-  star,
-}: {
+type BillTileProps = {
   rc?: string;
   za?: number | null;
   ty?: string;
@@ -25,7 +15,15 @@ export function BillTile({
   title?: string;
   attr?: any;
   star?: boolean;
-}) {
+};
+export function BillTile(props: BillTileProps) {
+  return (
+    <Recovery label="законопроект" reset={props.title}>
+      <BillTileBody {...props} />
+    </Recovery>
+  );
+}
+function BillTileBody({ rc, za, ty, name, meta, nr, onClick, title, attr, star }: BillTileProps) {
   const t = useGrokTheme();
   const plen = attr?.['data-itile'] === '1';
   const stage = /^1/.test(ty || '') ? 1 : /^2/.test(ty || '') ? 2 : /^3/.test(ty || '') ? 3 : 0;
