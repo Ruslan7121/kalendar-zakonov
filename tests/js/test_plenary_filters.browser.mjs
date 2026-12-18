@@ -67,8 +67,8 @@ try {
     const pane = p.locator('[data-ifpanel]');
     await pane.locator('[data-ifmore="0"]').waitFor({ timeout: 30000 });
     await pane.locator('[data-ifapply]:enabled').waitFor();
-    const archiveTotal = Number((await pane.locator('[data-ifapply]').innerText()).match(/\d+/)?.[0]);
-    assert.ok(archiveTotal > beforeFilters.length, 'filter counts should cover more than the current day');
+    const periodTotal = Number((await pane.locator('[data-ifapply]').innerText()).match(/\d+/)?.[0]);
+    assert.equal(periodTotal, beforeFilters.length, 'filter counts should match the selected day');
     assert.deepEqual(await tiles.allTextContents(), beforeFilters, 'opening filters must preserve day tiles');
     const geom = () =>
       pane.evaluate((e) => ({
@@ -174,6 +174,48 @@ try {
     assert.deepEqual(await tiles.allTextContents(), beforeFilters, 'tag search must preserve day tiles');
     await pane.locator('[data-zclose]').click();
     await pane.waitFor({ state: 'detached' });
+    await p.locator('[data-ifopen]').click();
+    await pane.locator('[data-reset]').click();
+    const tag = pane.locator('[data-igroup="0"] [data-zc]:enabled').first();
+    const tagCount = Number(await tag.getAttribute('data-zc'));
+    await tag.click();
+    const apply = pane.locator('[data-ifapply]:enabled');
+    await apply.waitFor();
+    assert.equal(Number((await apply.innerText()).match(/\d+/)?.[0]), tagCount);
+    await apply.click();
+    await pane.waitFor({ state: 'detached' });
+    const days = p.locator('[data-swipe] [data-ifday]');
+    await days.first().waitFor();
+    assert.equal(await tiles.count(), tagCount);
+    assert.equal(await days.count(), 1);
+    const day = await days.first().getAttribute('data-ifday');
+    for (const unit of ['week', 'month', 'year', 'day']) {
+      await p.locator('[data-immode="' + unit + '"]').click();
+      await p.waitForFunction(
+        (day) =>
+          !!document.querySelector('[data-ifday="' + day + '"]') &&
+          !document.querySelector('[data-itogi]').innerText.includes('Данные догружаются'),
+        day,
+      );
+      const labels = await days.evaluateAll((nodes) => nodes.map((el) => el.dataset.ifday));
+      assert.equal(await p.locator('[data-iarchive]').count(), 0);
+      assert.equal(await days.locator('[data-itile]').count(), await tiles.count());
+      const dates = labels.map((s) => s.split('.').reverse().join('-'));
+      assert.deepEqual(dates, [...dates].sort().reverse());
+      if (unit === 'day') assert.deepEqual(labels, [day]);
+      if (unit === 'month') assert(labels.every((d) => d.slice(3) === day.slice(3)));
+      if (unit === 'year') assert(labels.every((d) => d.slice(6) === day.slice(6)));
+      if (unit === 'week') {
+        const start = new Date(dates[0] + 'T00:00:00Z');
+        start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+        assert(dates.every((d) => Date.parse(d) >= +start && Date.parse(d) < +start + 7 * 86400000));
+      }
+    }
+    await p.locator('[data-ifopen]').click();
+    await pane.locator('[data-reset]').click();
+    await apply.click();
+    await pane.waitFor({ state: 'detached' });
+    assert.deepEqual(await tiles.allTextContents(), beforeFilters);
     const q = p.locator('[data-iq]');
     await q.fill('налог');
     await q.press('Enter');
