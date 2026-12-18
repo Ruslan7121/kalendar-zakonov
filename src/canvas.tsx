@@ -2372,8 +2372,8 @@ function CalendarApp() {
   const swipeApi = useRef<{ go: (key: string) => void }>({ go: (key) => goTab(key) });
   const commitRef = useRef<(key: string) => void>(() => {});
   commitRef.current = (key) => flushSync(() => goTab(key));
-  // Keep the active pane first for focus and source links. Stable keys preserve the adjacent lists.
-  const shown = m ? [mode, ...warm.filter((key) => key !== mode)] : [mode];
+  // Moving a mounted scroll pane in the DOM forces WebKit to repaint its layers.
+  const shown = m ? TAB_ORDER.filter((key) => key === mode || warm.includes(key)) : [mode];
   useEffect(() => {
     if (!m) return;
     // Reuse an already prepared calendar across repeated l ↔ i transitions.
@@ -2417,7 +2417,7 @@ function CalendarApp() {
       if (!el) continue;
       const index = TAB_ORDER.indexOf(key);
       el.style.transition = 'none';
-      el.style.transform = index === here ? '' : `translate3d(${(index - here) * width}px,0,0)`;
+      el.style.transform = `translate3d(${(index - here) * width}px,0,0)`;
     }
     paintNav(mode);
   }, [m, mode, warm]);
@@ -2434,16 +2434,16 @@ function CalendarApp() {
     observer.observe(nav);
     return () => { observer.disconnect(); frame.style.removeProperty('--law-nav'); };
   }, [m]);
-  const sourcesNode = () => (<div data-srcfoot="1" style={{ flex: 'none', marginTop: 'auto', padding: '12px 0 8px', fontSize: 14, color: t.text.secondary, lineHeight: 1.45 }}>
-        <details data-srcs="1" style={{ fontFamily: t.font.family }}>
+  const sourcesNode = (active = true) => (<div data-srcfoot={active ? '1' : undefined} style={{ flex: 'none', marginTop: 'auto', padding: '12px 0 8px', fontSize: 14, color: t.text.secondary, lineHeight: 1.45 }}>
+        <details className="gd-sources" data-srcs={active ? '1' : undefined} style={{ fontFamily: t.font.family }}>
           <summary style={{ cursor: 'pointer', listStyle: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, color: 'inherit', font: 'inherit', userSelect: 'none' } as any}>Источники <span data-srcarr="1" aria-hidden /></summary>
-          <div data-srcslist="1" style={{ marginTop: 8 }}>{SRCS.map(([s, u], i) => <span key={s}>{i ? ', ' : ''}<a href={u} style={{ color: 'inherit' }}>{s}</a></span>)}</div>
+          <div data-srcslist={active ? '1' : undefined} style={{ marginTop: 8 }}>{SRCS.map(([s, u], i) => <span key={s}>{i ? ', ' : ''}<a href={u} style={{ color: 'inherit' }}>{s}</a></span>)}</div>
         </details>
       </div>);
   const thBtn = <button data-theme-switch="" aria-label={DK ? 'Светлая тема' : 'Темная тема'} title={DK ? 'Светлая тема' : 'Темная тема'} onClick={() => themeChange(() => flushSync(() => { const n = DK ? 'light' : 'dark'; const sys = TG ? (TG.colorScheme === 'dark' ? 'dark' : 'light') : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; if (n === sys) { setTho(TG ? sys : null); try { sessionStorage.removeItem('gd_theme'); } catch (e) {} } else { setTho(n); try { sessionStorage.setItem('gd_theme', n); } catch (e) {} } }))} style={{ flexShrink: 0, boxSizing: 'border-box', width: m ? 36 : 44, height: m ? 36 : 44, padding: 0, borderRadius: 9999, border: `1px solid ${t.border.default}`, background: t.bg.subtle, color: t.text.primary, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>{DK ? <svg key="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg> : <svg key="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>}</button>;
   return (
     <Page title="Календарь законов" width="wide">
-      <style>{css(t) + releaseStyle(DK,t.bg.base,t.text.accent) + `main{padding-top:0!important;padding-bottom:0!important}main>h1{display:none!important}[data-srcs] summary::-webkit-details-marker{display:none}[data-srcs] summary::marker{content:none}[data-srcarr]::after{content:'▾'}[data-srcs][open] [data-srcarr]::after{content:'▴'}#root,#root>div{background:${DK ? '#000000' : '#FFFFFF'}!important;color:${DK ? '#F5F5F7' : '#1D1D1F'}!important}#root>div{min-height:100vh}${m ? '#root,#root>div{min-height:100dvh}' : ''}` + ADAPT() + (DK ? DKCSS : '')}</style>
+      <style>{css(t) + releaseStyle(DK,t.bg.base,t.text.accent) + `main{padding-top:0!important;padding-bottom:0!important}main>h1{display:none!important}.gd-sources summary::-webkit-details-marker{display:none}.gd-sources summary::marker{content:none}[data-srcarr]::after{content:'▾'}.gd-sources[open] [data-srcarr]::after{content:'▴'}#root,#root>div{background:${DK ? '#000000' : '#FFFFFF'}!important;color:${DK ? '#F5F5F7' : '#1D1D1F'}!important}#root>div{min-height:100vh}${m ? '#root,#root>div{min-height:100dvh}' : ''}` + ADAPT() + (DK ? DKCSS : '')}</style>
       <div ref={measure} style={{ width: '100%', height: 0 }} />
       <div style={{ zoom: String(Z), color: t.text.primary, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', height: m ? '100dvh' : undefined, minHeight: m ? 0 : '100vh', paddingBottom: m ? 'var(--law-nav, 72px)' : 0 }}>
       {/* 16.11.2026: на телефоне название и кнопка темы — в закрепленной шапке вместе с вкладками (data-mtop) */}
@@ -2472,7 +2472,7 @@ function CalendarApp() {
           return <div key={key} data-swlayer="" data-tab={key} ref={(el) => { layers.current[key] = el; }} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '100%', overflow: 'hidden', pointerEvents: active ? undefined : 'none' }}>
             <div data-swscroll="" data-law-scroll={key === 'l' ? '' : undefined} data-swipe={active ? '1' : undefined} data-swwarm={active ? undefined : '1'} aria-hidden={active ? undefined : true} ref={(el) => { pages.current[key] = el; }} style={{ position: 'relative', height: '100%', overflowY: gdOpen && active ? 'hidden' : 'auto', overflowX: 'hidden', overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch', display: 'flex', flexDirection: 'column', visibility: active ? undefined : 'hidden' } as any}>
               <div style={{ flex: '1 0 auto' }}><Recovery label="раздел" reset={key}>{paneFor(key, !active)}</Recovery></div>
-              {sourcesNode()}
+              {sourcesNode(active)}
             </div>
           </div>;
         }) : <div data-swipe="1" style={{ display: 'contents' }}><Recovery label="раздел" reset={mode}>{paneFor(mode, false)}</Recovery></div>}

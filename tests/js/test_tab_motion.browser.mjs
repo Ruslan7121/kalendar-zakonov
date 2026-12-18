@@ -19,6 +19,14 @@ async function measure() {
       .closest('button')
       .click();
   const active = () => clip.querySelector('[data-swipe]');
+  const lists = [...clip.querySelectorAll('[data-tab="l"],[data-tab="i"]')];
+  let moved = false;
+  const observer = new MutationObserver((records) => {
+    if (records.some((r) => [...r.removedNodes].some((node) => lists.includes(node)))) moved = true;
+  });
+  observer.observe(clip, { childList: true });
+  let during = 0,
+    after = 0;
   const latencies = [],
     frames = [];
   for (const key of 'ililil') {
@@ -31,14 +39,22 @@ async function measure() {
       await new Promise(requestAnimationFrame);
       const now = performance.now();
       frames.push(now - last);
+      if (now - last > 50) {
+        if (activated) after++;
+        else during++;
+      }
       last = now;
       if (clip.clientWidth !== width) throw new Error('Изменилась ширина при переходе на ' + key);
       if (!previous.isConnected) throw new Error('Пересоздан соседний список');
       if (!activated && active()?.parentElement.dataset.tab === key) activated = now;
       if (now - start > 4000) throw new Error('Завис переход на ' + key);
     } while (!activated || last - activated < 300);
+    if (!active().querySelector('[data-srcfoot] [data-srcs]') || clip.querySelectorAll('[data-srcfoot]').length !== 1)
+      throw new Error('Источники должны принадлежать активной вкладке');
     latencies.push(Math.round(activated - start));
   }
+  observer.disconnect();
+  if (lists.length !== 2 || moved) throw new Error('Список перемещён в DOM при переключении вкладок');
   tap('i');
   await new Promise((resolve) => setTimeout(resolve, 70));
   tap('l');
@@ -46,7 +62,9 @@ async function measure() {
   return {
     latencies,
     p95: Math.round(frames[Math.floor(frames.length * 0.95)]),
-    over50: frames.filter((v) => v > 50).length,
+    over50: during + after,
+    during,
+    after,
     max: Math.round(frames.at(-1)),
   };
 }

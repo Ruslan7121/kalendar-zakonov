@@ -61,7 +61,7 @@ function translateX(el) {
 function writeTransform(el, x, transition) {
   if (!el) return;
   if (el.style.transition !== transition) el.style.transition = transition;
-  const next = x ? 'translate3d(' + x + 'px,0,0)' : '';
+  const next = 'translate3d(' + x + 'px,0,0)';
   if (el.style.transform !== next) el.style.transform = next;
 }
 
