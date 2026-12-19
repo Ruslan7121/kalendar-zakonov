@@ -9,7 +9,7 @@ X-WR-CALNAME:На данные о продуктовой торговле
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-3000209e@kalendar-zakonov
-DTSTAMP:20261219T111750Z
+DTSTAMP:20261219T114331Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: На данные о продукт
