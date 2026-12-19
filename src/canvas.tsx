@@ -1083,7 +1083,6 @@ let LACT = !!(QS && QS.get('tab') === 'l' && QS.get('view') === 'active');
 const LRNG: { f: string; t: string } | null = (() => { if (!QS || QS.get('tab') !== 'l') return null; const f = QS.get('lf') || '', e = QS.get('lt') || ''; const re = /^\d\d\.\d\d\.\d{4}$/; return re.test(f) && re.test(e) ? { f, t: e } : null; })();
 function LawMonth({mk,previous:lpv,next:lnx,select}:{mk:string;previous?:string;next?:string;select:(key:string)=>void}) {
   const t=useGrokTheme();
-  useLawPosition(mk);
   const start = useRef<{x:number;y:number}|null>(null);
   const swipe = (e:React.TouchEvent) => {
     const from=start.current;
@@ -1116,6 +1115,7 @@ const Laws=React.memo(function Laws({m,lq=''}:{m:boolean;dark:boolean;stamp:stri
   const qn = normQ(lq.trim()); useEffect(() => { if (qn) setOp(null); }, [qn]);
   const [act, setAct0] = useState(LACT); const setAct = (v: boolean) => { LACT = v; setAct0(v); }; const actOn = act && !qn && !zn && !myA; const lim7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
   const normal = !qn && !zn && !myA && !actOn;
+  const continueToMonth=useLawPosition(normal ? mk : null, selectMonth);
   useEffect(()=>{
     if(!normal) return;
     if(typeof requestIdleCallback==='function'){
@@ -1169,7 +1169,7 @@ const Laws=React.memo(function Laws({m,lq=''}:{m:boolean;dark:boolean;stamp:stri
       };
       if (normal && month.next) {
         const next=month.next;
-        seq.push(<button type="button" key="next" data-law-next="" onClick={()=>selectMonth(next)}>{lmname(next)} ↑</button>);
+        seq.push(<button type="button" key="next" data-law-next="" onClick={()=>continueToMonth(next)}>{lmname(next)} ↑</button>);
       }
       fut.forEach((d) => pushD(d));
       if (normal && todayRow) {
