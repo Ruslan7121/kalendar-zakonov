@@ -106,27 +106,36 @@ const css = (t: any) => `:root,html,body{color-scheme:${DK ? 'dark' : 'light'}!i
 
 /* 14.11.2026: кружок с датой в окне закона — число и месяц на двух строках («26» / «ноября») */
 
-function Donut({ v, size, center, sub, nw, result }: { v: number[]; size: number; center: string; sub?: string; nw?: boolean; result?: boolean }) {
+function Donut({ v, size, center, sub, nw, framed, categories = CATS }: { v: number[]; size: number; center: string; sub?: string; nw?: boolean; framed?: boolean; categories?: string[] }) {
   const t = useGrokTheme();
-  const d = t.dataviz;
-  const colors = SYS; void d;
   const sum = v.reduce((a, b) => a + b, 0) || 1;
   let off = 0;
   const pt = (f: number, rad: number) => { const a = f * 2 * Math.PI - Math.PI / 2; return `${(50 + rad * Math.cos(a)).toFixed(3)} ${(50 + rad * Math.sin(a)).toFixed(3)}`; };
   const arc = (f0: number, f1: number) => { const big = f1 - f0 > 0.5 ? 1 : 0; return `M ${pt(f0, 47)} A 47 47 0 ${big} 1 ${pt(f1, 47)} L ${pt(f1, 33)} A 33 33 0 ${big} 0 ${pt(f0, 33)} Z`; };
   return (
     <svg viewBox="0 0 100 100" style={{ width: '100%', maxWidth: size, display: 'block', margin: '0 auto' }}>
-      <title>{CATS.map((name, i) => `${name}: ${v[i]}`).join('\n')}</title>
-      {result !== undefined ? <g data-vround={result ? "" : "no"}><circle cx="50" cy="50" r="38" /><circle cx="50" cy="50" r="48" /><circle cx="50" cy="50" r="43" pathLength="100" strokeDasharray={v[0] >= sum ? undefined : (100 * v[0] / sum) + " 100"} opacity={v[0] ? undefined : 0} /></g> : <><path d={arc(0, 0.99999)} style={{ fill: t.border.subtle }} />
+      <title>{categories.map((name, i) => `${name}: ${v[i]}`).join('\n')}</title>
+      {framed ? <g data-vround="">
+        <circle cx="50" cy="50" r="38" />
+        <circle cx="50" cy="50" r="48" />
+        {v.map((count, i) => {
+          if (!count) return null;
+          const start = 100 * off / sum;
+          off += count;
+          return <circle key={i} data-vsegment={i} cx="50" cy="50" r="43" pathLength="100"
+            transform="rotate(-90 50 50)" strokeDasharray={count === sum ? undefined : `${100 * count / sum} 100`}
+            strokeDashoffset={start ? -start : undefined} style={{ stroke: SYS[i] }} />;
+        })}
+      </g> : <><path d={arc(0, 0.99999)} style={{ fill: t.border.subtle }} />
       {v.map((x, i) => {
         if (!x) return null;
         const a0 = off / sum;
         off += x;
         const a1 = Math.min(off / sum, 0.99999);
-        return <path key={i} d={arc(a0, a1)} style={{ fill: colors[i] }} />;
+        return <path key={i} d={arc(a0, a1)} style={{ fill: SYS[i] }} />;
       })}</>}
       <text x="50" y={sub ? (nw && sub === 'за' ? 48 : 50) : 55} textAnchor="middle" fontSize="16" fontWeight={600} style={{ fill: t.text.primary, fontFamily: t.font.family }}>{center}</text>
-      {sub && <text x="50" y={nw && sub === 'за' ? 64 : 63} textAnchor="middle" fontSize={nw && sub === 'за' ? 11 : 8} fontWeight={result !== undefined ? 700 : nw && sub === 'за' ? 600 : 400} style={{ fill: result !== undefined ? t.text.primary : t.text.secondary, fontFamily: t.font.family }}>{sub}</text>}
+      {sub && <text x="50" y={nw && sub === 'за' ? 64 : 63} textAnchor="middle" fontSize={nw && sub === 'за' ? 11 : 8} fontWeight={framed ? 700 : nw && sub === 'за' ? 600 : 400} style={{ fill: framed ? t.text.primary : t.text.secondary, fontFamily: t.font.family }}>{sub}</text>}
     </svg>
   );
 }
@@ -414,8 +423,8 @@ function Panel({ v, m, day, inl, pilotTitle }: { v: Vote; m?: boolean; day: stri
     const vtG = VT[v.id] ? <span data-vtime="1" style={{ fontSize: 11.5, color: t.text.tertiary, fontVariantNumeric: 'tabular-nums' }}>Время голосования: {VT[v.id]}</span> : null;
     const vq = !isResDoc(v.doc) ? voteQ(v) : null;
     const sutB = modern ? <PlenarySummary key={v.id} id={plenaryPilot(m, day, v) ? v.id : undefined} no={b && !isResDoc(v.doc) ? b : undefined} title={pilotTitle || title} text={sut0} audience={yo(ctx.who)} pairs={ctx.bs} rejected={!v.ok || rjm} question={vq} /> : (sut0.length > 0 || ctx.who || vq) ? ((sut0.length > 0 || ctx.who || vq) && <div data-sec="sut" style={{ ...box, display: 'flex', flexDirection: 'column', gap: 12 }}>{sut0.length > 0 && <div><div style={hG}>Суть</div>{sut0.map((p, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{p}</p>)}</div>}{ctx.who && <div><div style={hG}>{"Кого коснётся"}</div><p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(ctx.who)}</p></div>}{ctx.bs && <div><div style={hG}>Что сейчас</div>{ctx.bs.map((r, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(r[0])}</p>)}</div>}{ctx.bs && <div><div style={hG}>Что предлагалось изменить</div>{ctx.bs.map((r, i) => <p key={i} style={{ margin: i ? '6px 0 0' : 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{yo(r[1])}</p>)}</div>}{vq && <div data-voteq="1"><div style={hG}>Вопрос голосования</div><p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: t.text.primary }}>{vq}</p></div>}</div>) : null;
-    const totB = <div data-sec="vote" style={{ ...box, display: 'flex', flexDirection: 'column', gap: 6 }}><div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}><div style={{ ...hG, marginBottom: 0 }}>Итоги голосования</div>{vtG}</div><div style={{ display: 'flex', alignItems: 'center', gap: 16 }}><div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>{CATn.map((n, i) => <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}><span style={{ width: 9, height: 9, borderRadius: 9, background: SYS[i], flexShrink: 0 }} /><span style={{ flex: 1, color: i === 3 ? t.text.secondary : t.text.primary }}>{n}</span><b style={{ fontVariantNumeric: 'tabular-nums', color: SYS[i] }}>{v.total[i]}</b></div>)}</div><div style={{ width: m ? 76 : 96, flexShrink: 0 }}><Donut v={v.total} size={m ? 76 : 96} center={String(tot)} sub={rjm ? 'за откл.' : 'за'} nw={nw} result={modern ? v.ok && !rjm : undefined} /></div></div></div>;
-    const frB = v.fr ? <div data-sec="fr" style={box}><div style={{ ...hG, marginBottom: 8 }}>По фракциям</div><div style={{ display: 'grid', gridTemplateColumns: m ? 'repeat(3, minmax(0, 1fr))' : 'repeat(6, minmax(0, 1fr))', gap: m ? '18px 6px' : '12px 6px' }}>{F.map((f) => { const fv = v.fr![f].v; const p = pos(fv); return <div key={f} data-frv={f + ':' + fv.join(',')} data-vframe={modern ? "" : undefined} style={{ textAlign: 'center', minWidth: 0 }}><div style={{ fontSize: 15, fontWeight: 700, color: t.text.primary }}>{f}</div><div style={{ fontSize: 12, color: t.text.tertiary }}>({v.fr![f].size})</div><div style={{ width: 68, margin: '6px auto 0' }}><Donut v={fv} size={68} center={pZa(fv)} nw={nw} result={modern ? v.ok && !rjm : undefined} /></div><div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 6, fontFamily: t.font.mono, fontSize: 12.5, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{fv.map((x, i) => <span key={i} style={{ color: SYS[i] }}>{x}</span>)}</div></div>; })}</div></div> : <div style={{ ...box, fontSize: 13, color: t.text.secondary }}>Разбивки по фракциям в источнике нет — показан только общий итог.</div>;
+    const totB = <div data-sec="vote" style={{ ...box, display: 'flex', flexDirection: 'column', gap: 6 }}><div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}><div style={{ ...hG, marginBottom: 0 }}>Итоги голосования</div>{vtG}</div><div style={{ display: 'flex', alignItems: 'center', gap: 16 }}><div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>{CATn.map((n, i) => <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}><span style={{ width: 9, height: 9, borderRadius: 9, background: SYS[i], flexShrink: 0 }} /><span style={{ flex: 1, color: i === 3 ? t.text.secondary : t.text.primary }}>{n}</span><b style={{ fontVariantNumeric: 'tabular-nums', color: SYS[i] }}>{v.total[i]}</b></div>)}</div><div style={{ width: m ? 76 : 96, flexShrink: 0 }}><Donut v={v.total} size={m ? 76 : 96} center={String(tot)} sub={rjm ? 'за откл.' : 'за'} nw={nw} framed={modern} categories={CATn} /></div></div></div>;
+    const frB = v.fr ? <div data-sec="fr" style={box}><div style={{ ...hG, marginBottom: 8 }}>По фракциям</div><div style={{ display: 'grid', gridTemplateColumns: m ? 'repeat(3, minmax(0, 1fr))' : 'repeat(6, minmax(0, 1fr))', gap: m ? '18px 6px' : '12px 6px' }}>{F.map((f) => { const fv = v.fr![f].v; const p = pos(fv); return <div key={f} data-frv={f + ':' + fv.join(',')} data-vframe={modern ? "" : undefined} style={{ textAlign: 'center', minWidth: 0 }}><div style={{ fontSize: 15, fontWeight: 700, color: t.text.primary }}>{f}</div><div style={{ fontSize: 12, color: t.text.tertiary }}>({v.fr![f].size})</div><div style={{ width: 68, margin: '6px auto 0' }}><Donut v={fv} size={68} center={pZa(fv)} nw={nw} framed={modern} categories={CATn} /></div><div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 6, fontFamily: t.font.mono, fontSize: 12.5, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{fv.map((x, i) => <span key={i} style={{ color: SYS[i] }}>{x}</span>)}</div></div>; })}</div></div> : <div style={{ ...box, fontSize: 13, color: t.text.secondary }}>Разбивки по фракциям в источнике нет — показан только общий итог.</div>;
     const lkS = { display: 'inline-flex', alignItems: 'center', gap: 4, height: 28, padding: '0 11px', borderRadius: 14, border: 'none', background: DK ? '#2F3642' : '#DFE6F0', fontFamily: t.font.family, fontSize: 13, color: t.text.accent, textDecoration: 'none', whiteSpace: 'nowrap', cursor: 'pointer' } as any;
     const passN = pass.filter(([, x]) => x).map(([k, x]) => { const mm = typeof k === 'string' && x === '\u00a0' ? k.match(/^(Инициаторы?)\s+—\s+(.+)$/) : null; return mm ? [mm[1], mm[2].charAt(0).toUpperCase() + mm[2].slice(1)] : [k, x]; }) as [string, any][];
     const docB = <div data-sec="docs" style={{ ...box, display: 'flex', flexDirection: 'column', gap: 4 }}>{passN.map(([k, x], pi) => <div key={k} style={{ marginTop: pi ? 14 : 0 }}><div style={{ ...hG, marginBottom: 2 }}>{k}</div><p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.45, color: t.text.primary }}>{x}</p></div>)}{(() => { /* 15.11.2026: кнопки — столбиком: «Поделиться», «Сохранить карточку», «Законопроект», «Текст», «Голосование № …»; «Сохранить карточку» раскрывает картинки и прокручивает окно к ним */

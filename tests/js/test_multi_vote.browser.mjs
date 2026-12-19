@@ -121,6 +121,9 @@ const READ = (
 ) => `(() => { const w = document.querySelector('[data-gdwin] [data-ivk="${k}"]'); if (!w) return null; const p = w.querySelector('[data-panel]'); if (!p) return null;
   const tx = (e) => e ? (e.textContent || '').trim() : ''; const tabs = [...w.querySelectorAll('[data-vsw] [data-vid]')];
   return { panel: p.dataset.panel, ty: tx(w.querySelector('[data-ivty]')), res: (w.querySelector('[data-ivres]') || {}).dataset?.ivres || '', head: tx(w.querySelector('[data-ivs]')), badge: tx(w.querySelector('[data-p9v]>span')), rounds: p.querySelectorAll('[data-vround]').length, frames: p.querySelectorAll('[data-vframe]').length, summary: !!p.querySelector('[data-p9s] summary'),
+    segments: [...p.querySelectorAll('[data-vround]')].map(r => [...r.querySelectorAll('[data-vsegment]')].map(e => [
+      Number(e.dataset.vsegment), e.getAttribute('stroke-dasharray'), Number(e.getAttribute('stroke-dashoffset')), e.style.stroke,
+    ])),
     q: tx(p.querySelector('[data-voteq]')), time: tx(p.querySelector('[data-vtime]')), fr: [...p.querySelectorAll('[data-frv]')].map((e) => e.dataset.frv),
     tabs: tabs.map((e) => e.dataset.vid), sel: tabs.filter((e) => e.getAttribute('aria-selected') === 'true').map((e) => e.dataset.vid),
     shareBottom: !!p.querySelector('[data-share-bottom]'), share: [...p.querySelectorAll('button')].some((e) => /^Поделиться/.test(tx(e))) }; })()`;
@@ -147,6 +150,37 @@ const check = (tag, r, c, v, mobile, fails) => {
       fails.push(`${tag}: мобильная карточка не показывает новый процент и раскрываемый номер`);
     if (r.rounds !== 1 + r.fr.length || r.frames !== r.fr.length)
       fails.push(`${tag}: не показаны новые кольца или окантовка фракций`);
+    const counts = [v.total, ...r.fr.map((f) => v.fr[f.split(':')[0]].v)];
+    const colors = [
+      ['rgb(52, 199, 89)', 'rgb(48, 209, 88)'],
+      ['rgb(255, 59, 48)', 'rgb(255, 69, 58)'],
+      ['rgb(255, 159, 10)'],
+      ['rgb(154, 154, 161)', 'rgb(142, 142, 147)'],
+    ];
+    counts.forEach((votes, row) => {
+      const sum = votes.reduce((a, b) => a + b, 0);
+      const segments = r.segments[row] || [];
+      if (segments.length !== votes.filter(Boolean).length) {
+        fails.push(`${tag}: кольцо ${row}: неверное количество сегментов`);
+        return;
+      }
+      let offset = 0;
+      let segment = 0;
+      votes.forEach((n, i) => {
+        if (!n) return;
+        const [category, dash, start, color] = segments[segment++];
+        const length = dash === null ? 100 : parseFloat(dash);
+        if (
+          category !== i ||
+          Math.abs(length - (100 * n) / sum) > 1e-8 ||
+          Math.abs(start + (100 * offset) / sum) > 1e-8 ||
+          !colors[i].includes(color)
+        ) {
+          fails.push(`${tag}: кольцо ${row}: неверная доля, позиция или цвет категории ${i}`);
+        }
+        offset += n;
+      });
+    });
   } else if (!r.head.startsWith(String(v.total[0] || 0) + c.bn) || r.rounds || r.frames) {
     fails.push(`${tag}: изменился старый вид карточки на компьютере`);
   }
