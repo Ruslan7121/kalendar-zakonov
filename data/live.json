@@ -1,5 +1,5 @@
 {
-"upd": "19.12.2026 11:44",
+"upd": "19.12.2026 12:08",
 "status": {
 "gd": "ok n=15 pages=1",
 "gov": "ok n=20",
@@ -9,10 +9,17 @@
 "minfin": "ok n=18",
 "mintrud": "ok n=12",
 "minjust": "ok n=20",
-"minzdrav": "ok n=10",
+"minzdrav": "blocked:нет соединения (curl 28)",
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "gov",
+"d": "19.12.2026",
+"tm": "12:00",
+"t": "Решения, принятые на заседании Правительства 17 декабря 2026 года",
+"u": "http://government.ru/news/60812/"
+},
 {
 "o": "gov",
 "d": "19.12.2026",
