@@ -1,10 +1,10 @@
 {
- "run": "19.12.2026 22:33 МСК",
+ "run": "20.12.2026 00:15 МСК",
  "window": [
-  "12.12.2026",
-  "19.12.2026"
+  "13.12.2026",
+  "20.12.2026"
  ],
- "ahead_to": "22.12.2026",
+ "ahead_to": "23.12.2026",
  "sources": {
   "pres_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=president",
@@ -14,7 +14,7 @@
   "gov_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=government",
    "status": "ok",
-   "n": 200
+   "n": 100
   },
   "economy_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&SignatoryAuthorityId=59ad7c35-7d14-424e-b305-f964615734bd",
