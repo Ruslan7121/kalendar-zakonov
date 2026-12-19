@@ -1,5 +1,32 @@
 [
  {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612190008#19.12.2026",
+  "o": "gov",
+  "d": "19.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3976-р от 19.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612190008"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612190007#19.12.2026",
+  "o": "gov",
+  "d": "19.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3975-р от 19.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612190007"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612190005#19.12.2026",
+  "o": "gov",
+  "d": "19.12.2026",
+  "ty": "решение",
+  "k": "Постановление",
+  "t": "Постановление № 1752 от 19.12.2026: О внесении изменения в постановление Правительства Российской Федерации от 30 июля 2026 г. № 952",
+  "u": "http://publication.pravo.gov.ru/document/0001202612190005"
+ },
+ {
   "id": "promtorg:http://publication.pravo.gov.ru/document/0001202612180029#18.12.2026",
   "o": "promtorg",
   "d": "18.12.2026",
@@ -192,6 +219,16 @@
   "u": "https://minfin.gov.ru/ru/press-center/?id_4=40833-v_minfine_nagradili_pobeditelei_vserossiiskogo_konkursa_byudzhet_dlya_grazhdan__2026"
  },
  {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612190004#18.12.2026",
+  "o": "gov",
+  "d": "18.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3970-р от 18.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612190004",
+  "x": "Опубликован 19.12.2026"
+ },
+ {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202612180034#18.12.2026",
   "o": "gov",
   "d": "18.12.2026",
@@ -246,6 +283,16 @@
   "u": "http://publication.pravo.gov.ru/document/0001202612180037"
  },
  {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612190003#18.12.2026",
+  "o": "gov",
+  "d": "18.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3954-р от 18.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612190003",
+  "x": "Опубликован 19.12.2026"
+ },
+ {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202612180044#18.12.2026",
   "o": "gov",
   "d": "18.12.2026",
@@ -253,6 +300,16 @@
   "k": "Распоряжение",
   "t": "Распоряжение № 3951-р от 18.12.2026",
   "u": "http://publication.pravo.gov.ru/document/0001202612180044"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612190001#18.12.2026",
+  "o": "gov",
+  "d": "18.12.2026",
+  "ty": "решение",
+  "k": "Постановление",
+  "t": "Постановление № 1750 от 18.12.2026: О внесении изменений в постановление Правительства Российской Федерации от 29 апреля 2021 г. № 669",
+  "u": "http://publication.pravo.gov.ru/document/0001202612190001",
+  "x": "Опубликован 19.12.2026"
  },
  {
   "id": "digital:http://publication.pravo.gov.ru/document/0001202612180027#18.12.2026",
@@ -471,6 +528,16 @@
   "u": "http://publication.pravo.gov.ru/document/0001202612170043"
  },
  {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612190006#17.12.2026",
+  "o": "gov",
+  "d": "17.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3932-р от 17.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612190006",
+  "x": "Опубликован 19.12.2026"
+ },
+ {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202612170035#17.12.2026",
   "o": "gov",
   "d": "17.12.2026",
@@ -517,6 +584,16 @@
   "t": "Распоряжение № 3915-р от 17.12.2026",
   "u": "http://publication.pravo.gov.ru/document/0001202612180032",
   "x": "Опубликован 18.12.2026"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612190002#17.12.2026",
+  "o": "gov",
+  "d": "17.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3911-р от 17.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612190002",
+  "x": "Опубликован 19.12.2026"
  },
  {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202612170041#17.12.2026",
