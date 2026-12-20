@@ -62,6 +62,19 @@ try {
     await p.goto(site.BASE + '/?tab=i', { waitUntil: 'domcontentloaded' });
     const tiles = p.locator('[data-swipe] [data-itile]');
     await tiles.first().waitFor();
+    const gutter = await tiles.first().evaluate((tile) => {
+      const pane = tile.closest('[data-swscroll]');
+      const rightmost = Math.max(
+        ...[...pane.querySelectorAll('[data-itile]')].map((el) => el.getBoundingClientRect().right),
+      );
+      return {
+        extra:
+          parseFloat(getComputedStyle(pane).paddingInlineEnd) -
+          parseFloat(getComputedStyle(pane).getPropertyValue('--law-gutter')),
+        room: pane.getBoundingClientRect().right - rightmost,
+      };
+    });
+    assert(gutter.extra >= 3 && gutter.extra <= 5 && gutter.room >= 12, JSON.stringify(gutter));
     const beforeFilters = await tiles.allTextContents();
     await p.locator('[data-ifopen]').click();
     const pane = p.locator('[data-ifpanel]');
