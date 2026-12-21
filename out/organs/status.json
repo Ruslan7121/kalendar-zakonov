@@ -1,7 +1,7 @@
 {
- "run": "21.12.2026 22:36 МСК",
+ "run": "21.12.2026 21:48 МСК",
  "window": [
-  "14.12.2026",
+  "18.12.2026",
   "21.12.2026"
  ],
  "ahead_to": "24.12.2026",
@@ -14,7 +14,7 @@
   "gov_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=government",
    "status": "ok",
-   "n": 200
+   "n": 100
   },
   "economy_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&SignatoryAuthorityId=59ad7c35-7d14-424e-b305-f964615734bd",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 0,
+ "new": 5,
  "total": 1978
 }
