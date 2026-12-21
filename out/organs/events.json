@@ -1,5 +1,14 @@
 [
  {
+  "id": "sf:http://council.gov.ru/activity/meetings/#25.12.2026",
+  "o": "sf",
+  "d": "25.12.2026",
+  "ty": "заседание",
+  "k": "Заседание",
+  "t": "625-е заседание Совета Федерации",
+  "u": "http://council.gov.ru/activity/meetings/"
+ },
+ {
   "id": "promtorg:http://publication.pravo.gov.ru/document/0001202612210037#21.12.2026",
   "o": "promtorg",
   "d": "21.12.2026",
