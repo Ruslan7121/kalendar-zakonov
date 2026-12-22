@@ -234,7 +234,7 @@ try {
       await q.fill(query);
       await p.locator('[data-iarchive]').getByText('Найдено: 1', { exact: true }).waitFor();
       assert.equal(await tiles.count(), 1);
-      assert.match(await tiles.first().innerText(), /антикризисн/i);
+      await tiles.filter({ hasText: /антикризисн/i }).waitFor();
       await q.fill('33897-99');
       await p.locator('[data-iarchive]').getByText('Ничего не найдено', { exact: true }).waitFor();
     }
