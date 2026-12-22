@@ -5,7 +5,7 @@
 - **Сайт:** <https://ruslan7121.github.io/kalendar-zakonov/>
 - **Исходный код и описание:** ветка [`main`](https://github.com/Ruslan7121/kalendar-zakonov/tree/main)
 
-Сборка из `main` d1d781c25 (22.12.2026) командой `./pipeline/publish/publish.sh` (ветка main).
+Сборка из `main` 8e392b5a1 (22.12.2026) командой `./pipeline/publish/publish.sh` (ветка main).
 Вручную ветку не править.
 
 - `index.html` ссылается на `app.ccc20e91aa.js` — имя по хешу содержимого, поэтому после выкладки браузер не может взять старый JS из кэша.
