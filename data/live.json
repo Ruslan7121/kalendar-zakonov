@@ -1,5 +1,5 @@
 {
-"upd": "22.12.2026 15:54",
+"upd": "22.12.2026 16:17",
 "status": {
 "gd": "ok n=25 pages=2",
 "gov": "ok n=20",
@@ -13,6 +13,13 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "minfin",
+"d": "22.12.2026",
+"tm": "16:00",
+"t": "Итоги заседания Клуба налоговых директоров",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40837-itogi_zasedaniya_kluba_nalogovykh_direktorov"
+},
 {
 "o": "gd",
 "d": "22.12.2026",
