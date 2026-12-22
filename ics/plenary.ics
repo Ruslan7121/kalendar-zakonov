@@ -7,7 +7,7 @@ X-WR-CALNAME:Пленарные заседания Госдумы
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:gd-20261224@kalendar-zakonov
-DTSTAMP:20261222T192459Z
+DTSTAMP:20261222T230544Z
 DTSTART;VALUE=DATE:20261224
 DTEND;VALUE=DATE:20261225
 SUMMARY:Пленарное заседание Госдумы (отмен
@@ -23,7 +23,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:gd-20261223@kalendar-zakonov
-DTSTAMP:20261222T192459Z
+DTSTAMP:20261222T230544Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:Пленарное заседание Госдумы (назна
@@ -33,21 +33,6 @@ DESCRIPTION:Источник: Календарь рассмотрения
  бре 2026 года (постановление ГД от 26.11.2026 
  № 560-9 ГД\; sozd.duma.gov.ru\, размещен 26.11.2026 16:44)
 URL:https://ruslan7121.github.io/kalendar-zakonov/?d=23.12.2026
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:gd-20261222@kalendar-zakonov
-DTSTAMP:20261222T192459Z
-DTSTART;VALUE=DATE:20261222
-DTEND;VALUE=DATE:20261223
-SUMMARY:Пленарное заседание Госдумы (назна
- чено)
-DESCRIPTION:Законопроектов в повестке: 1\nИсто
- чник: Календарь рассмотрения вопросов 
- Государственной Думой в декабре 2026 год
- а (постановление ГД от 26.11.2026 № 560-9 ГД\; soz
- d.duma.gov.ru\, размещен 26.11.2026 16:44)
-URL:https://ruslan7121.github.io/kalendar-zakonov/?d=22.12.2026
 TRANSP:TRANSPARENT
 END:VEVENT
 END:VCALENDAR
