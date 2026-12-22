@@ -1,5 +1,5 @@
 {
- "run": "22.12.2026 19:18 МСК",
+ "run": "22.12.2026 19:52 МСК",
  "window": [
   "15.12.2026",
   "22.12.2026"
@@ -104,7 +104,7 @@
   "minfin_pravo": {
    "url": "http://publication.pravo.gov.ru/documents/foiv283/monthly",
    "status": "ok",
-   "n": 20
+   "n": 0
   },
   "sf_meetings": {
    "url": "http://council.gov.ru/activity/meetings/",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 20,
+ "new": 0,
  "total": 2010
 }
