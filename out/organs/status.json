@@ -1,5 +1,5 @@
 {
- "run": "22.12.2026 13:21 МСК",
+ "run": "22.12.2026 16:20 МСК",
  "window": [
   "15.12.2026",
   "22.12.2026"
@@ -69,7 +69,7 @@
   "foiv_daily": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&periodType=daily",
    "status": "ok",
-   "n": 0
+   "n": 4
   },
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
@@ -83,13 +83,13 @@
   },
   "mintrud_docs": {
    "url": "https://mintrud.gov.ru/document/rss",
-   "status": "blocked:нет соединения (curl 6)",
-   "n": 0
+   "status": "ok",
+   "n": 61
   },
   "mintrud_news": {
    "url": "https://mintrud.gov.ru/news/news/list",
-   "status": "blocked:нет соединения (curl 6)",
-   "n": 0
+   "status": "ok",
+   "n": 12
   },
   "minfin_news": {
    "url": "https://minfin.gov.ru/ru/press-center/",
@@ -104,7 +104,7 @@
   "minfin_pravo": {
    "url": "http://publication.pravo.gov.ru/documents/foiv283/monthly",
    "status": "ok",
-   "n": 18
+   "n": 20
   },
   "sf_meetings": {
    "url": "http://council.gov.ru/activity/meetings/",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 0,
- "total": 1979
+ "new": 11,
+ "total": 1990
 }
