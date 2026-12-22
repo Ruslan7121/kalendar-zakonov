@@ -230,6 +230,14 @@ try {
     await pane.waitFor({ state: 'detached' });
     assert.deepEqual(await tiles.allTextContents(), beforeFilters);
     const q = p.locator('[data-iq]');
+    for (const query of ['33897-9', '№ 33897 ‑ 9', '33897–9', 'https://sozd.duma.gov.ru/bill/33897-9']) {
+      await q.fill(query);
+      await p.locator('[data-iarchive]').getByText('Найдено: 1', { exact: true }).waitFor();
+      assert.equal(await tiles.count(), 1);
+      assert.match(await tiles.first().innerText(), /антикризисн/i);
+      await q.fill('33897-99');
+      await p.locator('[data-iarchive]').getByText('Ничего не найдено', { exact: true }).waitFor();
+    }
     await q.fill('налог');
     await q.press('Enter');
     const months = p.locator('[data-immonth]');
