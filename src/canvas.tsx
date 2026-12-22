@@ -1251,8 +1251,13 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
     for (const x of p.a || []) { if (!billNo(x[0])) continue; const bv = billVote(x[0], p.d); if (!bv) continue; const v = voteIndex.byId(dayRaw(bv[0]), bv[1]); if (!v) continue;
       if (byNo[x[0]] && +pd(byNo[x[0]].d) > +dd) continue;
       byNo[x[0]] = { x, d: p.d, bv, v, g: ZTAG[x[0]] || [[], [], []], ty: billType(x[0], p.d, x[2] || '', x[4] || x[1] || '') }; } }
+  // Полный номер из ввода или ссылки СОЗД сверяем только с номером самой карточки.
+  const numberMatch = iq.trim().match(/^(?:№\s*|https?:\/\/sozd\.duma\.gov\.ru\/bill\/)?(\d+)\s*[-‐‑‒–—−]\s*(\d+)\/?$/i);
+  const exactBill = numberMatch && `${numberMatch[1]}-${numberMatch[2]}`;
   const matchesBill = wordMatcher(iq);
-  const matchesAgenda = (b: any) => { const p = BP[b.x[0]]; return matchesBill([b.x[0], b.x[1], b.x[4], agShort(b.x[0], b.x[1]), ...(p?.sut || []), p?.who].join(' ')); };
+  const matchesAgenda = (b: any) => {
+    if (exactBill) return billNo(b.x[0]) === exactBill;
+    const p = BP[b.x[0]]; return matchesBill([b.x[0], b.x[1], b.x[4], agShort(b.x[0], b.x[1]), ...(p?.sut || []), p?.who].join(' ')); };
   const L0 = Object.values(byNo).filter((b: any) => !myFilter || myOk(b.g)); const L = iq.trim() ? L0.filter(matchesAgenda) : L0; const okG = (b: any, skip: number) => [0, 1, 2].every((i) => i === skip || !zs[i].length || zs[i].some((v) => (b.g[i] || []).includes(v)));
   const cnt: Record<string, number> = {}; L.filter((b: any) => okG(b, g)).forEach((b: any) => (b.g[g] || []).forEach((v: string) => { cnt[v] = (cnt[v] || 0) + 1; })); zs[g].forEach((v) => { cnt[v] = cnt[v] || 0; });
   // Состав и порядок меток зависят от периода и поиска, числа — от других групп.
