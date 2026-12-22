@@ -36,6 +36,15 @@
   "u": "http://publication.pravo.gov.ru/document/0001202612220001"
  },
  {
+  "id": "mintrud:https://mintrud.gov.ru/employment/426#22.12.2026",
+  "o": "mintrud",
+  "d": "22.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Более 12 тысяч работников ОПК ежегодно смогут бесплатно повышать квалификацию",
+  "u": "https://mintrud.gov.ru/employment/426"
+ },
+ {
   "id": "mintrans:http://publication.pravo.gov.ru/document/0001202612220008#22.12.2026",
   "o": "mintrans",
   "d": "22.12.2026",
@@ -76,6 +85,78 @@
   "k": "Новость",
   "t": "Итоги заседания Клуба налоговых директоров",
   "u": "https://minfin.gov.ru/ru/press-center/?id_4=40837-itogi_zasedaniya_kluba_nalogovykh_direktorov"
+ },
+ {
+  "id": "minfin:https://minfin.gov.ru/ru/press-center/?id_4=40836-zamministra_finansov__rbk_my_zapuskaem_polozhitelnyi_makhovik#22.12.2026",
+  "o": "minfin",
+  "d": "22.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Замминистра финансов – РБК: «Мы запускаем положительный маховик»",
+  "u": "https://minfin.gov.ru/ru/press-center/?id_4=40836-zamministra_finansov__rbk_my_zapuskaem_polozhitelnyi_makhovik"
+ },
+ {
+  "id": "minfin:https://minfin.gov.ru/ru/press-center/?id_4=40838-gosduma_prinyala_zakon_o_konvertatsii_pensionnykh_nakoplenii_v_programmu_dolgosrochnykh_sberezhenii#22.12.2026",
+  "o": "minfin",
+  "d": "22.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Госдума приняла закон о конвертации пенсионных накоплений в Программу долгосрочных сбережений",
+  "u": "https://minfin.gov.ru/ru/press-center/?id_4=40838-gosduma_prinyala_zakon_o_konvertatsii_pensionnykh_nakoplenii_v_programmu_dolgosrochnykh_sberezhenii"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220034#22.12.2026",
+  "o": "gov",
+  "d": "22.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4028-р от 22.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220034"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220022#22.12.2026",
+  "o": "gov",
+  "d": "22.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4026-р от 22.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220022"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220023#22.12.2026",
+  "o": "gov",
+  "d": "22.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4024-р от 22.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220023"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220020#22.12.2026",
+  "o": "gov",
+  "d": "22.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4023-р от 22.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220020"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220019#22.12.2026",
+  "o": "gov",
+  "d": "22.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4022-р от 22.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220019"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220027#22.12.2026",
+  "o": "gov",
+  "d": "22.12.2026",
+  "ty": "решение",
+  "k": "Постановление",
+  "t": "Постановление № 1774 от 22.12.2026: О внесении изменений в некоторые акты Правительства Российской Федерации",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220027"
  },
  {
   "id": "economy:http://publication.pravo.gov.ru/document/0001202612220012#22.12.2026",
@@ -223,6 +304,96 @@
   "x": "Зарегистрирован Минюстом 18.12.2026 № 89717. Опубликован 21.12.2026"
  },
  {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220025#21.12.2026",
+  "o": "gov",
+  "d": "21.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4020-р от 21.12.2026: О заместителе руководителя Федерального агентства воздушного транспорта",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220025",
+  "x": "Опубликован 22.12.2026"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220033#21.12.2026",
+  "o": "gov",
+  "d": "21.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4016-р от 21.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220033",
+  "x": "Опубликован 22.12.2026"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220031#21.12.2026",
+  "o": "gov",
+  "d": "21.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4015-р от 21.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220031",
+  "x": "Опубликован 22.12.2026"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220032#21.12.2026",
+  "o": "gov",
+  "d": "21.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4014-р от 21.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220032",
+  "x": "Опубликован 22.12.2026"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220024#21.12.2026",
+  "o": "gov",
+  "d": "21.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4012-р от 21.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220024",
+  "x": "Опубликован 22.12.2026"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220021#21.12.2026",
+  "o": "gov",
+  "d": "21.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4011-р от 21.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220021",
+  "x": "Опубликован 22.12.2026"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220030#21.12.2026",
+  "o": "gov",
+  "d": "21.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4009-р от 21.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220030",
+  "x": "Опубликован 22.12.2026"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220029#21.12.2026",
+  "o": "gov",
+  "d": "21.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4008-р от 21.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220029",
+  "x": "Опубликован 22.12.2026"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220026#21.12.2026",
+  "o": "gov",
+  "d": "21.12.2026",
+  "ty": "решение",
+  "k": "Постановление",
+  "t": "Постановление № 1771 от 21.12.2026: О внесении изменений в некоторые акты Правительства Российской Федерации",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220026",
+  "x": "Опубликован 22.12.2026"
+ },
+ {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202612210052#21.12.2026",
   "o": "gov",
   "d": "21.12.2026",
@@ -251,6 +422,16 @@
   "t": "Решение Совета директоров Банка России о требованиях к деятельности депозитариев в части учета прав на ценные бумаги на торговых счетах депо типа «С» (торговых разделах счетов депо типа «С», субсчетах депо типа «С» к…",
   "u": "https://www.cbr.ru/rbr/dir_decisions/rsd_2026-12-18_34_01/",
   "tf": "Решение Совета директоров Банка России о требованиях к деятельности депозитариев в части учета прав на ценные бумаги на торговых счетах депо типа «С» (торговых разделах счетов депо типа «С», субсчетах депо типа «С» к клиринговым счетам депо)"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220028#19.12.2026",
+  "o": "gov",
+  "d": "19.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4002-р от 19.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220028",
+  "x": "Опубликован 22.12.2026"
  },
  {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202612210034#19.12.2026",
@@ -711,6 +892,16 @@
   "t": "Распоряжение № 3970-р от 18.12.2026",
   "u": "http://publication.pravo.gov.ru/document/0001202612190004",
   "x": "Опубликован 19.12.2026"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612220018#18.12.2026",
+  "o": "gov",
+  "d": "18.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 3966-р от 18.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612220018",
+  "x": "Опубликован 22.12.2026"
  },
  {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202612210026#18.12.2026",
