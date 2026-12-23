@@ -195,6 +195,11 @@ each('INFO', (k, v) => {
 each('PLAIN', (k, v) => {
   if (!/^\d+$/.test(k)) E(`PLAIN[${k}]`, 'ключ — не id голосования');
   if (!isObj(v) || !sutOk(v.sut)) E(`PLAIN[${k}]`, 'формат');
+  if (
+    v?.bs !== undefined &&
+    !(Array.isArray(v.bs) && v.bs.every((p) => Array.isArray(p) && p.length === 2 && p.every(isStr)))
+  )
+    E(`PLAIN[${k}]`, 'bs — нужны пары [«было», «стало»]');
 });
 each('TRACK', (k, v) => {
   if (!isObj(v)) return E(`TRACK[${k}]`, 'не объект');

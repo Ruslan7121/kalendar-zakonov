@@ -59,7 +59,8 @@ try {
         viewport.dispatchEvent(new Event('scroll'));
       };
     });
-    await p.goto(site.BASE + '/?tab=i', { waitUntil: 'domcontentloaded' });
+    // Stable large sitting: a short sitting can legitimately fit all tags without a more button.
+    await p.goto(site.BASE + '/?tab=i&d=22.12.2026', { waitUntil: 'domcontentloaded' });
     const tiles = p.locator('[data-swipe] [data-itile]');
     await tiles.first().waitFor();
     const gutter = await tiles.first().evaluate((tile) => {
