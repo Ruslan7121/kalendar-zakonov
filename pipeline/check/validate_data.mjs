@@ -198,8 +198,14 @@ each('PLAIN', (k, v) => {
 });
 each('TRACK', (k, v) => {
   if (!isObj(v)) return E(`TRACK[${k}]`, 'не объект');
-  for (const [f, d] of Object.entries(v))
-    if (f === 'law' ? !/^\d+-ФЗ$/.test(d) : f !== 'src' && !okDate(d)) E(`TRACK[${k}]`, `${f}: «${d}» не дата`);
+  for (const [f, d] of Object.entries(v)) {
+    if (f === 'kremlin') {
+      if (!isStr(d) || !/^https?:\/\/(?:www\.)?kremlin\.ru\/acts\/bank\/\d+$/.test(d))
+        E(`TRACK[${k}]`, 'kremlin: неверная официальная ссылка');
+    } else if (f === 'law' ? !/^\d+-ФЗ$/.test(d) : f !== 'src' && !okDate(d)) {
+      E(`TRACK[${k}]`, `${f}: «${d}» не дата`);
+    }
+  }
 });
 for (const [k, g] of Object.entries(CORE.ZTAG || {}))
   if (!(Array.isArray(g) && g.length === 3 && g.every((a) => Array.isArray(a) && a.every((x) => isStr(x) && x.trim()))))

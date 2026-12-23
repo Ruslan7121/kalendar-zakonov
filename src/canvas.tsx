@@ -165,7 +165,7 @@ const DLK: string | null = DLB && /^\d+-\d+$/.test(DLB) ? DLD! + DLB : null;
    и повторяем выравнивание, пока раскрытие/подгрузка меняют высоту выше карточки; любое действие пользователя (колесо, касание, клавиша) выравнивание останавливает. */
 if (DLK) DEEP = null;
 /* 03.12.2026: ?d=ДД.ММ.ГГГГ&filter=all|passed|rejected (кнопки бота на экране «Пленарное заседание») — «Пленарные заседания» этого дня сразу с фильтром «Все / Принято / Отклонено» */
-const IDF: { d: string; rf: 'all' | 'ok' | 'no' } | null = QS && !QS.get('v') && /^\d\d\.\d\d\.\d{4}$/.test(QS.get('d') || '') && ['all', 'passed', 'rejected'].includes(QS.get('filter') || '') ? { d: QS.get('d')!, rf: (({ passed: 'ok', rejected: 'no' }) as any)[QS.get('filter')!] || 'all' } : null;
+const IDF: { d: string; rf: 'all' | 'ok' | 'no' } | null = QS && !QS.get('v') && /^\d\d\.\d\d\.\d{4}$/.test(QS.get('d') || '') && (['all', 'passed', 'rejected'].includes(QS.get('filter') || '') || (QS.get('tab') === 'i' && !QS.get('ym'))) ? { d: QS.get('d')!, rf: (({ passed: 'ok', rejected: 'no' }) as any)[QS.get('filter')!] || 'all' } : null;
 /* 03.12.2026: ?tab=c&d=ДД.ММ.ГГГГ&org=<ключ> (кнопки органов в сводке бота) — сразу экран этого органа за выбранный день, как плитка на «Карте органов». «‹» возвращает на карту. Один ключ, без view=days; несколько ключей или org=none по-прежнему только фильтр. */
 const IORG: { d: string; o: string } | null = (() => {
   if (!QS || QS.get('tab') !== 'c' || QS.get('v') || QS.get('view') === 'days') return null;
@@ -1353,7 +1353,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
     const rc = v ? INK[(m ? accepted : v.ok) ? 0 : 1] : t.text.tertiary;
     const short = agShort(x[0], x[1], d);
     const name = m && bn && !isResDoc(x[0])
-      ? short === full ? 'Законопроект' : !/^(Предлаг|Проект)/.test(short) && (!v || !accepted || /^[12]/.test(v.reading))
+      ? (short === full || short === 'Законопроект № ' + bn) ? 'Законопроект' : !/^(Предлаг|Проект)/.test(short) && (!v || !accepted || /^[12]/.test(v.reading))
         ? (v && !accepted ? 'Предлагалось: ' : 'Проект: ') + short : short : short;
     const heading = plenaryPilot(m, d, v || null) ? <PilotShort key={v!.id} id={v!.id} fallback={name} /> : name;
     const headTitle = <span data-pltitle="" lang={m ? 'ru' : undefined} data-plplanned={m && !v ? "" : undefined}>{heading}</span>;
