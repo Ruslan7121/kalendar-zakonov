@@ -1,8 +1,8 @@
 {
- "run": "23.12.2026 04:50 МСК",
+ "run": "23.12.2026 07:10 МСК",
  "window": [
-  "19.12.2026",
-  "22.12.2026"
+  "16.12.2026",
+  "23.12.2026"
  ],
  "ahead_to": "26.12.2026",
  "sources": {
@@ -83,13 +83,13 @@
   },
   "mintrud_docs": {
    "url": "https://mintrud.gov.ru/document/rss",
-   "status": "blocked:нет соединения (curl 6)",
-   "n": 0
+   "status": "ok",
+   "n": 61
   },
   "mintrud_news": {
    "url": "https://mintrud.gov.ru/news/news/list",
-   "status": "blocked:нет соединения (curl 6)",
-   "n": 0
+   "status": "ok",
+   "n": 12
   },
   "minfin_news": {
    "url": "https://minfin.gov.ru/ru/press-center/",
