@@ -262,7 +262,7 @@ function cardText(v: Vote, day: string) {
     const jn = (a: string[]) => a.length > 1 ? a.slice(0, -1).join(', ') + ' и ' + a[a.length - 1] : a[0];
     next = [`Для принятия нужно не менее ${need} голосов «за», получено ${v.total[0]}.`, [gs.za.length ? `Поддержали ${gs.za.length > 1 ? 'фракции' : 'фракция'} ${jn(gs.za)}` : '', gs.pr.length ? `против ${gs.pr.length > 1 ? 'голосовали фракции' : 'голосовала фракция'} ${jn(gs.pr)}` : '', gs.ng.length ? `большинство депутатов ${gs.ng.length > 1 ? 'фракций' : 'фракции'} ${jn(gs.ng)} не голосовали` : ''].filter(Boolean).join('; ').replace(/^./, (c) => c.toUpperCase()) + '.'].filter((x) => x !== '.');
   }
-  const bs = bpx.bs && bpx.bs.length ? bpx.bs : null;
+  const bs = pl.bs ?? (bpx.bs && bpx.bs.length ? bpx.bs : null);
   return { title, sut, who, next, bs };
 }
 function drawCards(v: Vote, day: string) {
