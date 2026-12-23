@@ -14,6 +14,7 @@ sys.path[:0] = [
 ]
 import common as C
 import sozd_cache as S
+import laws_src as L
 
 MON = {
     m: i + 1
@@ -47,9 +48,12 @@ def force_date(n_law, pub, sign=''):
     h2 = h + '.doc'
     if not C.fetch(url + '/page/1', h2, 60):
         return '', ''
-    t = re.sub(r'\s+', ' ', C.text(open(h2, errors='ignore').read()))
-    if n_law.replace('№ ', '') not in t or (sign and sign not in t):
+    page = open(h2, errors='ignore').read()
+    # Search results may link to older acts whose sidebar contains the requested law.
+    # Check the act's own heading (number and signing date), not the whole page.
+    if not sign or not L.page_ok(page, n_law.replace('№ ', ''), sign):
         return '', ''
+    t = re.sub(r'\s+', ' ', C.text(page))
     m = re.search(r'вступает в силу (?:с|со) (\d{1,2}) (' + '|'.join(MON) + r') (\d{4})', t)
     if m:
         return f'{int(m.group(1)):02d}.{MON[m.group(2)]:02d}.{m.group(3)}', url
