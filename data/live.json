@@ -1,14 +1,14 @@
 {
-"upd": "23.12.2026 17:06",
+"upd": "23.12.2026 17:11",
 "status": {
 "gd": "ok n=41 pages=3",
 "gov": "ok n=20",
 "sf": "ok n=20",
 "cbr": "ok n=23",
 "cbr_event": "ok n=100",
-"minfin": "blocked:HTTP 503, страница ограничения доступа",
+"minfin": "ok n=18",
 "mintrud": "ok n=12",
-"minjust": "ok n=20",
+"minjust": "blocked:нет соединения (curl 28)",
 "minzdrav": "ok n=10",
 "economy": "blocked:нет соединения (curl 28)"
 },
@@ -26,6 +26,13 @@
 "tm": "17:00",
 "t": "Инфляционные ожидания населения и ценовые ожидания предприятий в декабре немного повысились",
 "u": "https://www.cbr.ru/press/event/?id=33098"
+},
+{
+"o": "minfin",
+"d": "23.12.2026",
+"tm": "17:00",
+"t": "Минфин России исполнил обязательства по выплате купонного дохода по еврооблигациям",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40840-minfin_rossii_ispolnil_obyazatelstva_po_vyplate_kuponnogo_dokhoda_po_evroobligatsiyam"
 },
 {
 "o": "sf",
@@ -278,6 +285,13 @@
 "tm": "11:00",
 "t": "Денис Мантуров провел заседание попечительского совета Всероссийского музея декоративного искусства",
 "u": "http://government.ru/news/60852/"
+},
+{
+"o": "minfin",
+"d": "23.12.2026",
+"tm": "11:00",
+"t": "В Минфине России подвели итоги реализации инициативного бюджетирования за 2026 год",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40839-v_minfine_rossii_podveli_itogi_realizatsii_initsiativnogo_byudzhetirovaniya_za_2026_god"
 },
 {
 "o": "gov",
