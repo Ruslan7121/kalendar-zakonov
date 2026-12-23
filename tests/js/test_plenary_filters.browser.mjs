@@ -180,9 +180,19 @@ try {
       assert(Math.abs((await geom()).y - pan - 8) <= 1);
       await p.evaluate(() => window.setTestKeyboard(null, 0));
       await p.waitForFunction(() => !document.documentElement.hasAttribute('data-filter-kb'));
-      const restored = await geom();
-      assert(Math.abs(restored.y - before.y) <= 1);
-      assert(Math.abs(restored.bottom - before.bottom) <= 1);
+      // WebKit updates the viewport flag before its next rendered layout. Wait only for
+      // the next few frames, retaining the original exact geometry checks (1px).
+      let restored = await geom();
+      for (
+        let frame = 0;
+        frame < 4 && (Math.abs(restored.y - before.y) > 1 || Math.abs(restored.bottom - before.bottom) > 1);
+        frame++
+      ) {
+        await p.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+        restored = await geom();
+      }
+      assert(Math.abs(restored.y - before.y) <= 1, JSON.stringify({ before, restored }));
+      assert(Math.abs(restored.bottom - before.bottom) <= 1, JSON.stringify({ before, restored }));
     }
     assert.deepEqual(await tiles.allTextContents(), beforeFilters, 'tag search must preserve day tiles');
     await pane.locator('[data-zclose]').click();

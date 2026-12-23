@@ -1223,10 +1223,11 @@ assert.equal(
     const RN = Date.UTC(+REAL.mp[0][0].slice(6), +REAL.mp[0][0].slice(3, 5) - 1, +REAL.mp[0][0].slice(0, 2), 9);
     const tagR = REAL.mp.find((x) => x[3].length)[3][0];
     const mk = REAL.mp[0][0].slice(3);
-    assert.equal(
-      SV.setCount(REAL, { w: [], t: [tagR], c: [] }, RN, 'm'),
-      REAL.mp.filter((x) => x[0].slice(3) === mk && x[3].includes(tagR)).length,
-    );
+    // Сводка может содержать один законопроект в нескольких днях месяца.
+    // Счётчик интересов показывает уникальные законопроекты, а не строки mp.
+    const matchingRows = REAL.mp.filter((x) => x[0].slice(3) === mk && x[3].includes(tagR));
+    const distinctBills = new Set(matchingRows.map((x, i) => x[6] || `row:${i}`));
+    assert.equal(SV.setCount(REAL, { w: [], t: [tagR], c: [] }, RN, 'm'), distinctBills.size);
     for (const s of [...SETS, ...many])
       for (const b of SV.viewFor('sum:my', REAL, NOWL, { sets: [s] }).kb.flat()) assert.ok(u8(b.text) <= 64);
     // законы: день — сегодня, неделя — сегодня и ближайшие 6 дней, месяц — месяц по дате вступления в силу; нет ml — null
