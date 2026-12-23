@@ -44,8 +44,9 @@ try {
     locale: 'ru-RU',
     timezoneId: 'Europe/Moscow',
   });
-  const openOnce = async (url) => {
+  const openOnce = async (url, fixedDate) => {
     const p = await ctx.newPage();
+    if (fixedDate) await p.clock.setFixedTime(new Date(fixedDate));
     const errs = [];
     let listening = false; // ошибки считаются только после повторной загрузки: при перезагрузке страница, которую закрывают, может выдавать лишнее
     p.on('pageerror', (e) => {
@@ -70,10 +71,10 @@ try {
     return p;
   };
   // WebKit при нагрузке (весь набор тестов идет параллельно с другими браузерами) иногда сообщает о внутренней ошибке загрузки — пробуем заново
-  const open = async (url) => {
+  const open = async (url, fixedDate) => {
     for (let k = 1; ; k++) {
       try {
-        return await openOnce(url);
+        return await openOnce(url, fixedDate);
       } catch (e) {
         if (k >= 3 || !/internal error|Target (page|closed)|Timeout/.test(String(e.message))) throw e;
         await sleep(500);
@@ -138,9 +139,12 @@ try {
     await p.close();
   }
 
+  // Fix the calendar date for this scenario: both future and past lists must be
+  // long enough to scroll Today fully off-screen. Late in the month Today can
+  // stay visible even at scrollTop=0, where the down arrow must not appear.
   // The active button must not paint a second tile over the animated selection.
   {
-    const p = await open('/?tab=l');
+    const p = await open('/?tab=l', '2026-12-15T12:00:00+03:00');
     await p.waitForSelector('[data-lmonth]');
     await p.waitForSelector('[data-law-scroll] [data-ltoday]');
     const gutter = await p.evaluate(() => {
