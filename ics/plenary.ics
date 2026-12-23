@@ -7,7 +7,7 @@ X-WR-CALNAME:Пленарные заседания Госдумы
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:gd-20261224@kalendar-zakonov
-DTSTAMP:20261223T205819Z
+DTSTAMP:20261223T220235Z
 DTSTART;VALUE=DATE:20261224
 DTEND;VALUE=DATE:20261225
 SUMMARY:Пленарное заседание Госдумы (отмен
@@ -19,20 +19,6 @@ DESCRIPTION:Источник: Заседание отменено: пос
  .ru\, голосование 136834\, https://sozd.duma.gov.ru/bill/5228
  5-9)
 URL:https://ruslan7121.github.io/kalendar-zakonov/?d=24.12.2026
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:gd-20261223@kalendar-zakonov
-DTSTAMP:20261223T205819Z
-DTSTART;VALUE=DATE:20261223
-DTEND;VALUE=DATE:20261224
-SUMMARY:Пленарное заседание Госдумы (назна
- чено)
-DESCRIPTION:Источник: Календарь рассмотрения
-  вопросов Государственной Думой в дека
- бре 2026 года (постановление ГД от 26.11.2026 
- № 560-9 ГД\; sozd.duma.gov.ru\, размещен 26.11.2026 16:44)
-URL:https://ruslan7121.github.io/kalendar-zakonov/?d=23.12.2026
 TRANSP:TRANSPARENT
 END:VEVENT
 END:VCALENDAR
