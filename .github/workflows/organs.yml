@@ -28,7 +28,8 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Резерв на установку WebKit и полную проверку; сами тесты и их тайм-ауты не меняются.
+    timeout-minutes: 90
     env:
       TZ: Europe/Moscow
       GD_DUMA: ${{ github.workspace }}/../duma
