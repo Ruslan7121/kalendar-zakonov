@@ -110,34 +110,22 @@ function Donut({ v, size, center, sub, nw, framed, categories = CATS }: { v: num
   const t = useGrokTheme();
   const sum = v.reduce((a, b) => a + b, 0) || 1;
   let off = 0;
-  const pt = (f: number, rad: number) => { const a = f * 2 * Math.PI - Math.PI / 2; return `${(50 + rad * Math.cos(a)).toFixed(3)} ${(50 + rad * Math.sin(a)).toFixed(3)}`; };
-  const arc = (f0: number, f1: number) => { const big = f1 - f0 > 0.5 ? 1 : 0; return `M ${pt(f0, 47)} A 47 47 0 ${big} 1 ${pt(f1, 47)} L ${pt(f1, 33)} A 33 33 0 ${big} 0 ${pt(f0, 33)} Z`; };
   return (
     <svg viewBox="0 0 100 100" style={{ width: '100%', maxWidth: size, display: 'block', margin: '0 auto' }}>
       <title>{categories.map((name, i) => `${name}: ${v[i]}`).join('\n')}</title>
-      {framed ? <g data-vround="">
-        <circle cx="50" cy="50" r="38" />
-        <circle cx="50" cy="50" r="48" />
+      <g data-vround="">
         {v.map((count, i) => {
           if (!count) return null;
           const start = 100 * off / sum;
           const share = 100 * count / sum;
-          const circumference = 2 * Math.PI * 43;
-          const width = Math.min(7, circumference * share / 100 * 0.9);
-          const cap = 100 * width / circumference;
+          // Прямой срез. На малых долях уменьшаем зазор, чтобы сохранить видимый сектор.
+          const gap = Math.min(0.94, share * 0.35);
           off += count;
           return <circle key={i} data-vsegment={i} cx="50" cy="50" r="43" pathLength="100"
-            transform="rotate(-90 50 50)" strokeLinecap="round" strokeDasharray={count === sum ? undefined : `${share - cap} 100`}
-            strokeDashoffset={count === sum ? undefined : -(start + cap / 2)} style={{ stroke: SYS[i], strokeWidth: width }} />;
+            transform="rotate(-90 50 50)" strokeLinecap="butt" strokeDasharray={count === sum ? undefined : `${share - gap} 100`}
+            strokeDashoffset={count === sum ? undefined : -(start + gap / 2)} style={{ stroke: SYS[i], strokeWidth: 7.6 }} />;
         })}
-      </g> : <><path d={arc(0, 0.99999)} style={{ fill: t.border.subtle }} />
-      {v.map((x, i) => {
-        if (!x) return null;
-        const a0 = off / sum;
-        off += x;
-        const a1 = Math.min(off / sum, 0.99999);
-        return <path key={i} d={arc(a0, a1)} style={{ fill: SYS[i] }} />;
-      })}</>}
+      </g>
       <text x="50" y={sub ? (nw && sub === 'за' ? 48 : 50) : 55} textAnchor="middle" fontSize="16" fontWeight={600} style={{ fill: t.text.primary, fontFamily: t.font.family }}>{center}</text>
       {sub && <text x="50" y={nw && sub === 'за' ? 64 : 63} textAnchor="middle" fontSize={nw && sub === 'за' ? 11 : 8} fontWeight={framed ? 700 : nw && sub === 'за' ? 600 : 400} style={{ fill: framed ? t.text.primary : t.text.secondary, fontFamily: t.font.family }}>{sub}</text>}
     </svg>
@@ -2516,7 +2504,7 @@ function CalendarApp() {
         {hid && <span style={{ display: 'inline-flex', gap: 8, flex: 'none' }}><GuideBtn t={t} m={m} onClick={() => setGdOpen(!gdOpen)} />{thBtn}</span>}
       </div></div>}
 
-      {m && <div data-mtop="1" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{hid && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '2px 2px 0' }}><div data-brand="" style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2, color: t.text.primary }}><CalendarMark />Календарь законов</div><span style={{ display: 'inline-flex', gap: 8, flex: 'none' }}><GuideBtn t={t} m={m} onClick={() => setGdOpen(!gdOpen)} />{thBtn}</span></div>}{/* 16.11.2026: разделы — внизу экрана, под большим пальцем (решение владельца); вид кнопок тот же, что был в шапке */}{createPortal(<div data-mnav="1" data-mnavbar="1" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 48, boxSizing: 'border-box', padding: '5px 14px calc(5px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))', background: DK ? 'rgba(0,0,0,.30)' : 'rgba(255,255,255,.30)', backdropFilter:'blur(22px)', WebkitBackdropFilter:'blur(22px)', borderTop: `1px solid ${t.border.subtle}`, fontFamily: t.font.family, color: t.text.primary } as any}><div role="tablist" data-slide="" ref={navSel} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 3, gap: 2, height: 56, boxSizing: 'border-box', borderRadius: 12, background: 'transparent', border: `1px solid ${t.border.subtle}` }}>{(TABS).map(([k, l]) => <button key={k} role="tab" aria-selected={mode === k} onClick={() => swipeApi.current.go(k)} style={{ ...mt2(mode === k), transition: 'background-color .18s, color .18s, box-shadow .18s', minWidth: 0, minHeight: 50, padding: '0 2px', fontSize: 11, letterSpacing: '-0.01em', display: 'flex', flexDirection: 'column', gap: 1, alignItems: 'center', justifyContent: 'center', textAlign: 'center', whiteSpace: 'normal', lineHeight: 1.3, borderRadius: 9, flex: k === 'd' ? '0.8 1 0' : k === 'l' ? '0.95 1 0' : '1.15 1 0' /* 15.11.2026: четыре вкладки — «Вступают в силу» в две строки */ }}><svg data-mnavic={k} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke='currentColor' strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', display: 'block' }}>{k === 'l' ? <path d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0zM8 21h8" /> : k === 'c' ? <><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /></> : k === 'i' ? <path d="M5 20V11M12 20V4M19 20v-6" /> : <><rect x="4" y="5" width="16" height="14" rx="3" /><path d="M8 10h8M8 14h5" /></>}</svg><span style={{ display: 'flex', alignItems: 'center', height: 29, flexShrink: 0 }}><span>{k === 'l' ? <>Вступают<br />в силу</> : k === 'c' ? <>Работа<br />госорганов</> : k === 'i' ? <>Пленарные<br />заседания</> : l}</span></span></button>)}</div></div>, document.body)}
+      {m && <div data-mtop="1" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{hid && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '2px 2px 0' }}><div data-brand="" style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2, color: t.text.primary }}><CalendarMark />Календарь законов</div><span style={{ display: 'inline-flex', gap: 8, flex: 'none' }}><GuideBtn t={t} m={m} onClick={() => setGdOpen(!gdOpen)} />{thBtn}</span></div>}{/* 16.11.2026: разделы — внизу экрана, под большим пальцем (решение владельца); вид кнопок тот же, что был в шапке */}{createPortal(<div data-mnav="1" data-mnavbar="1" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 48, boxSizing: 'border-box', padding: '5px 14px calc(5px + max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)))', background: DK ? 'rgba(0,0,0,.30)' : 'rgba(255,255,255,.30)', backdropFilter:'blur(22px)', WebkitBackdropFilter:'blur(22px)', borderTop: `1px solid ${t.border.subtle}`, fontFamily: t.font.family, color: t.text.primary } as any}><div role="tablist" data-slide="" ref={navSel} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 3, gap: 2, minHeight: 64, boxSizing: 'border-box', borderRadius: 12, background: t.bg.subtle, border: `1px solid ${t.border.default}` }}>{(TABS).map(([k, l]) => <button key={k} role="tab" aria-selected={mode === k} onClick={() => swipeApi.current.go(k)} style={{ ...mt2(mode === k), transition: 'background-color .18s, color .18s, box-shadow .18s', minWidth: 0, minHeight: 56, padding: '5px 0', fontFamily: t.font.family, fontSize: 'clamp(10px,3vw,11.5px)', letterSpacing: '-0.01em', display: 'flex', flexDirection: 'column', gap: 3, alignItems: 'center', justifyContent: 'center', textAlign: 'center', whiteSpace: 'normal', lineHeight: 1.16, borderRadius: 9, flex: 1 /* 15.11.2026: четыре вкладки — «Вступают в силу» в две строки */ }}><svg data-mnavic={k} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke='currentColor' strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', display: 'block' }}>{k === 'l' ? <path d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0zM8 21h8" /> : k === 'c' ? <><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /></> : k === 'i' ? <path d="M5 20V11M12 20V4M19 20v-6" /> : <><rect x="4" y="5" width="16" height="14" rx="3" /><path d="M8 10h8M8 14h5" /></>}</svg><span style={{ display: 'flex', alignItems: 'center', minHeight: '2.32em', flexShrink: 0 }}><span>{k === 'l' ? <>Вступают<br />в силу</> : k === 'c' ? <>Работа<br />госорганов</> : k === 'i' ? <>Пленарные<br />заседания</> : l}</span></span></button>)}</div></div>, document.body)}
         {(mode === 'i' || mode === 'd') && <div data-hslot="1" style={{ height: 38, display: 'flex', flexDirection: 'column', justifyContent: 'center' }} />}
         {(mode === 'c' || mode === 'l') && <div data-msearch="1" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: '1 1 0', minWidth: 0 }}>{mode === 'l' ? lbox : cbox}</div>{mode === 'l' ? <ZBar m={m} laws /> : <ZBar m={m} />}</div>}
         </div>}

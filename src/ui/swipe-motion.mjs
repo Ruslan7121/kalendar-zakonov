@@ -47,8 +47,6 @@ export function paintNav(key) {
   const w = active.offsetWidth + 'px';
   if (list.style.getPropertyValue('--x') !== x) list.style.setProperty('--x', x);
   if (list.style.getPropertyValue('--w') !== w) list.style.setProperty('--w', w);
-  const nav = list.closest('[data-mnav]');
-  if (nav) nav.style.setProperty('--nav-ms', '0ms');
 }
 
 function translateX(el) {
@@ -191,7 +189,6 @@ export function attachTabSwipe(zone, host) {
     const order = host.order();
     const side = incomingKey && order.indexOf(incomingKey) > order.indexOf(cur) ? 1 : -1;
     const tr = 'transform ' + ms + 'ms cubic-bezier(.25,.8,.25,1)';
-    document.querySelector('[data-mnav]')?.style.setProperty('--nav-ms', ms + 'ms');
     host.onHighlight(commitKey || cur);
     writeTransform(active, commitKey ? -dir * width : 0, tr);
     if (incoming) writeTransform(incoming, commitKey ? 0 : side * width, tr);
