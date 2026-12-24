@@ -174,14 +174,16 @@ const check = (tag, r, c, v, mobile, fails) => {
         if (!n) return;
         const [category, dash, start, color, linecap, width] = segments[segment++];
         const length = dash === null ? 100 : parseFloat(dash);
-        const circumference = 2 * Math.PI * 43;
-        const cap = (100 * width) / circumference;
-        const visibleLength = dash === null ? length : length + cap;
-        const visibleStart = dash === null ? start : start + cap / 2;
+        const share = (100 * n) / sum;
+        const gap = Math.min(0.94, share * 0.35);
+        const visibleLength = dash === null ? length : length + gap;
+        const visibleStart = dash === null ? start : start + gap / 2;
         if (
+          (dash === null) !== (n === sum) ||
+          length <= 0 ||
           category !== i ||
-          linecap !== 'round' ||
-          !(width > 0 && width <= 7) ||
+          linecap !== 'butt' ||
+          width !== 7.6 ||
           Math.abs(visibleLength - (100 * n) / sum) > 1e-5 ||
           Math.abs(visibleStart + (100 * offset) / sum) > 1e-5 ||
           !colors[i].includes(color)
@@ -191,7 +193,7 @@ const check = (tag, r, c, v, mobile, fails) => {
         offset += n;
       });
     });
-  } else if (!r.head.startsWith(String(v.total[0] || 0) + c.bn) || r.rounds || r.frames) {
+  } else if (!r.head.startsWith(String(v.total[0] || 0) + c.bn) || !r.rounds || r.frames) {
     fails.push(`${tag}: изменился старый вид карточки на компьютере`);
   }
   const q0 = T.voteQ(v);
