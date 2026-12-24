@@ -110,34 +110,22 @@ function Donut({ v, size, center, sub, nw, framed, categories = CATS }: { v: num
   const t = useGrokTheme();
   const sum = v.reduce((a, b) => a + b, 0) || 1;
   let off = 0;
-  const pt = (f: number, rad: number) => { const a = f * 2 * Math.PI - Math.PI / 2; return `${(50 + rad * Math.cos(a)).toFixed(3)} ${(50 + rad * Math.sin(a)).toFixed(3)}`; };
-  const arc = (f0: number, f1: number) => { const big = f1 - f0 > 0.5 ? 1 : 0; return `M ${pt(f0, 47)} A 47 47 0 ${big} 1 ${pt(f1, 47)} L ${pt(f1, 33)} A 33 33 0 ${big} 0 ${pt(f0, 33)} Z`; };
   return (
     <svg viewBox="0 0 100 100" style={{ width: '100%', maxWidth: size, display: 'block', margin: '0 auto' }}>
       <title>{categories.map((name, i) => `${name}: ${v[i]}`).join('\n')}</title>
-      {framed ? <g data-vround="">
-        <circle cx="50" cy="50" r="38" />
-        <circle cx="50" cy="50" r="48" />
+      <g data-vround="">
         {v.map((count, i) => {
           if (!count) return null;
           const start = 100 * off / sum;
           const share = 100 * count / sum;
-          const circumference = 2 * Math.PI * 43;
-          const width = Math.min(7, circumference * share / 100 * 0.9);
-          const cap = 100 * width / circumference;
+          // Прямой срез. На малых долях уменьшаем зазор, чтобы сохранить видимый сектор.
+          const gap = Math.min(0.94, share * 0.35);
           off += count;
           return <circle key={i} data-vsegment={i} cx="50" cy="50" r="43" pathLength="100"
-            transform="rotate(-90 50 50)" strokeLinecap="round" strokeDasharray={count === sum ? undefined : `${share - cap} 100`}
-            strokeDashoffset={count === sum ? undefined : -(start + cap / 2)} style={{ stroke: SYS[i], strokeWidth: width }} />;
+            transform="rotate(-90 50 50)" strokeLinecap="butt" strokeDasharray={count === sum ? undefined : `${share - gap} 100`}
+            strokeDashoffset={count === sum ? undefined : -(start + gap / 2)} style={{ stroke: SYS[i], strokeWidth: 7.6 }} />;
         })}
-      </g> : <><path d={arc(0, 0.99999)} style={{ fill: t.border.subtle }} />
-      {v.map((x, i) => {
-        if (!x) return null;
-        const a0 = off / sum;
-        off += x;
-        const a1 = Math.min(off / sum, 0.99999);
-        return <path key={i} d={arc(a0, a1)} style={{ fill: SYS[i] }} />;
-      })}</>}
+      </g>
       <text x="50" y={sub ? (nw && sub === 'за' ? 48 : 50) : 55} textAnchor="middle" fontSize="16" fontWeight={600} style={{ fill: t.text.primary, fontFamily: t.font.family }}>{center}</text>
       {sub && <text x="50" y={nw && sub === 'за' ? 64 : 63} textAnchor="middle" fontSize={nw && sub === 'за' ? 11 : 8} fontWeight={framed ? 700 : nw && sub === 'за' ? 600 : 400} style={{ fill: framed ? t.text.primary : t.text.secondary, fontFamily: t.font.family }}>{sub}</text>}
     </svg>
