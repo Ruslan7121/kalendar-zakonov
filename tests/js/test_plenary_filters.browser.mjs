@@ -59,7 +59,8 @@ try {
         viewport.dispatchEvent(new Event('scroll'));
       };
     });
-    await p.goto(site.BASE + '/?tab=i', { waitUntil: 'domcontentloaded' });
+    // Stable large sitting: a short sitting can legitimately fit all tags without a more button.
+    await p.goto(site.BASE + '/?tab=i&d=22.12.2026', { waitUntil: 'domcontentloaded' });
     const tiles = p.locator('[data-swipe] [data-itile]');
     await tiles.first().waitFor();
     const gutter = await tiles.first().evaluate((tile) => {
@@ -180,9 +181,19 @@ try {
       assert(Math.abs((await geom()).y - pan - 8) <= 1);
       await p.evaluate(() => window.setTestKeyboard(null, 0));
       await p.waitForFunction(() => !document.documentElement.hasAttribute('data-filter-kb'));
-      const restored = await geom();
-      assert(Math.abs(restored.y - before.y) <= 1);
-      assert(Math.abs(restored.bottom - before.bottom) <= 1);
+      // WebKit updates the viewport flag before its next rendered layout. Wait only for
+      // the next few frames, retaining the original exact geometry checks (1px).
+      let restored = await geom();
+      for (
+        let frame = 0;
+        frame < 4 && (Math.abs(restored.y - before.y) > 1 || Math.abs(restored.bottom - before.bottom) > 1);
+        frame++
+      ) {
+        await p.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+        restored = await geom();
+      }
+      assert(Math.abs(restored.y - before.y) <= 1, JSON.stringify({ before, restored }));
+      assert(Math.abs(restored.bottom - before.bottom) <= 1, JSON.stringify({ before, restored }));
     }
     assert.deepEqual(await tiles.allTextContents(), beforeFilters, 'tag search must preserve day tiles');
     await pane.locator('[data-zclose]').click();
@@ -230,6 +241,14 @@ try {
     await pane.waitFor({ state: 'detached' });
     assert.deepEqual(await tiles.allTextContents(), beforeFilters);
     const q = p.locator('[data-iq]');
+    for (const query of ['33897-9', '№ 33897 ‑ 9', '33897–9', 'https://sozd.duma.gov.ru/bill/33897-9']) {
+      await q.fill(query);
+      await p.locator('[data-iarchive]').getByText('Найдено: 1', { exact: true }).waitFor();
+      assert.equal(await tiles.count(), 1);
+      await tiles.filter({ hasText: /антикризисн/i }).waitFor();
+      await q.fill('33897-99');
+      await p.locator('[data-iarchive]').getByText('Ничего не найдено', { exact: true }).waitFor();
+    }
     await q.fill('налог');
     await q.press('Enter');
     const months = p.locator('[data-immonth]');

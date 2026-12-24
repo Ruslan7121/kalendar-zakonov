@@ -134,9 +134,15 @@ console.log(`  по одному месяцу: ${tot} голосований п�
   const mk = O.DAYS[O.DAYS.length - 1].slice(3);
   const full = fs.statSync(path.join(ROOT, 'data', idx.file[mk])).size;
   const lite = fs.statSync(path.join(ROOT, 'data', idx.file['v:' + mk])).size;
-  assert.ok(lite < full * 0.6, `лёгкий ${mk}: ${lite} байт, полный ${full}`);
   const J = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', idx.file['v:' + mk]), 'utf8'));
+  const fullData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', idx.file[mk]), 'utf8'));
+  const { ORG, ...expectedLite } = fullData;
+  // Доля документов органов в месяце меняется с количеством заседаний.
+  // Экономия должна соответствовать всему исключённому объёму ORG, без потерь данных голосований.
+  assert.ok(Array.isArray(ORG));
   assert.equal(J.ORG, undefined, 'в лёгком файле не должно быть ORG');
+  assert.deepEqual(J, expectedLite, 'лёгкий файл должен отличаться только отсутствием ORG');
+  assert.ok(full - lite >= Buffer.byteLength(JSON.stringify(ORG)), `лёгкий ${mk}: ${lite} байт, полный ${full}`);
   const r = await loadSite({ dataDir: dd, names: NAMES });
   await need(r.G, ['v:' + mk]);
   assert.ok(r.G.has('v:' + mk) && !r.G.has(mk), `лёгкий ${mk} не должен отмечаться как полный: ${r.G.loaded()}`);

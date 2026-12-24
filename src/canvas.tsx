@@ -33,7 +33,7 @@ import { TG, TG_APP, STATS_URL, NOTIF_UI, tgShare, tgLinkVote, ON_SITE, SITE, my
 import { THO0, F, FNAME, gdMk } from './ui/loader';
 import { NV_STG, nvMix, nvPill, RMO, OBOX, OBODY, CARD_UP, CARD_FADE, playCardOut, useBgLock } from './ui/nv';
 import { MON, pendTxt, MONN, dayLabel, FMT, CATS, T300, CATS_S, WORD, pZa, pos, billNo, normRead, QS, PIN, shareLink, SHARE_PV, DEP, DEP7, INI_ADD, iniInfo, FT, ftScan, FFULL, rejMot, voteQ, REJ_CATS, REJ_CATS_S, READW, readWord, setOMS, useOMS, TRL, tagSlug, SRCS, pd, fd, calCk, AGSH, VSEL, VSUB, setVsel, useVsel, voteLbl, RD, RSTAT, URLF, stuckFrame, pinCorners, PinSpacer, GEN0, GEN1, GEN2, calGenie } from './ui/misc';
-import { ORGI, ORGNM, OMZ, OrgMark, WDN, NEWSU, newsOnly, NSRC, NItem, ORGTY, orgSut, orgWho, orgIsDoc, orgHasTexts, orgNoText, orgNo, OMD, OMF, OMA, OMMON, OMWD, OMMN, OMMI, OMPL, OMKN, OMKP, omKind, omKP, OMNOM, omCut, omLegal, OMTC, omTitle, omTitle0, OMM, OMS, OML, omMkD, omRng, OMPER, WDF, EMI, WD7, PHItem, KPL, orgKinds, FRO, useHSlot, COLS, RES_SKIP, BUDP, ORGK, ORGKG, ORGG, ORGGS, ORGGO, ORGC, ORGGC, grpCol, orgCol, CARDS, WDS, WDL } from './ui/orgs';
+import { ORGI, ORGNM, OMZ, OrgMark, WDN, NEWSU, newsOnly, NSRC, NItem, ORGTY, orgSut, orgWho, orgIsDoc, orgHasTexts, orgNoText, orgNo, OMD, OMF, OMA, OMMON, OMWD, OMMN, OMMI, OMPL, OMKN, OMKP, omKind, omKP, OMNOM, omCut, omLegal, OMTC, omTitle, omTitle0, OMM, OMS, OML, omMkD, omRng, OMPER, WDF, EMI, PHItem, KPL, orgKinds, FRO, useHSlot, COLS, RES_SKIP, BUDP, ORGK, ORGKG, ORGG, ORGGS, ORGGO, ORGC, ORGGC, grpCol, orgCol, CARDS, WDS, WDL } from './ui/orgs';
 import { TRK, readStage, splitTag, Rep, MH, FSub, parseFull, svTop, scrollPar, svScroller, svPin, svBack, useFloat } from './ui/sv';
 import { LCUR, lawId, lawSearch, lawLinks, lawShare, lmname, MPR, plz } from './ui/laws';
 import { hlq, ZL, FAV_KEY, FL, lawNo, STAR_Y, NOFAV, zKeyR, qHit, gaTxt, GroupReset, TagSearch, ZChip, COK, COL, MYK, MyN, MyS, MySet, MY_MAX, MYL, normQ, FPill, zMatch, countTags, zHit, zOff } from './ui/filters';
@@ -165,7 +165,7 @@ const DLK: string | null = DLB && /^\d+-\d+$/.test(DLB) ? DLD! + DLB : null;
    и повторяем выравнивание, пока раскрытие/подгрузка меняют высоту выше карточки; любое действие пользователя (колесо, касание, клавиша) выравнивание останавливает. */
 if (DLK) DEEP = null;
 /* 03.12.2026: ?d=ДД.ММ.ГГГГ&filter=all|passed|rejected (кнопки бота на экране «Пленарное заседание») — «Пленарные заседания» этого дня сразу с фильтром «Все / Принято / Отклонено» */
-const IDF: { d: string; rf: 'all' | 'ok' | 'no' } | null = QS && !QS.get('v') && /^\d\d\.\d\d\.\d{4}$/.test(QS.get('d') || '') && ['all', 'passed', 'rejected'].includes(QS.get('filter') || '') ? { d: QS.get('d')!, rf: (({ passed: 'ok', rejected: 'no' }) as any)[QS.get('filter')!] || 'all' } : null;
+const IDF: { d: string; rf: 'all' | 'ok' | 'no' } | null = QS && !QS.get('v') && /^\d\d\.\d\d\.\d{4}$/.test(QS.get('d') || '') && (['all', 'passed', 'rejected'].includes(QS.get('filter') || '') || (QS.get('tab') === 'i' && !QS.get('ym'))) ? { d: QS.get('d')!, rf: (({ passed: 'ok', rejected: 'no' }) as any)[QS.get('filter')!] || 'all' } : null;
 /* 03.12.2026: ?tab=c&d=ДД.ММ.ГГГГ&org=<ключ> (кнопки органов в сводке бота) — сразу экран этого органа за выбранный день, как плитка на «Карте органов». «‹» возвращает на карту. Один ключ, без view=days; несколько ключей или org=none по-прежнему только фильтр. */
 const IORG: { d: string; o: string } | null = (() => {
   if (!QS || QS.get('tab') !== 'c' || QS.get('v') || QS.get('view') === 'days') return null;
@@ -262,7 +262,7 @@ function cardText(v: Vote, day: string) {
     const jn = (a: string[]) => a.length > 1 ? a.slice(0, -1).join(', ') + ' и ' + a[a.length - 1] : a[0];
     next = [`Для принятия нужно не менее ${need} голосов «за», получено ${v.total[0]}.`, [gs.za.length ? `Поддержали ${gs.za.length > 1 ? 'фракции' : 'фракция'} ${jn(gs.za)}` : '', gs.pr.length ? `против ${gs.pr.length > 1 ? 'голосовали фракции' : 'голосовала фракция'} ${jn(gs.pr)}` : '', gs.ng.length ? `большинство депутатов ${gs.ng.length > 1 ? 'фракций' : 'фракции'} ${jn(gs.ng)} не голосовали` : ''].filter(Boolean).join('; ').replace(/^./, (c) => c.toUpperCase()) + '.'].filter((x) => x !== '.');
   }
-  const bs = bpx.bs && bpx.bs.length ? bpx.bs : null;
+  const bs = pl.bs ?? (bpx.bs && bpx.bs.length ? bpx.bs : null);
   return { title, sut, who, next, bs };
 }
 function drawCards(v: Vote, day: string) {
@@ -347,7 +347,6 @@ function Panel({ v, m, day, inl, pilotTitle }: { v: Vote; m?: boolean; day: stri
   const yo = (x: any) => typeof x === 'string' ? x.replace(/ё/g, 'е').replace(/Ё/g, 'Е') : x;
   const title = yo(fullT(b, pl.title, inf.t, v.full));
   const modern = !!m && pilotTitle !== undefined;
-  const rw = readWord(v.reading);
   const dt = new Date(+day.slice(6, 10), +day.slice(3, 5) - 1, +day.slice(0, 2));
   const tot = v.total[0];
   const ctx = cardText(v, day);
@@ -358,8 +357,6 @@ function Panel({ v, m, day, inl, pilotTitle }: { v: Vote; m?: boolean; day: stri
   ];
   const ini = yo(inf.ini || INI_ADD[b || '']) as string | undefined;
   const iv = iniView(ini, b || undefined);
-  const iniM = ini && !ini.includes(';') ? ini.match(/^(Депутаты Государственной Думы|Депутат Государственной Думы|Сенаторы Российской Федерации|Сенатор Российской Федерации)[\s,:]*/) : null;
-  const iniL: Record<string, string> = { 'Депутаты Государственной Думы': 'Инициаторы — депутаты Государственной Думы', 'Депутат Государственной Думы': 'Инициатор — депутат Государственной Думы', 'Сенаторы Российской Федерации': 'Инициаторы — сенаторы Российской Федерации', 'Сенатор Российской Федерации': 'Инициатор — сенатор Российской Федерации' };
   const pass: [string, any][] = [...(iv ? [iv] : []), ['Ответственный комитет', yo(inf.com)]];
   const links = [
     ...(b ? [{ title: isResDoc(v.doc) ? 'Проект постановления' : 'Законопроект', href: `https://sozd.duma.gov.ru/bill/${b}` }] : []),
@@ -370,7 +367,6 @@ function Panel({ v, m, day, inl, pilotTitle }: { v: Vote; m?: boolean; day: stri
   const [shw, setShw] = useState(false);
   const sut0 = (ctx.sut || []).map(yo) as string[]; const sen = (sut0[0] || '').split(/(?<=[.!?])\s+(?=[А-ЯA-Z«"(0-9])/); const sutS = sen.length > 2 || sut0.length > 1 ? [sen.slice(0, 2).join(' ') + (sen.length > 2 ? ' …' : '')] : sut0; const cut = sutS !== sut0;
   const nw = true; const rjm = rejMot(v); const CATn = rjm ? REJ_CATS : CATS;
-  const okC = v.ok ? ['rgba(52,199,89,0.16)', INK[0]] : ['rgba(255,59,48,0.13)', INK[1]];
   const box = (inl ? { ...nvBlk(), padding: m ? '10px 12px' : '12px 14px', minWidth: 0 } : { background: t.bg.base, border: `1px solid ${t.border.subtle}`, borderRadius: 12, padding: m ? '10px 10px' : '12px 14px', minWidth: 0 }) as any;
   const h = { fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: (DK ? '#409CFF' : 'rgb(10,100,214)'), marginBottom: 4 } as const;
   /* Время голосования — сразу под «Итоги голосования», тем же синим, на 1px меньше заголовка; без времени строки нет. */
@@ -407,7 +403,6 @@ function Panel({ v, m, day, inl, pilotTitle }: { v: Vote; m?: boolean; day: stri
         </div>
       ) : <div style={{ ...box, fontSize: 13, color: t.text.secondary }}>Разбивки по фракциям в источнике нет — показан только общий итог.</div>}
     </div>);
-  const passBox = (!m && pass.some(([, x]) => x) && <div style={{ ...box, display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', gap: '4px 12px', fontSize: 14, lineHeight: 1.45 }}>{pass.filter(([, x]) => x).map(([k, x]) => [<span key={k + 'k'} style={{ color: t.text.tertiary, maxWidth: 172 }}>{k}</span>, <span key={k} style={{ color: t.text.primary }}>{x}</span>])}</div>);
   const right = (
     <div style={{ ...box, display: 'flex', flexDirection: 'column', gap: m ? 12 : 16 }}>
       {secs.filter(([hd]) => hd !== 'Суть' && !hd.startsWith('Кого')).map(([hd, ps]) => (
@@ -1251,10 +1246,14 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
     for (const x of p.a || []) { if (!billNo(x[0])) continue; const bv = billVote(x[0], p.d); if (!bv) continue; const v = voteIndex.byId(dayRaw(bv[0]), bv[1]); if (!v) continue;
       if (byNo[x[0]] && +pd(byNo[x[0]].d) > +dd) continue;
       byNo[x[0]] = { x, d: p.d, bv, v, g: ZTAG[x[0]] || [[], [], []], ty: billType(x[0], p.d, x[2] || '', x[4] || x[1] || '') }; } }
+  // Полный номер из ввода или ссылки СОЗД сверяем только с номером самой карточки.
+  const numberMatch = iq.trim().match(/^(?:№\s*|https?:\/\/sozd\.duma\.gov\.ru\/bill\/)?(\d+)\s*[-‐‑‒–—−]\s*(\d+)\/?$/i);
+  const exactBill = numberMatch && `${numberMatch[1]}-${numberMatch[2]}`;
   const matchesBill = wordMatcher(iq);
-  const matchesAgenda = (b: any) => { const p = BP[b.x[0]]; return matchesBill([b.x[0], b.x[1], b.x[4], agShort(b.x[0], b.x[1]), ...(p?.sut || []), p?.who].join(' ')); };
+  const matchesAgenda = (b: any) => {
+    if (exactBill) return billNo(b.x[0]) === exactBill;
+    const p = BP[b.x[0]]; return matchesBill([b.x[0], b.x[1], b.x[4], agShort(b.x[0], b.x[1]), ...(p?.sut || []), p?.who].join(' ')); };
   const L0 = Object.values(byNo).filter((b: any) => !myFilter || myOk(b.g)); const L = iq.trim() ? L0.filter(matchesAgenda) : L0; const okG = (b: any, skip: number) => [0, 1, 2].every((i) => i === skip || !zs[i].length || zs[i].some((v) => (b.g[i] || []).includes(v)));
-  const cnt: Record<string, number> = {}; L.filter((b: any) => okG(b, g)).forEach((b: any) => (b.g[g] || []).forEach((v: string) => { cnt[v] = (cnt[v] || 0) + 1; })); zs[g].forEach((v) => { cnt[v] = cnt[v] || 0; });
   // Состав и порядок меток зависят от периода и поиска, числа — от других групп.
   const cntG = (gi: number) => {
     const counts: Record<string, number> = Object.create(null);
@@ -1265,7 +1264,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
     for (const tag of zs[gi]) counts[tag] ??= 0;
     return counts;
   };
-  const tags = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b)); const tg = nSel ? zs.map((a) => a.join(' или ')).filter(Boolean).join(' · ') : 'Законопроекты';
+  const tg = nSel ? zs.map((a) => a.join(' или ')).filter(Boolean).join(' · ') : 'Законопроекты';
   const sel = L.filter((b: any) => okG(b, -1)); const okL = sel.filter((b: any) => b.v.ok), noL = sel.filter((b: any) => !b.v.ok);
   /* 18.11.2026: вопросы повестки дней периода, по которым голосования не было («Не рассматривались») */
   const nrRaw: any[] = []; { const seenN: Record<string, boolean> = {}; for (const p of plenP) { if (!DAYS.includes(p.d)) continue;
@@ -1305,7 +1304,6 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
     else if (per === 'm') { const base = n > 0 ? mkA[mkA.length - 1] : mkA[0]; const i = MK.indexOf(base); const tg = i < 0 ? undefined : MK[i - n]; if (tg) setPmk([tg]); }
     else { const base = n > 0 ? yA[yA.length - 1] : yA[0]; const i = YR.indexOf(base); const tg = i < 0 ? undefined : YR[i - n]; if (tg) setPyr([tg]); } };
   const phAnchor = per === 'w' ? mon : per === 'd' ? dd0 : per === 'm' ? new Date(+m0.slice(3), +m0.slice(0, 2) - 1, 1) : new Date(yA[0], 0, 1);
-  const phStrip = per === 'd' ? WD7.map((w, i) => { const d = new Date(dd0.getFullYear(), dd0.getMonth(), dd0.getDate() - ((dd0.getDay() + 6) % 7) + i); const k = OMF(d); return { k, w, n: d.getDate(), on: dS.includes(k), has: DL.includes(k), f: () => { if (DL.includes(k)) { setPdy([k]); phReset(); } } }; }) : null;
   const phCell = (d: Date) => { const k = OMF(d); const has = DL.includes(k); if (per === 'w') return { on: wkOk(d), has, f: () => { const mm = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); const o = Math.round((+mm - +mon0) / (7 * 864e5)); if (o > 0) return; const nx = wOff.includes(o) ? wOff.filter((z) => z !== o) : [...wOff, o]; if (nx.length) { setPws(nx); phReset(); } } }; return { on: dS.includes(k), has, f: () => { if (!has) return; const nx = dS.includes(k) ? dS.filter((z) => z !== k) : [...dS, k]; if (nx.length) { setPdy(nx); phReset(); } } }; };
   const phHead = <PeriodHead ns="im" m={m} modes={[['day', 'День'], ['week', 'Неделя'], ['month', 'Месяц'], ['year', 'Год']]} mode={PMK[per]} setMode={(k) => { setPer(PMI[k]); phReset(); }} label={pp[4]} step={phStep} nextStatus={todayStatus ? `Статус голосований за ${nbDate(todayS)}` : undefined} atTarget={atTarget} onJump={phGoJump} cap={vCap} strip={null} anchor={phAnchor} today={new Date()} done={sel.length ? `Показать ${OMPL(sel.length, ['законопроект', 'законопроекта', 'законопроектов'])}` : 'Готово'} cell={phCell} items={per === 'm' || per === 'y' ? pItems.map((x) => ({ k: x.k, l: x.l, on: x.on, f: pTap(x.f) })) : null} />;
   /* 21.11.2026: пустые состояния «Пленарных заседаний»: причина и действие (ближайший день с голосованиями, очистка поиска, сброс меток) */
@@ -1355,7 +1353,7 @@ function Itogi({ m, peek }: { m: boolean; peek?: boolean }) {
     const rc = v ? INK[(m ? accepted : v.ok) ? 0 : 1] : t.text.tertiary;
     const short = agShort(x[0], x[1], d);
     const name = m && bn && !isResDoc(x[0])
-      ? short === full ? 'Законопроект' : !/^(Предлаг|Проект)/.test(short) && (!v || !accepted || /^[12]/.test(v.reading))
+      ? (short === full || short === 'Законопроект № ' + bn) ? 'Законопроект' : !/^(Предлаг|Проект)/.test(short) && (!v || !accepted || /^[12]/.test(v.reading))
         ? (v && !accepted ? 'Предлагалось: ' : 'Проект: ') + short : short : short;
     const heading = plenaryPilot(m, d, v || null) ? <PilotShort key={v!.id} id={v!.id} fallback={name} /> : name;
     const headTitle = <span data-pltitle="" lang={m ? 'ru' : undefined} data-plplanned={m && !v ? "" : undefined}>{heading}</span>;
