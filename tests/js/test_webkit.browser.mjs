@@ -191,9 +191,14 @@ try {
     for (const direction of ['down', 'up']) {
       await p.evaluate((dir) => {
         const feed = document.querySelector('[data-law-scroll]');
+        // A user scroll stops the restore anchor. WebKit can otherwise keep
+        // aligning Today while the programmatic scroll is still settling.
+        feed.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
         feed.scrollTop = dir === 'down' ? 0 : feed.scrollHeight;
       }, direction);
-      await p.tap('[data-totop][data-direction="' + direction + '"]', { timeout: 4000 });
+      const arrow = p.locator('[data-totop][data-direction="' + direction + '"]');
+      await arrow.waitFor({ state: 'visible', timeout: 8000 });
+      await arrow.tap({ timeout: 4000 });
       chk(await until(p, centered, 4000), 'Возврат к центру по стрелке ' + direction);
     }
     // Manual scrolling can stop anywhere in the visible feed, far from its centre.
