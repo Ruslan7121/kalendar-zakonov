@@ -766,30 +766,10 @@ export function PeriodHead({
     </div>
   );
 }
-export function SlotGate({ children }: { children: any }) {
-  const mark = useRef<HTMLSpanElement | null>(null);
-  const [live, setLive] = useState(false);
-  useLayoutEffect(() => {
-    const el = mark.current;
-    const clip = el?.closest('[data-swclip]');
-    if (!el || !clip) return;
-    const sync = () =>
-      setLive((prev) => {
-        const next = !!el.closest('[data-swipe]');
-        return prev === next ? prev : next;
-      });
-    sync();
-    const obs = new MutationObserver(sync);
-    obs.observe(clip, { attributes: true, subtree: true, attributeFilter: ['data-swipe'] });
-    return () => obs.disconnect();
-  }, []);
-  const slot = useHSlot(live);
-  return (
-    <>
-      <span ref={mark} hidden />
-      {live && slot ? createPortal(children, slot) : null}
-    </>
-  );
+// Resolve the header during layout, before the browser paints the new tab.
+export function SlotGate({ active, children }: { active: boolean; children: any }) {
+  const slot = useHSlot(active);
+  return active && slot ? createPortal(children, slot) : null;
 }
 export function NvModal({
   onClose,
