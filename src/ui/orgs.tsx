@@ -7,7 +7,7 @@ import { nvMix } from './nv';
 import { FSub } from './sv';
 
 /* 14.11.2026 (вариант В): знак органа в тонированном кружке без толстого кольца — вместо номера документа и сокращений (ГД, СФ, ЦБ…).
-   Знаки свои (здания, ₽, монеты, каска, весы), не официальные эмблемы. Размер один везде — в плитках, шапке окна и новостях. */
+   Знаки свои (здания, ₽, монеты, каска, весы), не официальные эмблемы. Для карты органов используется компактный вариант. */
 export const ORGI: Record<string, string> = {
   gd: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5' /* 18.11.2026: значок выбран владельцем */,
   sf: 'M5 9a3 3 0 1 0 6 0a3 3 0 1 0-6 0M13 9a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 19c0-3 2.5-5 5-5s5 2 5 5M11 19c0-3 2.5-5 5-5s5 2 5 5' /* 18.11.2026: значок выбран владельцем */,
@@ -50,7 +50,7 @@ export const ORGNM: Record<string, string> = {
   minstroy: 'Минстрой',
 };
 export const OMZ = 48;
-export function OrgMark({ o, c }: { o: string; c: string }) {
+export function OrgMark({ o, c, tile }: { o: string; c: string; tile?: 'light' | 'dark' }) {
   const d = ORGI[o];
   return (
     <span
@@ -58,20 +58,21 @@ export function OrgMark({ o, c }: { o: string; c: string }) {
       role="img"
       aria-label={ORGNM[o] || ''}
       style={{
-        width: OMZ,
-        height: OMZ,
-        borderRadius: '50%',
+        width: tile ? 26 : OMZ,
+        height: tile ? 26 : OMZ,
+        borderRadius: tile ? 8 : '50%',
         flex: 'none',
         display: 'grid',
         placeItems: 'center',
-        background: nvMix(c, 18),
-        boxShadow: `inset 0 0 0 1px ${nvMix(c, 40)}`,
+        background: tile ? (tile === 'dark' ? '#22354c' : '#e6f1ff') : nvMix(c, 18),
+        boxShadow: tile ? undefined : `inset 0 0 0 1px ${nvMix(c, 40)}`,
       }}
     >
       {d ? (
         <svg
-          width={25}
-          height={25}
+          width={tile ? 20 : 25}
+          height={tile ? 20 : 25}
+          style={tile === 'light' ? { filter: 'saturate(1.18) brightness(1.12)' } : undefined}
           viewBox="0 0 24 24"
           fill="none"
           stroke={c}
@@ -185,6 +186,81 @@ export const OMPL = (n: number, a: [string, string, string]) => {
     k = n % 10;
   return `${n} ${m > 10 && m < 20 ? a[2] : k === 1 ? a[0] : k > 1 && k < 5 ? a[1] : a[2]}`;
 };
+export const documentCount = (count: number) => OMPL(count, ['документ', 'документа', 'документов']);
+
+export function AgencyTile({
+  id,
+  name,
+  count,
+  color,
+  dark,
+  onOpen,
+}: {
+  id: string;
+  name: string;
+  count: number;
+  color: string;
+  dark: boolean;
+  onOpen: (id: string) => void;
+}) {
+  const blue = dark ? '#69afff' : '#006ae3';
+  return (
+    <button
+      type="button"
+      data-omtile={id}
+      onClick={() => onOpen(id)}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: 9,
+        padding: '9px clamp(6px, 10vw - 29px, 10px)',
+        minWidth: 0,
+        border: '1px solid ' + (dark ? '#39679b' : '#7bb5ff'),
+        borderRadius: 14,
+        background: dark ? 'linear-gradient(#242933,#181b21)' : 'linear-gradient(#fff,#eef0f4)',
+        font: 'inherit',
+        color: 'inherit',
+        textAlign: 'left',
+        letterSpacing: '-.3px',
+        cursor: 'pointer',
+      }}
+    >
+      <span
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 'clamp(4px, 8vw - 24px, 7px)',
+          maxWidth: '100%',
+          fontSize: 'clamp(14px, 5vw - 4px, 16px)',
+          fontWeight: 700,
+          lineHeight: 1.31,
+        }}
+      >
+        <OrgMark o={id} c={color} tile={dark ? 'dark' : 'light'} />
+        <span style={{ minWidth: 0 }}>{name}</span>
+      </span>
+      <span
+        data-omcount=""
+        style={{
+          marginTop: 'auto',
+          padding: '3px 9px',
+          borderRadius: 20,
+          fontSize: 13,
+          fontWeight: 620,
+          lineHeight: 1.46,
+          maxWidth: '100%',
+          boxSizing: 'border-box',
+          color: blue,
+          background: dark ? '#22354c' : '#e6f1ff',
+          boxShadow: `inset 0 0 0 1px ${nvMix(blue, 70)}`,
+        }}
+      >
+        {documentCount(count)}
+      </span>
+    </button>
+  );
+}
 export const OMKN: Record<string, string> = {
   Постановление: 'постановления',
   Распоряжение: 'распоряжения',

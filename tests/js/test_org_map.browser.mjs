@@ -140,7 +140,7 @@ try {
     const tiles = (p) =>
       ev(
         p.s,
-        `[...document.querySelectorAll('[data-omtile]')].map((e) => ({ o: e.dataset.omtile, n: +(e.innerText.match(/(\\d+)\\s*$/m) || [0, 0])[1], t: e.innerText.replace(/\\n/g, ' ') }))`,
+        `[...document.querySelectorAll('[data-omtile]')].map((e) => ({ o: e.dataset.omtile, n: +(e.querySelector('[data-omcount]').innerText.match(/^(\\d+)\\s+документ(?:а|ов)?$/) || [0, 0])[1], t: e.innerText.replace(/\\n/g, ' ') }))`,
       );
     {
       const p = await open('/?tab=c'); // по умолчанию — карта органов
@@ -154,6 +154,17 @@ try {
       chk(
         await ev(p.s, `!document.querySelector('[data-omday], [data-omweek]')`),
         'на карте осталась полоса дней недели',
+      );
+      chk(
+        tl.every((x) => x.n > 0),
+        'нет числа документов с подписью',
+      );
+      chk(
+        await ev(
+          p.s,
+          `[...document.querySelectorAll('[data-omtile]')].every(el=>el.querySelector('[data-orgmarkb]') && el.querySelector('[data-omcount]'))`,
+        ),
+        'нет пиктограммы или числа документов',
       );
       const dayN = tl.reduce((a, x) => a + x.n, 0);
       // неделя и месяц: документов не меньше, чем за день; подпись периода и стрелки
@@ -397,12 +408,18 @@ try {
     }
     {
       const p = await open('/?tab=c');
-      chk(await until(p.s, `!!document.querySelector('[data-omtile]')`, 8000), 'нет плиток для кнопки «»»');
-      chk(await ev(p.s, `document.querySelector('[data-omjump]').disabled`), 'на крайнем дне «»» не выключена');
+      chk(await until(p.s, `!!document.querySelector('[data-omtile]')`, 8000), 'нет плиток для кнопки возврата');
+      chk(
+        await ev(p.s, `document.querySelector('[data-omjump]').disabled`),
+        'на крайнем дне кнопка возврата не выключена',
+      );
       const lab0 = await ev(p.s, `document.querySelector('[data-omlabel]').innerText`);
       await click(p, '[data-omprev]');
       await sleep(300);
-      chk(await ev(p.s, `!document.querySelector('[data-omjump]').disabled`), 'на другом дне «»» выключена');
+      chk(
+        await ev(p.s, `!document.querySelector('[data-omjump]').disabled`),
+        'на другом дне кнопка возврата выключена',
+      );
       await click(p, '[data-omjump]');
       await sleep(300);
       const t1 = await ev(p.s, `document.querySelector('[data-omlabel]').innerText`);
@@ -551,7 +568,7 @@ try {
       await sleep(400);
       chk(
         await ev(p.s, `!document.querySelector('[data-imjump]').disabled`),
-        'на «Пленарных заседаниях» на другом дне «»» выключена',
+        'на «Пленарных заседаниях» на другом дне кнопка возврата выключена',
       );
       await click(p, '[data-imjump]');
       await sleep(400);
