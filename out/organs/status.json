@@ -1,5 +1,5 @@
 {
- "run": "24.12.2026 21:42 МСК",
+ "run": "24.12.2026 22:19 МСК",
  "window": [
   "17.12.2026",
   "24.12.2026"
@@ -83,8 +83,8 @@
   },
   "mintrud_docs": {
    "url": "https://mintrud.gov.ru/document/rss",
-   "status": "ok",
-   "n": 71
+   "status": "blocked:нет соединения (curl 6)",
+   "n": 0
   },
   "mintrud_news": {
    "url": "https://mintrud.gov.ru/news/news/list",
