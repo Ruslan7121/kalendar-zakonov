@@ -9,6 +9,15 @@
   "u": "http://council.gov.ru/activity/meetings/"
  },
  {
+  "id": "pres:http://publication.pravo.gov.ru/document/0001202612240027#24.12.2026",
+  "o": "pres",
+  "d": "24.12.2026",
+  "ty": "решение",
+  "k": "Указ",
+  "t": "Указ № 990 от 24.12.2026: Об установлении почетного звания \"Заслуженный реставратор Российской Федерации",
+  "u": "http://publication.pravo.gov.ru/document/0001202612240027"
+ },
+ {
   "id": "pres:http://publication.pravo.gov.ru/document/0001202612240008#24.12.2026",
   "o": "pres",
   "d": "24.12.2026",
@@ -122,6 +131,15 @@
   "u": "http://publication.pravo.gov.ru/document/0001202612240018",
   "tf": "Приказ № 167н от 28.10.2026: Об утверждении Положения о порядке разработки и утверждения документации, касающейся государственной интегрированной информационной системы управления общественными финансами \"Электронный бюджет\", составе и требованиях к ее содержанию",
   "x": "Зарегистрирован Минюстом 23.12.2026 № 89789"
+ },
+ {
+  "id": "minfin:https://minfin.gov.ru/ru/press-center/?id_4=40844-minfin_rossii_ispolnil_obyazatelstva_po_vyplate_kuponnogo_dokhoda_po_evroobligatsiyam#24.12.2026",
+  "o": "minfin",
+  "d": "24.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Минфин России исполнил обязательства по выплате купонного дохода по еврооблигациям",
+  "u": "https://minfin.gov.ru/ru/press-center/?id_4=40844-minfin_rossii_ispolnil_obyazatelstva_po_vyplate_kuponnogo_dokhoda_po_evroobligatsiyam"
  },
  {
   "id": "minfin:https://minfin.gov.ru/ru/press-center/?id_4=40842-kabmin_vydelil_dopsredstva_na_lekarstva_dlya_lyudei_s_redkimi_zabolevaniyami#24.12.2026",
