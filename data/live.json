@@ -1,5 +1,5 @@
 {
-"upd": "24.12.2026 15:52",
+"upd": "24.12.2026 16:14",
 "status": {
 "gd": "ok n=23 pages=2",
 "gov": "ok n=20",
@@ -13,6 +13,27 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "gov",
+"d": "24.12.2026",
+"tm": "16:05",
+"t": "Марат Хуснуллин провел заседание президиума Правительственной комиссии по региональному развитию",
+"u": "http://government.ru/news/60873/"
+},
+{
+"o": "minfin",
+"d": "24.12.2026",
+"tm": "16:00",
+"t": "Дмитрий Фролов: Более 23 млн граждан воспользовались механизмом самозапрета на кредиты",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40843-dmitrii_frolov_bolee_23_mln_grazhdan_vospolzovalis_mekhanizmom_samozapreta_na_kredity"
+},
+{
+"o": "minfin",
+"d": "24.12.2026",
+"tm": "15:30",
+"t": "Алексей Сазанов: Несмотря на непростые обстоятельства, у нас сохраняется пространство для диалога с американским бизнесом",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40841-aleksei_sazanov_nesmotrya_na_neprostye_obstoyatelstva_u_nas_sokhranyaetsya_prostranstvo_dlya_dialoga_s_amerikanskim_biznesom"
+},
 {
 "o": "sf",
 "d": "24.12.2026",
@@ -40,6 +61,13 @@
 "tm": "14:47",
 "t": "К. Косачев обсудил с Министром иностранных дел Йемена ситуацию на Ближнем Востоке и развитие двустороннего сотрудничества",
 "u": "http://council.gov.ru/events/news/179439/"
+},
+{
+"o": "minfin",
+"d": "24.12.2026",
+"tm": "13:45",
+"t": "Кабмин выделил допсредства на лекарства для людей с редкими заболеваниями",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40842-kabmin_vydelil_dopsredstva_na_lekarstva_dlya_lyudei_s_redkimi_zabolevaniyami"
 },
 {
 "o": "cbr",
