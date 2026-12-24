@@ -8,7 +8,7 @@ X-WR-CALNAME:Меняются сроки электронных аукц
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-8f01a4c0@kalendar-zakonov
-DTSTAMP:20261224T013530Z
+DTSTAMP:20261224T015801Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Меняются сроки эле
