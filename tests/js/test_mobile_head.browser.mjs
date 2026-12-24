@@ -187,8 +187,22 @@ try {
   chk(await ev("!document.querySelector('[data-ltoday]')"), 'В другом месяце не должно быть отметки «Сегодня»');
   await ev(CLICK('[data-current-month]'));
   await sleep(350);
+  await ev(`(() => {
+    window.__emptyHeader = false;
+    window.__headerObserver = new MutationObserver(() => {
+      if (document.querySelector('[data-hslot]:empty')) window.__emptyHeader = true;
+    });
+    window.__headerObserver.observe(document.querySelector('[data-mtop]'), { childList: true, subtree: true });
+  })()`);
   await ev(CLICK('[data-mnav] [role=tab]:nth-child(2)'));
   await sleep(900);
+  await ev('window.__headerObserver.disconnect()');
+  chk(
+    await ev(
+      "!window.__emptyHeader && !!document.querySelector('[data-iprow] input') && !!document.querySelector('[data-ifopen]')",
+    ),
+    'При переходе к итогам исчезли поиск и фильтры',
+  );
   await ev(`(() => {
     window.__todayFrames=[];
     window.__incoming=null;
