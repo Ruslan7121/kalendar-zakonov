@@ -750,8 +750,30 @@ try {
       await until(p, () => !document.querySelector('[data-orgmap="feed"]'), 2500),
       'второй Escape не вернул из ленты органа на карту',
     );
+    // Telegram sends Escape as a document event. Exercise the handoff at the exact
+    // commit where the document disappears, before a passive effect could restore the feed.
+    await p.waitForSelector('[data-omtile]', { timeout: 8000 });
+    await p.evaluate(() => document.querySelector('[data-omtile]').click());
+    await p.waitForSelector('[data-orgmap="feed"]', { timeout: 8000 });
+    await p.waitForSelector('[data-omdoc]', { timeout: 8000 });
+    await p.evaluate(() => document.querySelector('[data-omdoc]').click());
+    await p.waitForSelector('[data-gdwin]', { timeout: 8000 });
+    await sleep(400);
+    await p.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        if (document.querySelector('[data-gdwin]')) return;
+        observer.disconnect();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+    await p.keyboard.press('Escape');
+    chk(
+      await until(p, () => !!document.querySelector('[data-orgmap="map"]'), 2500),
+      'Escape сразу после удаления окна документа не вернул на карту',
+    );
     await p.close();
-    rep.push('Escape закрывает слои по одному');
+    rep.push('Escape закрывает слои по одному, включая быстрый возврат');
   }
 } finally {
   await browser.close();

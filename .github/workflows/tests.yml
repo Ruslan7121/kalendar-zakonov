@@ -16,7 +16,8 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Резерв на установку WebKit и полную проверку; сами тесты и их тайм-ауты не меняются.
+    timeout-minutes: 75
     env:
       TZ: Europe/Moscow
       GD_REQUIRE_BROWSER: '1'
