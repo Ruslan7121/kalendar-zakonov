@@ -8,7 +8,7 @@ X-WR-CALNAME:Создали единую систему учета пла
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-c6ae700a@kalendar-zakonov
-DTSTAMP:20261224T010803Z
+DTSTAMP:20261224T013530Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Создали единую сис
