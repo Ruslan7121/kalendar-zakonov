@@ -266,7 +266,7 @@ export function PeriodHead({
 }: {
   nextStatus?: string;
   done?: string;
-  ns: string;
+  ns: 'im' | 'om';
   m: boolean;
   modes: [string, string][];
   mode: string;
@@ -367,7 +367,7 @@ export function PeriodHead({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        marginBottom: -6 /* 22.11.2026: ближе к списку под выбором даты */,
+        marginBottom: ns === 'om' ? 0 : m ? -2 : -6,
       }}
     >
       <div
@@ -458,9 +458,8 @@ export function PeriodHead({
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               cursor: 'pointer',
-              ...(ns === 'im'
-                ? { transform: atTarget ? 'translateY(0)' : 'translateY(-11px)', transition: 'transform .16s ease-out' }
-                : {}),
+              transform: atTarget ? 'translateY(0)' : 'translateY(-13px)',
+              transition: 'transform .16s ease-out',
             }}
           >
             <span data-date-change="">{label}</span>{' '}
@@ -468,55 +467,38 @@ export function PeriodHead({
               {open ? '▴' : '▾'}
             </span>
           </button>
-          {ns === 'im' ? (
-            <button
-              type="button"
-              data-imjump="1"
-              aria-hidden={atTarget}
-              tabIndex={atTarget ? -1 : 0}
-              disabled={atTarget}
-              onClick={() => {
-                if (!atTarget) onJump();
-              }}
-              style={{
-                position: 'absolute',
-                bottom: 0,
-                height: 25,
-                opacity: atTarget ? 0 : 1,
-                transform: atTarget ? 'translateY(5px)' : 'translateY(0)',
-                transition: 'opacity .16s ease-out, transform .16s ease-out',
-                pointerEvents: atTarget ? 'none' : 'auto',
-                border: '1px solid ' + ac,
-                borderRadius: 13,
-                padding: '0 10px',
-                background: 'transparent',
-                color: ac,
-                fontFamily: t.font.family,
-                fontSize: 12,
-                lineHeight: 1.2,
-                whiteSpace: 'nowrap',
-                cursor: atTarget ? 'default' : 'pointer',
-              }}
-            >
-              {cap === 'сегодня' ? 'Сегодня' : 'Крайнее заседание'}
-            </button>
-          ) : (
-            <div
-              {...{ [`data-${ns}cap`]: '1' }}
-              aria-hidden={cap ? undefined : true}
-              style={{
-                fontSize: 11.5,
-                lineHeight: 1.2,
-                minHeight: '1.2em',
-                marginTop: -2,
-                color: t.text.tertiary,
-                whiteSpace: 'nowrap',
-                visibility: cap ? 'visible' : 'hidden',
-              }}
-            >
-              {cap || '\u00A0'}
-            </div>
-          )}
+
+          <button
+            type="button"
+            {...{ [`data-${ns}jump`]: '1' }}
+            aria-hidden={atTarget}
+            tabIndex={atTarget ? -1 : 0}
+            disabled={atTarget}
+            onClick={() => {
+              if (!atTarget) onJump();
+            }}
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              height: 25,
+              opacity: atTarget ? 0 : 1,
+              transform: atTarget ? 'translateY(5px)' : 'translateY(0)',
+              transition: 'opacity .16s ease-out, transform .16s ease-out',
+              pointerEvents: atTarget ? 'none' : 'auto',
+              border: '1px solid ' + ac,
+              borderRadius: 13,
+              padding: '0 10px',
+              background: 'transparent',
+              color: ac,
+              fontFamily: t.font.family,
+              fontSize: 12,
+              lineHeight: 1.2,
+              whiteSpace: 'nowrap',
+              cursor: atTarget ? 'default' : 'pointer',
+            }}
+          >
+            {ns === 'om' ? 'Последняя публикация' : cap === 'сегодня' ? 'Сегодня' : 'Крайнее заседание'}
+          </button>
         </div>
         <button
           type="button"
@@ -528,20 +510,6 @@ export function PeriodHead({
         >
           <DateArrow direction="next" />
         </button>
-        {ns !== 'im' && (
-          <button
-            type="button"
-            {...{ [`data-${ns}jump`]: '1' }}
-            aria-label="К крайнему дню"
-            disabled={atTarget}
-            onClick={() => {
-              if (!atTarget) onJump();
-            }}
-            style={{ ...arrow, color: '#3285DF', cursor: atTarget ? 'default' : 'pointer' }}
-          >
-            <DateArrow direction="jump" />
-          </button>
-        )}
       </div>
       {mode === 'day' && strip && (
         <div

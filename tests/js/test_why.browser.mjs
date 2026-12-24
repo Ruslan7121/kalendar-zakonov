@@ -91,8 +91,18 @@ async function openAt(iso) {
   await sleep(400);
   return page;
 }
+async function checkPeriodSpacing(page, ns, content) {
+  const gap = await page.evaluate(
+    ([key, selector]) => {
+      const row = document.querySelector(`[data-${key}row]`).getBoundingClientRect();
+      return document.querySelector(selector).getBoundingClientRect().top - row.bottom;
+    },
+    [ns, content],
+  );
+  assert.ok(Math.abs(gap - 8) < 0.5, `Отступ после выбора даты (${ns}): ${gap} px вместо 8 px`);
+}
+
 const rowH = (page, ns) => page.locator(`[data-${ns}row]`).evaluate((el) => el.getBoundingClientRect().height);
-const capVis = (page, ns) => page.locator(`[data-${ns}cap]`).evaluate((el) => getComputedStyle(el).visibility);
 
 try {
   // 09.12.2026 — сегодня есть голосования: открываемся на этом дне, «»» выключена, заметки нет
@@ -226,6 +236,7 @@ try {
   {
     const page = await openAt('2026-12-16T12:00:00+03:00');
     assert.equal(await page.locator('[data-swipe] [data-whynote]').count(), 0);
+    await checkPeriodSpacing(page, 'im', '[data-plenary-summary]');
     const summary = page.locator('[data-plenary-summary]');
     assert.equal(await summary.locator('h2').innerText(), 'Итоги заседания Госдумы');
     assert.equal(await summary.locator('[data-ifr]').count(), 1);
@@ -322,7 +333,8 @@ try {
   // 11.12.2026 пятница — документов нет, это рабочий день
   {
     const page = await openOrg('2026-12-11T12:00:00+03:00');
-    assert.equal(await page.locator('[data-omcap]').innerText(), 'крайний день с документами');
+    assert.match(await page.locator('[data-omlabel]').innerText(), /^10 декабря/);
+    assert.equal(await page.locator('[data-omjump]').getAttribute('aria-hidden'), 'true');
     assert.ok(await page.locator('[data-omjump]').isDisabled());
     assert.match(await page.locator('[data-swipe] [data-whynote]').innerText(), /11\s*декабря,\s*документов нет/);
     assert.equal(
@@ -330,18 +342,21 @@ try {
       '0px',
       'у заметки органов осталась рамка',
     );
+    await checkPeriodSpacing(page, 'om', '[data-ohead]');
     const hOrg = await rowH(page, 'om');
     const hOrgHead = await page.locator('[data-ohead]').evaluate((el) => el.getBoundingClientRect().height);
     await page.locator('[data-omprev]').click();
     await sleep(300);
-    assert.equal(await capVis(page, 'om'), 'hidden');
+    assert.equal(await page.locator('[data-omjump]').innerText(), 'Последняя публикация');
+    assert.equal(await page.locator('[data-omjump]').getAttribute('aria-hidden'), 'false');
     const hOrgPlain = await rowH(page, 'om');
     const hOrgHead2 = await page.locator('[data-ohead]').evaluate((el) => el.getBoundingClientRect().height);
     assert.ok(Math.abs(hOrg - hOrgPlain) < 0.5, `высота строки даты органов ${hOrg} и ${hOrgPlain}`);
     assert.ok(Math.abs(hOrgHead - hOrgHead2) < 0.5, `высота строки документов ${hOrgHead} и ${hOrgHead2}`);
     await page.locator('[data-omjump]').click();
     await sleep(300);
-    assert.equal(await page.locator('[data-omcap]').innerText(), 'крайний день с документами');
+    assert.match(await page.locator('[data-omlabel]').innerText(), /^10 декабря/);
+    assert.equal(await page.locator('[data-omjump]').getAttribute('aria-hidden'), 'true');
     await page.locator('[data-swipe] [data-whyopen]').click();
     assert.ok(
       await until(page, () => document.querySelector('#why-title')?.textContent === 'Сегодня документов ещё нет'),

@@ -33,7 +33,7 @@ import { TG, TG_APP, STATS_URL, NOTIF_UI, tgShare, tgLinkVote, ON_SITE, SITE, my
 import { THO0, F, FNAME, gdMk } from './ui/loader';
 import { NV_STG, nvMix, nvPill, RMO, OBOX, OBODY, CARD_UP, CARD_FADE, playCardOut, useBgLock } from './ui/nv';
 import { MON, pendTxt, MONN, dayLabel, FMT, CATS, T300, CATS_S, WORD, pZa, pos, billNo, normRead, QS, PIN, shareLink, SHARE_PV, DEP, DEP7, INI_ADD, iniInfo, FT, ftScan, FFULL, rejMot, voteQ, REJ_CATS, REJ_CATS_S, READW, readWord, setOMS, useOMS, TRL, tagSlug, SRCS, pd, fd, calCk, AGSH, VSEL, VSUB, setVsel, useVsel, voteLbl, RD, RSTAT, URLF, stuckFrame, pinCorners, PinSpacer, GEN0, GEN1, GEN2, calGenie } from './ui/misc';
-import { ORGI, ORGNM, OMZ, OrgMark, WDN, NEWSU, newsOnly, NSRC, NItem, ORGTY, orgSut, orgWho, orgIsDoc, orgHasTexts, orgNoText, orgNo, OMD, OMF, OMA, OMMON, OMWD, OMMN, OMMI, OMPL, OMKN, OMKP, omKind, omKP, OMNOM, omCut, omLegal, OMTC, omTitle, omTitle0, OMM, OMS, OML, omMkD, omRng, OMPER, WDF, EMI, PHItem, KPL, orgKinds, FRO, useHSlot, COLS, RES_SKIP, BUDP, ORGK, ORGKG, ORGG, ORGGS, ORGGO, ORGC, ORGGC, grpCol, orgCol, CARDS, WDS, WDL } from './ui/orgs';
+import { ORGI, ORGNM, OMZ, OrgMark, WDN, NEWSU, newsOnly, NSRC, NItem, ORGTY, orgSut, orgWho, orgIsDoc, orgHasTexts, orgNoText, orgNo, OMD, OMF, OMA, OMMON, OMWD, OMMN, OMMI, OMPL, AgencyTile, documentCount, OMKP, omKind, OMNOM, omCut, omLegal, OMTC, omTitle, omTitle0, OMM, OMS, OML, omMkD, omRng, OMPER, WDF, EMI, PHItem, KPL, orgKinds, FRO, useHSlot, COLS, RES_SKIP, BUDP, ORGK, ORGKG, ORGG, ORGGS, ORGGO, ORGC, ORGGC, grpCol, orgCol, CARDS, WDS, WDL } from './ui/orgs';
 import { TRK, readStage, splitTag, Rep, MH, FSub, parseFull, svTop, scrollPar, svScroller, svPin, svBack, useFloat } from './ui/sv';
 import { LCUR, lawId, lawSearch, lawLinks, lawShare, lmname, MPR, plz } from './ui/laws';
 import { hlq, ZL, FAV_KEY, FL, lawNo, STAR_Y, NOFAV, zKeyR, qHit, gaTxt, GroupReset, TagSearch, ZChip, COK, COL, MYK, MyN, MyS, MySet, MY_MAX, MYL, normQ, FPill, zMatch, countTags, zHit, zOff } from './ui/filters';
@@ -1000,9 +1000,9 @@ function OrgMap({ m }: { m: boolean }) {
   const MKS = (GDX ? ([...GDX.M.months] as string[]) : []).sort((a, b) => (b.slice(3) + b.slice(0, 2)).localeCompare(a.slice(3) + a.slice(0, 2))); const YRS = [...new Set(MKS.map((k) => +k.slice(3)))].sort((a, b) => b - a);
   const phItems: PHItem[] | null = mode === 'month' ? MKS.map((k) => ({ k, l: `${OMMI[+k.slice(0, 2) - 1]} ${k.slice(3)}`, on: per.mks.includes(k), f: () => { const nx = per.mks.includes(k) ? per.mks.filter((z) => z !== k) : [...per.mks, k]; if (nx.length) setOMS({ ms: nx, cur: new Date(+nx[nx.length - 1].slice(3), +nx[nx.length - 1].slice(0, 2) - 1, 1) }); } }))
     : mode === 'year' ? YRS.map((yy) => ({ k: String(yy), l: String(yy), on: per.yrs.includes(yy), f: () => { const nx = per.yrs.includes(yy) ? per.yrs.filter((z) => z !== yy) : [...per.yrs, yy]; if (nx.length) setOMS({ ys: nx, cur: new Date(nx[nx.length - 1], 0, 1) }); } })) : null;
-  const oTgt = OMF(omToday()); const oShown = mode === 'day' && per.days.length === 1 ? per.days[0] : ''; const oHas = has.has(OMF(today)); const oAt = !!oShown && oShown === oTgt; const oCap = !oShown ? '' : oShown === OMF(today) ? 'сегодня' : oAt && !oHas ? 'крайний день с документами' : ''; const oNoteOn = !oHas && !!oShown && (oShown === OMF(today) || oAt);
+  const oTgt = OMF(omToday()); const oShown = mode === 'day' && per.days.length === 1 ? per.days[0] : ''; const oHas = has.has(OMF(today)); const oAt = !!oShown && oShown === oTgt; const oNoteOn = !oHas && !!oShown && (oShown === OMF(today) || oAt);
   const oNote = oNoteOn ? <WhyNote t={t} lead={`Сегодня, ${nbDate(OMF(today))},`} rest="документов нет." onWhy={() => setOWhy(true)} /> : null;
-  const hdrBlock = <div data-orgmaphead="1"><PeriodHead ns="om" m={m} modes={OMPER as any} mode={mode} setMode={(k) => setMode(k as OMM)} label={label} step={step} atTarget={oAt} onJump={() => setOMS({ mode: 'day', ds: [], ms: [], ys: [], ws: [], cur: omToday() })} cap={oCap}
+  const hdrBlock = <div data-orgmaphead="1"><PeriodHead ns="om" m={m} modes={OMPER as any} mode={mode} setMode={(k) => setMode(k as OMM)} label={label} step={step} atTarget={oAt} onJump={() => setOMS({ mode: 'day', ds: [], ms: [], ys: [], ws: [], cur: omToday() })}
     strip={null /* 21.11.2026: полоса дней убрана по решению владельца: период выбирается стрелками и календарём */} anchor={c0} today={today}
     done={inR.length ? `Показать ${OMPL(inR.length, ['документ', 'документа', 'документов'])}` : 'Готово'} cell={(d) => ({ on: per.ok(d), has: has.has(OMF(d)), f: () => { if (mode === 'day' && !has.has(OMF(d))) return; if (mode === 'week') { const w = OMF(OMMON(d)); const c1 = OMS.ws.length ? OMS.ws : [OMF(OMMON(c0))]; const nx = c1.includes(w) ? c1.filter((z) => z !== w) : [...c1, w]; if (nx.length) setOMS({ ws: nx, cur: d }); return; } const f = OMF(d); const nx = per.days.includes(f) ? per.days.filter((z) => z !== f) : [...per.days, f]; if (nx.length) setOMS({ ds: nx, cur: d }); } })} items={phItems} /></div>;
   const wait = wt ? <GdWait st={wt} t={t} /> : null;
@@ -1040,9 +1040,7 @@ function OrgMap({ m }: { m: boolean }) {
     </div>;
   }
   const cols = m ? 2 : 3;
-  const tiles = os.map((o, i) => { const l = by[o]; const ks: Record<string, number> = {}; l.forEach((x: any) => { const k = omKind(x); ks[k] = (ks[k] || 0) + 1; }); const kk = Object.keys(ks); const kd = kk.length === 1 ? omKP(kk[0], ks[kk[0]]).replace(/^\d+ /, '') : kk.map((k) => OMKN[k] || k.toLowerCase()).join(' · '); /* число крупно, рядом слово мелко: «2 указания»; при нескольких видах — их названия */ const c = orgCol(o, DK);
-    return i === 0 ? <button key={o} type="button" data-omtile={o} onClick={() => openOrg(o)} style={{ ...nvTile(c), gridColumn: `span ${cols}`, display: 'flex', alignItems: 'center', gap: 12, padding: '12px', textAlign: 'left', font: 'inherit', color: ink }}><OrgMark o={o} c={c} /><span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 16, fontWeight: 700 }}>{ORGN[o] || o}</span><span style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}><span style={{ fontSize: 30, fontWeight: 700, lineHeight: 1 }}>{l.length}</span><span style={{ fontSize: 13, color: ter, lineHeight: 1.3 }}>{kd}</span></span></span></button>
-      : <button key={o} type="button" data-omtile={o} onClick={() => openOrg(o)} style={{ ...nvTile(c), display: 'flex', flexDirection: 'column', minHeight: 132, padding: '12px', textAlign: 'left', font: 'inherit', color: ink }}><OrgMark o={o} c={c} /><span style={{ fontSize: 15, fontWeight: 700, marginTop: 8, lineHeight: 1.2 }}>{ORGN[o] || o}</span><span style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 'auto', paddingTop: 6, flexWrap: 'wrap' }}><span style={{ fontSize: 30, fontWeight: 700, lineHeight: 1 }}>{l.length}</span><span style={{ fontSize: 13, color: ter, lineHeight: 1.3 }}>{kd}</span></span></button>; });
+  const tiles = os.map(o => <AgencyTile key={o} id={o} name={ORGN[o] || o} count={by[o].length} color={orgCol(o, DK)} dark={DK} onOpen={openOrg} />);
   const gdC = orgCol('gd', DK);
   const nearD: Date | null = os.length ? null : (() => { let b: Date | null = null; [...new Set(all.filter((x: any) => cof(x.o)).map((x: any) => x.d as string))].forEach((k) => { const d = OMD(k); if (!per.ok(d) && (!b || Math.abs(+d - +c0) < Math.abs(+b - +c0))) b = d; }); return b; })();
   const emptyMap = os.length ? null : (() => { const any = select(per).length > 0; const dl = (d: Date) => `${d.getDate()} ${OMMN[d.getMonth()]}`;
@@ -1053,7 +1051,13 @@ function OrgMap({ m }: { m: boolean }) {
   return <div key="map" data-orgmap="map" style={{ paddingBottom: 8, animation: anim }}>
     {hdrBlock}
     {oBox}
-    {wait || <><div data-ohead="1" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, margin: '12px 2px 8px', height: 44, boxSizing: 'border-box', overflow: 'hidden', color: ter, fontSize: 13 }}><span style={{ minWidth: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'baseline' }}><b style={{ color: ink, fontSize: 15, whiteSpace: 'nowrap' }}>{OMPL(inR.length, ['документ', 'документа', 'документов'])}</b><span style={{ whiteSpace: 'nowrap' }}> · {OMPL(os.length, ['орган', 'органа', 'органов'])}</span></span><div style={{ flex: '0 0 auto' }}>{oNote || (inR.length && mode !== 'day' ? (mode === 'week' ? 'за неделю' : mode === 'month' ? 'за месяц' : 'за год') : '')}</div></div>
+    {wait || <><div data-ohead="1" style={{ ...nvBlk(), display:'flex', justifyContent:'space-between', alignItems:'center', gap:6, margin:'8px 0 10px', padding:'0 12px', minHeight:48, boxSizing:'border-box', color:ter, fontSize:13 }}>
+      <div style={{ display:'flex', flex:oNote ? undefined : 1, flexWrap:'wrap', alignItems:'baseline', justifyContent:'space-between', columnGap:8 }}>
+        <b style={{color:ink,fontSize:16}}>{documentCount(inR.length)}</b>
+        <span>{OMPL(os.length, ['госорган','госоргана','госорганов'])}</span>
+      </div>
+      {oNote}
+    </div>
       <div data-omgrid="1" style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 10 }}>{tiles}{!os.length && <div style={{ gridColumn: `span ${cols}` }}>{emptyMap}</div>}</div>
 </>}
   </div>;
