@@ -121,8 +121,9 @@ const READ = (
 ) => `(() => { const w = document.querySelector('[data-gdwin] [data-ivk="${k}"]'); if (!w) return null; const p = w.querySelector('[data-panel]'); if (!p) return null;
   const tx = (e) => e ? (e.textContent || '').trim() : ''; const tabs = [...w.querySelectorAll('[data-vsw] [data-vid]')];
   return { panel: p.dataset.panel, ty: tx(w.querySelector('[data-ivty]')), res: (w.querySelector('[data-ivres]') || {}).dataset?.ivres || '', head: tx(w.querySelector('[data-ivs]')), badge: tx(w.querySelector('[data-p9v]>span')), rounds: p.querySelectorAll('[data-vround]').length, frames: p.querySelectorAll('[data-vframe]').length, summary: !!p.querySelector('[data-p9s] summary'),
+    labels: [...p.querySelectorAll('[data-vround]')].map(r => [...r.parentElement.querySelectorAll('text')].map(t => tx(t))),
     segments: [...p.querySelectorAll('[data-vround]')].map(r => [...r.querySelectorAll('[data-vsegment]')].map(e => [
-      Number(e.dataset.vsegment), e.getAttribute('stroke-dasharray'), Number(e.getAttribute('stroke-dashoffset')), e.style.stroke,
+      Number(e.dataset.vsegment), e.getAttribute('stroke-dasharray'), Number(e.getAttribute('stroke-dashoffset')), e.style.stroke, e.getAttribute('stroke-linecap'), parseFloat(e.style.strokeWidth),
     ])),
     q: tx(p.querySelector('[data-voteq]')), time: tx(p.querySelector('[data-vtime]')), fr: [...p.querySelectorAll('[data-frv]')].map((e) => e.dataset.frv),
     tabs: tabs.map((e) => e.dataset.vid), sel: tabs.filter((e) => e.getAttribute('aria-selected') === 'true').map((e) => e.dataset.vid),
@@ -151,6 +152,9 @@ const check = (tag, r, c, v, mobile, fails) => {
     if (r.rounds !== 1 + r.fr.length || r.frames !== r.fr.length)
       fails.push(`${tag}: не показаны новые кольца или окантовка фракций`);
     const counts = [v.total, ...r.fr.map((f) => v.fr[f.split(':')[0]].v)];
+    const label = T.rejMot(v) ? 'за откл.' : 'за';
+    if (r.labels.length !== counts.length || r.labels.some((row) => row[1] !== label))
+      fails.push(`${tag}: под числами в кольцах должно быть «${label}»`);
     const colors = [
       ['rgb(52, 199, 89)', 'rgb(48, 209, 88)'],
       ['rgb(255, 59, 48)', 'rgb(255, 69, 58)'],
@@ -168,12 +172,18 @@ const check = (tag, r, c, v, mobile, fails) => {
       let segment = 0;
       votes.forEach((n, i) => {
         if (!n) return;
-        const [category, dash, start, color] = segments[segment++];
+        const [category, dash, start, color, linecap, width] = segments[segment++];
         const length = dash === null ? 100 : parseFloat(dash);
+        const circumference = 2 * Math.PI * 43;
+        const cap = (100 * width) / circumference;
+        const visibleLength = dash === null ? length : length + cap;
+        const visibleStart = dash === null ? start : start + cap / 2;
         if (
           category !== i ||
-          Math.abs(length - (100 * n) / sum) > 1e-8 ||
-          Math.abs(start + (100 * offset) / sum) > 1e-8 ||
+          linecap !== 'round' ||
+          !(width > 0 && width <= 7) ||
+          Math.abs(visibleLength - (100 * n) / sum) > 1e-5 ||
+          Math.abs(visibleStart + (100 * offset) / sum) > 1e-5 ||
           !colors[i].includes(color)
         ) {
           fails.push(`${tag}: кольцо ${row}: неверная доля, позиция или цвет категории ${i}`);
