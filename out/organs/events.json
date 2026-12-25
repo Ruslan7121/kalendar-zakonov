@@ -9,6 +9,15 @@
   "u": "http://council.gov.ru/activity/meetings/"
  },
  {
+  "id": "pres:http://publication.pravo.gov.ru/document/0001202612250004#25.12.2026",
+  "o": "pres",
+  "d": "25.12.2026",
+  "ty": "решение",
+  "k": "Указ",
+  "t": "Указ № 995 от 25.12.2026: О призыве в 2027 году граждан Российской Федерации на военную службу и об увольнении с военной службы граждан, проходящих военную службу по призыву",
+  "u": "http://publication.pravo.gov.ru/document/0001202612250004"
+ },
+ {
   "id": "pres:http://publication.pravo.gov.ru/document/0001202612250002#25.12.2026",
   "o": "pres",
   "d": "25.12.2026",
