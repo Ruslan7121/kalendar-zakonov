@@ -1,5 +1,5 @@
 {
- "run": "25.12.2026 10:20 МСК",
+ "run": "25.12.2026 13:06 МСК",
  "window": [
   "18.12.2026",
   "25.12.2026"
@@ -74,7 +74,7 @@
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
    "status": "ok",
-   "n": 8
+   "n": 10
   },
   "cbr_events": {
    "url": "https://www.cbr.ru/rss/eventrss",
@@ -84,7 +84,7 @@
   "mintrud_docs": {
    "url": "https://mintrud.gov.ru/document/rss",
    "status": "ok",
-   "n": 71
+   "n": 72
   },
   "mintrud_news": {
    "url": "https://mintrud.gov.ru/news/news/list",
@@ -127,5 +127,5 @@
   }
  },
  "new": 2,
- "total": 2072
+ "total": 2074
 }

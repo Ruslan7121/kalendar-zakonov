@@ -27,6 +27,24 @@
   "u": "http://publication.pravo.gov.ru/document/0001202612250001"
  },
  {
+  "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8658#25.12.2026",
+  "o": "cbr",
+  "d": "25.12.2026",
+  "ty": "решение",
+  "k": "Указание",
+  "t": "Указание № 7517-У от 17.11.2026",
+  "u": "https://www.cbr.ru/Queries/UniDbQuery/File/90134/8658"
+ },
+ {
+  "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8657#25.12.2026",
+  "o": "cbr",
+  "d": "25.12.2026",
+  "ty": "решение",
+  "k": "Указание",
+  "t": "Указание № 7443-У от 14.09.2026",
+  "u": "https://www.cbr.ru/Queries/UniDbQuery/File/90134/8657"
+ },
+ {
   "id": "pres:http://publication.pravo.gov.ru/document/0001202612240027#24.12.2026",
   "o": "pres",
   "d": "24.12.2026",
