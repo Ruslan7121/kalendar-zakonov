@@ -1,5 +1,5 @@
 {
-"upd": "25.12.2026 11:47",
+"upd": "25.12.2026 11:51",
 "status": {
 "gd": "ok n=6 pages=1",
 "gov": "ok n=20",
@@ -8,7 +8,7 @@
 "cbr_event": "ok n=100",
 "minfin": "ok n=18",
 "mintrud": "ok n=12",
-"minjust": "ok n=20",
+"minjust": "blocked:нет соединения (curl 28)",
 "minzdrav": "ok n=10",
 "economy": "blocked:нет соединения (curl 28)"
 },
