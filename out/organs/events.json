@@ -111,6 +111,15 @@
   "x": "Зарегистрирован Минюстом 24.12.2026 № 89808. Опубликован 25.12.2026"
  },
  {
+  "id": "minjust:https://minjust.gov.ru/ru/events/51540/#25.12.2026",
+  "o": "minjust",
+  "d": "25.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "О реестре иностранных агентов",
+  "u": "https://minjust.gov.ru/ru/events/51540/"
+ },
+ {
   "id": "minfin:https://minfin.gov.ru/ru/press-center/?id_4=40845-na_portale_moi_finansy_zarabotal_razdel_o_konvertatsii_pensionnykh_nakoplenii_v_pds#25.12.2026",
   "o": "minfin",
   "d": "25.12.2026",
