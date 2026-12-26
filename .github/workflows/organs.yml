@@ -36,7 +36,7 @@ jobs:
       GD_REQUIRE_BROWSER: '1'
       ORGANS_PROXY: '1'   # 18.11.2026: закрытые для GitHub сайты министерств (Минфин, Минтруд, Минюст) — через RU-прокси конвейера
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
