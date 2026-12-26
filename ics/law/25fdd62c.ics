@@ -9,7 +9,7 @@ X-WR-CALNAME:Ведомства получат данные о ценах
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-25fdd62c@kalendar-zakonov
-DTSTAMP:20261226T190131Z
+DTSTAMP:20261226T192656Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Ведомства получат 
