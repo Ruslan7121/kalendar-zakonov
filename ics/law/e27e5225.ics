@@ -8,7 +8,7 @@ X-WR-CALNAME:Исправление недостоверной запис
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-e27e5225@kalendar-zakonov
-DTSTAMP:20261226T101237Z
+DTSTAMP:20261226T103725Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Исправление недост
