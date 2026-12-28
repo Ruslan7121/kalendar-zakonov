@@ -7,7 +7,7 @@ X-WR-CALNAME:Законы вступают в силу
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-50cf60f5@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20300101
 DTEND;VALUE=DATE:20300102
 SUMMARY:Вступает в силу: Разрешат учитывать
@@ -40,7 +40,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-d952591f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20300101
 DTEND;VALUE=DATE:20300102
 SUMMARY:Вступает в силу: Изменят правила ра
@@ -68,7 +68,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-4f231973@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20290401
 DTEND;VALUE=DATE:20290402
 SUMMARY:Вступает в силу: Обновят правила то
@@ -94,7 +94,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-4a001209@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20290301
 DTEND;VALUE=DATE:20290302
 SUMMARY:Вступает в силу: Уточнят привязку п
@@ -123,8 +123,44 @@ URL:http://publication.pravo.gov.ru/document/0001202612280109
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-66584540@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20280901
+DTEND;VALUE=DATE:20280902
+SUMMARY:Вступает в силу: Обновят правила ак
+ кредитации медицинских и фармацевтиче
+ ских работников
+DESCRIPTION:Федеральный закон от 28.12.2026 № 476-Ф
+ З\nС 1 сентября 2028 года уточняются прави
+ ла аккредитации специалистов и присвое
+ ния квалификационных категорий медици
+ нским и фармацевтическим работникам. П
+ ри присвоении квалификационной катего
+ рии по результатам аттестации лицо счи
+ тается прошедшим периодическую аккред
+ итацию по той же специальности или долж
+ ности.\n\nЮридически значимым подтвержд
+ ением становятся сведения в единой гос
+ ударственной информационной системе з
+ дравоохранения\; специалист вправе пол
+ учить выписку. Предусмотрены основания
+  прекращения действия аккредитации или
+  категории\, а также исключения для отде
+ льных категорий работников.\n\nБумажные 
+ свидетельства об аккредитации\, выданн
+ ые до вступления поправок в силу\, и дан
+ ные электронной системы имеют одинаков
+ ую юридическую силу.\nКого коснётся: Мед
+ ицинских и фармацевтических работнико
+ в\, медицинских организаций и аккредита
+ ционных комиссий.\nОфициальный источни
+ к: http://publication.pravo.gov.ru/document/0001202612280131
+URL:http://publication.pravo.gov.ru/document/0001202612280131
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-9542c351@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20280301
 DTEND;VALUE=DATE:20280302
 SUMMARY:Вступает в силу: Установили правила
@@ -175,7 +211,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-90ecfd83@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20280101
 DTEND;VALUE=DATE:20280102
 SUMMARY:Вступает в силу: Бюджетные правила 
@@ -196,7 +232,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a567fdc8@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20280101
 DTEND;VALUE=DATE:20280102
 SUMMARY:Вступает в силу: За муниципалитетам
@@ -226,7 +262,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-53f83a36@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20280101
 DTEND;VALUE=DATE:20280102
 SUMMARY:Вступает в силу: Уточнят расчёт НДФ
@@ -256,7 +292,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-24fb44f7@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20280101
 DTEND;VALUE=DATE:20280102
 SUMMARY:Вступает в силу: Разделят учёт резе
@@ -285,7 +321,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0805cae2@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20280101
 DTEND;VALUE=DATE:20280102
 SUMMARY:Вступает в силу: Расширят правила ц
@@ -314,7 +350,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-db6551ff@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20280101
 DTEND;VALUE=DATE:20280102
 SUMMARY:Вступает в силу: Обновят полномочия
@@ -350,7 +386,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f9f9e495@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20271203
 DTEND;VALUE=DATE:20271204
 SUMMARY:Вступает в силу: Укрупнение районны
@@ -372,7 +408,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-d21b51a8@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20271103
 DTEND;VALUE=DATE:20271104
 SUMMARY:Вступает в силу: Финансовым организ
@@ -405,7 +441,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c8f5a1db@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20271101
 DTEND;VALUE=DATE:20271102
 SUMMARY:Вступает в силу: Некоммерческие орг
@@ -436,7 +472,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b30c056b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20271001
 DTEND;VALUE=DATE:20271002
 SUMMARY:Вступает в силу: Росатом установит 
@@ -466,7 +502,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7ee02141@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20271001
 DTEND;VALUE=DATE:20271002
 SUMMARY:Вступает в силу: Банки и бюро кредит
@@ -499,7 +535,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c6ed187f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20271001
 DTEND;VALUE=DATE:20271002
 SUMMARY:Вступает в силу: Введут операционны
@@ -527,7 +563,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-d4682150@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Правила пастбищной
@@ -552,7 +588,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-ef4de118@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Обследовать сельхо
@@ -579,7 +615,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-67eee7e7@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Пестициды можно пр
@@ -605,7 +641,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-4b77bcf9@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Банки обязаны раск
@@ -632,7 +668,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-258f95bf@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Границы рыболовных
@@ -657,7 +693,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3e66db2e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Драгметаллы и ювел
@@ -694,7 +730,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-072b8138@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Новые правила безо
@@ -726,7 +762,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-da765ff0@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Информсистемы Моск
@@ -756,7 +792,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-777f8898@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Приемку и выгрузку 
@@ -788,7 +824,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9d58cbe7@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Меняют порядок гос
@@ -819,7 +855,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-972a6198@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Фермерам разрешат 
@@ -852,7 +888,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7ff8f488@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Закон о цифровых ва
@@ -881,7 +917,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-aed1d420@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: «Почта России» соз
@@ -923,7 +959,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e3bc327e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Государственные и 
@@ -956,7 +992,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-361be7f0@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Классификационные 
@@ -989,7 +1025,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7f491867@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: В систему учёта сел
@@ -1017,7 +1053,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e30cac90@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Концессии и соглаш
@@ -1052,7 +1088,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-782019fb@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Штрафы за неоформл
@@ -1080,7 +1116,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1378782c@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Изменили лицензиро
@@ -1124,7 +1160,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-d64bcd36@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Ограничат доступ к 
@@ -1153,7 +1189,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b7542991@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Введут страхование
@@ -1185,7 +1221,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b74a3cf9@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Введут навигационн
@@ -1217,8 +1253,111 @@ URL:http://publication.pravo.gov.ru/document/0001202612280122
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-ec96e23d@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Вступает в силу: Обновят паспортиза
+ цию мелиоративных систем и реестр земе
+ ль
+DESCRIPTION:Федеральный закон от 28.12.2026 № 479-Ф
+ З\nС 1 сентября 2027 года закон о мелиораци
+ и уточняет обязанности эксплуатирующи
+ х организаций\, порядок составления\, со
+ гласования и актуализации паспортов ме
+ лиоративных систем и гидротехнических 
+ сооружений. Паспорт содержит сведения 
+ об их технических характеристиках и со
+ стоянии.\n\nФорму паспорта и порядок пас
+ портизации устанавливает профильный ф
+ едеральный орган. Уточняется ведение Г
+ осударственного реестра мелиорированн
+ ых земель и использование данных госуд
+ арственного мониторинга и межведомств
+ енного информационного обмена\; орган м
+ ожет передать ведение реестра подведом
+ ственному учреждению.\nКого коснётся: Ф
+ ермеров\, собственников и эксплуатирую
+ щих организаций мелиоративных систем\, 
+ органов власти.\nОфициальный источник: h
+ ttp://publication.pravo.gov.ru/document/0001202612280126
+URL:http://publication.pravo.gov.ru/document/0001202612280126
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-342ebdf8@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Вступает в силу: Уточнили порядок г
+ игиенической подготовки работников
+DESCRIPTION:Федеральный закон от 28.12.2026 № 483-Ф
+ З\nС 1 сентября 2027 года работники\, выпол
+ няющие работы по установленному перечн
+ ю\, в том числе связанные с пищевыми про
+ дуктами\, питьевой водой\, воспитанием и
+  обучением детей\, коммунальным и бытов
+ ым обслуживанием\, должны проходить про
+ фессиональную гигиеническую подготовк
+ у при первом поступлении на каждую таку
+ ю работу\, затем каждые пять лет.\n\nЕсли 
+ выявлены нарушения санитарно-эпидемио
+ логических требований\, подготовка про
+ водится досрочно. Результаты оценивают
+ ся тестированием\, сведения о них внося
+ тся в личные медицинские книжки. Перече
+ нь работ\, порядок подготовки\, включая 
+ самостоятельную подготовку\, и условия 
+ досрочного прохождения определяет упо
+ лномоченный орган.\nКого коснётся: Рабо
+ тников указанных сфер\, работодателей и
+  органов санитарно-эпидемиологическог
+ о надзора.\nОфициальный источник: http://publ
+ ication.pravo.gov.ru/document/0001202612280132
+URL:http://publication.pravo.gov.ru/document/0001202612280132
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-0890d0a8@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20270901
+DTEND;VALUE=DATE:20270902
+SUMMARY:Вступает в силу: Разрешат гражданам
+  участвовать в инвестиционных товарище
+ ствах
+DESCRIPTION:Федеральный закон от 28.12.2026 № 459-Ф
+ З (отдельные положения)\nС 1 сентября 2027 
+ года физические лица\, не являющиеся ин
+ дивидуальными предпринимателями\, могу
+ т участвовать в инвестиционном товарищ
+ естве при первоначальном единовременн
+ ом денежном вкладе не менее 24 млн рубле
+ й либо не менее 12 млн рублей при наличии
+  установленного Банком России образова
+ ния или ученой степени. Первоначальный 
+ вклад вносится на счет эскроу до нотари
+ ального удостоверения договора.\n\nУточ
+ няются правила заключения и изменения 
+ договоров инвестиционного товариществ
+ а\, ведения нотариального реестра и иде
+ нтификации товариществ. Нотариусы долж
+ ны внести сведения о действующих ранее 
+ удостоверенных договорах до 1 ноября 2027
+  года.\n\nДля обязательств из договоров\, 
+ заключенных до 1 сентября 2027 года\, пред
+ усмотрены отдельные переходные правил
+ а. Закон не гарантирует инвестору доход
+ ность вложений.\nКого коснётся: Инвесто
+ ров\, физических лиц\, управляющих товар
+ ищей\, организаций и нотариусов.\nОфициа
+ льный источник: http://publication.pravo.gov.ru/document/00
+ 01202612280133
+URL:http://publication.pravo.gov.ru/document/0001202612280133
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-469b8d5e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270701
 DTEND;VALUE=DATE:20270702
 SUMMARY:Вступает в силу: Закон о цифровых ва
@@ -1249,7 +1388,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-dcd5dcd2@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270701
 DTEND;VALUE=DATE:20270702
 SUMMARY:Вступает в силу: Завершат переход н
@@ -1275,8 +1414,35 @@ URL:http://publication.pravo.gov.ru/document/0001202612280058
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-44c59b0b@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270702
+SUMMARY:Вступает в силу: Включат прививки о
+ т ВПЧ в национальный календарь
+DESCRIPTION:Федеральный закон от 28.12.2026 № 475-Ф
+ З\nС 1 июля 2027 года в перечень профилакти
+ ческих прививок\, включаемых в национал
+ ьный календарь согласно статье 9 закона
+  об иммунопрофилактике инфекционных бо
+ лезней\, добавляется вакцинация против 
+ вируса папилломы человека (ВПЧ).\n\nЗакон
+  определяет включение вакцинации в нац
+ иональный календарь\, но не устанавлива
+ ет непосредственно возраст\, конкретну
+ ю схему или наименования вакцин. Эти па
+ раметры определяются в установленном п
+ орядке.\nКого коснётся: Граждан\, которы
+ м будет показана вакцинация по национа
+ льному календарю\, и медицинских органи
+ заций.\nОфициальный источник: http://publication
+ .pravo.gov.ru/document/0001202612280124
+URL:http://publication.pravo.gov.ru/document/0001202612280124
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-ef253561@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270627
 DTEND;VALUE=DATE:20270628
 SUMMARY:Вступает в силу: Разрешили обработк
@@ -1307,7 +1473,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-4c525e14@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270627
 DTEND;VALUE=DATE:20270628
 SUMMARY:Вступает в силу: Распространят труд
@@ -1336,7 +1502,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-46753843@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270627
 DTEND;VALUE=DATE:20270628
 SUMMARY:Вступает в силу: Обновят правовые п
@@ -1365,7 +1531,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-774287a4@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270627
 DTEND;VALUE=DATE:20270628
 SUMMARY:Вступает в силу: Расширят антикорру
@@ -1402,7 +1568,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-81c53154@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270626
 DTEND;VALUE=DATE:20270627
 SUMMARY:Вступает в силу: Уточнили переходны
@@ -1430,7 +1596,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-12b7e850@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270601
 DTEND;VALUE=DATE:20270602
 SUMMARY:Вступает в силу: В регистр застрахо
@@ -1463,7 +1629,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e36dcd60@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270601
 DTEND;VALUE=DATE:20270602
 SUMMARY:Вступает в силу: Уточнят полномочия
@@ -1492,7 +1658,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-09923486@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270530
 DTEND;VALUE=DATE:20270531
 SUMMARY:Вступает в силу: Новый порядок свид
@@ -1513,7 +1679,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-89e18f4a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270530
 DTEND;VALUE=DATE:20270531
 SUMMARY:Вступает в силу: Постоянный надзор 
@@ -1535,7 +1701,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-fddb619f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
 SUMMARY:Вступает в силу: Уточнили правила Н
@@ -1564,7 +1730,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-4c8c4b03@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
 SUMMARY:Вступает в силу: Установили сроки и
@@ -1604,7 +1770,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e1fc6f22@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
 SUMMARY:Вступает в силу: Переведут пенсионн
@@ -1653,7 +1819,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-dff63f84@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270329
 DTEND;VALUE=DATE:20270330
 SUMMARY:Вступает в силу: Разрешат передачу 
@@ -1681,7 +1847,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9b338409@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Пособия при гибели 
@@ -1701,7 +1867,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-552117a1@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Компенсация найма 
@@ -1720,7 +1886,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a5607e9b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Арендную плату за г
@@ -1749,7 +1915,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-aca02a2f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Любительская рыбал
@@ -1786,7 +1952,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-33029dce@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Изменен состав пре
@@ -1812,7 +1978,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8dc6c049@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Аварии в системах в
@@ -1838,7 +2004,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-d7805451@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Подкарантинную про
@@ -1866,7 +2032,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-dc6d4a2d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: В Трудовом кодексе 
@@ -1891,7 +2057,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-cc156848@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Производители обяз
@@ -1918,7 +2084,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b99f7a72@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Федеральные ведомс
@@ -1944,7 +2110,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-608980f3@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Выкупленное у госу
@@ -1975,7 +2141,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-30478861@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Владельцы гидросоо
@@ -2009,7 +2175,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-60199ca6@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Для части объектов 
@@ -2036,7 +2202,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-833d20f4@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Создают государств
@@ -2064,7 +2230,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-423eb1fe@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Производители зерн
@@ -2093,7 +2259,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-995e6a65@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Конкурсы на маршру
@@ -2127,7 +2293,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1aa09c0d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: В кодексе водного т
@@ -2158,7 +2324,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-75b027b2@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Запрещают оборот п
@@ -2187,7 +2353,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7a1b8123@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Сварочные работы н
@@ -2219,7 +2385,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-ef414dfd@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Почта сможет привл
@@ -2268,7 +2434,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1ccf22a9@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Разработчики сувер
@@ -2304,7 +2470,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-664f247e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Аттракционы получа
@@ -2336,7 +2502,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7eeb005d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: В законе о туризме 
@@ -2366,7 +2532,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-927ce650@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Проверки маркировк
@@ -2402,7 +2568,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-6031f5fb@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Автобусы и другие т
@@ -2438,7 +2604,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-fded7ab9@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Управление аварийн
@@ -2470,7 +2636,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-33c32087@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Рыбоводные хозяйст
@@ -2501,7 +2667,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-90b115a0@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Для коммерческих а
@@ -2528,7 +2694,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f19bb13f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Разрешили автомати
@@ -2559,7 +2725,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a0732b29@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Ввели штрафы за сок
@@ -2589,7 +2755,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-20d04657@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Установили минимал
@@ -2622,7 +2788,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-480c1197@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:Вступает в силу: Уточнили продажу и
@@ -2653,8 +2819,129 @@ URL:http://publication.pravo.gov.ru/document/0001202612280118
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-7680913f@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Уточнили использов
+ ание образа многодетной семьи в реклам
+ е
+DESCRIPTION:Федеральный закон от 28.12.2026 № 477-Ф
+ З\nС 1 марта 2027 года отраслевые объедине
+ ния рекламодателей\, производителей и р
+ аспространителей рекламы вправе устан
+ авливать обязательные для своих членов
+  правила использования образа благопол
+ учной семьи с не менее чем тремя детьми\
+ , если в рекламе предполагается образ с
+ емьи с ребенком.\n\nДля государственных 
+ и муниципальных заказчиков социальной 
+ рекламы и иных предусмотренных законом
+  заказчиков при закупке социальной рек
+ ламы с образом семьи с ребенком использ
+ ование образа семьи с не менее чем трем
+ я детьми становится обязательным. Это н
+ е общее требование ко всей коммерческо
+ й рекламе и не запрет показывать другие
+  семьи.\nКого коснётся: Рекламодателей\, 
+ рекламных агентств\, заказчиков социал
+ ьной рекламы и семей с детьми.\nОфициаль
+ ный источник: http://publication.pravo.gov.ru/document/000120
+ 2612280125
+URL:http://publication.pravo.gov.ru/document/0001202612280125
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-701ed3aa@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Уточнят нормы госу
+ дарственного строительного надзора
+DESCRIPTION:Федеральный закон от 28.12.2026 № 481-Ф
+ З (отдельные положения)\nС 1 марта 2027 год
+ а вступает в силу отдельная поправка к 
+ статье 54 Градостроительного кодекса\, у
+ точняющая ссылки на положения этой ста
+ тьи при осуществлении государственног
+ о строительного надзора и в установлен
+ ных случаях.\n\nПоложения о строительств
+ е домов в зонах затопления и инженерной
+  защите действуют отдельно с 28 декабря 2
+ 026 года.\nКого коснётся: Застройщиков\, о
+ рганов государственного строительного
+  надзора.\nОфициальный источник: http://public
+ ation.pravo.gov.ru/document/0001202612280127
+URL:http://publication.pravo.gov.ru/document/0001202612280127
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-934507fb@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Обяжут хранить авт
+ омобильные навигационные данные в Росс
+ ии
+DESCRIPTION:Федеральный закон от 28.12.2026 № 474-Ф
+ З (отдельные положения)\nС 1 марта 2027 год
+ а обработка и хранение навигационной и
+ нформации о движении по российским авт
+ омобильным дорогам зарегистрированных
+  в России колесных транспортных средст
+ в\, для которых законодательством преду
+ смотрено оснащение навигационными сре
+ дствами\, должны происходить на террито
+ рии России.\n\nТребование относится к да
+ нным\, получаемым при оказании услуг в с
+ фере навигационной деятельности\, вклю
+ чая движение по частным дорогам. Оно не 
+ вводит обязанность оснащать навигацио
+ нным оборудованием все автомобили.\nКог
+ о коснётся: Организаций\, оказывающих н
+ авигационные услуги\, и владельцев тран
+ спортных средств\, оснащаемых навигаци
+ ей в силу закона.\nОфициальный источник:
+  http://publication.pravo.gov.ru/document/0001202612280129
+URL:http://publication.pravo.gov.ru/document/0001202612280129
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-ee4fbc24@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Передадут жилищные
+  полномочия федеральной территории Сир
+ иус
+DESCRIPTION:Федеральный закон от 28.12.2026 № 482-Ф
+ З\nС 1 марта 2027 года органы публичной вла
+ сти федеральной территории «Сириус» по
+ лучают предусмотренные законом полном
+ очия в области жилищных отношений\, вкл
+ ючая принятие применимых нормативных а
+ ктов и осуществление жилищного надзора
+  в пределах\, установленных законом.\n\nД
+ о 1 мая 2027 года жилищный надзор Краснода
+ рского края передает сведения о лиценз
+ иатах\, управляющих многоквартирными д
+ омами в Сириусе\; до 1 июня администраци
+ я Сириуса вносит их в собственный реест
+ р. До переноса сведения и лицензии края 
+ сохраняют действие\, срок новой записи 
+ соответствует сроку ранее предоставле
+ нной лицензии.\nКого коснётся: Жителей м
+ ногоквартирных домов в Сириусе\, управл
+ яющих организаций\, жилищного надзора и
+  администрации территории.\nОфициальны
+ й источник: http://publication.pravo.gov.ru/document/0001202612
+ 280134
+URL:http://publication.pravo.gov.ru/document/0001202612280134
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-e63b9138@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270201
 DTEND;VALUE=DATE:20270202
 SUMMARY:Вступает в силу: Электронные деньги
@@ -2680,7 +2967,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c5c74f6a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270201
 DTEND;VALUE=DATE:20270202
 SUMMARY:Вступает в силу: Иностранцы смогут 
@@ -2717,7 +3004,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8f094579@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270201
 DTEND;VALUE=DATE:20270202
 SUMMARY:Вступает в силу: Создадут инвестици
@@ -2760,7 +3047,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e031deff@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270129
 DTEND;VALUE=DATE:20270130
 SUMMARY:Вступает в силу: Ограничили льготы 
@@ -2793,7 +3080,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8582b6d7@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270128
 DTEND;VALUE=DATE:20270129
 SUMMARY:Вступает в силу: Ввели правила своб
@@ -2823,7 +3110,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-09eb9235@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270128
 DTEND;VALUE=DATE:20270129
 SUMMARY:Вступает в силу: Разрешили централи
@@ -2853,7 +3140,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a10626ec@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270123
 DTEND;VALUE=DATE:20270124
 SUMMARY:Вступает в силу: Для осужденных\, уш
@@ -2881,7 +3168,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-6dc81287@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270123
 DTEND;VALUE=DATE:20270124
 SUMMARY:Вступает в силу: Штрафы за нарушени
@@ -2913,7 +3200,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a9078ee7@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270123
 DTEND;VALUE=DATE:20270124
 SUMMARY:Вступает в силу: Объекты наследия р
@@ -2941,7 +3228,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-602b047a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270123
 DTEND;VALUE=DATE:20270124
 SUMMARY:Вступает в силу: Допуск иностранцев
@@ -2972,7 +3259,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7f94a8bf@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270123
 DTEND;VALUE=DATE:20270124
 SUMMARY:Вступает в силу: Минобороны сможет 
@@ -3008,7 +3295,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9dba6f09@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270115
 DTEND;VALUE=DATE:20270116
 SUMMARY:Вступает в силу: Уточнили обязаннос
@@ -3041,7 +3328,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-864811e0@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Разрешили комиссии
@@ -3077,7 +3364,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-55850a77@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Ввели штрафы за нар
@@ -3107,7 +3394,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1fd7d25a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Исключили предупре
@@ -3139,7 +3426,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-ff1b27b2@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Разграничили ответ
@@ -3169,7 +3456,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-fd6ccacd@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Дознание по престу
@@ -3198,7 +3485,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b7544f83@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Расширили уголовну
@@ -3228,7 +3515,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-498395be@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Ввели уголовную от
@@ -3261,7 +3548,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5bda8a72@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Ввели администрати
@@ -3299,7 +3586,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5061240a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Повысили штрафы за 
@@ -3335,7 +3622,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-29f71768@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Уточнили замену го
@@ -3369,7 +3656,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-4ef1590d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Уточнили управлени
@@ -3395,7 +3682,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-d346f1a3@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Повысили штрафы за 
@@ -3425,7 +3712,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-57b64956@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Вступает в силу: Уточнили обязатель
@@ -3457,8 +3744,74 @@ URL:http://publication.pravo.gov.ru/document/0001202612280119
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-f9c17783@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Вступает в силу: Разрешили подписыв
+ ать медицинское согласие через сервис 
+ обмена информацией
+DESCRIPTION:Федеральный закон от 28.12.2026 № 473-Ф
+ З\nПоправки позволяют подписывать элек
+ тронное информированное добровольное 
+ согласие на медицинское вмешательство 
+ либо отказ от него с использованием мно
+ гофункционального сервиса обмена инфо
+ рмацией и предусмотренной законом усил
+ енной электронной подписи. Медицинские
+  организации должны обеспечить возможн
+ ость такого подписания при взаимодейст
+ вии с установленными информационными с
+ истемами и информировать пациентов о в
+ озможности.\n\nУточнены правила подписи 
+ информационного листка пациента в зако
+ не об обращении лекарственных средств. 
+ До 1 марта 2028 года предусмотрено перехо
+ дное использование простой электронно
+ й подписи\, ключ которой получен при лич
+ ной явке в установленном порядке. Закон
+  не отменяет возможность оформления со
+ гласия в предусмотренной законом бумаж
+ ной форме.\nКого коснётся: Пациентов\, их
+  родителей и законных представителей\, 
+ медицинских организаций.\nОфициальный 
+ источник: http://publication.pravo.gov.ru/document/0001202612280
+ 128
+URL:http://publication.pravo.gov.ru/document/0001202612280128
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-504cea6b@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Вступает в силу: Расширили полномоч
+ ия Росатома в информационных технологи
+ ях
+DESCRIPTION:Федеральный закон от 28.12.2026 № 478-Ф
+ З\nРосатом во взаимодействии с федераль
+ ными органами исполнительной власти по
+ лучает закрепленное законом полномочи
+ е осуществлять деятельность по развити
+ ю информационных технологий и информац
+ ионных систем в своей установленной сф
+ ере.\n\nВ перечень функций корпорации вк
+ лючаются разработка\, внедрение и приме
+ нение информационных технологий\, созд
+ ание\, развитие и эксплуатация информац
+ ионных систем. Поправка устанавливает 
+ административно-правовые полномочия\, 
+ не технические требования к оборудован
+ ию.\nКого коснётся: Росатома\, его органи
+ заций и взаимодействующих федеральных 
+ органов.\nОфициальный источник: http://publica
+ tion.pravo.gov.ru/document/0001202612280130
+URL:http://publication.pravo.gov.ru/document/0001202612280130
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-29bf9739@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Федеральный бюджет
@@ -3478,7 +3831,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-108ee643@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Бюджет Социального
@@ -3498,7 +3851,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-afac8233@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Бюджет фонда ОМС на
@@ -3516,7 +3869,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-56eb5b84@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Налог на сверхдохо
@@ -3535,7 +3888,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7ebdeac2@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Налоговые поправки
@@ -3567,7 +3920,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b612a57d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Без госпошлины за р
@@ -3590,7 +3943,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9e2491d7@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Госпошлина: норма р
@@ -3612,7 +3965,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-803ab32b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Долгие вклады заст
@@ -3633,7 +3986,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7c6db099@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Единая система сбо
@@ -3654,7 +4007,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9330fc10@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: МРОТ и социальные п
@@ -3688,7 +4041,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5184927f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Бюджетные правила 
@@ -3710,7 +4063,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-abfb469e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Состав табачных из
@@ -3733,7 +4086,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e27e5225@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Исправление недост
@@ -3769,7 +4122,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1efb6907@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Резидентам ОЭЗ в Ка
@@ -3802,7 +4155,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-6e0835d6@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Доход по пенсионны
@@ -3832,7 +4185,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-6a111143@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Ведомство мобилиза
@@ -3863,7 +4216,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-efcd6b22@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: За выдачу загранпа
@@ -3888,7 +4241,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-25fdd62c@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Ведомства получат 
@@ -3913,7 +4266,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3000209e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: На данные о продукт
@@ -3938,7 +4291,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7cc4d652@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Понятие программы 
@@ -3964,7 +4317,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-944ec457@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Соцфонд сможет вып
@@ -3995,7 +4348,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-90e2a26b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Появится договор ж
@@ -4025,7 +4378,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-2f79059a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Порог закупок у мал
@@ -4051,7 +4404,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c9da180b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Правительство утве
@@ -4080,7 +4433,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-39abec88@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Пенсии силовиков: и
@@ -4110,7 +4463,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-4b9eb95e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Поправки в закон о 
@@ -4199,7 +4552,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-99e0a2e5@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Поправки в закон «О
@@ -4237,7 +4590,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-542d29e8@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Миграционные орган
@@ -4273,7 +4626,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-98815e4d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Пособия при поства
@@ -4308,7 +4661,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a8c10537@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Почта обязана обес
@@ -4339,7 +4692,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-88e29cea@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Муниципалитеты буд
@@ -4372,7 +4725,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-cc02548e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Меняются правила б
@@ -4401,7 +4754,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0b71d932@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Биоресурсные колле
@@ -4435,7 +4788,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b95490e9@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Выплаты по страхов
@@ -4475,7 +4828,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-015ef197@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Операторы рассрочк
@@ -4512,7 +4865,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-98c316f9@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Страховщики начнут
@@ -4550,7 +4903,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-91f3b87f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Социальный фонд бу
@@ -4583,7 +4936,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-874b5151@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Водоканалы включат
@@ -4622,7 +4975,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a1834233@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Федеральный фонд О
@@ -4653,7 +5006,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-af6829c9@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Для госрегистратор
@@ -4690,7 +5043,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5246a7e3@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Налоговую переплат
@@ -4731,7 +5084,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c32f7cda@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Для организаций ме
@@ -4773,7 +5126,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-012f0aa5@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Повышается предель
@@ -4808,7 +5161,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f4d4d97f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Продлеваются креди
@@ -4845,7 +5198,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8f01a4c0@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Меняются сроки эле
@@ -4889,7 +5242,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-52073d50@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Налоговые передаду
@@ -4925,7 +5278,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a7b6102c@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Уточнили правила б
@@ -4961,7 +5314,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-aa6597c5@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Споры о принудител
@@ -4991,7 +5344,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-ccfcca07@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Сохранили действие
@@ -5017,7 +5370,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c466a9f4@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Изменили организац
@@ -5051,7 +5404,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-cfd3f9bd@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Продлили особый ст
@@ -5082,7 +5435,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1bd2b2db@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Отменили специальн
@@ -5114,7 +5467,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-657d2f07@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Снизили налог на пр
@@ -5150,7 +5503,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5941a0c7@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Расширили полномоч
@@ -5183,7 +5536,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-29cfce3e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Уточнили подсуднос
@@ -5212,7 +5565,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-851c8b0a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Создали единую тер
@@ -5252,7 +5605,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-80284fa8@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Изменили правила п
@@ -5287,7 +5640,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e4efe80d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Продлили отдельные
@@ -5326,7 +5679,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-223d58e1@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Госкомпании вернут
@@ -5363,7 +5716,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-d9239993@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Изменили распредел
@@ -5392,7 +5745,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-68bbc2cf@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Ввели дополнительн
@@ -5432,7 +5785,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b8f981fe@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Продлили срок влож
@@ -5464,7 +5817,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9068f7d1@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Детские омбудсмены
@@ -5493,7 +5846,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-6ac9490d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Увеличили лимит оп
@@ -5526,7 +5879,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-73bed67e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Изменили счета для 
@@ -5559,7 +5912,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f01e3e27@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Расширили полномоч
@@ -5593,7 +5946,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f2c951e0@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Расширили полномоч
@@ -5623,7 +5976,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b99df1cb@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Ввели налоговые ль
@@ -5667,7 +6020,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-83ef0383@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Изменили налогообл
@@ -5703,7 +6056,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-37163672@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Отсрочили исполнен
@@ -5743,7 +6096,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-21073098@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Установили период 
@@ -5772,7 +6125,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a0058d79@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Займы — в бюро кред
@@ -5789,7 +6142,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0fda3a0b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Воинские подраздел
@@ -5822,7 +6175,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a744d2a7@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Вступает в силу: Уточнили правила б
@@ -5858,7 +6211,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e40d5089@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261230
 DTEND;VALUE=DATE:20261231
 SUMMARY:Вступает в силу: Уточнили требовани
@@ -5889,7 +6242,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-087954f4@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Продлили особый по
@@ -5920,7 +6273,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8e35aae4@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Продлили особые пр
@@ -5950,7 +6303,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5a1060d7@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Продлили переходны
@@ -5978,7 +6331,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-327b22a0@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Уточнили казначейс
@@ -6012,7 +6365,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-70b6c6fe@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Смягчили требовани
@@ -6048,7 +6401,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-96014871@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Продлили переходны
@@ -6076,7 +6429,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-68d3465e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Отложили отдельные
@@ -6105,7 +6458,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-d229be33@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Уточнили и ускорил
@@ -6134,7 +6487,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-bdfa254a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Продлили сроки отд
@@ -6160,7 +6513,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-72e1bb53@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Временно приостано
@@ -6191,7 +6544,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-fb6eacd7@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Продлили переходны
@@ -6223,7 +6576,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b9a3578d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Освободили от НДС о
@@ -6252,7 +6605,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a5359a26@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Изменили порядок п
@@ -6295,7 +6648,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-108e1194@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Начали подготовку 
@@ -6329,7 +6682,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f1bcfb79@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Уточнили правила б
@@ -6361,7 +6714,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-d346f99d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Уточнили правила с
@@ -6392,7 +6745,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9f938bfd@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Изменили полномочи
@@ -6421,7 +6774,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-abf5a676@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Уточнили полномочи
@@ -6448,7 +6801,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-39b38952@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Уточнили условия р
@@ -6486,8 +6839,116 @@ URL:http://publication.pravo.gov.ru/document/0001202612280121
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:law-615a4fe2@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:Вступает в силу: Уточнили строитель
+ ство домов в зонах затопления
+DESCRIPTION:Федеральный закон от 28.12.2026 № 481-Ф
+ З (отдельные положения)\nС 28 декабря 2026 г
+ ода в границах зон затопления запрещен
+ о строительство объектов капитального 
+ строительства без сооружений или средс
+ тв инженерной защиты от вредного возде
+ йствия вод. При рассмотрении уведомлен
+ ия о планируемом строительстве или рек
+ онструкции индивидуального либо садов
+ ого дома профильный орган в течение тре
+ х рабочих дней направляет его органам\, 
+ уполномоченным на инженерную защиту\, п
+ ри соблюдении требований закона.\n\nУточ
+ нен порядок проверки уведомления и под
+ тверждения возможности строительства. 
+ До 31 декабря 2028 года предусмотрена возм
+ ожность уступки требований на средства
+  компенсационных фондов исключенных из
+  реестра саморегулируемых организаций 
+ в установленных законом случаях. Отдел
+ ьные поправки к строительному надзору 
+ действуют с 1 марта 2027 года.\nКого коснёт
+ ся: Владельцев участков в зонах затопле
+ ния\, застройщиков\, садоводов и уполном
+ оченных органов.\nОфициальный источник:
+  http://publication.pravo.gov.ru/document/0001202612280127
+URL:http://publication.pravo.gov.ru/document/0001202612280127
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-6c2c04ed@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:Вступает в силу: Уточнили сроки вве
+ дения отдельных правил связи и искусст
+ венного интеллекта
+DESCRIPTION:Федеральный закон от 28.12.2026 № 474-Ф
+ З (отдельные положения)\nС 28 декабря 2026 г
+ ода действует специальный переходный п
+ орядок вступления в силу нормативных а
+ ктов\, принимаемых для реализации отдел
+ ьных норм закона о связи\, информационн
+ ой системы противодействия правонаруш
+ ениям с использованием информационных 
+ технологий и закона о поддержке развит
+ ия искусственного интеллекта.\n\nТакие а
+ кты вступают в силу в сроки\, установлен
+ ные в самих актах. Переходное положение
+  применяется до 1 марта 2027 года\; закон н
+ е устанавливает новые единые требовани
+ я для всех пользователей связи или иску
+ сственного интеллекта.\nКого коснётся: 
+ Органов власти\, операторов связи и орг
+ анизаций\, подпадающих под соответству
+ ющие правила.\nОфициальный источник: http:
+ //publication.pravo.gov.ru/document/0001202612280129
+URL:http://publication.pravo.gov.ru/document/0001202612280129
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:law-df1079b7@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:Вступает в силу: Ограничили иностра
+ нное участие в коллекторских организац
+ иях
+DESCRIPTION:Федеральный закон от 28.12.2026 № 459-Ф
+ З (отдельные положения)\nС 28 декабря 2026 г
+ ода иностранные лица\, связанные с госу
+ дарствами\, совершающими недружественн
+ ые действия\, и подконтрольные им лица н
+ е могут быть участниками или акционера
+ ми профессиональных коллекторских орг
+ анизаций. Закон определяет исключения\,
+  в том числе для граждан России и отдель
+ ных организаций под российским контрол
+ ем при соблюдении условий.\n\nДействующи
+ м организациям предоставлены переходн
+ ые сроки\, в том числе 45 рабочих дней для
+  предоставления предусмотренных сведе
+ ний и 180 дней для приведения состава уча
+ стников в соответствие с законом. При н
+ арушении применяются предусмотренные 
+ законодательством последствия.\n\nОтдел
+ ьно вводятся дополнительные полномочи
+ я Президента устанавливать особенност
+ и регулирования отношений в сфере инфо
+ рмации и связи и исключения из правил л
+ окализации персональных данных в случа
+ ях\, предусмотренных указами. Основные 
+ поправки об инвестиционном товарищест
+ ве действуют с 1 сентября 2027 года.\nКого 
+ коснётся: Профессиональных коллекторс
+ ких организаций\, их участников\, заемщи
+ ков и органов власти.\nОфициальный исто
+ чник: http://publication.pravo.gov.ru/document/0001202612280133
+URL:http://publication.pravo.gov.ru/document/0001202612280133
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:law-36a7d9cc@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261227
 DTEND;VALUE=DATE:20261228
 SUMMARY:Вступает в силу: Упрощенное оформле
@@ -6524,7 +6985,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-127d3c61@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261227
 DTEND;VALUE=DATE:20261228
 SUMMARY:Вступает в силу: Разрешили обращени
@@ -6560,7 +7021,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-71e81e3d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261224
 DTEND;VALUE=DATE:20261225
 SUMMARY:Вступает в силу: Особый режим закры
@@ -6634,7 +7095,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5e3d2835@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261224
 DTEND;VALUE=DATE:20261225
 SUMMARY:Вступает в силу: Электронные справк
@@ -6674,7 +7135,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-cfbc4c1a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:Вступает в силу: Упразднение Беловс
@@ -6703,7 +7164,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-2c4c7236@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:Вступает в силу: Уточнили отпуска и 
@@ -6743,7 +7204,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5cf66533@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:Вступает в силу: Эксперимент с гост
@@ -6774,7 +7235,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5c2b77e0@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:Вступает в силу: Ввели особые прави
@@ -6822,7 +7283,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-27949e30@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:Вступает в силу: Уточнили антимоноп
@@ -6852,7 +7313,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9a44dabd@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261216
 DTEND;VALUE=DATE:20261217
 SUMMARY:Вступает в силу: Для рыбаков продли
@@ -6881,7 +7342,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8d102308@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Переходные нормы У
@@ -6910,7 +7371,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-65c59854@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Повышение штрафов 
@@ -6936,7 +7397,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8b069ba0@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Земля под подземны
@@ -6966,7 +7427,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-792396aa@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: 74 мировых судьи в Л
@@ -6992,7 +7453,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1474d7f3@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Передача конфискат
@@ -7022,7 +7483,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-281d5ed2@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Ограничение доступ
@@ -7052,7 +7513,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e52a7607@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Доступ к фондам биб
@@ -7078,7 +7539,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-01409e92@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Новые сроки отчёта 
@@ -7110,7 +7571,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-7662076f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261213
 DTEND;VALUE=DATE:20261214
 SUMMARY:Вступает в силу: Переходный период 
@@ -7133,7 +7594,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a96efb84@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261211
 DTEND;VALUE=DATE:20261212
 SUMMARY:Вступает в силу: Штрафы до 2 млн ₽ за
@@ -7170,7 +7631,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-6519b75c@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261211
 DTEND;VALUE=DATE:20261212
 SUMMARY:Вступает в силу: КоАП: счета госкомп
@@ -7206,7 +7667,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-056671cb@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261211
 DTEND;VALUE=DATE:20261212
 SUMMARY:Вступает в силу: Конфискат: уточнен 
@@ -7239,7 +7700,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e0a0478c@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261211
 DTEND;VALUE=DATE:20261212
 SUMMARY:Вступает в силу: Индексация пенсий\,
@@ -7276,7 +7737,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8d7f3258@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261211
 DTEND;VALUE=DATE:20261212
 SUMMARY:Вступает в силу: Поправки в Бюджетн
@@ -7302,7 +7763,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-aa4a55ab@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261208
 DTEND;VALUE=DATE:20261209
 SUMMARY:Вступает в силу: Изменение условий 
@@ -7324,7 +7785,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-58e6b0c0@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:Вступает в силу: Эксперимент по стр
@@ -7359,7 +7820,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-119d4e2f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:Вступает в силу: Подготовка к укруп
@@ -7393,7 +7854,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-12fafa7d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:Вступает в силу: Отмена пересчета к
@@ -7419,7 +7880,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-89823a7c@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:Вступает в силу: Муниципальная служ
@@ -7449,7 +7910,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f2ea2dd1@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261202
 DTEND;VALUE=DATE:20261203
 SUMMARY:Вступает в силу: Изменились льготы 
@@ -7487,7 +7948,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f6abdfd2@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Вступает в силу: Изменения в Бюджет
@@ -7547,7 +8008,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0296b4e0@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Вступает в силу: Налоговые поправки
@@ -7618,7 +8079,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-6e7fdc21@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Вступает в силу: Погибшего супруга 
@@ -7648,7 +8109,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-ad0f8b97@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Вступает в силу: ЗАГС зарегистрируе
@@ -7676,7 +8137,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-36bf6515@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Вступает в силу: Инвалиды боевых де
@@ -7705,7 +8166,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a0b162ed@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Вступает в силу: Сведения о произво
@@ -7735,7 +8196,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c09060a2@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
 SUMMARY:Вступает в силу: Право на жилье воен
@@ -7773,7 +8234,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c69de26e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
 SUMMARY:Вступает в силу: Правительство може
@@ -7797,7 +8258,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-4268ba81@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
 SUMMARY:Вступает в силу: Воинские подраздел
@@ -7835,7 +8296,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0e1e15f3@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261130
 DTEND;VALUE=DATE:20261201
 SUMMARY:Вступает в силу: Особенности исполн
@@ -7872,7 +8333,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f9552de7@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261126
 DTEND;VALUE=DATE:20261127
 SUMMARY:Вступает в силу: Приставы смогут за
@@ -7946,7 +8407,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-98558aa5@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261113
 DTEND;VALUE=DATE:20261114
 SUMMARY:Вступает в силу: Уточнили\, в какие б
@@ -7977,7 +8438,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-92447fb5@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261113
 DTEND;VALUE=DATE:20261114
 SUMMARY:Вступает в силу: Уточнили\, какие зе
@@ -8012,7 +8473,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8885f76d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261103
 DTEND;VALUE=DATE:20261104
 SUMMARY:Вступает в силу: Выше штрафы для ино
@@ -8149,7 +8610,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-dd4954be@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261102
 DTEND;VALUE=DATE:20261103
 SUMMARY:Вступает в силу: Льготные авиабилет
@@ -8173,7 +8634,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-53bfea7f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261101
 DTEND;VALUE=DATE:20261102
 SUMMARY:Вступает в силу: Висковый дистиллят
@@ -8248,7 +8709,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-606bb60d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261101
 DTEND;VALUE=DATE:20261102
 SUMMARY:Вступает в силу: Госплатежи: оплата 
@@ -8305,7 +8766,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9e5027b8@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261101
 DTEND;VALUE=DATE:20261102
 SUMMARY:Вступает в силу: Вычет по НДПИ на га
@@ -8408,7 +8869,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0bbc3a4e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261030
 DTEND;VALUE=DATE:20261031
 SUMMARY:Вступает в силу: Утвердили исполнен
@@ -8432,7 +8893,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5e8736c8@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261030
 DTEND;VALUE=DATE:20261031
 SUMMARY:Вступает в силу: Утвердили исполнен
@@ -8456,7 +8917,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-09eb9276@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261024
 DTEND;VALUE=DATE:20261025
 SUMMARY:Вступает в силу: Изменения в закон о
@@ -8525,7 +8986,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3df72ba7@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261024
 DTEND;VALUE=DATE:20261025
 SUMMARY:Вступает в силу: Изменения в закон о
@@ -8561,7 +9022,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-2aecd2a8@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261019
 DTEND;VALUE=DATE:20261020
 SUMMARY:Вступает в силу: Утвердили исполнен
@@ -8586,7 +9047,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-736bc578@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261016
 DTEND;VALUE=DATE:20261017
 SUMMARY:Вступает в силу: Дела Ольгинского р
@@ -8613,7 +9074,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-cad745fd@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Закон о платформен
@@ -8886,7 +9347,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1bb99f5a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Претензии к товару 
@@ -8975,7 +9436,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-bc331e8c@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Штрафы для операто
@@ -9123,7 +9584,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-34f3b059@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: НДС 10% на детские то
@@ -9193,7 +9654,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-dc61bc2f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: НДС при смене налог
@@ -9228,7 +9689,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-df156e68@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Контроль доходов т
@@ -9278,7 +9739,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-90986b99@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Ограничение третье
@@ -9335,7 +9796,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-2db272c3@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Закупки школ и детс
@@ -9352,7 +9813,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-177fb032@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Установили госпошл
@@ -9388,7 +9849,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-fdd0a45c@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261002
 SUMMARY:Вступает в силу: Начался переход к л
@@ -9420,7 +9881,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3ba6dbb9@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260925
 DTEND;VALUE=DATE:20260926
 SUMMARY:Вступает в силу: Установили порядок
@@ -9450,7 +9911,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-210d5109@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260920
 DTEND;VALUE=DATE:20260921
 SUMMARY:Вступает в силу: Уточнили правила р
@@ -9483,7 +9944,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-911c251b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260909
 DTEND;VALUE=DATE:20260910
 SUMMARY:Вступает в силу: Садам и виноградни
@@ -9515,7 +9976,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-15d222ac@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260909
 DTEND;VALUE=DATE:20260910
 SUMMARY:Вступает в силу: Упростили оформлен
@@ -9548,7 +10009,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-2999a29b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260909
 DTEND;VALUE=DATE:20260910
 SUMMARY:Вступает в силу: Определили порядок
@@ -9577,7 +10038,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5fc9394f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260905
 DTEND;VALUE=DATE:20260906
 SUMMARY:Вступает в силу: Собственник может 
@@ -9607,7 +10068,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3743ac9e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Бойцов СВО защитят 
@@ -9636,7 +10097,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0d2d3222@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Доп. выходной и отп
@@ -9673,7 +10134,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3799321a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Медосвидетельство
@@ -9692,7 +10153,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-11632bab@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Запрет продажи вей
@@ -9709,7 +10170,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-729b8ace@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Передвижные аптечн
@@ -9726,7 +10187,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8b183ad2@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Самозапрет на азар
@@ -9851,7 +10312,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-87b87413@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Верификация страни
@@ -9868,7 +10329,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-29a16882@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Матерям детей до тр
@@ -9897,7 +10358,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c77ee7d3@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Установлен федерал
@@ -9939,7 +10400,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b0c1d871@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Консервы из печени 
@@ -9971,7 +10432,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c6da508f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Уточнили учет инно
@@ -10005,7 +10466,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-71272aba@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Перевозки особо оп
@@ -10032,7 +10493,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-d677bde6@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Уточнили правила н
@@ -10064,7 +10525,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b211161e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: В рекламе ставок пр
@@ -10099,7 +10560,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-2e8eb57b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Возврат авиабилета
@@ -10129,7 +10590,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-571e95d4@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Самозанятым и ИП ра
@@ -10160,7 +10621,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-70475f8b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Расширили особые п
@@ -10190,7 +10651,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0b3fdb9a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Эксперимент с гост
@@ -10220,7 +10681,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a8a36d24@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Кто обеспечивает с
@@ -10254,7 +10715,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-45380323@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Племенные хозяйств
@@ -10283,7 +10744,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e3a62950@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Книжные магазины с
@@ -10319,7 +10780,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c16d0ca8@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Уточнили\, как указ
@@ -10354,7 +10815,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-bc211814@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Уточнили\, кто расс
@@ -10387,7 +10848,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-8e342d92@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Ипотечные каникулы
@@ -10422,7 +10883,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b0465720@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Банки и МФО будут о
@@ -10452,7 +10913,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-055cc681@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Вузы выделяют отде
@@ -10484,7 +10945,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-baa1bf7c@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Установили правила
@@ -10518,7 +10979,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9458fd0e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: При контроле расхо
@@ -10551,7 +11012,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-679a2662@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Изменили правила с
@@ -10591,7 +11052,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-22de5bb6@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Штрафы за нарушени
@@ -10621,7 +11082,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-bc7e3a44@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Лесной кодекс разд
@@ -10653,7 +11114,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-bebdde0f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: В многоквартирных 
@@ -10685,7 +11146,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-acb57890@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Установили правила
@@ -10722,7 +11183,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a0392a42@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Жилищный надзор бу
@@ -10757,7 +11218,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a714317c@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Банк поставит инос
@@ -10785,7 +11246,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1b13e5c8@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Финмониторинг смож
@@ -10814,7 +11275,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-58b02e40@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Самозапрет на азар
@@ -10842,7 +11303,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-bbefd8b2@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Покупатель увидит 
@@ -10873,7 +11334,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-e058b5d2@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Установили правила
@@ -10907,7 +11368,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-2568b6bf@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Кооперативы смогут
@@ -10938,7 +11399,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-9680ca20@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Игорные заведения 
@@ -10965,7 +11426,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b8b21b50@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Росгвардия будет у
@@ -10997,7 +11458,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-fb27441f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Из КоАП убрали ссыл
@@ -11026,7 +11487,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-722cb8ac@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Операторы будут де
@@ -11058,7 +11519,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a5e53ae4@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Туристические объе
@@ -11089,7 +11550,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c02733a5@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Уточнили правила р
@@ -11122,7 +11583,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-5f8b052b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Жилищный надзор за 
@@ -11154,7 +11615,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-f2a9f6eb@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: В колледжах закреп
@@ -11187,7 +11648,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-94254a9e@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Установили условия
@@ -11221,7 +11682,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-efc46cc5@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Лифты в многокварт
@@ -11251,7 +11712,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-4060dec1@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Регионы могут вклю
@@ -11284,7 +11745,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-11cc2449@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Иностранные перево
@@ -11313,7 +11774,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-b52c3ef9@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Уточнили правила х
@@ -11345,7 +11806,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c1a11631@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Для регистрации до
@@ -11377,7 +11838,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-fd1ecfb8@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Ограничили передач
@@ -11411,7 +11872,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-fe3e6d0b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Ввели штрафы за нар
@@ -11444,7 +11905,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-27edbb53@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Правила использова
@@ -11474,7 +11935,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-3c57e593@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Частные охранные о
@@ -11506,7 +11967,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-a478086d@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Уточнили порядок д
@@ -11538,7 +11999,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-960bbdcf@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Мелиоративные сист
@@ -11567,7 +12028,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-77a54a41@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Обновили документы
@@ -11597,7 +12058,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-83ffbe4f@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Обновили правила д
@@ -11625,7 +12086,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c0e4a32b@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Для частных детект
@@ -11653,7 +12114,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-d9d140cd@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Банк России опреде
@@ -11683,7 +12144,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-1b00a0ea@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Изменили правила и
@@ -11715,7 +12176,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-0ae62494@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Обновили учет дого
@@ -11748,7 +12209,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-70bbb413@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Правительство опре
@@ -11780,7 +12241,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-490b83e9@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Частная охранная д
@@ -11809,7 +12270,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-c6ae700a@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Создали единую сис
@@ -11840,7 +12301,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:law-d2fe4db8@kalendar-zakonov
-DTSTAMP:20261228T200715Z
+DTSTAMP:20261228T203243Z
 DTSTART;VALUE=DATE:20260901
 DTEND;VALUE=DATE:20260902
 SUMMARY:Вступает в силу: Уточнили бесплатну

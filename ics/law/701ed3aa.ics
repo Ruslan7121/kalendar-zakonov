@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kalendar-zakonov//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Уточнят нормы государственного 
+ строительного надзора
+X-WR-TIMEZONE:Europe/Moscow
+BEGIN:VEVENT
+UID:law-701ed3aa@kalendar-zakonov
+DTSTAMP:20261228T203243Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Вступает в силу: Уточнят нормы госу
+ дарственного строительного надзора
+DESCRIPTION:Федеральный закон от 28.12.2026 № 481-Ф
+ З (отдельные положения)\nС 1 марта 2027 год
+ а вступает в силу отдельная поправка к 
+ статье 54 Градостроительного кодекса\, у
+ точняющая ссылки на положения этой ста
+ тьи при осуществлении государственног
+ о строительного надзора и в установлен
+ ных случаях.\n\nПоложения о строительств
+ е домов в зонах затопления и инженерной
+  защите действуют отдельно с 28 декабря 2
+ 026 года.\nКого коснётся: Застройщиков\, о
+ рганов государственного строительного
+  надзора.\nОфициальный источник: http://public
+ ation.pravo.gov.ru/document/0001202612280127
+URL:http://publication.pravo.gov.ru/document/0001202612280127
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
