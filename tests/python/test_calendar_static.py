@@ -29,33 +29,26 @@ print(
     f'OK test_calendar_static: распорядок из CAL — {len(st["weeks"])} недель, {len(st["plenary_days"])} пленарных дней'
 )
 
-# Постановление ГД 19.11.2026 № 510-9 ГД, принято по проекту 37554-9.
-# https://sozd.duma.gov.ru/bill/37554-9 — смешанные рабочие периоды не означают
-# подтвержденные пленарные заседания каждый день.
-spring = [w for w in cal['w'] if w[0].endswith('2027')]
-assert len(spring) == 15
-assert spring[0] == ['11.01.2027', '31.01.2027', 'plenary']
-assert spring[-1] == ['26.07.2027', '01.08.2027', 'regional']
-assert [w for w in spring if w[2] == 'vacation'] == [['19.04.2027', '02.05.2027', 'vacation']]
-assert sum(w[2] == 'regional' for w in spring) == 7
-assert sum(w[2] == 'plenary' for w in spring) == 7
-key = lambda d: U.dt.datetime.strptime(d, '%d.%m.%Y').date()
-assert all(key(a[1]) + U.dt.timedelta(days=1) == key(b[0]) for a, b in zip(spring, spring[1:]))
-entries = {d['date']: d for d in st['plenary_days']}
-assert '11.01.2027' not in entries
-assert all(entries[f'{d}.01.2027']['status'] == 'expected' for d in (12, 13, 14))
-assert entries['22.12.2026']['status'] == entries['23.12.2026']['status'] == 'held'
+# Проверка приоритета CAL на фикстуре: будущие даты реального календаря
+# могут законно менять статус после публикации повестки и голосований.
+fixture = {
+    'w': [['01.02.2027', '07.02.2027', 'regional'], ['08.02.2027', '28.02.2027', 'plenary']],
+    'p': [
+        {'d': '12.01.2027', 's': 'held', 'src': 'verified'},
+        {'d': '13.01.2027', 's': 'off', 'src': 'verified'},
+    ],
+}
 
 # Старый Action cache не должен откатывать актуальное расписание и статус дня.
 cache = {
     'weeks': [
         {'from': '01.09.2026', 'to': '29.09.2026', 'type': 'regional'},
-        {'from': '01.01.2027', 'to': '31.01.2027', 'type': 'regional'},
+        {'from': '01.01.2027', 'to': '15.02.2027', 'type': 'regional'},
     ],
     'plenary_days': [
         {'date': '01.09.2026', 'status': 'held', 'source': 'historical'},
-        {'date': '22.12.2026', 'status': 'expected', 'source': 'old'},
-        {'date': '25.12.2026', 'status': 'expected', 'source': 'old'},
+        {'date': '12.01.2027', 'status': 'expected', 'source': 'old'},
+        {'date': '13.01.2027', 'status': 'expected', 'source': 'old'},
     ],
     'manual_agenda': {'01.09.2026': [{'doc': '123-9', 'title': 'historical agenda'}]},
     'extra_bills': ['456-9'],
@@ -64,16 +57,22 @@ cache = {
 with tempfile.NamedTemporaryFile(mode='w+', suffix='.json') as f:
     json.dump(cache, f)
     f.flush()
-    merged = U.load_static(f.name)
+    original = C.read_canvas
+    try:
+        C.read_canvas = lambda: 'const CAL: any = ' + json.dumps(fixture) + ';\n'
+        merged = U.load_static(f.name)
+    finally:
+        C.read_canvas = original
 merged_weeks = [[w['from'], w['to'], w['type']] for w in merged['weeks']]
-assert merged_weeks == sorted(
-    [*cal['w'], ['01.09.2026', '29.09.2026', 'regional'], ['01.01.2027', '10.01.2027', 'regional']],
-    key=lambda w: key(w[0]),
-)
+assert merged_weeks == [
+    ['01.09.2026', '29.09.2026', 'regional'],
+    ['01.01.2027', '31.01.2027', 'regional'],
+    *fixture['w'],
+]
 days = {d['date']: d for d in merged['plenary_days']}
-assert days['22.12.2026']['status'] == 'held'
-assert '25.12.2026' not in days
+assert days['12.01.2027']['status'] == 'held'
+assert '13.01.2027' not in days
 assert days['01.09.2026']['source'] == 'historical'
 for field in ('manual_agenda', 'extra_bills', 'gov_manual'):
     assert merged[field] == cache[field]
-print('OK spring 2027: 15 интервалов и старый кэш не откатывает календарь')
+print('OK calendar cache: старый кэш не откатывает интервалы и статусы')
