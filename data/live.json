@@ -1,7 +1,7 @@
 {
-"upd": "28.12.2026 04:23",
+"upd": "28.12.2026 08:26",
 "status": {
-"gd": "ok n=6 pages=1",
+"gd": "ok n=7 pages=1",
 "gov": "ok n=20",
 "sf": "ok n=20",
 "cbr": "ok n=19",
@@ -9,10 +9,17 @@
 "minfin": "blocked:HTTP 503, страница ограничения доступа",
 "mintrud": "ok n=12",
 "minjust": "ok n=20",
-"minzdrav": "blocked:нет соединения (curl 28)",
+"minzdrav": "ok n=10",
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "gd",
+"d": "28.12.2026",
+"tm": "07:40",
+"t": "Вячеслав Володин рассказал о законах, вступающих в силу в январе",
+"u": "http://duma.gov.ru/news/64831/"
+},
 {
 "o": "gov",
 "d": "28.12.2026",
