@@ -95,7 +95,8 @@ try {
   check(S, 'синтетика');
   const p31 = S.CAL.p.find((p) => p.d === '31.12.2026');
   assert.ok(p31 && p31.a.some((x) => x[0] === '999901-9') && p31.r.some((g) => g.n === '999-9'));
-  assert.equal(S.CAL.p[S.CAL.p.length - 1].d, '31.12.2026', 'CAL.p не отсортирован по дате после объединения');
+  const dates = S.CAL.p.map((p) => p.d.split('.').reverse().join('-'));
+  assert.deepEqual(dates, [...dates].sort(), 'CAL.p не отсортирован по дате после объединения');
   fs.writeFileSync(fx, inject(fixture).replace(mergeCall, ''));
   const B = await loadCanvas(['CAL', 'DATA'], fx);
   assert.throws(
