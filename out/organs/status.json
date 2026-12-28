@@ -1,5 +1,5 @@
 {
- "run": "28.12.2026 04:45 МСК",
+ "run": "28.12.2026 07:28 МСК",
  "window": [
   "21.12.2026",
   "28.12.2026"
@@ -98,8 +98,8 @@
   },
   "minjust_events": {
    "url": "https://minjust.gov.ru/ru/events/list/",
-   "status": "ok",
-   "n": 20
+   "status": "blocked:нет соединения (curl 28)",
+   "n": 0
   },
   "minfin_pravo": {
    "url": "http://publication.pravo.gov.ru/documents/foiv283/monthly",
