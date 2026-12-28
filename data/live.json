@@ -1,5 +1,5 @@
 {
-"upd": "28.12.2026 15:33",
+"upd": "28.12.2026 15:55",
 "status": {
 "gd": "ok n=8 pages=1",
 "gov": "ok n=20",
@@ -13,6 +13,27 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "gov",
+"d": "28.12.2026",
+"tm": "15:45",
+"t": "Андрей Никитин и Дмитрий Ядров открыли шесть объектов воздушного транспорта на Дальнем Востоке",
+"u": "http://government.ru/news/60903/"
+},
+{
+"o": "minfin",
+"d": "28.12.2026",
+"tm": "15:36",
+"t": "Более 192 тысяч заявок получили одобрение на «Портале для бизнеса» в 2026 году",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40848-bolee_192_tysyach_zayavok_poluchili_odobrenie_na_portale_dlya_biznesa_v_2026_godu"
+},
+{
+"o": "gov",
+"d": "28.12.2026",
+"tm": "15:30",
+"t": "Татьяна Голикова вручила премии Правительства в области культуры за 2026 год",
+"u": "http://government.ru/news/60902/"
+},
 {
 "o": "gd",
 "d": "28.12.2026",
@@ -28,6 +49,13 @@
 "u": "https://www.cbr.ru/press/event/?id=33117"
 },
 {
+"o": "minfin",
+"d": "28.12.2026",
+"tm": "15:12",
+"t": "Путин поручил направлять не менее 5% расходов госпрограмм на планы ДФО и Арктики",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40847-putin_poruchil_napravlyat_ne_menee_5_raskhodov_gosprogramm_na_plany_dfo_i_arktiki"
+},
+{
 "o": "gov",
 "d": "28.12.2026",
 "tm": "14:45",
@@ -40,6 +68,13 @@
 "tm": "14:20",
 "t": "В Совете Федерации проходит Всероссийская благотворительная акция «Елка желаний»",
 "u": "http://council.gov.ru/events/news/179290/"
+},
+{
+"o": "minfin",
+"d": "28.12.2026",
+"tm": "14:12",
+"t": "Путин поручил сократить сроки проверки сведений для получения соцподдержки",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40846-putin_poruchil_sokratit_sroki_proverki_svedenii_dlya_polucheniya_sotspodderzhki"
 },
 {
 "o": "cbr",
