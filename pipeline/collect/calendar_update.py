@@ -188,24 +188,36 @@ def gov_meetings():
 
 
 def load_static(path=STATIC):
-    """Распорядок сессии. 15.11.2026: $GD_DUMA/calendar_static.json лежит только в кэше Actions; если кэш восстановлен из запуска
-    другого workflow (laws, organs) без этого файла, распорядок берется из CAL в src/data.ts (недели и известные пленарные
-    дни с их статусом и источником) — раньше календарь в этом случае не обновлялся вовсе (FileNotFoundError)."""
-    if os.path.exists(path):
-        return json.load(open(path))
+    """CAL в git — актуальные интервалы и факты; кэш может содержать дополнительные старые данные."""
     s = C.read_canvas()
     i = s.index('const CAL: any = ') + len('const CAL: any = ')
     cal = json.loads(s[i : s.index('\n', i)].rstrip(';'))
-    npl = sum(1 for x in cal['p'] if x.get('s') != 'off')
-    print(f'calendar_update: нет {path} — распорядок взят из CAL ({npl} пленарных дней)', file=sys.stderr)
-    return {
-        'weeks': [{'from': a, 'to': b, 'type': t} for a, b, t in cal['w']],
-        'plenary_days': [
-            {'date': x['d'], 'status': x['s'], 'time': x.get('t'), 'source': x.get('src') or ''}
-            for x in cal['p']
-            if x.get('s') != 'off'
-        ],
-    }
+    cached = json.load(open(path)) if os.path.exists(path) else {}
+    weeks = [{'from': a, 'to': b, 'type': t} for a, b, t in cal['w']]
+
+    def day(value):
+        return dt.datetime.strptime(value, '%d.%m.%Y').date()
+
+    # Сохраняем только части кэшированных интервалов, которые еще не покрывает CAL.
+    one = dt.timedelta(days=1)
+    for w in cached.get('weeks', []):
+        spans = [(day(w['from']), day(w['to']))]
+        for known in weeks:
+            a, b = day(known['from']), day(known['to'])
+            spans = [(x, y) for lo, hi in spans for x, y in ((lo, min(hi, a - one)), (max(lo, b + one), hi)) if x <= y]
+        weeks.extend(
+            {'from': a.strftime('%d.%m.%Y'), 'to': b.strftime('%d.%m.%Y'), 'type': w['type']} for a, b in spans
+        )
+    weeks.sort(key=lambda w: day(w['from']))
+    known_dates = {p['d'] for p in cal['p']}
+    days = [p for p in cached.get('plenary_days', []) if p['date'] not in known_dates]
+    days += [
+        {'date': x['d'], 'status': x['s'], 'time': x.get('t'), 'source': x.get('src') or ''}
+        for x in cal['p']
+        if x.get('s') != 'off'
+    ]
+    days.sort(key=lambda p: day(p['date']))
+    return {**cached, 'weeks': weeks, 'plenary_days': days}
 
 
 def main():
