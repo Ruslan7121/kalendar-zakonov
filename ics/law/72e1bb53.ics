@@ -8,7 +8,7 @@ X-WR-CALNAME:Временно приостановили прием за
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-72e1bb53@kalendar-zakonov
-DTSTAMP:20261229T182101Z
+DTSTAMP:20261229T194343Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Вступает в силу: Временно приостано
