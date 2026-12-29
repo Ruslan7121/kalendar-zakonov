@@ -1,5 +1,5 @@
 {
- "run": "29.12.2026 10:28 МСК",
+ "run": "29.12.2026 13:03 МСК",
  "window": [
   "22.12.2026",
   "29.12.2026"
@@ -74,7 +74,7 @@
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
    "status": "ok",
-   "n": 22
+   "n": 21
   },
   "cbr_events": {
    "url": "https://www.cbr.ru/rss/eventrss",
@@ -84,7 +84,7 @@
   "mintrud_docs": {
    "url": "https://mintrud.gov.ru/document/rss",
    "status": "ok",
-   "n": 85
+   "n": 84
   },
   "mintrud_news": {
    "url": "https://mintrud.gov.ru/news/news/list",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 0,
- "total": 2278
+ "new": 1,
+ "total": 2279
 }
