@@ -1,5 +1,14 @@
 [
  {
+  "id": "pres:http://publication.pravo.gov.ru/document/0001202612290001#29.12.2026",
+  "o": "pres",
+  "d": "29.12.2026",
+  "ty": "решение",
+  "k": "Указ",
+  "t": "Указ № 1004 от 29.12.2026: О Чрезвычайном и Полномочном После Российской Федерации в Княжестве Лихтенштейн по совместительству",
+  "u": "http://publication.pravo.gov.ru/document/0001202612290001"
+ },
+ {
   "id": "mintrud:https://mintrud.gov.ru/social/617#29.12.2026",
   "o": "mintrud",
   "d": "29.12.2026",
@@ -7,6 +16,15 @@
   "k": "Новость",
   "t": "В МАКС сформировано свыше 5 млн цифровых удостоверений льготных категорий граждан",
   "u": "https://mintrud.gov.ru/social/617"
+ },
+ {
+  "id": "minfin:https://minfin.gov.ru/ru/press-center/?id_4=40850-aleksei_moiseev_o_dostupnosti_uslug_kreditovanii_i_merakh_podderzhki_biznesa_v_novykh_regionakh.#29.12.2026",
+  "o": "minfin",
+  "d": "29.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Алексей Моисеев о доступности услуг, кредитовании и мерах поддержки бизнеса в новых регионах.",
+  "u": "https://minfin.gov.ru/ru/press-center/?id_4=40850-aleksei_moiseev_o_dostupnosti_uslug_kreditovanii_i_merakh_podderzhki_biznesa_v_novykh_regionakh."
  },
  {
   "id": "pres:http://publication.pravo.gov.ru/document/0001202612280025#28.12.2026",
