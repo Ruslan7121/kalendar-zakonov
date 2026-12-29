@@ -1,7 +1,7 @@
 {
-"upd": "29.12.2026 08:54",
+"upd": "29.12.2026 09:17",
 "status": {
-"gd": "ok n=10 pages=1",
+"gd": "ok n=11 pages=1",
 "gov": "ok n=20",
 "sf": "ok n=20",
 "cbr": "ok n=20",
@@ -9,10 +9,17 @@
 "minfin": "ok n=18",
 "mintrud": "ok n=12",
 "minjust": "ok n=20",
-"minzdrav": "blocked:нет соединения (curl 28)",
+"minzdrav": "ok n=10",
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "gd",
+"d": "29.12.2026",
+"tm": "09:00",
+"t": "Топ-5 законов, принятых ГД в 2026 году, по версии smi2.ru",
+"u": "http://duma.gov.ru/news/64832/"
+},
 {
 "o": "gd",
 "d": "29.12.2026",
