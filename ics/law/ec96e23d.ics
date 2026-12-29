@@ -8,7 +8,7 @@ X-WR-CALNAME:Обновят паспортизацию мелиорати
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-ec96e23d@kalendar-zakonov
-DTSTAMP:20261229T001631Z
+DTSTAMP:20261229T014418Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:Вступает в силу: Обновят паспортиза
