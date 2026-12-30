@@ -8,7 +8,7 @@ X-WR-CALNAME:Завершат переход на новую систем
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-dcd5dcd2@kalendar-zakonov
-DTSTAMP:20261230T100246Z
+DTSTAMP:20261230T103904Z
 DTSTART;VALUE=DATE:20270701
 DTEND;VALUE=DATE:20270702
 SUMMARY:Вступает в силу: Завершат переход н
