@@ -8,7 +8,7 @@ X-WR-CALNAME:Расширят правила централизованн
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-0805cae2@kalendar-zakonov
-DTSTAMP:20261230T080435Z
+DTSTAMP:20261230T100246Z
 DTSTART;VALUE=DATE:20280101
 DTEND;VALUE=DATE:20280102
 SUMMARY:Вступает в силу: Расширят правила ц
