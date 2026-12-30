@@ -81,6 +81,15 @@
   "x": "Зарегистрирован Минюстом 29.12.2026 № 89884. Опубликован 30.12.2026"
  },
  {
+  "id": "minfin:https://minfin.gov.ru/ru/press-center/?id_4=40854-pravitelstvo_ustanovilo_stavki_tamozhennykh_sborov_za_vypusk_tovarov_prodavaemykh_cherez_rossiiskie_marketpleisy_za_predely_eaes#30.12.2026",
+  "o": "minfin",
+  "d": "30.12.2026",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Правительство установило ставки таможенных сборов за выпуск товаров, продаваемых через российские маркетплейсы за пределы ЕАЭС",
+  "u": "https://minfin.gov.ru/ru/press-center/?id_4=40854-pravitelstvo_ustanovilo_stavki_tamozhennykh_sborov_za_vypusk_tovarov_prodavaemykh_cherez_rossiiskie_marketpleisy_za_predely_eaes"
+ },
+ {
   "id": "minfin:https://minfin.gov.ru/ru/press-center/?id_4=40853-anton_siluanov_v_federalnyi_byudzhet_v_2026_godu_perechisleno_bolee_7_trln_rublei_tamozhennykh_platezhei#30.12.2026",
   "o": "minfin",
   "d": "30.12.2026",
@@ -99,6 +108,24 @@
   "u": "http://publication.pravo.gov.ru/document/0001202612300008",
   "tf": "Приказ № 533 от 30.11.2026: О внесении изменений в перечень индикаторов риска нарушения обязательных требований при осуществлении федерального государственного контроля (надзора) за деятельностью организаций, осуществляющих классификацию средств размещения, классификацию горнолыжных трасс, классификацию пляжей, утвержденный приказом Минэкономразвития России от 10 марта 2025 г. № 162",
   "x": "Зарегистрирован Минюстом 29.12.2026 № 89894. Опубликован 30.12.2026"
+ },
+ {
+  "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8666#30.12.2026",
+  "o": "cbr",
+  "d": "30.12.2026",
+  "ty": "решение",
+  "k": "Указание",
+  "t": "Указание № 7511-У от 05.11.2026",
+  "u": "https://www.cbr.ru/Queries/UniDbQuery/File/90134/8666"
+ },
+ {
+  "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8667#30.12.2026",
+  "o": "cbr",
+  "d": "30.12.2026",
+  "ty": "решение",
+  "k": "Указание",
+  "t": "Указание № 7490-У от 13.10.2026",
+  "u": "https://www.cbr.ru/Queries/UniDbQuery/File/90134/8667"
  },
  {
   "id": "cbr:https://www.cbr.ru/Queries/UniDbQuery/File/90134/8665#30.12.2026",
