@@ -8,7 +8,7 @@ X-WR-CALNAME:Изменят порядок обращения с изъя
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-5e1a795d@kalendar-zakonov
-DTSTAMP:20261230T040712Z
+DTSTAMP:20261230T044049Z
 DTSTART;VALUE=DATE:20280301
 DTEND;VALUE=DATE:20280302
 SUMMARY:Вступает в силу: Изменят порядок об

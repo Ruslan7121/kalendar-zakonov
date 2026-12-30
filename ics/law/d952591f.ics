@@ -8,7 +8,7 @@ X-WR-CALNAME:Изменят правила расчёта неустой
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-d952591f@kalendar-zakonov
-DTSTAMP:20261230T040712Z
+DTSTAMP:20261230T044049Z
 DTSTART;VALUE=DATE:20300101
 DTEND;VALUE=DATE:20300102
 SUMMARY:Вступает в силу: Изменят правила ра
