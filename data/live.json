@@ -1,5 +1,5 @@
 {
-"upd": "30.12.2026 19:11",
+"upd": "30.12.2026 19:34",
 "status": {
 "gd": "ok n=13 pages=1",
 "gov": "ok n=20",
@@ -13,6 +13,13 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "minfin",
+"d": "30.12.2026",
+"tm": "19:30",
+"t": "Подведены итоги работы Подкомиссии по оказанию финансовых мер поддержки отдельным отраслям экономики в 2026 году",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40856-podvedeny_itogi_raboty_podkomissii_po_okazaniyu_finansovykh_mer_podderzhki_otdelnym_otraslyam_ekonomiki_v_2026_godu"
+},
 {
 "o": "cbr",
 "d": "30.12.2026",
