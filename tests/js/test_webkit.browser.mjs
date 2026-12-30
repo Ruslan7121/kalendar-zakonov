@@ -583,6 +583,9 @@ try {
       };
     });
     const launch = await tctx.newPage();
+    // The pixel check needs published cards both before and after Today.
+    // Use the same mid-month fixture as the scroll/anchor scenario above.
+    await launch.clock.setFixedTime(new Date('2026-12-15T12:00:00+03:00'));
     await launch.setViewportSize({ width: 320, height: 440 });
     await launch.goto(SITE.BASE + '/', { waitUntil: 'load' });
     await launch.waitForSelector('[data-law-scroll] [data-ltoday]');
