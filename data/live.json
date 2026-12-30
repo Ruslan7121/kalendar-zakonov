@@ -1,5 +1,5 @@
 {
-"upd": "30.12.2026 16:36",
+"upd": "30.12.2026 16:58",
 "status": {
 "gd": "ok n=13 pages=1",
 "gov": "ok n=20",
@@ -13,6 +13,13 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "minfin",
+"d": "30.12.2026",
+"tm": "16:38",
+"t": "Антон Силуанов: в федеральный бюджет в 2026 году перечислено более 7 трлн рублей таможенных платежей",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40853-anton_siluanov_v_federalnyi_byudzhet_v_2026_godu_perechisleno_bolee_7_trln_rublei_tamozhennykh_platezhei"
+},
 {
 "o": "gov",
 "d": "30.12.2026",
