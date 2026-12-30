@@ -1,5 +1,5 @@
 {
-"upd": "30.12.2026 17:43",
+"upd": "30.12.2026 18:05",
 "status": {
 "gd": "ok n=13 pages=1",
 "gov": "ok n=20",
@@ -13,6 +13,13 @@
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
+{
+"o": "minfin",
+"d": "30.12.2026",
+"tm": "18:00",
+"t": "Правительство установило ставки таможенных сборов за выпуск товаров, продаваемых через российские маркетплейсы за пределы ЕАЭС",
+"u": "https://minfin.gov.ru/ru/press-center/?id_4=40854-pravitelstvo_ustanovilo_stavki_tamozhennykh_sborov_za_vypusk_tovarov_prodavaemykh_cherez_rossiiskie_marketpleisy_za_predely_eaes"
+},
 {
 "o": "gov",
 "d": "30.12.2026",
