@@ -1,80 +1,123 @@
-// One anonymous browser, even after a retry or a return from the back/forward cache.
+// One anonymous browser; count only visible visits with deliberate, trusted input.
 export function trackVisits(base, win = window, doc = document, clock = Date.now) {
   const key = 'kz-vid';
-  if (new URLSearchParams(win.location.search).get('checkvisit') === '1') {
+  const params = new URLSearchParams(win.location.search);
+  if (params.get('noanalytics') === '1' || win.navigator.webdriver) return;
+  if (params.get('checkvisit') === '1') {
     showVisitStatus(base, win, doc);
     return;
   }
-  if (win.navigator.webdriver) return;
-  const tagged = new URLSearchParams(win.location.search).get('ref') === 'owner';
-  const url = base + '/visit' + (tagged ? '?ref=owner' : '');
-  let id = '',
-    pending = false,
-    last = -Infinity,
-    timer,
-    attempts = 0;
+  const url = base + '/visit-verified' + (params.get('ref') === 'owner' ? '?ref=owner' : '');
   const day = (t) => Math.floor((t + 10800000) / 86400000);
+  let engaged = -1,
+    accepted = -1,
+    pending = false,
+    timer,
+    attempts = 0,
+    retryAt = 0;
   function browserId() {
-    if (id) return id;
     const storage = win.localStorage;
     let value = storage.getItem(key);
     if (!/^[a-zA-Z0-9_-]{16,64}$/.test(value || '')) {
       value = [...win.crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
       storage.setItem(key, value);
+      if (storage.getItem(key) !== value) throw Error('storage');
     }
-    return (id = value);
+    return value;
   }
-  let cooldown = 0;
-  async function visit() {
-    if (doc.visibilityState !== 'visible' || pending || timer || win.navigator.onLine === false) return;
-    const now = clock();
-    if (now < cooldown) return;
-    if (day(now) === day(last) && now - last < 300000) return;
-    pending = true;
+  async function request(path, body) {
     const abort = new AbortController();
     const timeout = win.setTimeout(() => abort.abort(), 12000);
     try {
-      const res = await win.fetch(url, {
+      return await win.fetch(path, {
         method: 'POST',
-        body: browserId(),
+        body,
         keepalive: true,
         signal: abort.signal,
         referrerPolicy: 'no-referrer',
       });
-      if (res.status !== 204) throw Error('visit');
-      last = now;
-      attempts = 0;
-    } catch {
-      if (attempts < 3) timer = win.setTimeout(retry, [3000, 15000, 60000][attempts++]);
-      else {
-        cooldown = now + 60000;
-        attempts = 0;
-      }
     } finally {
       win.clearTimeout(timeout);
+    }
+  }
+  const ready = () =>
+    doc.visibilityState === 'visible' &&
+    win.navigator.onLine !== false &&
+    engaged === day(clock()) &&
+    accepted !== engaged &&
+    clock() >= retryAt;
+  function later(fn, ms) {
+    timer = win.setTimeout(() => {
+      timer = undefined;
+      fn();
+    }, ms);
+  }
+  function retry() {
+    if (attempts < 3) later(visit, [3000, 15000, 60000][attempts++]);
+    else {
+      retryAt = clock() + 60000;
+      attempts = 0;
+    }
+  }
+  async function confirm(ticket, d) {
+    if (!ready() || d !== day(clock())) return;
+    pending = true;
+    try {
+      const res = await request(url, browserId() + ' ' + ticket);
+      if (res.status === 204 || res.status === 429) {
+        accepted = d;
+        attempts = 0;
+      } else retry();
+    } catch {
+      retry();
+    } finally {
       pending = false;
     }
   }
-  function retry() {
-    win.clearTimeout(timer);
-    timer = undefined;
+  async function visit() {
+    if (!ready() || pending || timer) return;
+    pending = true;
+    const d = engaged;
+    try {
+      const res = await request(base + '/visit-ticket', browserId());
+      if (!res.ok) {
+        if ([400, 403, 429].includes(res.status)) accepted = d;
+        else retry();
+        return;
+      }
+      const ticket = await res.text();
+      if (ready() && d === day(clock())) later(() => confirm(ticket, d), 4000);
+    } catch {
+      retry();
+    } finally {
+      pending = false;
+    }
+  }
+  function activity(event) {
+    if (!event.isTrusted || doc.visibilityState !== 'visible') return;
+    if (engaged !== day(clock())) {
+      engaged = day(clock());
+      attempts = 0;
+      retryAt = 0;
+    }
     visit();
   }
-  function activity() {
-    if (day(clock()) !== day(last)) visit();
-  }
   function resume() {
-    if (doc.visibilityState !== 'visible') return;
-    cooldown = 0;
-    retry();
+    if (!ready()) return;
+    attempts = 0;
+    visit();
   }
-  doc.addEventListener('visibilitychange', resume);
+  // No page-load, synthetic scroll, prefetch, or background-only visit.
+  for (const name of ['pointerdown', 'touchstart', 'keydown', 'wheel'])
+    doc.addEventListener(name, activity, { passive: true, capture: true });
+  doc.addEventListener('visibilitychange', () => {
+    if (doc.visibilityState !== 'visible' && timer) {
+      win.clearTimeout(timer);
+      timer = undefined;
+    } else resume();
+  });
   win.addEventListener('pageshow', resume);
   win.addEventListener('online', resume);
-  win.addEventListener('focus', visit);
-  for (const name of ['pointerdown', 'keydown', 'scroll'])
-    doc.addEventListener(name, activity, { passive: true, capture: true });
-  visit();
 }
 
 async function showVisitStatus(base, win, doc) {
@@ -114,7 +157,7 @@ async function showVisitStatus(base, win, doc) {
   const abort = new AbortController();
   const timer = win.setTimeout(() => abort.abort(), 10000);
   try {
-    const res = await win.fetch(base + '/visit-status', {
+    const res = await win.fetch(base + '/visit-status-v2', {
       method: 'POST',
       body: id,
       signal: abort.signal,
@@ -124,10 +167,10 @@ async function showVisitStatus(base, win, doc) {
     const { status } = await res.json();
     message.textContent =
       {
-        unknown: 'Сервер ещё не получал визитов с этим идентификатором.',
-        missing: 'Прошлые визиты есть. За сегодня по Москве визит не зарегистрирован.',
-        returning: 'Сегодняшний визит учтён. Этот браузер входит в число вернувшихся.',
-        new: 'Сегодняшний визит учтён. До сегодняшнего дня по Москве у сервера нет визитов с этим идентификатором.',
+        unknown: 'У сервера ещё нет проверенных визитов этого браузера.',
+        missing: 'Прошлые проверенные визиты есть. Сегодня активность ещё не подтверждена.',
+        returning: 'Сегодняшний визит подтверждён. Этот браузер входит в число вернувшихся.',
+        new: 'Сегодняшний визит подтверждён. До сегодняшнего дня проверенных визитов этого браузера нет.',
       }[status] || 'Не удалось определить статус.';
   } catch {
     message.textContent = 'Не удалось получить ответ сервера статистики. Проверьте подключение и повторите проверку.';

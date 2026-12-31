@@ -2,7 +2,7 @@
 //   POST /tg     — webhook Telegram: /start — приветствие и кнопка «Открыть календарь»; /summary — виджет «Сводка» (sendWidget) и его запросы (widget_query);
 //                  /stats — статистика, только владельцу (OWNER_ID); /ideas — идеи читателей, только владельцу (листать и удалять).
 //   POST /hit    — мини-приложение при открытии присылает Telegram.WebApp.initData; подпись проверяется по токену бота.
-//   POST /visit  — заход на сайт в браузере: анонимный id, в базе только хэш (src=web). В /stats это отдельно от бота.
+//   POST /visit-ticket + /visit-verified — проверенный визит браузера; /visit оставлен без записи для старых клиентов. /stats раздельно сайт и бот.
 //   POST /idea   — текст идеи. С верной initData сохраняются имя и ник, без подписи — «сайт».
 //                  Если телефон не достучался до сервера, мини-приложение открывает t.me/…?start=iz… (idea_pack.mjs).
 //   GET  /setup  — один раз после деплоя: webhook и меню команд (/stats видно только владельцу). Ключ — секрет webhook.
@@ -110,6 +110,13 @@ export async function stats(db, now = Math.floor(Date.now() / 1000)) {
   return {
     link: await countUsers(db, '1', now, 'owner_visits'),
     site: await countUsers(db, "src = 'web'", now),
+    verified: await countUsers(db, '1', now, 'verified_visits'),
+    legacyToday: +(
+      await db
+        .prepare('SELECT COUNT(*) AS n FROM verified_visits WHERE legacy=1 AND first_seen>=?')
+        .bind(dayStart(now))
+        .first()
+    ).n,
     bot: await countUsers(db, "src <> 'web'", now),
   };
 }
@@ -124,11 +131,13 @@ export function statsText(s, now = Date.now()) {
   return [
     `📊 Пользователи — ${when}`,
     '',
-    'Сайт',
-    `Активные за сегодня: ${s.site.day}`,
-    `  • Впервые зашли сегодня: ${s.site.new_today}`,
-    `  • Вернулись с прошлых дней: ${s.site.day - s.site.new_today}`,
-    ...periods(s.site),
+    'Сайт · проверенные устройства',
+    `Активные за сегодня: ${s.verified.day}`,
+    `  • Новые за сегодня: ${s.verified.new_today - s.legacyToday}`,
+    `  • Вернулись с прошлых дней: ${s.verified.day - s.verified.new_today}`,
+    `  • Ранее учтены, впервые проверены: ${s.legacyToday}`,
+    ...periods(s.verified).map((line) => line.replace('пользователей', 'устройств')),
+    `Прежний счётчик (не проверен): ${s.site.total}`,
     '',
     'Бот',
     `Новые за сегодня: ${s.bot.new_today}`,
@@ -896,6 +905,86 @@ export async function sendTestMyNotify(env, chatId, scope = { ym: '2026-11' }, s
   };
 }
 
+// Визит после реального взаимодействия: выдача краткоживущего билета, затем подтверждение.
+// Origin/UA — фильтры, не доказательство человека. Дневной лимит только для новых ID;
+// ранее подтвержденные устройства не ограничиваются общей сетью.
+const NEW_PER_NETWORK_DAY = 12;
+const VISIT_WAIT = 3;
+const VISIT_TTL = 15 * 60;
+function visitNetwork(req) {
+  const ip = (req.headers.get('cf-connecting-ip') || '').replace(/^::ffff:(?=[0-9.]+$)/i, '');
+  if (!ip || !/^[0-9a-f:.]+$/i.test(ip)) return null;
+  if (!ip.includes(':')) return ip;
+  // IPv6 /64: смена временного адреса в одной сети не обходит лимит.
+  const [left, right] = ip.toLowerCase().split('::');
+  const l = left ? left.split(':') : [],
+    r = right ? right.split(':') : [];
+  const parts = right === undefined ? l : [...l, ...Array(Math.max(0, 8 - l.length - r.length)).fill('0'), ...r];
+  if (parts.length !== 8 || parts.some((x) => !/^[0-9a-f]{1,4}$/.test(x))) return null;
+  return parts
+    .slice(0, 4)
+    .map((x) => x.padStart(4, '0'))
+    .join(':');
+}
+async function verifiedVisit(req, env, url, now) {
+  const fail = (status) => new Response(null, { status, headers: cors });
+  const network = visitNetwork(req);
+  const ua = req.headers.get('user-agent') || '';
+  const mode = req.headers.get('sec-fetch-mode');
+  if (
+    req.headers.get('origin') !== ORIGIN ||
+    !network ||
+    !ua ||
+    /bot|crawler|spider|headless|curl|python|wget|httpclient/i.test(ua) ||
+    (mode && mode !== 'cors') ||
+    req.cf?.botManagement?.verifiedBot ||
+    (req.cf?.botManagement?.score > 0 && req.cf.botManagement.score < 10)
+  )
+    return fail(403);
+  const body = (await req.text()).trim();
+  if (body.length > 160) return fail(400);
+  const [id, ticket, extra] = body.split(' ');
+  if (!/^[a-zA-Z0-9_-]{16,64}$/.test(id) || extra !== undefined) return fail(400);
+  const secret = await salt(env.DB);
+  const day = dayStart(now);
+  const net = hex(await hmac(secret, `visit-net:${day}:${network}`));
+  const signature = async (issued) => hex(await hmac(secret, `visit-v2:${id}:${net}:${issued}`));
+  if (url.pathname === '/visit-ticket') {
+    if (ticket !== undefined) return fail(400);
+    return new Response(`${now}.${await signature(now)}`, { headers: { ...cors, 'Cache-Control': 'no-store' } });
+  }
+  const match = /^(\d{10})\.([a-f0-9]{64})$/.exec(ticket || '');
+  if (!match) return fail(400);
+  const issued = Number(match[1]);
+  if (
+    dayStart(issued) !== day ||
+    now - issued < VISIT_WAIT ||
+    now - issued > VISIT_TTL ||
+    match[2] !== (await signature(issued))
+  )
+    return fail(403);
+  const uid = await userHash(env.DB, `web:${id}`);
+  // Одна SQL-команда: параллельные новые ID не могут превысить лимит.
+  await env.DB.prepare(
+    `INSERT INTO verified_visits(uid,first_seen,last_seen,legacy,first_net)
+     SELECT ?1,?2,?2,EXISTS(SELECT 1 FROM users WHERE uid=?1 AND src='web' AND first_seen<?3),?4
+     WHERE EXISTS(SELECT 1 FROM verified_visits WHERE uid=?1)
+        OR (SELECT COUNT(*) FROM verified_visits WHERE first_net=?4)< ?5
+     ON CONFLICT(uid) DO UPDATE SET last_seen=MAX(last_seen,excluded.last_seen)`,
+  )
+    .bind(uid, now, day, net, NEW_PER_NETWORK_DAY)
+    .run();
+  if (!(await env.DB.prepare('SELECT uid FROM verified_visits WHERE uid=?').bind(uid).first())) return fail(429);
+  if (url.searchParams.get('ref') === 'owner') {
+    await env.DB.prepare(
+      'INSERT INTO owner_visits(uid,first_seen,last_seen) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET last_seen=MAX(last_seen,excluded.last_seen)',
+    )
+      .bind(uid, now, now)
+      .run();
+  }
+  return fail(204);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -906,15 +995,24 @@ export default {
       if (u && !u.is_bot) await record(env.DB, String(u.id), 'app');
       return new Response(null, { status: 204, headers: cors });
     }
-    if (url.pathname === '/visit' || url.pathname === '/visit-status') {
+    if (url.pathname === '/visit-ticket' || url.pathname === '/visit-verified') {
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      if (req.method !== 'POST') return new Response(null, { status: 405, headers: cors });
+      return verifiedVisit(req, env, url, Math.floor(Date.now() / 1000));
+    }
+    if (url.pathname === '/visit' || url.pathname === '/visit-status' || url.pathname === '/visit-status-v2') {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       if (req.method !== 'POST') return new Response('method', { status: 405, headers: cors });
       const id = (await req.text()).trim().slice(0, 80);
       if (!/^[a-zA-Z0-9_-]{16,64}$/.test(id)) return new Response('bad', { status: 400, headers: cors });
       const now = Math.floor(Date.now() / 1000);
-      if (url.pathname === '/visit-status') {
+      if (url.pathname !== '/visit') {
         const uid = await userHash(env.DB, `web:${id}`);
-        const row = await env.DB.prepare("SELECT first_seen,last_seen FROM users WHERE uid=? AND src='web'")
+        const row = await env.DB.prepare(
+          url.pathname === '/visit-status-v2'
+            ? 'SELECT first_seen,last_seen FROM verified_visits WHERE uid=?'
+            : "SELECT first_seen,last_seen FROM users WHERE uid=? AND src='web'",
+        )
           .bind(uid)
           .first();
         const start = dayStart(now);
@@ -927,14 +1025,7 @@ export default {
               : 'new';
         return Response.json({ status }, { headers: { ...cors, 'Cache-Control': 'no-store' } });
       }
-      const uid = await record(env.DB, `web:${id}`, 'web', now);
-      if (url.searchParams.get('ref') === 'owner') {
-        await env.DB.prepare(
-          'INSERT INTO owner_visits(uid,first_seen,last_seen) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET last_seen=MAX(last_seen,excluded.last_seen)',
-        )
-          .bind(uid, now, now)
-          .run();
-      }
+      // Старые кэшированные клиенты не пополняют прежний непроверенный счетчик.
       return new Response(null, { status: 204, headers: cors });
     }
     if (url.pathname === '/sub') {
@@ -1153,6 +1244,12 @@ export default {
   },
   // cron: каждые 15 минут — уведомления подписчикам (events.json); 08:30 МСК (30 5 * * *) — «Мои интересы» за вчера
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(
+      env.DB.prepare('UPDATE verified_visits SET first_net=NULL WHERE first_net IS NOT NULL AND first_seen<?')
+        .bind(dayStart(Math.floor(Date.now() / 1000)))
+        .run()
+        .catch(() => {}),
+    );
     ctx.waitUntil(
       (async () => {
         if ((event && event.cron) === MY_NOTIFY_CRON) {

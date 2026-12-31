@@ -54,3 +54,15 @@ CREATE TABLE IF NOT EXISTS owner_visits (
   first_seen INTEGER NOT NULL,
   last_seen INTEGER NOT NULL
 );
+
+-- Проверенные посещения: отдельная история, предыдущие анонимные визиты не считаются подтвержденными.
+-- first_net: соленый дневной псевдоним сети только для лимита новых устройств; удаляется после суток.
+CREATE TABLE IF NOT EXISTS verified_visits (
+  uid TEXT PRIMARY KEY,
+  first_seen INTEGER NOT NULL,
+  last_seen INTEGER NOT NULL,
+  legacy INTEGER NOT NULL DEFAULT 0,
+  first_net TEXT
+);
+CREATE INDEX IF NOT EXISTS verified_visits_first_net ON verified_visits(first_net);
+CREATE INDEX IF NOT EXISTS verified_visits_last ON verified_visits(last_seen);
