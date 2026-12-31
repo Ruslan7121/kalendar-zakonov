@@ -92,7 +92,7 @@ for (const id of [11, 12, 13, 11]) assert.equal((await hit(await init(id))).stat
 await hit('user=%7B%22id%22%3A99%7D&hash=deadbeef');
 let s = await W.stats(DB);
 const z = { total: 0, new_today: 0, day: 0, week: 0, month: 0 };
-const asBot = (b) => ({ site: { ...z, latest: null }, link: { ...z }, bot: b });
+const asBot = (b) => ({ site: { ...z, latest: null }, link: { ...z }, verified: { ...z }, legacyToday: 0, bot: b });
 assert.deepEqual(s, asBot({ total: 3, new_today: 3, day: 3, week: 3, month: 3 }), JSON.stringify(s));
 assert.ok(
   !sq
@@ -115,78 +115,103 @@ assert.match(
   W.statsText(s),
   /Бот\nНовые за сегодня: 3\nАктивные за сегодня: 4\nАктивные за 7 дней: 4\nАктивные за 30 дней: 5\nВсего пользователей: 5/,
 );
-// сайт: анонимный id, повтор не плодит пользователя, сырой id в базе не лежит
+// Архив старой статистики сохраняется, но его больше нельзя пополнить через старый endpoint.
 const visit = (id) => W.default.fetch(new Request('https://bot.example/visit', { method: 'POST', body: id }), env);
-assert.equal((await visit('short')).status, 400, 'короткий id сайта принят');
-assert.equal((await visit('a'.repeat(32))).status, 204);
-assert.equal((await visit('a'.repeat(32))).status, 204);
-assert.equal((await visit('b'.repeat(32))).status, 204);
-s = await W.stats(DB, now);
-assert.ok(s.site.latest >= now - 10);
-assert.deepEqual(
-  s.site,
-  { latest: s.site.latest, total: 2, new_today: 2, day: 2, week: 2, month: 2 },
-  JSON.stringify(s.site),
-);
-assert.equal(s.bot.total, 5, 'посетители сайта попали в бота');
-assert.equal(sq.prepare("SELECT COUNT(*) AS n FROM users WHERE src = 'web'").get().n, 2);
-const visitSalt = sq.prepare("SELECT v FROM meta WHERE k = 'salt'").get().v;
-const visitHashes = ['a', 'b'].map((ch) =>
-  createHash('sha256')
-    .update(`${visitSalt}:web:${ch.repeat(32)}`)
-    .digest('hex'),
-);
-assert.deepEqual(
-  sq
-    .prepare("SELECT uid FROM users WHERE src = 'web' ORDER BY uid")
-    .all()
-    .map((r) => r.uid),
-  visitHashes.sort(),
-  'в базе должны храниться только хэши id посетителей сайта',
-);
-assert.match(W.statsText(s), /Сайт\nАктивные за сегодня: 2\n {2}• Впервые зашли сегодня: 2[\s\S]*\n\nБот\n/);
-
-const checkVisit = async (id) =>
-  (
-    await W.default.fetch(new Request('https://bot.example/visit-status', { method: 'POST', body: id.repeat(32) }), env)
-  ).json();
-assert.deepEqual(await checkVisit('c'), { status: 'unknown' });
-assert.deepEqual(await checkVisit('a'), { status: 'new' });
-const tagged = () =>
-  W.default.fetch(new Request('https://bot.example/visit?ref=owner', { method: 'POST', body: 'a'.repeat(32) }), env);
-await tagged();
-await tagged();
-s = await W.stats(DB);
-assert.equal(s.site.total, 2);
-assert.equal(s.link.total, 1);
-assert.equal(s.link.new_today, 1);
-assert.match(W.statsText(s), /Вернулись с прошлых дней: 0/);
-const midnight = Math.floor((now + 10800) / 86400) * 86400 - 10800;
-for (const table of ['users', 'owner_visits']) {
-  sq.prepare(`UPDATE ${table} SET first_seen=?,last_seen=? WHERE uid IN (SELECT uid FROM owner_visits)`).run(
-    midnight - 1,
-    midnight - 1,
+assert.equal((await visit('short')).status, 400);
+await W.record(DB, 'web:' + 'a'.repeat(32), 'web', now - 86400);
+await W.record(DB, 'web:' + 'b'.repeat(32), 'web', now);
+assert.equal((await visit('c'.repeat(32))).status, 204);
+assert.equal((await W.stats(DB)).site.total, 2);
+assert.equal((await W.stats(DB)).verified.total, 0);
+const actualNow = Date.now;
+let ts = (Math.floor((now + 10800) / 86400) * 86400 - 10800 + 3600) * 1000;
+Date.now = () => ts;
+try {
+  const head = {
+    origin: 'https://ruslan7121.github.io',
+    'cf-connecting-ip': '192.0.2.1',
+    'user-agent': 'Mozilla/5.0 Safari/605.1',
+    'sec-fetch-mode': 'cors',
+  };
+  const req = (path, body, headers = head) =>
+    W.default.fetch(new Request('https://bot.example/' + path, { method: 'POST', body, headers }), env);
+  const id = (ch) => ch.repeat(32);
+  const ticket = async (v, headers = head) => {
+    const r = await req('visit-ticket', v, headers);
+    assert.equal(r.status, 200);
+    return r.text();
+  };
+  const check = (v, t, headers = head) => req('visit-verified', v + ' ' + t, headers);
+  assert.equal((await req('visit-ticket', id('x'), { ...head, origin: 'https://unrelated.invalid' })).status, 403);
+  assert.equal((await req('visit-ticket', id('x'), { ...head, 'user-agent': 'HeadlessChrome' })).status, 403);
+  assert.equal((await req('visit-ticket', id('x'), {})).status, 403);
+  const first = await ticket(id('a'));
+  const fresh = await ticket(id('c'));
+  assert.equal((await check(id('a'), first)).status, 403, 'без серверного ожидания');
+  ts += 4000;
+  assert.equal((await check(id('d'), fresh)).status, 403, 'билет не переносится на другой ID');
+  assert.equal(
+    (await check(id('a'), first, { ...head, 'cf-connecting-ip': '192.0.2.2' })).status,
+    403,
+    'билет не переносится на другую сеть',
   );
+  assert.equal((await check(id('a'), first)).status, 204);
+  assert.equal((await check(id('a'), first)).status, 204);
+  assert.equal((await check(id('c'), fresh)).status, 204);
+  s = await W.stats(DB, Math.floor(ts / 1000));
+  assert.equal(s.verified.day, 2);
+  assert.equal(s.legacyToday, 1);
+  assert.match(
+    W.statsText(s),
+    /Новые за сегодня: 1\n {2}• Вернулись с прошлых дней: 0\n {2}• Ранее учтены, впервые проверены: 1/,
+  );
+  const checkStatus = async (v) => (await req('visit-status-v2', v)).json();
+  assert.deepEqual(await checkStatus(id('a')), { status: 'new' });
+  assert.deepEqual(await checkStatus(id('b')), { status: 'unknown' });
+  // Flood from one network: first two accepted, ten more accepted, remaining blocked, also under parallel requests.
+  const extra = Array.from({ length: 15 }, (_, i) => 'extra_' + String(i).padStart(26, '0'));
+  const tickets = await Promise.all(extra.map((v) => ticket(v)));
+  ts += 4000;
+  const results = await Promise.all(extra.map((v, i) => check(v, tickets[i])));
+  assert.equal(results.filter((r) => r.status === 204).length, 10);
+  assert.equal(results.filter((r) => r.status === 429).length, 5);
+  assert.equal((await W.stats(DB, Math.floor(ts / 1000))).verified.total, 12);
+  // A different network is not penalized.
+  const other = { ...head, 'cf-connecting-ip': '192.0.2.2' };
+  const otherTicket = await ticket(id('z'), other);
+  ts += 4000;
+  assert.equal((await check(id('z'), otherTicket, other)).status, 204);
+  // Following day: same verified device counts as returning, not new, even if its network changes.
+  ts += 86400000;
+  assert.equal((await check(id('a'), first)).status, 403, 'истекший билет');
+  let t = await ticket(id('a'), other);
+  ts += 4000;
+  assert.equal((await check(id('a'), t, other)).status, 204);
+  assert.deepEqual(await checkStatus(id('a')), { status: 'returning' });
+  s = await W.stats(DB, Math.floor(ts / 1000));
+  assert.equal(s.verified.day, 1);
+  assert.equal(s.verified.new_today, 0);
+  assert.equal(s.verified.total, 13);
+  const salt = sq.prepare("SELECT v FROM meta WHERE k='salt'").get().v;
+  const hash = createHash('sha256')
+    .update(`${salt}:web:${id('a')}`)
+    .digest('hex');
+  assert.ok(sq.prepare('SELECT uid FROM verified_visits WHERE uid=?').get(hash));
+  const own = await ticket(id('a'), other);
+  ts += 4000;
+  assert.equal((await req('visit-verified?ref=owner', id('a') + ' ' + own, other)).status, 204);
+  assert.equal((await W.stats(DB, Math.floor(ts / 1000))).link.day, 1);
+  assert.equal(s.site.total, 2, 'история не меняется');
+  assert.match(W.statsText(s), /Новые за сегодня: 0\n {2}• Вернулись с прошлых дней: 1/);
+  assert.ok(
+    sq
+      .prepare('SELECT uid,first_net FROM verified_visits')
+      .all()
+      .every((r) => /^[a-f0-9]{64}$/.test(r.uid) && /^[a-f0-9]{64}$/.test(r.first_net)),
+  );
+} finally {
+  Date.now = actualNow;
 }
-assert.deepEqual(await checkVisit('a'), { status: 'missing' });
-assert.deepEqual(await checkVisit('a'), { status: 'missing' });
-await visit('a'.repeat(32));
-assert.deepEqual(await checkVisit('a'), { status: 'returning' });
-s = await W.stats(DB);
-assert.equal(s.link.day, 0);
-assert.equal(s.site.day - s.site.new_today, 1);
-await tagged();
-await tagged();
-s = await W.stats(DB);
-assert.equal(s.link.day, 1);
-assert.equal(s.link.new_today, 0);
-assert.match(
-  W.statsText(s),
-  /Сайт\nАктивные за сегодня: 2\n {2}• Впервые зашли сегодня: 1\n {2}• Вернулись с прошлых дней: 1/,
-);
-assert.doesNotMatch(W.statsText(s), /ref=owner|последнего визита|Вернулись —/);
-assert.equal(s.site.total, 2);
-assert.equal(s.bot.total, 5);
 
 // webhook
 const sec = await W.webhookSecret(TOKEN);

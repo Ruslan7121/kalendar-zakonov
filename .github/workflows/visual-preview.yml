@@ -38,7 +38,7 @@ jobs:
                 for (const theme of ['light','dark']) {
                   const context = await browser.newContext({viewport, colorScheme:theme, isMobile:device==='phone', hasTouch:device==='phone', deviceScaleFactor:device==='phone'?3:1, locale:'ru-RU', timezoneId:'Europe/Moscow'});
                   const page = await context.newPage();
-                  const response = await page.goto('https://ruslan7121.github.io/kalendar-zakonov/',{waitUntil:'domcontentloaded'});
+                  const response = await page.goto('https://ruslan7121.github.io/kalendar-zakonov/?noanalytics=1',{waitUntil:'domcontentloaded'});
                   if (!response || !response.ok()) throw Error('Published site unavailable');
                   await page.locator('[data-theme-switch]').first().waitFor({timeout:60000});
                   for (const [key,label] of pages) {
