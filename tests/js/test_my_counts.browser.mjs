@@ -30,9 +30,15 @@ if (!CHROME) {
   process.exit(0);
 }
 
-// сводка бота из тех же данных
+// Сводка строится на ту же фиксированную дату, что и ноябрьский сценарий.
+const TODAY = Date.parse('2026-12-04T09:30:00+03:00');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kz-cnt-'));
-execFileSync('node', [path.join(ROOT, 'web', 'extras.mjs'), tmp], { stdio: 'pipe' });
+const clock = path.join(tmp, 'clock.mjs');
+fs.writeFileSync(
+  clock,
+  `const R = Date; globalThis.Date = class extends R { constructor(...a) { super(...(a.length ? a : [${TODAY}])); } static now() { return ${TODAY}; } };`,
+);
+execFileSync('node', ['--import', clock, path.join(ROOT, 'web', 'extras.mjs'), tmp], { stdio: 'pipe' });
 const SUM = JSON.parse(fs.readFileSync(path.join(tmp, 'feed', 'summary.json'), 'utf8'));
 assert.ok(SUM.mp.length > 0 && SUM.ml.length > 0, 'в summary.json нет mp/ml');
 
@@ -71,7 +77,6 @@ dates.sort((a, b) => ts(b) - ts(a));
 const atNoon = (d) => Date.UTC(+d.slice(6), +d.slice(3, 5) - 1, +d.slice(0, 2), 9); // 12:00 МСК
 // «сейчас» в браузере и в боте одно и то же; прошлую неделю/день deep-link сайта не открывает (неделя «сейчас» отсчитывается от последней недели с голосованиями),
 // поэтому день и неделя проверяются в последний день с голосованиями и «сегодня» 04.12
-const TODAY = Date.parse('2026-12-04T09:30:00+03:00');
 const lastVote = dates[0];
 const CASES = [
   { now: TODAY, month: '2026-11', per: 'm', name: 'ноябрь (TEST_MONTH), сегодня 04.12' },
@@ -214,7 +219,7 @@ try {
   } catch {}
   ch.kill('SIGKILL');
   SITE.close();
-  SV.setTestMonth('2026-11');
+  SV.setTestMonth(null);
   setTimeout(() => fs.rmSync(prof, { recursive: true, force: true }), 500);
 }
 if (process.env.GD_VERBOSE) console.log(ROWS.join('\n'));
