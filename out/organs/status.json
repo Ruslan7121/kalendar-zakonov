@@ -1,20 +1,20 @@
 {
- "run": "31.12.2026 01:17 МСК",
+ "run": "31.12.2026 02:45 МСК",
  "window": [
-  "24.12.2026",
-  "31.12.2026"
+  "27.12.2026",
+  "30.12.2026"
  ],
  "ahead_to": "03.01.2027",
  "sources": {
   "pres_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=president",
    "status": "ok",
-   "n": 200
+   "n": 100
   },
   "gov_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=government",
    "status": "ok",
-   "n": 200
+   "n": 100
   },
   "economy_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&SignatoryAuthorityId=59ad7c35-7d14-424e-b305-f964615734bd",
@@ -69,7 +69,7 @@
   "foiv_daily": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=federal_authorities&periodType=daily",
    "status": "ok",
-   "n": 5
+   "n": 15
   },
   "cbr_news": {
    "url": "https://www.cbr.ru/rss/RssNews",
@@ -104,7 +104,7 @@
   "minfin_pravo": {
    "url": "http://publication.pravo.gov.ru/documents/foiv283/monthly",
    "status": "ok",
-   "n": 29
+   "n": 30
   },
   "sf_meetings": {
    "url": "http://council.gov.ru/activity/meetings/",
@@ -126,6 +126,6 @@
    "why": "https://minjust.gov.ru/ru/documents/projects/ отвечает HTTP 200, в HTML нет списка проектов"
   }
  },
- "new": 5,
+ "new": 0,
  "total": 2397
 }
