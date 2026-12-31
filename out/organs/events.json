@@ -1,5 +1,77 @@
 [
  {
+  "id": "mintrud:https://mintrud.gov.ru/social/family/364#01.01.2027",
+  "o": "mintrud",
+  "d": "01.01.2027",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "С Нового года увеличится число оплачиваемых дней больничного при уходе за ребенком",
+  "u": "https://mintrud.gov.ru/social/family/364"
+ },
+ {
+  "id": "mintrud:https://mintrud.gov.ru/social/living-standard/50#01.01.2027",
+  "o": "mintrud",
+  "d": "01.01.2027",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "С 1 января МРОТ в России составляет 28 935 рублей",
+  "u": "https://mintrud.gov.ru/social/living-standard/50"
+ },
+ {
+  "id": "mintrud:https://mintrud.gov.ru/pensions/increase/19#01.01.2027",
+  "o": "mintrud",
+  "d": "01.01.2027",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "С 1 января 2027 года надбавка к пенсии за работу в сельском хозяйстве будет назначаться беззаявительно",
+  "u": "https://mintrud.gov.ru/pensions/increase/19"
+ },
+ {
+  "id": "mintrud:https://mintrud.gov.ru/social/family/362#01.01.2027",
+  "o": "mintrud",
+  "d": "01.01.2027",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "С 1 января 2027 года выросло единое пособие",
+  "u": "https://mintrud.gov.ru/social/family/362"
+ },
+ {
+  "id": "mintrud:https://mintrud.gov.ru/social/619#01.01.2027",
+  "o": "mintrud",
+  "d": "01.01.2027",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "С 1 февраля более 40 социальных выплат будут проиндексированы по фактической инфляции",
+  "u": "https://mintrud.gov.ru/social/619"
+ },
+ {
+  "id": "mintrud:https://mintrud.gov.ru/social/family/361#01.01.2027",
+  "o": "mintrud",
+  "d": "01.01.2027",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "Ежегодную семейную выплату в 2027 году получат 1,5 млн родителей 3,4 млн детей",
+  "u": "https://mintrud.gov.ru/social/family/361"
+ },
+ {
+  "id": "mintrud:https://mintrud.gov.ru/social/family/363#01.01.2027",
+  "o": "mintrud",
+  "d": "01.01.2027",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "В 2027 году увеличатся максимальные суммы больничных и декретных пособий",
+  "u": "https://mintrud.gov.ru/social/family/363"
+ },
+ {
+  "id": "mintrud:https://mintrud.gov.ru/pensions/increase/18#01.01.2027",
+  "o": "mintrud",
+  "d": "01.01.2027",
+  "ty": "новость",
+  "k": "Новость",
+  "t": "В 2027 году пройдет двухэтапная индексация страховых пенсий",
+  "u": "https://mintrud.gov.ru/pensions/increase/18"
+ },
+ {
   "id": "promtorg:http://publication.pravo.gov.ru/document/0001202612310034#31.12.2026",
   "o": "promtorg",
   "d": "31.12.2026",
@@ -516,6 +588,16 @@
   "k": "Новость",
   "t": "Антон Силуанов подвел итоги года в интервью телеканалу «Россия 24»",
   "u": "https://minfin.gov.ru/ru/press-center/?id_4=40857-anton_siluanov_podvyol_itogi_goda_v_intervyu_telekanalu_rossiya_24"
+ },
+ {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612310132#30.12.2026",
+  "o": "gov",
+  "d": "30.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4272-р от 30.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612310132",
+  "x": "Опубликован 31.12.2026"
  },
  {
   "id": "gov:http://publication.pravo.gov.ru/document/0001202612310128#30.12.2026",
