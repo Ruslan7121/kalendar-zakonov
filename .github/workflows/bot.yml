@@ -26,7 +26,7 @@ jobs:
     outputs:
       deploy: ${{ steps.changed.outputs.deploy }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 2
@@ -49,7 +49,7 @@ jobs:
       OWNER_ID: ${{ secrets.OWNER_ID }}
       WR: npx --yes wrangler@3.99.0
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v4

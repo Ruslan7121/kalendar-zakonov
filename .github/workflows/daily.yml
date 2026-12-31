@@ -55,7 +55,7 @@ jobs:
       TRACK_DAYS: '14'
       TRACK_BUDGET_SEC: '3600'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
