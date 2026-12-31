@@ -1291,6 +1291,16 @@
   "u": "https://www.cbr.ru/Crosscut/LawActs/File/12324"
  },
  {
+  "id": "gov:http://publication.pravo.gov.ru/document/0001202612310132#30.12.2026",
+  "o": "gov",
+  "d": "30.12.2026",
+  "ty": "решение",
+  "k": "Распоряжение",
+  "t": "Распоряжение № 4272-р от 30.12.2026",
+  "u": "http://publication.pravo.gov.ru/document/0001202612310132",
+  "x": "Опубликовано 31.12.2026"
+ },
+ {
   "id": "pres:http://publication.pravo.gov.ru/document/0001202612290028#29.12.2026",
   "o": "pres",
   "d": "29.12.2026",
