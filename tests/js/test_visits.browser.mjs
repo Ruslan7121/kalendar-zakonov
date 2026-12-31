@@ -35,8 +35,8 @@ for (const engine of ['chromium', 'webkit']) {
         url = req.url();
       if (url === pageUrl)
         return route.fulfill({
-          contentType: 'text/html',
-          body: '<button id="go">Открыть</button><script type="module">import {trackVisits} from "./visits.mjs"; trackVisits("https://statistics.invalid"); window.trackerReady=true;</script>',
+          contentType: 'text/html; charset=utf-8',
+          body: '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0}#go{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}</style><button id="go">Открыть</button><script type="module">import {trackVisits} from "./visits.mjs"; trackVisits("https://statistics.invalid"); window.trackerReady=true;</script>',
         });
       if (url === origin + '/kalendar-zakonov/visits.mjs')
         return route.fulfill({ contentType: 'text/javascript', body: script });
@@ -62,7 +62,8 @@ for (const engine of ['chromium', 'webkit']) {
     );
     await page.waitForTimeout(200);
     assert.equal(calls.length, 0);
-    await page.locator('#go').tap();
+    // Fixed mobile viewport; a real touchscreen event, not locator hit-testing.
+    await page.touchscreen.tap(100, 100);
     await page.waitForTimeout(5000);
     assert.equal(calls.length, 2, JSON.stringify(calls));
     assert.equal(calls[0].url, endpoint + '/visit-ticket');
@@ -75,7 +76,8 @@ for (const engine of ['chromium', 'webkit']) {
     await page.reload();
     await page.waitForFunction(() => window.trackerReady === true);
     assert.equal(calls.length, 2);
-    await page.locator('#go').tap();
+    // Fixed mobile viewport; a real touchscreen event, not locator hit-testing.
+    await page.touchscreen.tap(100, 100);
     await page.waitForTimeout(5000);
     assert.equal(calls.length, 4);
     assert.equal(calls[2].body, calls[0].body, 'ID must survive reload');
