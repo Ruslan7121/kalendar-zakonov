@@ -8,7 +8,7 @@ X-WR-CALNAME:Введут электронные паспорта в го
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-3d6b4e89@kalendar-zakonov
-DTSTAMP:20261231T073158Z
+DTSTAMP:20261231T100331Z
 DTSTART;VALUE=DATE:20280101
 DTEND;VALUE=DATE:20280102
 SUMMARY:Вступает в силу: Введут электронные
