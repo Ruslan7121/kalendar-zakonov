@@ -8,7 +8,7 @@ X-WR-CALNAME:Изменили счета для внесения дене
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-73bed67e@kalendar-zakonov
-DTSTAMP:20261231T205254Z
+DTSTAMP:20261231T225254Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
 SUMMARY:Вступает в силу: Изменили счета для 
