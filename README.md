@@ -1,13 +1,65 @@
 # Календарь законов
 
-**Что приняла Госдума сегодня и что из этого коснётся лично вас — простым языком, по официальным источникам.**
+**Знать, что меняется в законах, когда и кого это коснётся.**
 
-👉 **<https://ruslan7121.github.io/kalendar-zakonov/>** — работает на телефоне и компьютере, без регистрации, в светлой и тёмной теме.
-📱 **В Telegram:** [@kalendar_zakonov_bot](https://t.me/kalendar_zakonov_bot) — тот же сайт как мини-приложение.
+[Открыть приложение](https://ruslan7121.github.io/kalendar-zakonov/) · [Открыть в Telegram](https://t.me/kalendar_zakonov_bot) · [English overview](#english-overview)
+
+Бесплатный независимый общественно полезный проект. Работает на телефоне и компьютере, без обязательной регистрации.
+
+## English overview
+
+**Law Calendar (Календарь законов)** is a free, independent civic-tech web application and Telegram Mini App that makes Russian legislative and government information accessible to everyone.
+
+Official information is scattered across legislative tracking systems, voting databases, government websites and lengthy PDFs. Law Calendar brings these sources together in a single mobile-friendly experience. It helps people answer four practical questions: what was proposed, how it was voted on, when a law takes effect, and whom it affects.
+
+### What makes it different
+
+- A calendar of laws already in force and upcoming effective dates, not simply a list of published acts.
+- Parliamentary voting outcomes by reading, with visual breakdowns of votes across factions and a timeline of the bill's progress.
+- Government decisions and official news alongside legislation.
+- Plain-language summaries, impact explanations and, where the source supports it, before-and-after comparisons.
+- Search across the archive, personalized interest filters, shareable cards and calendar reminders.
+
+The distinctive feature is this combination: the legislative process, voting transparency and practical impact in one free interface built for ordinary citizens rather than legal specialists. The product is not an official government service and does not provide individualized legal advice.
+
+### Built with AI, maintained with engineering discipline
+
+The project is independently led by a technical manager without a professional software engineering background. Codex and other AI tools help with coding, review, debugging, data processing, test development and maintenance. The owner directs product decisions and verifies the result.
+
+React, TypeScript and Python power the application; GitHub Actions automate data collection, validation, testing and deployment to GitHub Pages. Chrome and WebKit regression tests protect the mobile experience. An AI-assisted editorial workflow summarizes official documents, checks factual details against primary sources and flags missing or unverified information rather than inventing it.
+
+The goal is to make trustworthy legislative information easier to understand and to build a maintainable civic-tech platform with transparent source links and a reproducible data pipeline.
+
+[Live application](https://ruslan7121.github.io/kalendar-zakonov/) · [Telegram Mini App](https://t.me/kalendar_zakonov_bot) · [Source repository](https://github.com/Ruslan7121/kalendar-zakonov) · [Technical quality](docs/QUALITY.md)
+
+## О проекте
+
+«Календарь законов» создан для людей, которым важно понимать, какие решения принимают органы власти и как эти решения связаны с их повседневной жизнью.
+
+Сегодня для этого приходится следить за несколькими официальными ресурсами: искать законопроект, выяснять результаты чтений и голосований, читать объёмные документы и отдельно проверять дату вступления закона в силу. Проект объединяет эту информацию в одной понятной системе.
+
+**Особенность проекта** — не отдельная база документов и не новостной агрегатор, а связь между законодательным процессом, результатом голосования, датой вступления в силу и реальными изменениями для человека. Информация подаётся простым языком с прямыми ссылками на первоисточники.
 
 ![Вступают в силу на компьютере](docs/img/current/desktop-laws.png)
 
-Снимки опубликованной версии от 12 декабря 2026 года
+## Что можно делать в приложении
+
+| Раздел | Возможности |
+|---|---|
+| **Вступают в силу** | Следить за уже действующими и будущими законами по календарю дат, изучать изменения и добавлять события в личный календарь. |
+| **Пленарные заседания** | Смотреть повестку, результаты чтений и голосований, распределение голосов по фракциям и путь законопроекта. Выбирать день, неделю, месяц или год. |
+| **Работа госорганов** | Изучать документы Президента, Правительства, Совета Федерации, Банка России и профильных ведомств за выбранный период. |
+| **Новости** | Читать официальные новости органов власти с переходом к источнику. |
+
+Поиск по тексту, номеру законопроекта и меткам помогает находить нужное в архиве. В разделах законов и голосований можно сохранять наборы интересов, например «Семьи с детьми» или «Предприниматели», и сочетать категории «Для кого», «Тема», «Что меняется». Карточками можно делиться по прямой ссылке.
+
+В карточках есть короткий заголовок, «Суть», «Кого коснётся», сведения о голосовании или документе, а при наличии подтверждённых данных — сравнение «Было / Стало» и путь закона. Законопроект не выдаётся за вступивший в силу закон.
+
+Сайт адаптирован для телефонов, поддерживает светлую и тёмную темы. Пользоваться приложением можно и в Telegram.
+
+### Экраны приложения
+
+Снимки опубликованной версии от 12 декабря 2026 года.
 
 | Раздел | Телефон | Компьютер |
 |---|---|---|
@@ -16,110 +68,83 @@
 | Работа госорганов | [Карта органов](docs/img/current/phone-agencies.png) | [Карта органов](docs/img/current/desktop-agencies.png) |
 | Новости | [Лента](docs/img/current/phone-news.png) | [Лента](docs/img/current/desktop-news.png) |
 
-## Что это
+## Достоверность информации
 
-Госдума, Совет Федерации, Правительство, министерства и Банк России публикуют решения в виде стенограмм, таблиц голосований и PDF-файлов. «Календарь законов» собирает их в одном месте и раскладывает по дням: **что** рассматривали, **как** голосовали (итог, голоса фракций, время), **о чём** законопроект («Суть» и «Кого коснётся») и **когда** закон начнёт действовать.
+- Используются официальные источники, включая подлинные тексты законов и документы органов власти.
+- При подготовке карточек проверяются даты, суммы, номера статей, условия и исключения; при необходимости распознаются сканы официальных документов.
+- Если сведений недостаточно, они не додумываются. Неподтверждённые данные остаются на проверке.
+- Автоматический сбор сверяется с первоисточниками; результаты проверок и ошибки учитываются при последующих обновлениях.
 
-> **Главное правило проекта:** только официальные источники (sozd.duma.gov.ru, vote.duma.gov.ru, kremlin.ru, publication.pravo.gov.ru и другие). Если в источнике чего-то нет, поле остаётся пустым. Ничего не додумывается.
+Проект независимый, не является официальным государственным ресурсом и не заменяет индивидуальную юридическую консультацию.
 
-| Раздел | Что показывает |
-|---|---|
-| **Пленарные заседания** | законопроекты, голосования и итоги за день, неделю, месяц или год. В рамке итогов: таблица по фракциям и кнопки отбора по результату. «?» открывает справку; правая стрелка на последнем заседании открывает статус сегодняшних голосований, если их пока нет. |
-| **Работа госорганов** | документы и заседания органов власти по дням, неделям, месяцам и годам. В длинной ленте сначала видны 24 документа, остальные появляются при прокрутке. Счетчики учитывают весь выбранный период |
-| **Вступают в силу** | лента законов с разделителями по месяцам и годам, в том числе после фильтрации. Метки в каждой группе идут по убыванию числа подходящих законов. Кнопка «Ещё» раскрывает остальные метки. В каждой группе поле «Найти метку» ищет по всем названиям, включая скрытые, и подсвечивает совпадение. Ввод и очистка запроса не меняют выбранные метки и число законов. На телефоне стрелка возврата скрыта, пока видно «Сегодня» |
-| **Новости** | официальные новости органов власти |
+## Как устроен проект
 
-В мобильных «Пленарных заседаниях» поиск по тексту, меткам и включенным наборам «Мои интересы» охватывает весь архив, с разбивкой результатов по месяцам. Ссылки бота сохраняют указанный в них период. В группах фильтров метки идут по числу совпадений, у каждой группы есть поиск и кнопка раскрытия. Чтение и результат в открытой карточке стоят под заголовком, перед фильтрами. В обеих темах первое чтение без заливки, второе с золотистой, третье с оранжевой; в тёмной теме используется тёплый вариант А+. Рамки мобильных карточек: 1,5 px в списке, 2 px в открытой карточке и у окошка с процентом. В открытых карточках кольца показывают долю по цвету результата, а в центре общего кольца указано число голосов.
-
-На телефоне открытую карточку можно закрыть свайпом вниз за ручку или от начала текста. В «Пленарных заседаниях» поиск по меткам использует почти всю область над клавиатурой; после её закрытия фильтры возвращаются под шапку. «Ещё метки» выглядит как соседние метки, но выделено синим, а справа от карточек оставлен отступ под индикатор прокрутки. В «Моих интересах» можно изменить метки сохраненного набора, сохранив его состояние.
-
-Кнопка «?» в шапке открывает справку: короткий обзор и подробный путь по каждому разделу. Она показывает заранее снятые кадры телефона, поэтому нужный экран есть и в тот день, когда на сайте этого момента нет.
-
-Подробное описание функций — [docs/FEATURES.md](docs/FEATURES.md).
-
-Контроль качества, тестирование, публикация и экономия ресурсов — [docs/QUALITY.md](docs/QUALITY.md).
-
-## Как это устроено
+Проект разработан и развивается самостоятельно с помощью Codex и других ИИ-инструментов. Автор определяет цели, дизайн и продуктовые решения, а ИИ помогает реализовывать функции, писать и проверять код, автоматизировать сбор и контролировать качество данных.
 
 ```
-официальные сайты ──► pipeline/ (Python) ──► src/data.ts ──► data/*.json ──► web/build.sh ──► gh-pages ──► сайт
-                         ▲                     ▲ тексты ИИ-агента                  │
-        расписание (GitHub Actions)             bill/, law/, day/, feed/, ics/ ◄───┘ web/extras.mjs
+Официальные источники → сбор (Python) → исходный архив → JSON → React / TypeScript
+                               ↑              ↑                   ↓
+                         GitHub Actions   редактура с ИИ     GitHub Pages
 ```
 
-1. **Сбор.** GitHub Actions по расписанию запускают скрипты `pipeline/`: голосования, календарь, законопроекты, документы органов, новости.
-2. **Тексты.** «Суть», «Кого коснётся» и метки пишет ИИ-агент по пояснительным запискам и официальным текстам ([AGENTS.md](AGENTS.md)).
-3. **Проверка.** Схема данных, типы, стиль кода и тесты, включая браузерные (Chrome и WebKit). Битые данные не публикуются.
-4. **Публикация.** Сборка `web/build.sh` кладётся в ветку `gh-pages` (GitHub Pages) скриптом `pipeline/publish/publish.sh`.
+1. **Сбор данных.** GitHub Actions запускает скрипты по расписанию: результаты голосований, законопроекты, документы органов и новости.
+2. **Редактура.** ИИ-агент готовит понятные описания по официальным текстам и пояснительным запискам согласно [правилам проекта](AGENTS.md).
+3. **Проверка.** Схема данных, типизация, стиль кода, функциональные и браузерные тесты (Chrome и WebKit). Нарушения критических проверок блокируют публикацию; неподготовленные тексты не подменяются догадками.
+4. **Публикация.** Сборка размещается на GitHub Pages штатным конвейером. Данные разделены на индекс и месячные архивы, чтобы не загружать всё сразу на телефоне.
 
-### Что где лежит
+### Структура репозитория
 
-| Путь | Что там |
+| Путь | Назначение |
 |---|---|
-| `src/canvas.tsx`, `src/ui/` | интерфейс календаря на React |
-| `src/data.ts` | исходный архив, который обновляют скрипты |
-| `src/data-merge.ts` | объединение повесток и подготовка записей архива |
-| `src/ui/documents.mjs` | Правила показа документов для интерфейса и сборки |
-| `src/ui/document-period.ts` | Индекс документов по дням и выбор периода |
-| `src/ui/sources.mjs` | Официальные источники и постоянные адреса карточек законов |
-| `data/` | данные сайта: `core.json`, `months/ГГГГ-ММ.json` (целиком), `months/ГГГГ-ММ-v.json` (без документов органов), `index.json` (производные от `src/data.ts`) |
-| `web/` | сборка сайта: `main.tsx`, загрузчик данных `gdx.ts`, выбор месяцев `initial-months.ts`, предварительная загрузка `preload.mjs`, обновление новостей `live.ts`, статические страницы, RSS и `.ics` (`extras.mjs`) |
-| `pipeline/` | `collect/` сбор, `merge/` слияние и сборка данных, `check/` проверки, `publish/` коммит и публикация, `lib/` общая библиотека, `tools/` помощники; `run_daily.sh` — ежедневный прогон |
-| `extracts/` | выжимки пояснительных записок и официальные тексты документов органов |
-| `tests/` | `python/`, `js/` (включая браузерные), `fixtures/`, `run_all.sh` |
-| `bot/` | служба уведомлений в Telegram (пока не подключена) |
-| `docs/` | документация (ниже) |
+| `src/` | React-интерфейс, компоненты, исходный архив `data.ts` и его объединение |
+| `data/` | Производные JSON-данные: `core.json`, `index.json`, месячные архивы |
+| `web/` | Сборка, загрузка данных, новости, статические страницы, RSS и ICS |
+| `pipeline/` | Сбор, проверка, преобразование, публикация и вспомогательные инструменты |
+| `extracts/` | Выжимки и распознанные тексты официальных документов |
+| `tests/` | Тесты Python, JavaScript и браузерные сценарии |
+| `bot/` | Telegram-бот, уведомления и статистика (Cloudflare Worker и D1) |
+| `docs/` | Документация и материалы проекта |
 
-Ветка `main` — исходники, `gh-pages` — собранный сайт (вручную не правится).
+Ветка `main` содержит исходники; `gh-pages` — опубликованную сборку и формируется только штатным скриптом.
 
-## Запуск у себя
+## Запуск локально
 
-Нужны Node.js 22+ и Python 3.10+ (для сбора данных ещё `curl` и `pdftotext`; полный список — `requirements.txt`).
+Нужны Node.js 22+ и Python 3.10+. Для сборщиков данных также требуются `curl`, `pdftotext` и зависимости из `requirements.txt`.
 
 ```bash
 npm ci
-```
-
-```bash
 npm run build
-```
-
-```bash
 npm run serve
 ```
 
-Сайт откроется на http://localhost:8000. Проверки:
+Приложение откроется по адресу http://localhost:8000.
 
 ```bash
 npm run typecheck
-```
-
-```bash
+npm run check:style
 npm test
 ```
 
-```bash
-npm run check:style
-```
-
-Сбор данных за день: `bash pipeline/run_daily.sh 11.11.2026`. Подробнее — [docs/PIPELINE.md](docs/PIPELINE.md).
+Для работы со сборщиками и публикацией см. [описание конвейера](docs/PIPELINE.md).
 
 ## Документация
 
-| Файл | О чём |
+| Файл | Содержание |
 |---|---|
-| [AGENTS.md](AGENTS.md) | инструкция для ИИ-агента: что работает без него, что он делает, правила |
-| [docs/PIPELINE.md](docs/PIPELINE.md) | конвейер: шаги, скрипты, переменные, публикация |
-| [docs/FEATURES.md](docs/FEATURES.md) | возможности сайта, поиск и фильтры, подписки, ссылки с условиями |
-| [docs/BOT_PROMPT.md](docs/BOT_PROMPT.md) | подробные правила текстов и интерфейса |
-| [docs/ACCESS.md](docs/ACCESS.md) | доступ к официальным сайтам |
-| [docs/REFACTORING.md](docs/REFACTORING.md) | история разделения интерфейса и данных |
-| [docs/STATUS.md](docs/STATUS.md) | что не заполнено (создаётся скриптом) |
-| [docs/UI_STABILITY.md](docs/UI_STABILITY.md) | как интерфейс не «прыгает»: клавиатура, слои, тесты |
-| [docs/TOKENS.md](docs/TOKENS.md) | экономия токенов ИИ-агента |
-| [docs/BOT.md](docs/BOT.md) | служба уведомлений в Telegram |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | журнал изменений |
+| [FEATURES.md](docs/FEATURES.md) | Возможности приложения, поиск, фильтры и примеры |
+| [QUALITY.md](docs/QUALITY.md) | Контроль качества, тестирование, публикация |
+| [PIPELINE.md](docs/PIPELINE.md) | Конвейер данных и сборка |
+| [AGENTS.md](AGENTS.md) | Инструкции для ИИ-агентов |
+| [BOT_PROMPT.md](docs/BOT_PROMPT.md) | Правила редакторской работы |
+| [ACCESS.md](docs/ACCESS.md) | Доступ к официальным источникам |
+| [REFACTORING.md](docs/REFACTORING.md) | История архитектурных изменений |
+| [STATUS.md](docs/STATUS.md) | Состояние наполнения (формируется скриптом) |
+| [UI_STABILITY.md](docs/UI_STABILITY.md) | Стабильность интерфейса и мобильные тесты |
+| [TOKENS.md](docs/TOKENS.md) | Экономия ресурсов ИИ |
+| [BOT.md](docs/BOT.md) | Telegram-бот и уведомления |
+| [ANALYTICS.md](docs/ANALYTICS.md) | Правила учёта посещаемости |
+| [CHANGELOG.md](docs/CHANGELOG.md) | Журнал изменений |
 
-## Источники
+## Первоисточники
 
-[sozd.duma.gov.ru](https://sozd.duma.gov.ru) · [vote.duma.gov.ru](http://vote.duma.gov.ru) · [duma.gov.ru](http://duma.gov.ru) · [council.gov.ru](http://council.gov.ru) · [government.ru](http://government.ru) · [kremlin.ru](http://kremlin.ru) · [publication.pravo.gov.ru](http://publication.pravo.gov.ru) · [cbr.ru](https://www.cbr.ru) · [minfin.gov.ru](https://minfin.gov.ru) · [mintrud.gov.ru](https://mintrud.gov.ru) · [minjust.gov.ru](https://minjust.gov.ru)
+[СОЗД](https://sozd.duma.gov.ru) · [Голосования Госдумы](http://vote.duma.gov.ru) · [Госдума](http://duma.gov.ru) · [Совет Федерации](http://council.gov.ru) · [Правительство](http://government.ru) · [Президент](http://kremlin.ru) · [Официальное опубликование](http://publication.pravo.gov.ru) · [Банк России](https://www.cbr.ru) · [Минфин](https://minfin.gov.ru) · [Минтруд](https://mintrud.gov.ru) · [Минюст](https://minjust.gov.ru)
