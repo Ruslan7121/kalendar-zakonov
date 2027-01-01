@@ -1,15 +1,15 @@
 {
- "run": "01.01.2027 21:46 МСК",
+ "run": "02.01.2027 01:20 МСК",
  "window": [
-  "29.12.2026",
-  "01.01.2027"
+  "26.12.2026",
+  "02.01.2027"
  ],
- "ahead_to": "04.01.2027",
+ "ahead_to": "05.01.2027",
  "sources": {
   "pres_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=president",
    "status": "ok",
-   "n": 100
+   "n": 200
   },
   "gov_pravo": {
    "url": "http://publication.pravo.gov.ru/api/Documents?block=government",
