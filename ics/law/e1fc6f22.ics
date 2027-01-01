@@ -8,7 +8,7 @@ X-WR-CALNAME:Переведут пенсионные накопления
 X-WR-TIMEZONE:Europe/Moscow
 BEGIN:VEVENT
 UID:law-e1fc6f22@kalendar-zakonov
-DTSTAMP:20270101T162653Z
+DTSTAMP:20270101T173511Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
 SUMMARY:Вступает в силу: Переведут пенсионн
