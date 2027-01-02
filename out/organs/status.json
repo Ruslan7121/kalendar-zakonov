@@ -1,5 +1,5 @@
 {
- "run": "02.01.2027 04:39 МСК",
+ "run": "02.01.2027 05:58 МСК",
  "window": [
   "29.12.2026",
   "01.01.2027"
@@ -88,8 +88,8 @@
   },
   "mintrud_news": {
    "url": "https://mintrud.gov.ru/news/news/list",
-   "status": "blocked:нет соединения (curl 28)",
-   "n": 0
+   "status": "ok",
+   "n": 12
   },
   "minfin_news": {
    "url": "https://minfin.gov.ru/ru/press-center/",
