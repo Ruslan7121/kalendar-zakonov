@@ -123,6 +123,7 @@ await W.record(DB, 'web:' + 'b'.repeat(32), 'web', now);
 assert.equal((await visit('c'.repeat(32))).status, 204);
 assert.equal((await W.stats(DB)).site.total, 2);
 assert.equal((await W.stats(DB)).verified.total, 0);
+assert.match(W.statsText(await W.stats(DB)), /Пока нет подтверждённых визитов/);
 const actualNow = Date.now;
 let ts = (Math.floor((now + 10800) / 86400) * 86400 - 10800 + 3600) * 1000;
 Date.now = () => ts;

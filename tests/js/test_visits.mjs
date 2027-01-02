@@ -17,7 +17,9 @@ const win = new Surface(),
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 let now = Date.parse('2026-12-12T20:59:45Z'),
   seq = 0,
-  fail = false;
+  fail = false,
+  rejectTicket = 0,
+  rejectConfirm = 0;
 Object.assign(win, {
   navigator: { onLine: true },
   location: { search: '?ref=owner' },
@@ -31,6 +33,8 @@ Object.assign(win, {
   fetch: async (url, init) => {
     calls.push([url, init.body]);
     if (fail) return { ok: false, status: 503 };
+    const rejection = url.endsWith('/visit-ticket') ? rejectTicket : rejectConfirm;
+    if (rejection) return { ok: false, status: rejection };
     return url.endsWith('/visit-ticket')
       ? { ok: true, status: 200, text: async () => 'ticket' }
       : { ok: true, status: 204, json: async () => ({ status: 'returning' }) };
@@ -89,6 +93,27 @@ fail = false;
 await tick(15000);
 await tick(4000);
 assert.equal(calls.at(-1)[1], id + ' ticket');
+// A rejection must not suppress the entire day, and a rate limit must not be counted as success.
+now += 86400000;
+rejectTicket = 403;
+doc.fire('click');
+await flush();
+assert.equal(JSON.parse(store.get('kz-visit-result')).status, 'HTTP 403');
+rejectTicket = 0;
+await tick(3000);
+rejectConfirm = 429;
+await tick(4000);
+assert.equal(JSON.parse(store.get('kz-visit-result')).status, 'HTTP 429');
+const blocked = calls.length;
+doc.fire('click');
+await flush();
+assert.equal(calls.length, blocked, 'не обходим ограничение сети');
+now += 60000;
+rejectConfirm = 0;
+doc.fire('click');
+await flush();
+await tick(4000);
+assert.equal(JSON.parse(store.get('kz-visit-result')).status, '204');
 const before = calls.length;
 win.navigator.webdriver = true;
 trackVisits('https://example.org', win, new Surface(), () => now);

@@ -138,6 +138,9 @@ export function statsText(s, now = Date.now()) {
     `  • Ранее учтены, впервые проверены: ${s.legacyToday}`,
     ...periods(s.verified).map((line) => line.replace('пользователей', 'устройств')),
     `Прежний счётчик (не проверен): ${s.site.total}`,
+    ...(s.verified.total === 0
+      ? ['⚠️ Пока нет подтверждённых визитов. Это не означает, что сайт никто не посещал.']
+      : []),
     '',
     'Бот',
     `Новые за сегодня: ${s.bot.new_today}`,
