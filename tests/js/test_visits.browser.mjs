@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
+import worker, { stats } from '../../bot/worker.mjs';
 const pw = await import('playwright').catch(() => null);
 const required = process.env.GD_REQUIRE_BROWSER === '1' || process.env.GD_REQUIRE_WEBKIT === '1';
 if (!pw) {
@@ -11,6 +13,7 @@ const script = await readFile(new URL('../../src/ui/visits.mjs', import.meta.url
 const origin = 'https://ruslan7121.github.io',
   pageUrl = origin + '/kalendar-zakonov/visits-test';
 const endpoint = 'https://statistics.invalid';
+const schema = await readFile(new URL('../../bot/schema.sql', import.meta.url), 'utf8');
 let ran = 0;
 for (const engine of ['chromium', 'webkit']) {
   if (engine === 'chromium' && !process.env.CHROME) {
@@ -29,6 +32,19 @@ for (const engine of ['chromium', 'webkit']) {
   try {
     const ctx = await browser.newContext({ ...pw.devices['iPhone 13'] });
     const calls = [];
+    // Real Worker code and SQL; an isolated in-memory database, never production.
+    const sq = new DatabaseSync(':memory:');
+    sq.exec(schema);
+    const DB = {
+      prepare(sql) {
+        const stmt = sq.prepare(sql.replace(/\?(\d)/g, '?$1'));
+        const bind = (...args) => ({
+          first: async () => stmt.get(...args) || null,
+          run: async () => stmt.run(...args),
+        });
+        return { bind, ...bind() };
+      },
+    };
     // Intercept ALL traffic, including the Github origin. No visit is ever sent to the real site/worker.
     await ctx.route('**/*', async (route) => {
       const req = route.request(),
@@ -43,11 +59,18 @@ for (const engine of ['chromium', 'webkit']) {
       if (url.startsWith(endpoint + '/')) {
         const headers = await req.allHeaders();
         calls.push({ url, body: req.postData(), origin: headers.origin, mode: headers['sec-fetch-mode'] });
-        const ticket = url.endsWith('/visit-ticket');
+        const response = await worker.fetch(
+          new Request(url, {
+            method: req.method(),
+            headers: { ...headers, 'cf-connecting-ip': '192.0.2.1' },
+            body: req.postData(),
+          }),
+          { DB },
+        );
         return route.fulfill({
-          status: ticket ? 200 : 204,
-          ...(ticket ? { body: 'ticket' } : {}),
-          headers: { 'access-control-allow-origin': origin },
+          status: response.status,
+          body: await response.text(),
+          headers: Object.fromEntries(response.headers),
         });
       }
       return route.abort();
@@ -68,7 +91,9 @@ for (const engine of ['chromium', 'webkit']) {
     assert.equal(calls.length, 2, JSON.stringify(calls));
     assert.equal(calls[0].url, endpoint + '/visit-ticket');
     assert.equal(calls[1].url, endpoint + '/visit-verified');
-    assert.equal(calls[1].body, calls[0].body + ' ticket');
+    assert.equal(calls[1].body.split(' ')[0], calls[0].body);
+    assert.match(calls[1].body.split(' ')[1], /^\d{10}\.[a-f0-9]{64}$/);
+    assert.equal((await stats(DB)).verified.day, 1);
     for (const c of calls) {
       assert.equal(c.origin, origin);
       if (c.mode) assert.equal(c.mode, 'cors');
@@ -81,7 +106,10 @@ for (const engine of ['chromium', 'webkit']) {
     await page.waitForTimeout(5000);
     assert.equal(calls.length, 4);
     assert.equal(calls[2].body, calls[0].body, 'ID must survive reload');
-    console.log('OK visits.browser:', engine, 'trusted input, Origin, stable ID (mocked)');
+    assert.equal((await stats(DB)).verified.total, 1);
+    assert.equal((await stats(DB)).verified.day, 1);
+    sq.close();
+    console.log('OK visits.browser:', engine, 'trusted input, actual Worker, SQLite, stable ID');
     ran++;
   } finally {
     await browser.close();

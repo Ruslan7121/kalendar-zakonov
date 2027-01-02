@@ -1,6 +1,7 @@
 // One anonymous browser; count only visible visits with deliberate, trusted input.
 export function trackVisits(base, win = window, doc = document, clock = Date.now) {
   const key = 'kz-vid';
+  const resultKey = 'kz-visit-result';
   const params = new URLSearchParams(win.location.search);
   if (params.get('noanalytics') === '1' || win.navigator.webdriver) return;
   if (params.get('checkvisit') === '1') {
@@ -24,6 +25,13 @@ export function trackVisits(base, win = window, doc = document, clock = Date.now
       if (storage.getItem(key) !== value) throw Error('storage');
     }
     return value;
+  }
+  function result(status) {
+    try {
+      win.localStorage.setItem(resultKey, JSON.stringify({ day: day(clock()), status }));
+    } catch {
+      // The diagnostics must never block the visit.
+    }
   }
   async function request(path, body) {
     const abort = new AbortController();
@@ -52,7 +60,13 @@ export function trackVisits(base, win = window, doc = document, clock = Date.now
       fn();
     }, ms);
   }
-  function retry() {
+  function retry(status) {
+    result(status);
+    if (status === 'HTTP 429') {
+      retryAt = clock() + 60000;
+      attempts = 0;
+      return;
+    }
     if (attempts < 3) later(visit, [3000, 15000, 60000][attempts++]);
     else {
       retryAt = clock() + 60000;
@@ -64,12 +78,13 @@ export function trackVisits(base, win = window, doc = document, clock = Date.now
     pending = true;
     try {
       const res = await request(url, browserId() + ' ' + ticket);
-      if (res.status === 204 || res.status === 429) {
+      if (res.status === 204) {
         accepted = d;
         attempts = 0;
-      } else retry();
+        result('204');
+      } else retry('HTTP ' + res.status);
     } catch {
-      retry();
+      retry('network');
     } finally {
       pending = false;
     }
@@ -79,16 +94,17 @@ export function trackVisits(base, win = window, doc = document, clock = Date.now
     pending = true;
     const d = engaged;
     try {
-      const res = await request(base + '/visit-ticket', browserId());
+      const id = browserId();
+      result('pending');
+      const res = await request(base + '/visit-ticket', id);
       if (!res.ok) {
-        if ([400, 403, 429].includes(res.status)) accepted = d;
-        else retry();
+        retry('HTTP ' + res.status);
         return;
       }
       const ticket = await res.text();
       if (ready() && d === day(clock())) later(() => confirm(ticket, d), 4000);
-    } catch {
-      retry();
+    } catch (e) {
+      retry(e?.message === 'storage' ? 'storage' : 'network');
     } finally {
       pending = false;
     }
@@ -108,7 +124,7 @@ export function trackVisits(base, win = window, doc = document, clock = Date.now
     visit();
   }
   // No page-load, synthetic scroll, prefetch, or background-only visit.
-  for (const name of ['pointerdown', 'touchstart', 'keydown', 'wheel'])
+  for (const name of ['pointerdown', 'touchstart', 'click', 'keydown', 'wheel'])
     doc.addEventListener(name, activity, { passive: true, capture: true });
   doc.addEventListener('visibilitychange', () => {
     if (doc.visibilityState !== 'visible' && timer) {
@@ -142,9 +158,11 @@ async function showVisitStatus(base, win, doc) {
   panel.append(title, message, close);
   doc.body.append(panel);
   panel.showModal();
-  let id;
+  let id, last;
   try {
     id = win.localStorage.getItem('kz-vid');
+    last = JSON.parse(win.localStorage.getItem('kz-visit-result') || 'null');
+    if (last?.day !== Math.floor((Date.now() + 10800000) / 86400000)) last = null;
   } catch {
     message.textContent = 'Хранилище браузера недоступно.';
     return;
@@ -154,6 +172,15 @@ async function showVisitStatus(base, win, doc) {
       'В этом браузере нет сохранённого идентификатора сайта. Проверьте, что открыли тот же браузер и профиль.';
     return;
   }
+  const reason = () => {
+    const status = last?.status;
+    if (status === 'network') return ' Последняя отправка не дошла до сервера.';
+    if (status === 'pending') return ' Последняя попытка не получила подтверждение.';
+    if (status === 'storage') return ' Не удалось сохранить идентификатор браузера.';
+    if (/^HTTP \d{3}$/.test(status || '')) return ' Последняя отправка: ' + status + '.';
+    if (status === '204') return ' Сервер ранее подтвердил запись.';
+    return '';
+  };
   const abort = new AbortController();
   const timer = win.setTimeout(() => abort.abort(), 10000);
   try {
@@ -166,14 +193,15 @@ async function showVisitStatus(base, win, doc) {
     if (!res.ok) throw Error();
     const { status } = await res.json();
     message.textContent =
-      {
+      ({
         unknown: 'У сервера ещё нет проверенных визитов этого браузера.',
         missing: 'Прошлые проверенные визиты есть. Сегодня активность ещё не подтверждена.',
         returning: 'Сегодняшний визит подтверждён. Этот браузер входит в число вернувшихся.',
         new: 'Сегодняшний визит подтверждён. До сегодняшнего дня проверенных визитов этого браузера нет.',
-      }[status] || 'Не удалось определить статус.';
+      }[status] || 'Не удалось определить статус.') + (status === 'unknown' || status === 'missing' ? reason() : '');
   } catch {
-    message.textContent = 'Не удалось получить ответ сервера статистики. Проверьте подключение и повторите проверку.';
+    message.textContent =
+      'Не удалось получить ответ сервера статистики. Проверьте подключение и повторите проверку.' + reason();
   } finally {
     win.clearTimeout(timer);
   }
