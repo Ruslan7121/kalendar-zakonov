@@ -1,5 +1,5 @@
 {
-"upd": "02.01.2027 17:08",
+"upd": "02.01.2027 17:31",
 "status": {
 "gd": "ok n=14 pages=1",
 "gov": "ok n=20",
@@ -9,7 +9,7 @@
 "minfin": "blocked:HTTP 503, страница ограничения доступа",
 "mintrud": "ok n=12",
 "minjust": "ok n=20",
-"minzdrav": "blocked:нет соединения (curl 28)",
+"minzdrav": "ok n=10",
 "economy": "blocked:нет соединения (curl 28)"
 },
 "items": [
@@ -159,6 +159,13 @@
 "tm": "10:20",
 "t": "В Совете Федерации проходит Всероссийская благотворительная акция «Елка желаний»",
 "u": "http://council.gov.ru/events/news/179290/"
+},
+{
+"o": "minzdrav",
+"d": "31.12.2026",
+"t": "Михаил Мурашко поздравил с наступающим Новым 2027 годом!",
+"u": "https://minzdrav.gov.ru/news/2026/12/31/33862-mihail-murashko-pozdravil-s-nastupayuschim-novym-2027-godom",
+"tm": ""
 },
 {
 "o": "minfin",
