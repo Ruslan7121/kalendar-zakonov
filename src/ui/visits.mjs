@@ -172,15 +172,14 @@ async function showVisitStatus(base, win, doc) {
       'В этом браузере нет сохранённого идентификатора сайта. Проверьте, что открыли тот же браузер и профиль.';
     return;
   }
-  const reason = () => {
-    const status = last?.status;
-    if (status === 'network') return ' Последняя отправка не дошла до сервера.';
-    if (status === 'pending') return ' Последняя попытка не получила подтверждение.';
-    if (status === 'storage') return ' Не удалось сохранить идентификатор браузера.';
-    if (/^HTTP \d{3}$/.test(status || '')) return ' Последняя отправка: ' + status + '.';
-    if (status === '204') return ' Сервер ранее подтвердил запись.';
-    return '';
-  };
+  const reason = () =>
+    last
+      ? ' Последняя попытка: ' +
+        ({ network: 'нет связи', pending: 'не подтверждена', storage: 'нет хранилища', 204: 'подтверждена' }[
+          last.status
+        ] || (/^HTTP \d{3}$/.test(last.status) ? last.status : 'неизвестно')) +
+        '.'
+      : '';
   const abort = new AbortController();
   const timer = win.setTimeout(() => abort.abort(), 10000);
   try {
